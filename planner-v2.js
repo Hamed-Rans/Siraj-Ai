@@ -166,14 +166,38 @@
     function getDefaultView(){try{return localStorage.getItem(DEFAULT_VIEW_KEY)||'chat';}catch(e){return 'chat';}}
     function setDefaultView(v){try{localStorage.setItem(DEFAULT_VIEW_KEY,v);}catch(e){}}
     function getBaseURL(){
+      try{
+        if(typeof getCurrentModelConfig==='function'){
+          var cfg=getCurrentModelConfig();
+          if(cfg&&cfg.baseURL&&cfg.baseURL.trim())return cfg.baseURL.trim();
+        }
+      }catch(e){}
       try{if(typeof APP_CONFIG!=='undefined'&&APP_CONFIG&&APP_CONFIG.baseURL)return APP_CONFIG.baseURL;}catch(e){}
       try{if(window.APP_CONFIG&&window.APP_CONFIG.baseURL)return window.APP_CONFIG.baseURL;}catch(e){}
       return '/api/chat';
     }
     function getModel(){
+      try{
+        if(typeof getCurrentModelConfig==='function'){
+          var cfg=getCurrentModelConfig();
+          if(cfg&&cfg.apiModel)return cfg.apiModel;
+        }
+      }catch(e){}
       try{if(typeof settings!=='undefined'&&settings&&settings.model)return settings.model;}catch(e){}
       try{if(window.settings&&window.settings.model)return window.settings.model;}catch(e){}
-      return 'gemini-2.5-flash';
+      return 'gemini-4-hydrogen';
+    }
+    function buildPlannerChatPayload(messages,opts){
+      var m=getModel();
+      if(typeof window.__sirajBuildChatPayload==='function'){
+        return window.__sirajBuildChatPayload(m,messages,opts);
+      }
+      opts=opts||{};
+      var payload={model:m,messages:messages,stream:opts.stream!==false};
+      if(/^gemini-(3|4)/.test(m)) payload.reasoning_effort=opts.reasoningEffort||'medium';
+      if(!/^gemini-(4|3\.[5-9])/.test(m)&&typeof opts.temperature==='number') payload.temperature=opts.temperature;
+      if(typeof opts.maxTokens==='number') payload.max_tokens=opts.maxTokens;
+      return payload;
     }
     function getProfile(){try{return JSON.parse(localStorage.getItem(PROFILE_KEY)||'{}');}catch(e){return{};}}
     function saveProfile(p){try{localStorage.setItem(PROFILE_KEY,JSON.stringify(p));}catch(e){}}
@@ -2631,25 +2655,40 @@
           +'فقط اگه دلیل واقعاً یکی از موارد موجه بالا بود، «بله» بده. هر شک و تردیدی داشتی → «خیر» بده.\n'
           +'فقط با یک کلمه جواب بده: «بله» یا «خیر».';
 
+        var reasonPayload = buildPlannerChatPayload([
+          {role:'system',content:'تو یه ارزیاب سخت‌گیر و دقیق هستی. فقط دلایل واقعاً موجه رو قبول کن. جملات بی‌ربط و الکی رو رد کن. فقط با «بله» یا «خیر» جواب بده.'},
+          {role:'user',content:prompt}
+        ], { stream:false, reasoningEffort:'low', temperature:0.1, maxTokens:512 });
+
         var res = await fetch(getBaseURL(),{
           method:'POST',
-          headers:{'Content-Type':'application/json'},
-          body:JSON.stringify({
-            model:getModel(),
-            messages:[
-              {role:'system',content:'تو یه ارزیاب سخت‌گیر و دقیق هستی. فقط دلایل واقعاً موجه رو قبول کن. جملات بی‌ربط و الکی رو رد کن. فقط با «بله» یا «خیر» جواب بده.'},
-              {role:'user',content:prompt}
-            ],
-            temperature:0.1, stream:false, max_tokens:10
-          })
+          headers:{'Content-Type':'application/json','Accept':'application/json, text/event-stream, */*'},
+          body:JSON.stringify(reasonPayload)
         });
         if(!res.ok){ return { valid: false }; }  /* ★ خطای شبکه = غیرموجه */
-        var data = await res.json();
+        var rawTxt = await res.text();
         var ans = '';
-        if(data.choices && data.choices[0]){
-          if(data.choices[0].message && data.choices[0].message.content){ans = data.choices[0].message.content;}
-          else if(data.choices[0].delta && data.choices[0].delta.content){ans = data.choices[0].delta.content;}
-          else if(data.choices[0].text){ans = data.choices[0].text;}
+        try{
+          var data = JSON.parse(rawTxt);
+          if(data.choices && data.choices[0]){
+            if(data.choices[0].message && data.choices[0].message.content){ans = data.choices[0].message.content;}
+            else if(data.choices[0].delta && data.choices[0].delta.content){ans = data.choices[0].delta.content;}
+            else if(data.choices[0].text){ans = data.choices[0].text;}
+          }else if(data.candidates && data.candidates[0] && data.candidates[0].content && Array.isArray(data.candidates[0].content.parts)){
+            ans = data.candidates[0].content.parts.filter(function(p){return !p.thought&&p.text;}).map(function(p){return p.text;}).join('');
+          }
+        }catch(e){
+          rawTxt.split('\n').forEach(function(line){
+            var tr=line.trim();
+            if(!tr.startsWith('data:')) return;
+            var dd=tr.slice(5).trim();
+            if(!dd||dd==='[DONE]') return;
+            try{
+              var jj=JSON.parse(dd);
+              var dlt=jj.choices&&jj.choices[0]&&jj.choices[0].delta&&jj.choices[0].delta.content;
+              if(dlt) ans+=dlt;
+            }catch(e2){}
+          });
         }
         ans = String(ans||'').trim();
         var lower = ans.toLowerCase();
@@ -2785,14 +2824,27 @@
       box.scrollTop=box.scrollHeight;
       var sysPrompt='تو «سراج» هستی.\n\n'+profilePrompt();
       try{
+        var rawHist=studyChatHistory.slice(-10);
+        var cleanHist=[];
+        for(var hi=0;hi<rawHist.length;hi++){
+          var hm=rawHist[hi];
+          if(!hm||!hm.content) continue;
+          var hrole=hm.role==='assistant'?'assistant':'user';
+          var htxt=String(hm.content).trim();
+          if(!htxt) continue;
+          var hprev=cleanHist[cleanHist.length-1];
+          if(hprev&&hprev.role===hrole) hprev.content+='\n\n'+htxt;
+          else cleanHist.push({role:hrole,content:htxt});
+        }
+        while(cleanHist.length&&cleanHist[0].role==='assistant') cleanHist.shift();
+        var studyPayload=buildPlannerChatPayload(
+          [{role:'system',content:sysPrompt}].concat(cleanHist),
+          {stream:true,reasoningEffort:'medium',temperature:0.7}
+        );
         var res=await fetch(getBaseURL(),{
           method:'POST',
-          headers:{'Content-Type':'application/json','Accept':'text/event-stream'},
-          body:JSON.stringify({
-            model:getModel(),
-            messages:[{role:'system',content:sysPrompt}].concat(studyChatHistory.slice(-10)),
-            temperature:0.7,stream:true
-          })
+          headers:{'Content-Type':'application/json','Accept':'application/json, text/event-stream, */*'},
+          body:JSON.stringify(studyPayload)
         });
         var te=document.getElementById(tid);
         if(!res.ok){if(te) te.textContent='خطا ('+res.status+')';return;}
@@ -2800,23 +2852,44 @@
         var botId='scb_'+Date.now();
         box.insertAdjacentHTML('beforeend','<div class="sc-msg sc-bot" id="'+botId+'"></div>');
         var botEl=document.getElementById(botId);
-        var reader=res.body.getReader(),dec=new TextDecoder(),buf='',full='';
-        while(true){
-          var r=await reader.read();if(r.done) break;
-          buf+=dec.decode(r.value,{stream:true});
-          var lines=buf.split('\n');buf=lines.pop();
-          for(var i=0;i<lines.length;i++){
-            var tr=lines[i].trim();if(!tr.startsWith('data:')) continue;
-            var dd=tr.slice(5).trim();if(!dd||dd==='[DONE]') continue;
-            try{
-              var j=JSON.parse(dd);
-              var delta=j.choices&&j.choices[0]&&j.choices[0].delta&&j.choices[0].delta.content;
-              if(delta){full+=delta;botEl.textContent=full;box.scrollTop=box.scrollHeight;}
-            }catch(e){}
+        var ctype=(res.headers.get('content-type')||'').toLowerCase();
+        var full='';
+        var parseStudySSELine=function(line){
+          var tr=line.trim();if(!tr.startsWith('data:')) return;
+          var dd=tr.slice(5).trim();if(!dd||dd==='[DONE]') return;
+          try{
+            var j=JSON.parse(dd);
+            var delta=j.choices&&j.choices[0]&&j.choices[0].delta&&j.choices[0].delta.content;
+            if(delta){full+=delta;botEl.textContent=full;box.scrollTop=box.scrollHeight;}
+          }catch(e){}
+        };
+        if(ctype.indexOf('text/event-stream')>=0 && res.body){
+          var reader=res.body.getReader(),dec=new TextDecoder(),buf='';
+          while(true){
+            var r=await reader.read();if(r.done) break;
+            buf+=dec.decode(r.value,{stream:true});
+            var lines=buf.split('\n');buf=lines.pop();
+            for(var i=0;i<lines.length;i++) parseStudySSELine(lines[i]);
           }
+          if(buf.trim()) parseStudySSELine(buf);
+        }else{
+          var raw=await res.text();
+          try{
+            var j2=JSON.parse(raw);
+            if(j2.choices&&j2.choices[0]){
+              full=(j2.choices[0].message&&j2.choices[0].message.content)||j2.choices[0].text||'';
+            }else if(j2.candidates&&j2.candidates[0]&&j2.candidates[0].content&&Array.isArray(j2.candidates[0].content.parts)){
+              full=j2.candidates[0].content.parts.filter(function(p){return !p.thought&&p.text;}).map(function(p){return p.text;}).join('');
+            }else if(j2.error&&j2.error.message){
+              full='⚠️ '+j2.error.message;
+            }
+          }catch(e){}
+          botEl.textContent=full||'⚠️ پاسخی نیامد.';
         }
-        studyChatHistory.push({role:'assistant',content:full});
-        saveStudyChat();
+        if(full){
+          studyChatHistory.push({role:'assistant',content:full});
+          saveStudyChat();
+        }
       }catch(err){
         var t2=document.getElementById(tid);if(t2) t2.textContent='خطا: '+err.message;
       }

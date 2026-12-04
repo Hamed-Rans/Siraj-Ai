@@ -16,7 +16,7 @@ const APP_CONFIG = {
             desc: 'استاد نحو، صرف و اعراب',
             color: '#8b5cf6',
             baseURL: 'https://siraj-proxy.hamedansarifar.workers.dev/openai/chat/completions/hakim',
-            apiModel: 'gemini-3.6-flash',
+            apiModel: 'gemini-4-hydrogen',
             systemExtra: ''
         },
         {
@@ -26,7 +26,7 @@ const APP_CONFIG = {
             desc: 'هنرمند ادبیات و ترجمه',
             color: '#F59E0B',
             baseURL: 'https://siraj-proxy.hamedansarifar.workers.dev/openai/chat/completions/adib',
-            apiModel: 'gemini-3.6-flash',
+            apiModel: 'gemini-4-hydrogen',
             systemExtra: ''
         },
         {
@@ -36,7 +36,7 @@ const APP_CONFIG = {
             desc: 'همراه و مشاور تو',
             color: '#10B981',
             baseURL: 'https://siraj-proxy.hamedansarifar.workers.dev/openai/chat/completions/siraj-yar',
-            apiModel: 'gemini-3.6-flash',
+            apiModel: 'gemini-4-hydrogen',
             systemExtra: ''
         }
     ],
@@ -52,8 +52,8 @@ const APP_CONFIG = {
     ],
     defaultSettings: {
         themeMode: 'dark', themeColor: 'navy', bubbleShape: 'modern', fontSize: '15px',
-        animation: 'normal', model: 'gemini-3.6-flash', dialect: 'fusha',
-        selectedModel: 'hakim',
+        animation: 'normal', model: 'gemini-4-hydrogen', dialect: 'fusha',
+        selectedModel: 'hakim', apiModelVersion: 4,
         thinking: false, quick: false, inputStyle: 'solid', headerStyle: 'glass',
         elementStyle: 'solid',
         pattern: 'boteh', patternPosition: 'both',
@@ -316,6 +316,8 @@ async function fetchPromptsFromGitHub() {
    SETTINGS LOAD / SAVE
    ═══════════════════════════════════════════════════════════════ */
 function loadSettings() {
+    const legacyModels = ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-3.5-flash', 'gemini-3.6-flash', 'gemini-3.8-flash'];
+    const targetModel = 'gemini-4-hydrogen';
     try {
         const l = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
         const s = Object.assign({}, APP_CONFIG.defaultSettings, l);
@@ -325,7 +327,27 @@ function loadSettings() {
             s.profileImage = pi;
         }
         if (!s.models) s.models = JSON.parse(JSON.stringify(APP_CONFIG.models));
+        let migrated = false;
+        if (Object.keys(l).length > 0 && (!l.apiModelVersion || l.apiModelVersion < 4)) {
+            if (!s.model || legacyModels.includes(s.model)) {
+                s.model = targetModel;
+                migrated = true;
+            }
+            if (Array.isArray(s.models)) {
+                s.models.forEach(function (m) {
+                    if (m && (!m.apiModel || legacyModels.includes(m.apiModel))) {
+                        m.apiModel = targetModel;
+                        migrated = true;
+                    }
+                });
+            }
+            s.apiModelVersion = 4;
+            migrated = true;
+        }
         if (s.appVersion !== '2.5') s.appVersion = '2.5';
+        if (migrated) {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch (e2) {}
+        }
         return s;
     } catch (e) {
         return Object.assign({}, APP_CONFIG.defaultSettings, { models: JSON.parse(JSON.stringify(APP_CONFIG.models)) });
@@ -1469,21 +1491,88 @@ function getSystemPrompt() {
         extra;
 }
 
+function isSirajErrorMsg(text) {
+    if (!text) return false;
+    return /^(خطای شبکه:|خطا \(|🔍 مدل یا مسیر پیدا نشد|🔑 کلید API|🫴 رسیدیم به محدودیت|⚠️ درخواست نامعتبر|🔄 سرور الان شلوغه|⏱️ زمان انتظار|⚠️ پاسخی از سرور نیامد)/.test(String(text).trim());
+}
+
+function decodeBase64TextDataUrl(dataUrl) {
+    try {
+        const m = String(dataUrl || '').match(/^data:(text\/[^;,]+|application\/json)[^,]*;base64,(.+)$/i);
+        if (!m) return '';
+        const bin = atob(m[2]);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new TextDecoder('utf-8').decode(bytes);
+    } catch (e) { return ''; }
+}
+
 function buildMessagesForWorker(chatId, currentText, currentFileData, currentFileType) {
     const history = loadHistory()[chatId];
     const messages = [{ role: 'system', content: getSystemPrompt() }];
     const msgs = (history && history.messages ? history.messages : []).slice(0, -1);
     const recent = msgs.slice(-12);
+    const turns = [];
     for (const m of recent) {
-        if (m.role === 'user') messages.push({ role: 'user', content: [{ type: 'text', text: m.content || '(بدون متن)' }] });
-        else messages.push({ role: 'assistant', content: m.content || '' });
+        if (!m || !m.role) continue;
+        if (m.role === 'assistant' && isSirajErrorMsg(m.content)) continue;
+        const role = m.role === 'assistant' ? 'assistant' : 'user';
+        const txt = String(m.content || '').trim();
+        if (!txt) continue;
+        const prev = turns[turns.length - 1];
+        if (prev && prev.role === role) {
+            prev.text += '\n\n' + txt;
+        } else {
+            turns.push({ role, text: txt });
+        }
     }
-    const currentParts = [{ type: 'text', text: currentText }];
+    while (turns.length && turns[0].role === 'assistant') turns.shift();
+    for (const t of turns) {
+        if (t.role === 'user') messages.push({ role: 'user', content: [{ type: 'text', text: t.text }] });
+        else messages.push({ role: 'assistant', content: t.text });
+    }
+
+    let finalUserText = currentText;
+    const currentParts = [];
+    if (currentFileData && currentFileType === 'file') {
+        const decodedTxt = decodeBase64TextDataUrl(currentFileData);
+        if (decodedTxt) {
+            finalUserText += '\n\n📄 محتوای فایل پیوست:\n' + decodedTxt.slice(0, 12000);
+        }
+    }
+    currentParts.push({ type: 'text', text: finalUserText });
     if (currentFileData && currentFileType === 'image') currentParts.push({ type: 'image_url', image_url: { url: currentFileData } });
     else if (currentFileData && currentFileType === 'audio') currentParts.push({ type: 'input_audio', input_audio: { data: currentFileData.split(',')[1], format: 'wav' } });
-    messages.push({ role: 'user', content: currentParts });
+
+    const lastMsg = messages[messages.length - 1];
+    if (lastMsg && lastMsg.role === 'user' && Array.isArray(lastMsg.content)) {
+        lastMsg.content = lastMsg.content.concat(currentParts);
+    } else {
+        messages.push({ role: 'user', content: currentParts });
+    }
     return messages;
 }
+
+function buildChatPayload(model, messages, opts) {
+    opts = opts || {};
+    const m = String(model || 'gemini-4-hydrogen').trim();
+    const payload = {
+        model: m,
+        messages: messages,
+        stream: opts.stream !== false
+    };
+    if (/^gemini-(3|4)/.test(m)) {
+        payload.reasoning_effort = opts.reasoningEffort || (settings.thinking ? 'high' : (settings.quick ? 'low' : 'medium'));
+    }
+    if (!/^gemini-(4|3\.[5-9])/.test(m) && typeof opts.temperature === 'number') {
+        payload.temperature = opts.temperature;
+    }
+    if (typeof opts.maxTokens === 'number') {
+        payload.max_tokens = opts.maxTokens;
+    }
+    return payload;
+}
+window.__sirajBuildChatPayload = buildChatPayload;
 
 /* ═══════════════════════════════════════════════════════════════
    TYPEWRITER
@@ -1707,10 +1796,11 @@ async function send() {
         const url = (modelCfg && modelCfg.baseURL && modelCfg.baseURL.trim())
             ? modelCfg.baseURL.trim()
             : ((APP_CONFIG.baseURL && APP_CONFIG.baseURL.trim()) ? APP_CONFIG.baseURL : '/api/chat');
-        const apiModel = (modelCfg && modelCfg.apiModel) ? modelCfg.apiModel : (settings.model || 'gemini-3.6-flash');
+        const apiModel = (modelCfg && modelCfg.apiModel) ? modelCfg.apiModel : (settings.model || 'gemini-4-hydrogen');
         const messages = buildMessagesForWorker(chatId, userText, fileData, fileType);
+        const payload = buildChatPayload(apiModel, messages, { temperature: 0.75, stream: true });
 
-        console.log('[Siraj] POST →', url);
+        console.log('[Siraj] POST →', url, '| model:', apiModel);
 
         const res = await RateLimiter.run(() => fetch(url, {
             method: 'POST',
@@ -1718,50 +1808,57 @@ async function send() {
                 'Content-Type': 'application/json',
                 'Accept': 'application/json, text/event-stream, */*'
             },
-            body: JSON.stringify({ model: apiModel, messages, temperature: 0.75, stream: true }),
+            body: JSON.stringify(payload),
             signal: controller.signal
         }));
 
         const ctypeRaw = res.headers.get('content-type') || '';
         clearTimeout(timeoutId);
 
-       if (!res.ok) {
-    const t = document.getElementById('typing-indicator');
-    if (t) t.remove();
-    let msg = '';
-    let errBody = '';
-    try { errBody = await res.text(); } catch (e) {}
+        if (!res.ok) {
+            const t = document.getElementById('typing-indicator');
+            if (t) t.remove();
+            let msg = '';
+            let errBody = '';
+            try { errBody = await res.text(); } catch (e) {}
 
-    // ★ استخراج پیام تمیز از خطای JSON
-    let cleanErr = errBody;
-    try {
-        const parsed = JSON.parse(errBody);
-        if (parsed?.error?.message) cleanErr = parsed.error.message;
-        else if (parsed?.error?.status) cleanErr = parsed.error.status + ' — ' + (parsed.error.message || '');
-    } catch (e) {}
+            // ★ استخراج پیام تمیز از خطای JSON
+            let cleanErr = errBody;
+            let cleanHint = '';
+            try {
+                const parsed = JSON.parse(errBody);
+                if (parsed?.error?.message) cleanErr = parsed.error.message;
+                else if (parsed?.error?.status) cleanErr = parsed.error.status + ' — ' + (parsed.error.message || '');
+                if (parsed?.error?.hint) cleanHint = parsed.error.hint;
+            } catch (e) {}
 
-    if (res.status === 429) {
-        msg = '🫴 رسیدیم به محدودیت\n\nپول وُردَه تا بتونی ادامه بدی پول زور وُردَه! 🫴💸\n\n۳۰ ثانیه دیگه دوباره امتحان کن.';
-    } else if (res.status === 401 || res.status === 403) {
-        msg = '🔑 کلید API مشکل داره. به سازنده بگو عوضش کنه.';
-    } else if (res.status === 404) {
-        msg = '🔍 مدل یا مسیر پیدا نشد (۴۰۴).\n\nجزئیات: ' + cleanErr.substring(0, 250);
-    } else if (res.status === 400) {
-        msg = '⚠️ درخواست نامعتبر (۴۰۰)\n\n' + cleanErr.substring(0, 350);
-    } else if (res.status === 503) {
-        msg = '🔄 سرور الان شلوغه. یه ذره دیگه صبر کن.';
-    } else {
-        msg = 'خطا (' + res.status + '): ' + cleanErr.substring(0, 300);
-    }
+            if (res.status === 429) {
+                msg = '🫴 رسیدیم به محدودیت\n\nبه سقف درخواست‌های API رسیدی! 🫴💸\n\n۳۰ ثانیه دیگه دوباره امتحان کن.';
+            } else if (res.status === 401 || res.status === 403) {
+                msg = '🔑 کلید API مشکل داره یا دسترسی نداره.\n\nجزئیات: ' + cleanErr.substring(0, 250);
+            } else if (res.status === 404) {
+                if (errBody.indexOf('1042') >= 0) {
+                    msg = '🔍 سرور پروکسی Cloudflare Worker فعال نیست (خطای ۴۰۴ - کد ۱۰۴۲).\n\nورکر «siraj-proxy» باید روی Cloudflare دیپلوی و فعال باشه.';
+                } else {
+                    msg = '🔍 مدل یا مسیر پیدا نشد (۴۰۴).\n\nجزئیات: ' + cleanErr.substring(0, 250);
+                }
+            } else if (res.status === 400) {
+                msg = '⚠️ درخواست نامعتبر (۴۰۰)\n\n' + cleanErr.substring(0, 350);
+            } else if (res.status === 503) {
+                msg = '🔄 سرور الان شلوغه. یه ذره دیگه صبر کن.';
+            } else {
+                msg = 'خطا (' + res.status + '): ' + cleanErr.substring(0, 300);
+            }
+            if (cleanHint) msg += '\n\nراهنما: ' + cleanHint;
 
-    if (chatId === currentChatId) renderBotMsg(msg);
-    addMsgToHistory(chatId, 'assistant', msg);
-    delete pendingRequests[chatId];
-    chatInFlight = false;
-    isStreaming = false;
-    setSendButton();
-    return;
-}
+            if (chatId === currentChatId) renderBotMsg(msg);
+            addMsgToHistory(chatId, 'assistant', msg);
+            delete pendingRequests[chatId];
+            chatInFlight = false;
+            isStreaming = false;
+            setSendButton();
+            return;
+        }
 
         streamQueue = '';
         streamFinished = false;
@@ -1786,12 +1883,17 @@ async function send() {
         }
 
         let gotAnyData = false;
+        let streamErrorMsg = '';
         let rawBody = '';
         const ctype = ctypeRaw.toLowerCase();
         const ctypeIsSSE = ctype.indexOf('text/event-stream') >= 0;
 
         function extractDeltaFromJSON(j) {
             if (!j || typeof j !== 'object') return '';
+            if (j.error && (j.error.message || j.error.status)) {
+                streamErrorMsg = j.error.message || j.error.status;
+                return '';
+            }
             if (j.choices && j.choices[0]) {
                 const c = j.choices[0];
                 if (c.delta && c.delta.content) return c.delta.content;
@@ -1800,8 +1902,8 @@ async function send() {
             }
             if (j.candidates && j.candidates[0]) {
                 const c = j.candidates[0];
-                if (c.content && c.content.parts && c.content.parts[0] && c.content.parts[0].text) {
-                    return c.content.parts[0].text;
+                if (c.content && Array.isArray(c.content.parts)) {
+                    return c.content.parts.filter(p => !p.thought && p.text).map(p => p.text).join('');
                 }
             }
             if (j.message && typeof j.message.content === 'string') return j.message.content;
@@ -1811,19 +1913,21 @@ async function send() {
             return '';
         }
 
+        function consumeSSELine(line) {
+            const tr = line.trim();
+            if (!tr || !tr.startsWith('data:')) return;
+            const d = tr.slice(5).trim();
+            if (!d || d === '[DONE]') return;
+            try {
+                const j = JSON.parse(d);
+                const delta = extractDeltaFromJSON(j);
+                if (delta) { streamQueue += delta; gotAnyData = true; }
+            } catch (e) {}
+        }
+
         function consumeSSEText(text) {
             const lines = text.split('\n');
-            for (let i = 0; i < lines.length; i++) {
-                const tr = lines[i].trim();
-                if (!tr || !tr.startsWith('data:')) continue;
-                const d = tr.slice(5).trim();
-                if (!d || d === '[DONE]') continue;
-                try {
-                    const j = JSON.parse(d);
-                    const delta = extractDeltaFromJSON(j);
-                    if (delta) { streamQueue += delta; gotAnyData = true; }
-                } catch (e) {}
-            }
+            for (let i = 0; i < lines.length; i++) consumeSSELine(lines[i]);
         }
 
         if (ctypeIsSSE) {
@@ -1837,17 +1941,7 @@ async function send() {
                     buf += dec.decode(readResult.value, { stream: true });
                     const lines = buf.split('\n');
                     buf = lines.pop();
-                    for (let i = 0; i < lines.length; i++) {
-                        const tr = lines[i].trim();
-                        if (!tr || !tr.startsWith('data:')) continue;
-                        const d = tr.slice(5).trim();
-                        if (!d || d === '[DONE]') continue;
-                        try {
-                            const j = JSON.parse(d);
-                            const delta = extractDeltaFromJSON(j);
-                            if (delta) { streamQueue += delta; gotAnyData = true; }
-                        } catch (e) {}
-                    }
+                    for (let i = 0; i < lines.length; i++) consumeSSELine(lines[i]);
                 }
                 if (buf.trim()) consumeSSEText(buf);
             } catch (e) {
@@ -1876,7 +1970,7 @@ async function send() {
 
         let full = streamResultFull;
         if (!full || !full.trim()) {
-            full = '⚠️ پاسخی از سرور نیامد.';
+            full = streamErrorMsg ? ('⚠️ خطا از سرور: ' + streamErrorMsg) : '⚠️ پاسخی از سرور نیامد.';
         }
 
         extractPlanFromResponse(full);
@@ -1915,7 +2009,11 @@ async function send() {
             return;
         }
         if (chatId === currentChatId) {
-            renderBotMsg('خطای شبکه: ' + err.message);
+            const isNetFail = /failed to fetch|networkerror|load failed/i.test(String(err.message || ''));
+            renderBotMsg(
+                'خطای شبکه: ' + err.message +
+                (isNetFail ? '\n\nاتصال به سرور هوش مصنوعی (Cloudflare Worker) برقرار نشد — اینترنت، CORS یا فعال‌بودن ورکر را بررسی کن.' : '')
+            );
         }
     }
     chatInFlight = false;
