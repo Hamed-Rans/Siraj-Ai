@@ -23,26 +23,53 @@ export async function onRequestGet({ env }) {
 
 export async function onRequestPost(context) {
   const { request, env } = context;
-  const GEMINI_KEY = (env.GEMINI_KEY || env.GEMINI_API_KEY || '').trim();
-
-  if (!GEMINI_KEY || GEMINI_KEY.length < 20) {
-    return jsonResp({
-      error: {
-        message: 'GEMINI_KEY تنظیم نشده',
-        code: 500,
-        status: 'MISSING_KEY',
-        hint: 'توی Cloudflare → Settings → Environment variables متغیر GEMINI_KEY رو تنظیم کن',
-      },
-    }, 500);
-  }
 
   let body;
   try {
     body = await request.json();
+    if (!body || typeof body !== 'object') throw new Error('Body must be a JSON object');
   } catch (e) {
     return jsonResp({
       error: { message: 'JSON بدنه معتبر نیست', status: 'BAD_JSON', hint: e.message },
     }, 400);
+  }
+
+  if (Array.isArray(body.messages) && body.messages.length > 30) {
+    return jsonResp({
+      error: {
+        message: 'تعداد پیام‌ها بیش از حد مجاز است (حداکثر ۳۰ پیام)',
+        code: 400,
+        status: 'TOO_MANY_MESSAGES',
+      },
+    }, 400);
+  }
+
+  const profileKeys = {
+    hakim: (env.KEY_HAKIM || '').trim(), // local fallback: '' /* ← کلید پروژه حکیم */
+    adib: (env.KEY_ADIB || '').trim(), // local fallback: '' /* ← کلید پروژه ادیب */
+    'siraj-yar': (env.KEY_YAR || '').trim(), // local fallback: '' /* ← کلید پروژه سراج‌یار */
+  };
+  const pathMatch = new URL(request.url).pathname.match(/\/openai\/chat\/completions\/([^/?#]+)/);
+  const reqProfile = (pathMatch ? pathMatch[1] : (body.profile || '')).toLowerCase();
+  const GEMINI_KEY = (
+    profileKeys[reqProfile] ||
+    profileKeys.hakim ||
+    profileKeys.adib ||
+    profileKeys['siraj-yar'] ||
+    env.GEMINI_KEY ||
+    env.GEMINI_API_KEY ||
+    ''
+  ).trim();
+
+  if (!GEMINI_KEY || GEMINI_KEY.length < 20) {
+    return jsonResp({
+      error: {
+        message: 'کلید API تنظیم نشده است',
+        code: 500,
+        status: 'MISSING_KEY',
+        hint: 'توی Cloudflare → Settings → Environment variables متغیرهای KEY_HAKIM / KEY_ADIB / KEY_YAR رو تنظیم کن',
+      },
+    }, 500);
   }
 
   const model = normalizeModel(body.model);

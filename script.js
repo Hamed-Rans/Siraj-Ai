@@ -7,7 +7,7 @@ const APP_CONFIG = {
     baseURL: "https://siraj-proxy.hamedansarifar.workers.dev/openai/chat/completions",
     devNotifUrl: "",
     promptsUrl: "https://raw.githubusercontent.com/Hamed-Rans/Siraj-Ai/refs/heads/main/prompts.json",
-    adminPassword: "Ransari0185",
+    adminPasswordHash: "224b3c37d7adf65d23e5c6c6137573e394d038e8edc70c92f52a71200ff47d24",
     models: [
         {
             id: 'hakim',
@@ -259,13 +259,20 @@ window._appearanceSubHidden = false;
 /* ═══════════════════════════════════════════════════════════════
    ADMIN ACTIONS
    ═══════════════════════════════════════════════════════════════ */
-window.__promptAdminPassword = function (pwd) {
-    if (!APP_CONFIG.adminPassword) { toast('رمز ادمین تنظیم نشده', 'error'); return false; }
-    if (pwd === APP_CONFIG.adminPassword) {
-        setAdmin(true);
-        toast('✓ حالت ادمین فعال شد', 'success');
-        renderSettingsControls();
-        return true;
+window.__promptAdminPassword = async function (pwd) {
+    if (!APP_CONFIG.adminPasswordHash) { toast('رمز ادمین تنظیم نشده', 'error'); return false; }
+    try {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pwd || ''));
+        const hash = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        if (hash === APP_CONFIG.adminPasswordHash) {
+            setAdmin(true);
+            toast('✓ حالت ادمین فعال شد', 'success');
+            renderSettingsControls();
+            return true;
+        }
+    } catch (e) {
+        toast('خطا در بررسی امن رمز عبور', 'error');
+        return false;
     }
     toast('رمز اشتباه است', 'error');
     return false;
@@ -1541,7 +1548,7 @@ function buildMessagesForWorker(chatId, currentText, currentFileData, currentFil
         }
     }
     currentParts.push({ type: 'text', text: finalUserText });
-    if (currentFileData && currentFileType === 'image') currentParts.push({ type: 'image_url', image_url: { url: currentFileData } });
+    if (currentFileData && (currentFileType === 'image' || currentFileType === 'pdf')) currentParts.push({ type: 'image_url', image_url: { url: currentFileData } });
     else if (currentFileData && currentFileType === 'audio') currentParts.push({ type: 'input_audio', input_audio: { data: currentFileData.split(',')[1], format: 'wav' } });
 
     const lastMsg = messages[messages.length - 1];
@@ -1613,6 +1620,13 @@ function handleInput() {
     const v = document.getElementById('q').value.trim();
     document.getElementById('sendBtn').classList.toggle('visible', v.length > 0 || !!currentFile);
 }
+window.useQuickPrompt = function (text) {
+    const inp = document.getElementById('q');
+    if (!inp) return;
+    inp.value = text || '';
+    handleInput();
+    inp.focus();
+};
 function handleKeydown(e) {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
 }
@@ -1666,10 +1680,11 @@ function handleFilePick(ev) {
     if (!f) return;
     if (f.size > 8 * 1024 * 1024) { toast('حجم بیش از ۸ مگابایت', 'error'); return; }
     const isImg = f.type.startsWith('image/');
+    const isPdf = f.type === 'application/pdf' || /\.pdf$/i.test(f.name || '');
     const r = new FileReader();
     r.onload = e => {
         currentFile = e.target.result;
-        currentFileType = isImg ? 'image' : 'file';
+        currentFileType = isImg ? 'image' : (isPdf ? 'pdf' : 'file');
         renderFilePreview(f.name, currentFileType);
         handleInput();
     };

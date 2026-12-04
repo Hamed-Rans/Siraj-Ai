@@ -347,9 +347,8 @@ body{
   overflow:visible;z-index:2;
 }
 .side-panel.minimized{width:36px;min-width:36px;border-color:transparent;box-shadow:none;background:transparent}
-.side-panel.minimized > *:not(.panel-toggle){display:none!important}
 .side-panel > *:not(.panel-toggle){transition:opacity .3s var(--ease-smooth),transform .35s var(--ease-smooth)}
-.side-panel.minimized > *:not(.panel-toggle){opacity:0!important;pointer-events:none!important;transform:translateX(-10px)!important;visibility:hidden}
+.side-panel.minimized > *:not(.panel-toggle){display:none!important;opacity:0!important;pointer-events:none!important;transform:translateX(-10px)!important;visibility:hidden}
 .panel-toggle{
   position:absolute;top:14px;left:16px;
   width:32px;height:32px;border-radius:10px;

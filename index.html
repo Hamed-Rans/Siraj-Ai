@@ -18,8 +18,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100..900&family=Estedad:wght@100..900&family=Inter:wght@100..900&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/gh/aminabedi68/Morabba@master/dist/font-face.css" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2.5.401">
-<link rel="stylesheet" href="style-v2.css?v=2.5.401">
+<link rel="stylesheet" href="style.css?v=2.6.2">
+<link rel="stylesheet" href="style-v2.css?v=2.6.2">
+<link rel="stylesheet" href="dahept-unified.css?v=1.0.1">
 <body>
    
 <div class="splash-loader" id="splashLoader">
@@ -85,6 +86,25 @@
               <h2 class="welcome-title">سلام <span class="welcome-wave">👋</span> من سراج هستم</h2>
               <p class="welcome-tagline">دستیار هوشمندت در زبان و ادبیات عربی</p>
               <p class="welcome-sub">هر کاری داری، همین حالا شروع کن — با هم انجامش می‌دیم</p>
+              <div class="dahept-quick-chips">
+                <button type="button" class="dq-chip" onclick="useQuickPrompt('این عبارت عربی را اعراب‌گذاری، تحلیل صرفی و نحوی (ترکیب) و ترجمه دقیق کن:\n')">
+                  <span class="dq-chip-title">اعراب و تحلیل صرف و نحو</span>
+                  <span class="dq-chip-sub">تشکیل کامل، نقش کلمات و ریشه‌یابی</span>
+                </button>
+                <button type="button" class="dq-chip" onclick="useQuickPrompt('این متن عربی را با حفظ زیبایی ادبی، معانی دقیق و لحن فصیح به فارسی روان ترجمه کن:\n')">
+                  <span class="dq-chip-title">ترجمه ادبی و فصیح</span>
+                  <span class="dq-chip-sub">برگردان دقیق متون کلاسیک و معاصر</span>
+                </button>
+                <button type="button" class="dq-chip" onclick="useQuickPrompt('این متن یا تصویر تمرین عربی را بررسی کن، اشکالات قواعدی را توضیح بده و پاسخ تشریحی بنویس:\n')">
+                  <span class="dq-chip-title">حل و تحلیل تمرین قواعد</span>
+                  <span class="dq-chip-sub">آموزش گام‌به‌گام قواعد متوسطه و دانشگاه</span>
+                </button>
+                <button type="button" class="dq-chip" onclick="useQuickPrompt('درباره این واژه یا ساختار عربی، هم‌خانواده‌ها، وزن، باب و کاربرد قرآنی و ادبی‌اش را شرح بده:\n')">
+                  <span class="dq-chip-title">لغت‌شناسی و بلاغت</span>
+                  <span class="dq-chip-sub">آرایه‌های بلاغی، مشتقات و شواهد ادبی</span>
+                </button>
+              </div>
+              <div class="dahept-eco-tag">اکوسیستم آموزشی استودیو دهپت • هماهنگ با ویژار</div>
             </div>
           </div>
           <div class="input-wrapper">
@@ -222,7 +242,7 @@
   </div>
 </div>
 
-<script src="script.js?v=3.0.1"></script>
+<script src="script.js?v=3.0.2"></script>
 <script src="planner-v2.js?v=2.5.33"></script>
 </body>
 </html>
