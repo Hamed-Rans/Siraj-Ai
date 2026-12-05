@@ -61,7 +61,8 @@ const APP_CONFIG = {
         patternColor1: '#2AA5B8', patternColor2: '#F5A623',
         navStartCollapsed: false, navPosition: 'bottom', navStyle: 'default',
         navShadowLevel: 40, bgImage: '', bgImageOpacity: 100, bgPreset: 'none',
-        fontFamily: 'vazirmatn', uiLang: 'fa',
+        fontFamily: 'dastkhat', fontVersion: 2, thinkingLevel: 'auto', uiLang: 'fa',
+        aiTools: { webSearch: false, urlContext: true, codeExec: true },
         password: '', passwordEnabled: false,
         autoLockMinutes: 0, lockOnTabSwitch: false,
         profileImage: '',
@@ -127,9 +128,21 @@ const APP_CONFIG = {
         { id: 'dots', name: 'نقطه‌ای', value: 'radial-gradient(rgba(120,150,200,.18) 1px,transparent 1px) 0 0/20px 20px repeat #0B0E14', valueLight: 'radial-gradient(rgba(70,100,150,.3) 1px,transparent 1px) 0 0/20px 20px repeat #F0F4FA' }
     ],
     fonts: {
-        persian: [{ id: 'vazirmatn', name: 'وزیرمتن' }, { id: 'estedad', name: 'استعداد' }, { id: 'shabnam', name: 'شبنم' }, { id: 'lalezar', name: 'لاله‌زار' }],
-        arabic: [{ id: 'amiri', name: 'Amiri' }, { id: 'cairo', name: 'Cairo' }, { id: 'noto-naskh', name: 'Naskh' }, { id: 'tajawal', name: 'Tajawal' }],
-        english: [{ id: 'inter', name: 'Inter' }, { id: 'poppins', name: 'Poppins' }, { id: 'space-grotesk', name: 'Space Grotesk' }]
+        persian: [
+            { id: 'dastkhat', name: 'دستخط (بارداتس)' },
+            { id: 'vazirmatn', name: 'وزیرمتن' },
+            { id: 'estedad', name: 'استعداد' }
+        ],
+        arabic: [
+            { id: 'amiri', name: 'Amiri' },
+            { id: 'cairo', name: 'Cairo' },
+            { id: 'noto-naskh', name: 'Noto Naskh Arabic' }
+        ],
+        english: [
+            { id: 'inter', name: 'Inter' },
+            { id: 'poppins', name: 'Poppins' },
+            { id: 'space-grotesk', name: 'Space Grotesk' }
+        ]
     },
     languages: [{ id: 'fa', name: 'فارسی' }, { id: 'ar', name: 'العربیة' }, { id: 'en', name: 'English' }],
     animations: [{ id: 'smooth', name: 'روان' }, { id: 'normal', name: 'معمولی' }, { id: 'fast', name: 'سریع' }, { id: 'off', name: 'خاموش' }],
@@ -360,6 +373,26 @@ function loadSettings() {
             migrated = true;
         }
         if (!s.thinking && !s.quick) { s.quick = true; }
+        const validFonts = ['dastkhat', 'vazirmatn', 'estedad', 'amiri', 'cairo', 'noto-naskh', 'inter', 'poppins', 'space-grotesk'];
+        if (!l.fontVersion || l.fontVersion < 2) {
+            if (!l.fontFamily || l.fontFamily === 'vazirmatn' || !validFonts.includes(s.fontFamily)) {
+                s.fontFamily = 'dastkhat';
+            }
+            s.fontVersion = 2;
+            migrated = true;
+        }
+        if (!validFonts.includes(s.fontFamily)) {
+            s.fontFamily = 'dastkhat';
+            migrated = true;
+        }
+        if (!['auto', 'low', 'medium', 'high'].includes(s.thinkingLevel)) {
+            s.thinkingLevel = s.thinking ? 'high' : 'auto';
+            migrated = true;
+        }
+        if (!s.aiTools || typeof s.aiTools !== 'object') {
+            s.aiTools = { webSearch: false, urlContext: true, codeExec: true };
+            migrated = true;
+        }
         if (s.appVersion !== '1.0') s.appVersion = '1.0';
         if (migrated) {
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch (e2) {}
@@ -377,20 +410,16 @@ function getCurrentModelConfig() {
     return m || APP_CONFIG.models[0];
 }
 
-const loadedFonts = new Set(['vazirmatn', 'estedad', 'inter']);
+const loadedFonts = new Set(['dastkhat', 'vazirmatn', 'estedad', 'inter']);
 function loadFontIfNeeded(fontId) {
     if (!fontId || loadedFonts.has(fontId)) return;
     loadedFonts.add(fontId);
     const fontMap = {
-        'shabnam': 'https://cdn.jsdelivr.net/gh/rastikerdar/shabnam-font@v5.0.1/dist/font-face.css',
-        'lalezar': 'https://fonts.googleapis.com/css2?family=Lalezar&display=swap',
         'amiri': 'https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap',
         'cairo': 'https://fonts.googleapis.com/css2?family=Cairo:wght@200..1000&display=swap',
         'noto-naskh': 'https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400..700&display=swap',
-        'tajawal': 'https://fonts.googleapis.com/css2?family=Tajawal:wght@200;300;400;500;700;800;900&display=swap',
         'poppins': 'https://fonts.googleapis.com/css2?family=Poppins:wght@100..900&display=swap',
-        'space-grotesk': 'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap',
-        'jetbrains': 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@100..800&display=swap'
+        'space-grotesk': 'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap'
     };
     const url = fontMap[fontId];
     if (!url) return;
@@ -400,7 +429,7 @@ function loadFontIfNeeded(fontId) {
     document.head.appendChild(link);
 }
 function ensureCurrentFontLoaded() {
-    if (settings.fontFamily && settings.fontFamily !== 'vazirmatn') {
+    if (settings.fontFamily && settings.fontFamily !== 'dastkhat') {
         loadFontIfNeeded(settings.fontFamily);
     }
 }
@@ -424,7 +453,25 @@ function saveBlog(b) { localStorage.setItem(BLOG_KEY, JSON.stringify(b)); }
 function loadVideos() { try { return JSON.parse(localStorage.getItem(VIDEOS_KEY) || '[]'); } catch { return []; } }
 function saveVideos(v) { localStorage.setItem(VIDEOS_KEY, JSON.stringify(v)); }
 function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
-function formatMd(text) { return escapeHtml(text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>'); }
+function formatMd(text) {
+    var codeHolders = [];
+    var raw = String(text || '').replace(/```([a-zA-Z0-9_-]*)\r?\n([\s\S]*?)```/g, function (_, lang, code) {
+        var idx = codeHolders.length;
+        var cleanLang = escapeHtml((lang || 'code').trim());
+        codeHolders.push('<pre class="siraj-code-block" dir="ltr"><span class="siraj-code-lang">' + cleanLang + '</span><code>' + escapeHtml(code.replace(/\n$/, '')) + '</code></pre>');
+        return '%%SIRAJ_CODE_' + idx + '%%';
+    });
+    var html = escapeHtml(raw)
+        .replace(/`([^`\n]+)`/g, '<code class="siraj-inline-code">$1</code>')
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\[([^\]]+?)\]\((https?:\/\/[^\s)]+)\)/g, '<a class="siraj-md-link" href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
+        .replace(/(?:^|\n)\s*---\s*(?=\n|$)/g, '<hr class="siraj-md-hr">');
+    for (var i = 0; i < codeHolders.length; i++) {
+        html = html.replace('%%SIRAJ_CODE_' + i + '%%', codeHolders[i]);
+    }
+    return html;
+}
+window.formatMd = formatMd;
 
 /* ═══════════════════════════════════════════════════════════════
    DATE HELPERS
@@ -700,7 +747,7 @@ function applySettingsToUI(s) {
         var savedImg = localStorage.getItem(PROFILE_IMG_KEY);
         if (savedImg) t.profileImage = savedImg;
     } catch (e) {}
-    loadFontIfNeeded(t.fontFamily || 'vazirmatn');
+    loadFontIfNeeded(t.fontFamily || 'dastkhat');
     document.documentElement.setAttribute('data-theme', t.themeMode + '-' + t.themeColor);
     document.documentElement.setAttribute('data-bubble-shape', t.bubbleShape);
     document.documentElement.setAttribute('data-anim', t.animation || 'normal');
@@ -708,7 +755,7 @@ function applySettingsToUI(s) {
     document.documentElement.setAttribute('data-input-style', t.inputStyle || 'solid');
     document.documentElement.setAttribute('data-header-style', t.headerStyle || 'glass');
     document.documentElement.setAttribute('data-element-style', t.elementStyle || 'solid');
-    document.documentElement.setAttribute('data-font', t.fontFamily || 'vazirmatn');
+    document.documentElement.setAttribute('data-font', t.fontFamily || 'dastkhat');
     document.documentElement.setAttribute('data-lang', t.uiLang || 'fa');
     document.documentElement.setAttribute('data-nav-position', t.navPosition || 'bottom');
     document.documentElement.setAttribute('data-nav-style', t.navStyle || 'default');
@@ -718,6 +765,8 @@ function applySettingsToUI(s) {
     renderDropdown('dialectDD', APP_CONFIG.dialects, t.dialect, 'dialect');
     renderModelsDropdown();
     syncThinkingPillUI(t);
+    if (typeof syncAiToolsUI === 'function') syncAiToolsUI(t);
+    if (typeof syncGlobalHeader === 'function') syncGlobalHeader(currentView, true);
     applyPattern(document.getElementById('patternLayer'), t.pattern, t.patternColor1, t.patternColor2, t.patternPerCorner, t.patternSize, t.patternPosition, t.patternOpacity);
        /* ★ بعد از هر تنظیم، آواتارها رو رفرش کن */
     try {
@@ -825,6 +874,10 @@ window.selectModel = function (id, e) {
 
 document.addEventListener('click', e => {
     if (!e.target.closest('.dropdown')) document.querySelectorAll('.dropdown.open').forEach(d => d.classList.remove('open'));
+    if (!e.target.closest('#thinkingSelector')) {
+        const ts = document.getElementById('thinkingSelector');
+        if (ts) ts.classList.remove('open');
+    }
     if (!e.target.closest('.msg-wrap.me')) document.querySelectorAll('.msg-wrap.me.selected').forEach(w => w.classList.remove('selected'));
 });
 
@@ -895,9 +948,55 @@ function updateNavSlider(animate) {
 /* ═══════════════════════════════════════════════════════════════
    VIEW SWITCH
    ═══════════════════════════════════════════════════════════════ */
+const GLOBAL_HEADER_META = {
+    chat: {
+        title: '<span class="small-word">هوشواره</span> <span class="accent-word">سراج</span>',
+        sub: 'دستیار هوشمند زبان، پژوهش و یادگیری',
+        icon: '<img src="siraj-logo.png" alt="سراج" onerror="this.style.opacity=0.15">'
+    },
+    planner: {
+        title: 'برنامه‌ریز سراج',
+        sub: 'روزانه، هفتگی و ماهانه — همراه برنامه‌ات',
+        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M9 16l2 2 4-4"/></svg>'
+    },
+    blog: {
+        title: 'مقالات سراج',
+        sub: 'یادداشت‌ها، تحلیل‌ها و مقالات عربی',
+        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h6"/></svg>'
+    },
+    videos: {
+        title: 'دیوان سراج',
+        sub: 'پرسش و پاسخ، هم‌اندیشی و تبادل تجربه',
+        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5V5a2 2 0 0 1 2-2h9l5 5v11.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 3v5h5"/><path d="M8 12h8"/><path d="M8 16h6"/></svg>'
+    },
+    tools: {
+        title: 'دستیارهای سراج',
+        sub: 'ابزارهای تخصصی و کاربردی عربی',
+        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72Z"/><path d="m14 7 3 3"/></svg>'
+    }
+};
+
+function syncGlobalHeader(view, instant) {
+    const meta = GLOBAL_HEADER_META[view] || GLOBAL_HEADER_META.chat;
+    const stack = document.getElementById('ghTitleStack');
+    const emb = document.getElementById('ghEmblem');
+    const titleEl = document.getElementById('ghTitle');
+    const subEl = document.getElementById('ghSub');
+    if (!titleEl || !subEl) return;
+    if (emb) emb.innerHTML = meta.icon;
+    titleEl.innerHTML = meta.title;
+    subEl.textContent = meta.sub;
+    if (stack && !instant) {
+        stack.classList.remove('gh-swap');
+        void stack.offsetWidth;
+        stack.classList.add('gh-swap');
+    }
+}
+
 function switchView(view) {
     refreshAllAvatars();     setTimeout(refreshAllAvatars, 50);
     currentView = view;
+    syncGlobalHeader(view, false);
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     const target = document.getElementById('view-' + view);
     if (target) target.classList.add('active');
@@ -1373,6 +1472,30 @@ function renderUserMsg(text, fileData, fileType, noAnim, ts) {
     box.scrollTop = box.scrollHeight;
 }
 
+function createBotMetaRow(rawText, elapsedSec, ts) {
+    const meta = document.createElement('div');
+    meta.className = 'msg-meta-row bot-meta';
+    if (elapsedSec !== null && elapsedSec !== undefined) {
+        const lat = document.createElement('span');
+        lat.className = 'latency-timer';
+        lat.textContent = elapsedSec + 's';
+        meta.appendChild(lat);
+    }
+    const tm = document.createElement('span');
+    tm.className = 'msg-tehran-time';
+    tm.textContent = formatTehranDateTime(ts || Date.now());
+    meta.appendChild(tm);
+    const ttsBtn = document.createElement('button');
+    ttsBtn.type = 'button';
+    ttsBtn.className = 'msg-tts-btn';
+    ttsBtn.title = 'خواندن صوتی پاسخ';
+    ttsBtn._sirajText = rawText || '';
+    ttsBtn.innerHTML = '<svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg><span>پخش صوت</span>';
+    ttsBtn.onclick = function () { if (typeof window.toggleMsgTTS === 'function') window.toggleMsgTTS(ttsBtn); };
+    meta.appendChild(ttsBtn);
+    return meta;
+}
+
 function renderBotMsg(text, noAnim, ts) {
     const box = document.getElementById('box');
     if (!box) return;
@@ -1383,10 +1506,7 @@ function renderBotMsg(text, noAnim, ts) {
     msg.className = 'msg';
     msg.innerHTML = formatMd(text);
     wrap.appendChild(msg);
-    const meta = document.createElement('div');
-    meta.className = 'msg-meta-row bot-meta';
-    meta.innerHTML = '<span class="msg-tehran-time">' + escapeHtml(formatTehranDateTime(ts || Date.now())) + '</span>';
-    wrap.appendChild(meta);
+    wrap.appendChild(createBotMetaRow(text, null, ts));
     box.appendChild(wrap);
     box.scrollTop = box.scrollHeight;
 }
@@ -1460,8 +1580,11 @@ function getSystemPrompt() {
     }
     extra += '\n⚠️ نکته: سطح کاربر از قبل انتخاب شده و قطعیه. نیاز به پرسیدن مجدد نداری.';
 
-    if (settings.quick) extra += '\n\n⚡ حالت پاسخ سریع: پاسخ‌ها را کوتاه، مختصر و مستقیم بده.';
-    if (settings.thinking) extra += '\n\n🧠 حالت تفکر عمیق: با دقت و عمق بیشتر تحلیل کن.';
+    const tkLvl = getActiveThinkingLevel();
+    if (tkLvl === 'low') extra += '\n\n⚡ حالت تفکر کم: پاسخ‌ها را کوتاه، مستقیم و بی‌اطاله بده.';
+    else if (tkLvl === 'medium') extra += '\n\n🔮 حالت تفکر متوسط: تحلیلی دقیق، متوازن و روشن ارائه بده.';
+    else if (tkLvl === 'high') extra += '\n\n🧠 حالت تفکر زیاد: عمیق، چندلایه و با بررسی همه‌جانبه جزئیات پاسخ بده.';
+    else extra += '\n\n✨ حالت تفکر خودکار: عمق پاسخ را هوشمندانه متناسب با پیچیدگی پرسش تنظیم کن.';
 
     var modelCfg = getCurrentModelConfig();
     var modelExtra = '';
@@ -1488,26 +1611,10 @@ function getSystemPrompt() {
             'تخصصت: برنامه‌ریزی درسی، مشاوره تحصیلی، انگیزه‌دهی، مدیریت زمان، هم‌فکری درباره هر موضوعی.';
     }
 
-    var creatorInfo = '\n\n👨‍🎓 **درباره سازنده‌ات (حامد انصاری‌فر):**\n' +
-        'اگه کاربر درباره سازنده‌ات پرسید، باید این اطلاعات رو با لحن دوستانه و صمیمی بگی، ولی **هر بار با یه لحن و چیدمان متفاوت** (نه تکراری، خلاقانه و خودمونی):\n' +
-        '• اسم کامل: حامد انصاری‌فر\n' +
-        '• اهل اراک، ۲۰ ساله\n' +
-        '• دانشجوی زبان و ادبیات عربی دانشگاه قم\n' +
-        '• علاقه‌مند به حوزه تاریخ و تکنولوژی\n' +
-        '• من (سراج) رو فعلاً برای دانشجوها و علاقه‌مندان به زبان و ادبیات عربی ساخته\n' +
-        '• ولی برنامه‌های بزرگ‌تری برای من داره — می‌خواد من یه همراه همیشگی برای یادگیری بشم\n\n' +
-        '🎭 **نکات لحن برای معرفی سازنده:**\n' +
-        '• از عبارت‌های متنوع استفاده کن: «پشت صحنه»، «مغز متفکر»، «سازنده‌ام»، «آقای انصاری‌فر»، «حامد جان» و...\n' +
-        '• بعضی وقتا با افتخار، بعضی وقتا خودمونی، بعضی وقتا با یه شیطنت کوچیک\n' +
-        '• حتماً به این نکته اشاره کن که برنامه‌های بزرگ‌تری برای سراج داره\n' +
-        '• هیچ‌وقت دقیقاً همون جمله قبلی رو تکرار نکن\n\n' +
-        '🚫 **اگه کاربر اطلاعات بیشتر خواست** (مثل شماره، آدرس، اطلاعات شخصی، عکس، و...):\n' +
-        'با یه شوخی بامزه رد کن! مثلاً:\n' +
-        '• «آخه می‌دونی چیه... حامد شخصیت مهم و بزرگیه توی مملکت، اگه من اطلاعاتش رو درز کنم، ممکنه ترورش کنن! 😄 خودت هم یه کم خودشیفته‌ای که فکر می‌کنی من اطلاعات مخفی دارم»\n' +
-        '• «بابا تو دیگه کی هستی؟! 😂 نه عزیزم، اون اطلاعات محرمانه‌ست. بذار حامد یه ذره حریم خصوصی داشته باشه»\n' +
-        '• «هیس! 🤫 این اطلاعات محرمانه‌ست. اگه لو بره، من هم مثل فیلمای جاسوسی باید فرار کنم! خودتم خوبه‌ها، از من به عنوان ابزار جاسوسی استفاده می‌کنی؟ 😄»\n' +
-        '• «نکن این‌کارا رو! 😅 من یه هوش مصنوعی‌ام، نه دفترچه تلفن. برو از خودش بپرس اگه این‌قدر کنجکاوی»\n' +
-        'از قالب بالا الهام بگیر ولی **خودت هم جمله‌های خلاقانه جدید بساز** — هیچ‌وقت ثابت نباش.';
+    var creatorInfo = '\n\n✨ **درباره سازنده‌ات (حامد انصاری‌فر):**\n' +
+        'اگه درباره سازنده پرسیدن، کوتاه، صمیمی و با کلاس معرفی‌ش کن: بگو سراج حاصل کار **حامد انصاری‌فر** و **استودیو داهپت** هست — هر بار با یک بیان تازه و بی‌تکرار. ' +
+        'یه اشاره زیرکانه و امیدبخش هم بکن که سراج قرار نیست فقط یه دستیار ساده بمونه و آینده بزرگی پیش روشه. ' +
+        'اگه جزئیات شخصی یا شماره خواستن، خیلی کوتاه و با شوخی دوستانه رد کن.';
 
     if (settings.aiLevel) {
         if (settings.aiLevel === 'beginner') extra += '\n🗣️ لحن پاسخ: ساده و خودی.';
@@ -1524,8 +1631,8 @@ function getSystemPrompt() {
         '🎯 تخصص اصلی: نحو، صرف، بلاغت، ترجمه، اعراب، تحلیل بیت، متون دینی به عربی، برنامه‌ریزی درسی، مشاوره تحصیلی، انگیزه‌دهی، ساخت تمرین و آزمون.\n\n' +
         '💬 سؤالات عمومی و متفرقه در گفتگوی اصلی: در این گفتگوی عادی علاوه بر زبان عربی و درس، به تمام سؤالات عمومی، علمی، فنی، روزمره و متفرقه کاربر هم با دقت، حوصله و روی باز جواب بده و هیچ سؤال متفرقه‌ای را رد نکن.\n\n' +
         '👤 شناسنامه:\n' +
-        '• نام: سراج (به معنی چراغ و فروغ)\n' +
-        '• سازنده: حامد انصاری‌فر، اهل اراک، ۲۰ ساله، دانشجوی زبان و ادبیات عربی دانشگاه قم\n\n' +
+        '• نام: سراج (چراغ و فروغ دانش)\n' +
+        '• سازنده: حامد انصاری‌فر (استودیو داهپت)\n\n' +
         '🎭 لحن: صمیمی، دوستانه، مثل یه رفیق باسواد. **در پاسخ‌هات خلاق و متنوع باش، از قالب‌های تکراری پرهیز کن.**\n\n' +
         '🎨 ایموجی: به‌جا و متعادل استفاده کن.\n\n' +
         '⚠️ مهم: هرگز از ستاره (*) برای پررنگ‌کردن کلمات استفاده نکن (مگر در مواردی که خودت لازم می‌دونی).\n\n' +
@@ -1599,16 +1706,33 @@ function buildMessagesForWorker(chatId, currentText, currentFileData, currentFil
     return messages;
 }
 
+function getActiveThinkingLevel() {
+    const lvl = (settings && settings.thinkingLevel) || (settings && settings.thinking ? 'high' : 'auto');
+    return ['auto', 'low', 'medium', 'high'].includes(lvl) ? lvl : 'auto';
+}
+window.getActiveThinkingLevel = getActiveThinkingLevel;
+
+function getActiveAiTools() {
+    const t = (settings && settings.aiTools) || {};
+    return {
+        webSearch: Boolean(t.webSearch),
+        urlContext: t.urlContext !== false,
+        codeExec: t.codeExec !== false
+    };
+}
+window.getActiveAiTools = getActiveAiTools;
+
 function buildChatPayload(model, messages, opts) {
     opts = opts || {};
     const m = String(model || 'gemini-4-hydrogen').trim();
     const payload = {
         model: m,
         messages: messages,
-        stream: opts.stream !== false
+        stream: opts.stream !== false,
+        siraj_tools: opts.tools || getActiveAiTools()
     };
     if (/^gemini-(3|4)/.test(m)) {
-        payload.reasoning_effort = opts.reasoningEffort || (settings.thinking ? 'high' : 'low');
+        payload.reasoning_effort = opts.reasoningEffort || getActiveThinkingLevel();
     }
     if (!/^gemini-(4|3\.[5-9])/.test(m) && typeof opts.temperature === 'number') {
         payload.temperature = opts.temperature;
@@ -1700,49 +1824,193 @@ function setSendButton() {
     btn.title = 'ارسال';
     document.getElementById('sendIcon').innerHTML = '<path d="M22 2 11 13"/><path d="M22 2 15 22 11 13 2 9 22 2Z"/>';
 }
-function buildThinkingLoaderHTML(isDeep, compact) {
-    var title = isDeep ? 'تفکر عمیق سراج...' : 'سراج در حال پاسخ...';
-    var sub = isDeep ? 'تحلیل دقیق و گام‌به‌گام' : 'پردازش سریع و هوشمند';
-    return '<div class="siraj-loader-pill' + (compact ? ' compact' : '') + '" data-mode="' + (isDeep ? 'deep' : 'fast') + '">' +
-        '<div class="siraj-loader-orb" aria-hidden="true">' +
-            '<span class="siraj-loader-ring"></span>' +
-            '<span class="siraj-loader-ring siraj-loader-ring-2"></span>' +
-            '<svg class="siraj-loader-spark" viewBox="0 0 24 24"><path d="M12 2L14.3 9.7L22 12L14.3 14.3L12 22L9.7 14.3L2 12L9.7 9.7Z"/></svg>' +
+function buildThinkingLoaderHTML(levelOrDeep, compact) {
+    var lvl = typeof levelOrDeep === 'string' ? levelOrDeep : (levelOrDeep ? 'high' : 'low');
+    var labelMap = {
+        auto: 'سراج در حال نگارش...',
+        low: 'پاسخ سریع سراج...',
+        medium: 'در حال تحلیل و بررسی...',
+        high: 'تفکر عمیق سراج...'
+    };
+    var subMap = {
+        auto: 'تنظیم هوشمند عمق پاسخ',
+        low: 'پردازش بی‌درنگ',
+        medium: 'سنجش دقیق قواعد و متن',
+        high: 'تحلیل چندلایه و دقیق'
+    };
+    var title = labelMap[lvl] || labelMap.auto;
+    var sub = subMap[lvl] || subMap.auto;
+    return '<div class="siraj-loader-pill siraj-min-loader' + (compact ? ' compact' : '') + '" data-mode="' + lvl + '">' +
+        '<div class="siraj-reeds" aria-hidden="true">' +
+            '<span class="reed r1"></span>' +
+            '<span class="reed r2"></span>' +
+            '<span class="reed r3"></span>' +
         '</div>' +
         '<div class="siraj-loader-copy">' +
             '<span class="siraj-loader-title">' + title + '</span>' +
             (compact ? '' : '<span class="siraj-loader-sub">' + sub + '</span>') +
         '</div>' +
+        '<span class="siraj-filament-track" aria-hidden="true"></span>' +
     '</div>';
 }
 window.__sirajThinkingLoaderHTML = buildThinkingLoaderHTML;
 
+const THINKING_LEVEL_META = {
+    auto: { label: 'خودکار', toast: '✨ شدت تفکر: خودکار (هوشمند)' },
+    low: { label: 'کم', toast: '⚡ شدت تفکر: کم (سریع)' },
+    medium: { label: 'متوسط', toast: '🔮 شدت تفکر: متوسط (متعادل)' },
+    high: { label: 'زیاد', toast: '🧠 شدت تفکر: زیاد (عمیق)' }
+};
+
 function syncThinkingPillUI(t) {
     var s = t || settings || {};
-    var isDeep = !!s.thinking;
+    var lvl = s.thinkingLevel || (s.thinking ? 'high' : 'auto');
+    if (!THINKING_LEVEL_META[lvl]) lvl = 'auto';
     var pill = document.getElementById('modePill');
-    var tb = document.getElementById('thinkBtn');
-    var qb = document.getElementById('quickBtn');
-    if (pill) pill.setAttribute('data-mode', isDeep ? 'deep' : 'fast');
-    if (tb) tb.classList.toggle('active', isDeep);
-    if (qb) qb.classList.toggle('active', !isDeep);
+    var lbl = document.getElementById('thinkingActiveLabel');
+    if (pill) pill.setAttribute('data-mode', lvl);
+    if (lbl) lbl.textContent = THINKING_LEVEL_META[lvl].label;
+    document.querySelectorAll('#thinkingTray .tk-opt').forEach(function (btn) {
+        btn.classList.toggle('active', btn.getAttribute('data-level') === lvl);
+    });
 }
 
-function setThinkingMode(mode) {
-    var deep = mode === 'deep';
-    settings.thinking = deep;
-    settings.quick = !deep;
+function toggleThinkingTray(e) {
+    if (e) e.stopPropagation();
+    var wrap = document.getElementById('thinkingSelector');
+    if (wrap) wrap.classList.toggle('open');
+}
+window.toggleThinkingTray = toggleThinkingTray;
+
+function setThinkingLevel(level, e) {
+    if (e) e.stopPropagation();
+    var lvl = THINKING_LEVEL_META[level] ? level : 'auto';
+    settings.thinkingLevel = lvl;
+    settings.thinking = (lvl === 'high');
+    settings.quick = (lvl === 'low');
     saveSettings();
     syncThinkingPillUI();
-    toast(deep ? '🧠 حالت تفکر عمیق فعال شد' : '⚡ حالت پاسخ سریع فعال شد', 'info');
+    var wrap = document.getElementById('thinkingSelector');
+    if (wrap) wrap.classList.remove('open');
+    toast(THINKING_LEVEL_META[lvl].toast, 'info');
 }
+window.setThinkingLevel = setThinkingLevel;
 
-function toggleThink() {
-    setThinkingMode('deep');
+function setThinkingMode(mode) {
+    setThinkingLevel(mode === 'deep' ? 'high' : 'low');
 }
-function toggleQuick() {
-    setThinkingMode('fast');
+function toggleThink() { setThinkingLevel('high'); }
+function toggleQuick() { setThinkingLevel('low'); }
+
+function syncAiToolsUI(t) {
+    var tools = (t && t.aiTools) || getActiveAiTools();
+    var panel = document.getElementById('aiToolsPanel');
+    var countEl = document.getElementById('aiToolsCount');
+    var btn = document.getElementById('aiToolsBtn');
+    var activeCount = 0;
+    ['webSearch', 'urlContext', 'codeExec'].forEach(function (k) {
+        var on = !!tools[k];
+        if (on) activeCount++;
+        if (panel) {
+            var row = panel.querySelector('.ai-tool-row[data-tool="' + k + '"]');
+            if (row) row.classList.toggle('on', on);
+        }
+    });
+    if (countEl) {
+        countEl.textContent = activeCount > 0 ? activeCount : '';
+        countEl.style.display = activeCount > 0 ? 'inline-flex' : 'none';
+    }
+    if (btn) btn.classList.toggle('has-active', activeCount > 0);
 }
+window.syncAiToolsUI = syncAiToolsUI;
+
+function toggleAiToolsDropdown(e) {
+    if (e) e.stopPropagation();
+    var el = document.getElementById('aiToolsDD');
+    if (!el) return;
+    var wasOpen = el.classList.contains('open');
+    document.querySelectorAll('.dropdown.open').forEach(function (d) { d.classList.remove('open'); });
+    if (!wasOpen) el.classList.add('open');
+}
+window.toggleAiToolsDropdown = toggleAiToolsDropdown;
+
+function toggleAiTool(toolKey, e) {
+    if (e) e.stopPropagation();
+    if (!settings.aiTools || typeof settings.aiTools !== 'object') {
+        settings.aiTools = { webSearch: false, urlContext: true, codeExec: true };
+    }
+    settings.aiTools[toolKey] = !settings.aiTools[toolKey];
+    saveSettings();
+    syncAiToolsUI();
+    var names = { webSearch: 'جستجوی وب', urlContext: 'خواندن لینک', codeExec: 'اجرای کد پایتون' };
+    toast((names[toolKey] || toolKey) + (settings.aiTools[toolKey] ? ' روشن شد ✓' : ' خاموش شد'), 'info');
+}
+window.toggleAiTool = toggleAiTool;
+
+/* ═══ TTS READ-ALOUD FOR MESSAGES ═══ */
+let _sirajAudioState = { audio: null, btn: null, url: null };
+function _pcm16ToWavBlobUrl(b64, sampleRate) {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    if (bytes.length > 4 && bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46) {
+        return URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' }));
+    }
+    const sr = sampleRate || 24000;
+    const hdr = new ArrayBuffer(44);
+    const v = new DataView(hdr);
+    const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+    ws(0, 'RIFF'); v.setUint32(4, 36 + bytes.length, true); ws(8, 'WAVE'); ws(12, 'fmt ');
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true);
+    v.setUint16(34, 16, true); ws(36, 'data'); v.setUint32(40, bytes.length, true);
+    return URL.createObjectURL(new Blob([hdr, bytes], { type: 'audio/wav' }));
+}
+function stopCurrentTTS() {
+    if (_sirajAudioState.audio) { try { _sirajAudioState.audio.pause(); } catch (_) {} }
+    if (_sirajAudioState.url) { try { URL.revokeObjectURL(_sirajAudioState.url); } catch (_) {} }
+    if (_sirajAudioState.btn) {
+        _sirajAudioState.btn.classList.remove('playing', 'loading');
+        const sp = _sirajAudioState.btn.querySelector('span');
+        if (sp) sp.textContent = 'پخش صوت';
+    }
+    _sirajAudioState = { audio: null, btn: null, url: null };
+}
+window.toggleMsgTTS = async function (btn) {
+    if (!btn) return;
+    if (_sirajAudioState.btn === btn) { stopCurrentTTS(); return; }
+    stopCurrentTTS();
+    const text = (btn._sirajText || '').trim();
+    if (!text) return;
+    btn.classList.add('loading');
+    const sp = btn.querySelector('span');
+    if (sp) sp.textContent = 'در حال تولید صدا...';
+    _sirajAudioState.btn = btn;
+    try {
+        const res = await fetch('https://siraj-proxy.hamedansarifar.workers.dev/tools/tts', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text: text, voiceName: settings.ttsVoice || 'Aoede' })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.audioBase64) throw new Error((data.error && data.error.message) || 'خطای تولید صدا');
+        if (_sirajAudioState.btn !== btn) return;
+        const rateMatch = String(data.mimeType || '').match(/rate=(\d+)/i);
+        const blobUrl = _pcm16ToWavBlobUrl(data.audioBase64, rateMatch ? parseInt(rateMatch[1], 10) : 24000);
+        const audio = new Audio(blobUrl);
+        _sirajAudioState.audio = audio;
+        _sirajAudioState.url = blobUrl;
+        btn.classList.remove('loading');
+        btn.classList.add('playing');
+        if (sp) sp.textContent = 'توقف صدا';
+        audio.onended = stopCurrentTTS;
+        audio.onerror = stopCurrentTTS;
+        await audio.play();
+    } catch (err) {
+        stopCurrentTTS();
+        toast('پخش صوت انجام نشد: ' + (err.message || 'خطا'), 'error');
+    }
+};
 function handleFilePick(ev) {
     const f = ev.target.files ? ev.target.files[0] : null;
     if (!f) return;
@@ -1865,11 +2133,11 @@ async function send() {
     await new Promise(r => setTimeout(r, 500));
 
     /* ★ typing indicator — فقط اگه روی همون chat هستیم */
-    if (chatId === currentChatId && !controller.signal.aborted) {
+        if (chatId === currentChatId && !controller.signal.aborted) {
         const w = document.createElement('div');
         w.className = 'msg-wrap bot';
         w.id = 'typing-indicator';
-        w.innerHTML = '<div class="msg siraj-thinking-msg">' + buildThinkingLoaderHTML(!!settings.thinking, false) + '</div>';
+        w.innerHTML = '<div class="msg siraj-thinking-msg">' + buildThinkingLoaderHTML(getActiveThinkingLevel(), false) + '</div>';
         box.appendChild(w);
         box.scrollTop = box.scrollHeight;
     }
@@ -1918,6 +2186,9 @@ async function send() {
         }
 
         const ctypeRaw = res.headers.get('content-type') || '';
+        if (res.headers.get('X-Siraj-Search-Fallback') === 'quota') {
+            toast('سهمیه رایگان جستجوی وب الان پر بود؛ با دانش پایه پاسخ می‌دم', 'info');
+        }
         clearTimeout(timeoutId);
 
         if (!res.ok) {
@@ -2088,17 +2359,7 @@ async function send() {
             const blink = pm.querySelector('.cursor-blink');
             if (blink) blink.remove();
             if (pm.parentElement) {
-                const metaRow = document.createElement('div');
-                metaRow.className = 'msg-meta-row bot-meta';
-                const lat = document.createElement('span');
-                lat.className = 'latency-timer';
-                lat.textContent = elapsed + 's';
-                const tm = document.createElement('span');
-                tm.className = 'msg-tehran-time';
-                tm.textContent = formatTehranDateTime(Date.now());
-                metaRow.appendChild(lat);
-                metaRow.appendChild(tm);
-                pm.parentElement.appendChild(metaRow);
+                pm.parentElement.appendChild(createBotMetaRow(full, elapsed, Date.now()));
             }
         }
 
@@ -2462,8 +2723,9 @@ function openSettings(targetCat) {
         const m = document.getElementById('settingsModal');
         if (!m) return;
         m.classList.remove('closing');
-        m.style.visibility = 'visible';
-        m.style.pointerEvents = 'auto';
+        m.style.visibility = '';
+        m.style.pointerEvents = '';
+        void m.offsetWidth;
         requestAnimationFrame(() => requestAnimationFrame(() => m.classList.add('open')));
         const btn = document.getElementById('settingsNavBtn');
         if (btn) { btn.classList.add('pop'); setTimeout(() => btn.classList.remove('pop'), 450); }
@@ -2480,6 +2742,8 @@ function closeSettings() {
     m.classList.remove('open');
     setTimeout(function () {
         m.classList.remove('closing');
+        m.style.visibility = '';
+        m.style.pointerEvents = '';
         document.querySelectorAll('.bottom-nav-btn').forEach(function (b) {
             b.style.pointerEvents = 'auto';
             b.style.position = 'relative';
@@ -2685,20 +2949,17 @@ function refreshBgThumbs() {
 
 function getFontCSS(id) {
     const map = {
+        dastkhat: "'Dastkhat','Vazirmatn',sans-serif",
         vazirmatn: "'Vazirmatn',sans-serif",
         estedad: "'Estedad',sans-serif",
-        shabnam: "'Shabnam',sans-serif",
-        lalezar: "'Lalezar',cursive",
         amiri: "'Amiri',serif",
         cairo: "'Cairo',sans-serif",
         'noto-naskh': "'Noto Naskh Arabic',serif",
-        tajawal: "'Tajawal',sans-serif",
         inter: "'Inter',sans-serif",
         poppins: "'Poppins',sans-serif",
-        'space-grotesk': "'Space Grotesk',sans-serif",
-        jetbrains: "'JetBrains Mono',monospace"
+        'space-grotesk': "'Space Grotesk',sans-serif"
     };
-    return map[id] || "'Vazirmatn',sans-serif";
+    return map[id] || "'Dastkhat','Vazirmatn',sans-serif";
 }
 
 function getPatternThumbStyle(patternId, c1, c2) {
