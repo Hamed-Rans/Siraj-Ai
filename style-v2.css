@@ -51,15 +51,16 @@
 /* آیکون دکمه‌های عادی — ریزحرکت */
 .bottom-nav-btn:not(.nav-btn-chat) svg,
 .nav-collapse-tab svg{
+  transform: scale(1);
   transition:
-    transform .35s cubic-bezier(.34,1.4,.64,1),
+    transform .38s cubic-bezier(.22,1,.36,1),
     stroke-width .25s cubic-bezier(.4,0,.2,1)!important;
 }
 .bottom-nav-btn:not(.nav-btn-chat):hover svg{
-  transform:scale(1.1);
+  transform:scale(1.08);
 }
 .bottom-nav-btn:not(.nav-btn-chat).active svg{
-  transform:scale(1.12);
+  transform:scale(1.08);
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -977,13 +978,7 @@
 /* ═══════════════════════════════════════════════════════════════
    FIX B1: انیمیشن بستن تنظیمات — هم‌شکل با باز شدن
    ═══════════════════════════════════════════════════════════════ */
-.modal-overlay.closing{
-  transition:opacity .42s cubic-bezier(.4,0,.2,1),visibility .42s!important;
-}
-@keyframes settingsExitAnim{
-  0%{opacity:1;transform:scale(1) translateY(0);filter:blur(0)}
-  100%{opacity:0;transform:scale(.94) translateY(20px);filter:blur(4px)}
-}
+/* بخش تکراری انیمیشن بستن مودال از PATCH B در FIX v8 ادغام شده است */
 
 /* ═══════════════════════════════════════════════════════════════
    FIX B2: انتقال پس‌زمینه از body به html
@@ -3465,14 +3460,7 @@ html:is([data-nav-position="left"],[data-nav-position="right"]) .bottom-nav-btn.
 /* ═══════════════════════════════════════════════════════════════
    T3: مودال تنظیمات — بازگرداندن انیمیشن بستن
    ═══════════════════════════════════════════════════════════════ */
-.modal-overlay {
-  display: flex!important;
-}
-@keyframes settingsModalExitAnim{
-  0%{opacity:1;transform:scale(1) translateY(0);filter:blur(0)}
-  40%{opacity:1;filter:blur(0)}
-  100%{opacity:0;transform:scale(.94) translateY(20px);filter:blur(4px)}
-}
+/* انیمیشن نهایی بستن مودال در انتهای فایل و dahept-unified.css مدیریت می‌شود */
 
 /* ═══════════════════════════════════════════════════════════════
    T4: کاهش اندازه آیکون‌ها در عنوان‌های پلنر
@@ -6862,9 +6850,10 @@ html body .nav-slider.visible{
   z-index: -1 !important;
 }
 
-/* وقتی در حال بسته‌ست، کلیک‌پذیر نباشه */
+/* وقتی در حال بسته‌ست، بالاتر بماند تا انیمیشن دیده شود ولی کلیک نگیرد */
 .modal-overlay.closing {
-  z-index: -1 !important;
+  z-index: 9999 !important;
+  pointer-events: none !important;
 }
 
 /* وقتی بازه، فقط اون موقع کلیک‌پذیر باشه */
@@ -7024,13 +7013,14 @@ html body .main-top-avatar:active{
 
 /* آیکون داخل تب — ریزحرکت */
 .panel-planner-tab svg{
-  transition: transform .4s cubic-bezier(.34,1.4,.64,1) !important;
+  transform: scale(1);
+  transition: transform .38s cubic-bezier(.22,1,.36,1) !important;
 }
 .panel-planner-tab:hover svg{
-  transform: scale(1.15) !important;
+  transform: scale(1.08) !important;
 }
 .panel-planner-tab.active svg{
-  transform: scale(1.15) !important;
+  transform: scale(1.08) !important;
 }
 
 /* درخشش عبوری شیشه‌ای روی هاور */

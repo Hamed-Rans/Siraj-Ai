@@ -2405,14 +2405,10 @@ function openSettings() {
 function closeSettings() {
     const m = document.getElementById('settingsModal');
     if (!m || !m.classList.contains('open')) return;
-    m.style.backdropFilter = 'none';
-    m.style.webkitBackdropFilter = 'none';
     m.classList.add('closing');
     m.classList.remove('open');
     setTimeout(function () {
         m.classList.remove('closing');
-        m.style.backdropFilter = '';
-        m.style.webkitBackdropFilter = '';
         document.querySelectorAll('.bottom-nav-btn').forEach(function (b) {
             b.style.pointerEvents = 'auto';
             b.style.position = 'relative';
@@ -2421,12 +2417,23 @@ function closeSettings() {
         const s = document.getElementById('navSlider');
         if (s) s.style.pointerEvents = 'none';
         if (typeof window.updateNavSlider === 'function') window.updateNavSlider(true);
-    }, 500);
+    }, 430);
     settingsDraft = null;
 }
 
 function applySettings() {
     if (!settingsDraft) return;
+    /* ★ اگر کاربر رمز را در کادر وارد کرده ولی دکمه «فعال‌سازی قفل» را نزده، خودکار ثبت کن */
+    const p1 = document.getElementById('newPass1');
+    const p2 = document.getElementById('newPass2');
+    if (p1 && p2) {
+        const pv1 = (p1.value || '').trim();
+        const pv2 = (p2.value || '').trim();
+        if (pv1 && pv1 === pv2 && pv1.length >= 4) {
+            settingsDraft.password = pv1;
+            settingsDraft.passwordEnabled = true;
+        }
+    }
     const oldPass = settings.password, oldEnabled = settings.passwordEnabled;
     /* ★★ قبل از کپی، profileImage رو از localStorage بخون */
     try {
@@ -2725,15 +2732,23 @@ function updatePassword() {
     if (v1.length < 4) { toast('رمز باید حداقل ۴ کاراکتر باشد', 'error'); return; }
     settingsDraft.password = v1;
     settingsDraft.passwordEnabled = true;
+    settings.password = v1;
+    settings.passwordEnabled = true;
+    saveSettings();
+    sessionStorage.setItem(LOCK_SESSION_KEY, '1');
+    try { if (typeof registerMySession === 'function') registerMySession(); } catch (e) {}
     p1.value = '';
     p2.value = '';
-    toast('رمز تنظیم شد ✓', 'success');
+    toast('قفل برنامه فعال و ذخیره شد ✓', 'success');
     renderSettingsControls();
 }
 function removePassword() {
     if (!confirm('رمز حذف بشه؟')) return;
     settingsDraft.password = '';
     settingsDraft.passwordEnabled = false;
+    settings.password = '';
+    settings.passwordEnabled = false;
+    saveSettings();
     sessionStorage.removeItem(LOCK_SESSION_KEY);
     toast('رمز حذف شد', 'info');
     renderSettingsControls();

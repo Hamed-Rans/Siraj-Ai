@@ -1,23 +1,23 @@
 /* ═══════════════════════════════════════════════════════════════
    STUDIO DAHEPT / VIJAR (ویژار) UNIFIED GLASSMORPHIC THEME
-   Borderless Elevation, Narrow Side Nav, Floating Drawers & Neon Rings
+   Lapis Lazuli Blue, Smooth Hovers & Closings, Floating Study Drawers
    ═══════════════════════════════════════════════════════════════ */
 
-/* ═══ 1. COLOR TOKENS & BACKDROP (dark-navy) ═══ */
+/* ═══ 1. COLOR TOKENS & LAPIS LAZULI (dark-navy) ═══ */
 html[data-theme="dark-navy"] {
-  --primary: #080C16;
-  --panel-bg: rgba(14, 20, 36, 0.76);
-  --bubble-bot-bg: rgba(20, 29, 50, 0.8);
-  --accent: #3B82F6;
+  --primary: #070B16;
+  --panel-bg: rgba(12, 19, 36, 0.78);
+  --bubble-bot-bg: rgba(18, 28, 52, 0.82);
+  --accent: #2563EB;
   --accent-light: #60A5FA;
-  --accent-dark: #1D4ED8;
-  --accent-soft: rgba(59, 130, 246, 0.14);
+  --accent-dark: #1E3A8A;
+  --accent-soft: rgba(37, 99, 235, 0.16);
   --border: transparent;
   --border-strong: transparent;
   --primary-gradient:
-    radial-gradient(960px circle at 16% 12%, rgba(59, 130, 246, 0.14) 0%, transparent 56%),
-    radial-gradient(820px circle at 84% 88%, rgba(29, 78, 216, 0.12) 0%, transparent 58%),
-    linear-gradient(160deg, #080C16 0%, #0C1324 52%, #080C16 100%);
+    radial-gradient(960px circle at 16% 12%, rgba(37, 99, 235, 0.16) 0%, transparent 56%),
+    radial-gradient(820px circle at 84% 88%, rgba(30, 58, 138, 0.18) 0%, transparent 58%),
+    linear-gradient(160deg, #070B16 0%, #0B1328 52%, #070B16 100%);
 }
 
 html[data-theme="dark-navy"],
@@ -25,6 +25,32 @@ html[data-theme="dark-navy"] body {
   background-color: var(--primary) !important;
   background-image: var(--primary-gradient) !important;
   background-attachment: fixed !important;
+}
+
+/* Unified Lapis Lazuli palette across all buttons & active accents in dark-navy */
+html[data-theme="dark-navy"] .me .msg,
+html[data-theme="dark-navy"] .send-btn,
+html[data-theme="dark-navy"] .btn-primary,
+html[data-theme="dark-navy"] .pv-apply-btn,
+html[data-theme="dark-navy"] .lock-btn,
+html[data-theme="dark-navy"] .task-add-btn,
+html[data-theme="dark-navy"] .panel-study-btn,
+html[data-theme="dark-navy"] .panel-planner-tab.active,
+html[data-theme="dark-navy"] .study-drawer-tab.active,
+html[data-theme="dark-navy"] .cal-day.selected,
+html[data-theme="dark-navy"] .nav-slider-fill,
+html[data-theme="dark-navy"] .bottom-nav-btn.nav-btn-chat,
+html[data-theme="dark-navy"] .main-top-icon-btn,
+html[data-theme="dark-navy"] .study-btn:not(.secondary):not(.pause-mode):not(.resume-mode):not(.finish-mode),
+html[data-theme="dark-navy"] .siraj-popup-btn:not(.secondary) {
+  background: linear-gradient(155deg, #3B82F6 0%, #2563EB 52%, #1E3A8A 100%) !important;
+}
+
+html[data-theme="dark-navy"] .panel-library-btn {
+  background: linear-gradient(155deg, #2563EB 0%, #1D4ED8 52%, #1E3A8A 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 10px 26px -10px rgba(37, 99, 235, 0.6) !important;
 }
 
 /* ═══ 2. TYPOGRAPHY & ARABIC DIACRITICS READABILITY ═══ */
@@ -131,7 +157,7 @@ h1, h2, h3, h4,
   border: none !important;
   box-shadow:
     0 16px 36px -12px rgba(2, 6, 23, 0.72),
-    0 6px 18px -6px rgba(59, 130, 246, 0.22),
+    0 6px 18px -6px rgba(37, 99, 235, 0.25),
     inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
 }
 
@@ -174,7 +200,6 @@ html[data-theme^="light"] .lock-box {
     inset 0 1px 0 rgba(255, 255, 255, 0.75) !important;
 }
 
-/* Respect solid surface setting if user explicitly toggles it */
 html[data-element-style="solid"] .daily-card,
 html[data-element-style="solid"] .panel-card,
 html[data-element-style="solid"] .tool-card,
@@ -183,7 +208,7 @@ html[data-element-style="solid"] .task-item {
   -webkit-backdrop-filter: none !important;
 }
 
-/* ═══ 4. INPUT BAR BORDER CLEANUP (KEEPING SPINNING NEON RINGS INTACT) ═══ */
+/* ═══ 4. INPUT BAR BORDER CLEANUP & SMOOTH ICON HOVERS ═══ */
 .input-bar {
   border: none !important;
 }
@@ -193,21 +218,50 @@ html[data-element-style="solid"] .task-item {
   border: none !important;
 }
 
+/* Silky smooth icon hover transitions without harsh spring overshoot */
+.bottom-nav-btn svg,
+.nav-collapse-tab svg,
+.panel-planner-tab svg,
+.study-tool-card svg,
+.tool-card-icon,
+.tool-card-icon svg,
+.bar-btn svg,
+.main-top-icon-btn svg {
+  will-change: transform;
+  transition:
+    transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.28s ease,
+    background-color 0.28s ease,
+    box-shadow 0.36s ease !important;
+}
+
+.study-tool-card:hover svg {
+  transform: scale(1.08) translateY(-1px) !important;
+}
+
+.tool-card:hover .tool-card-icon {
+  transform: scale(1.06) translateY(-1px) !important;
+}
+
+.tool-card:hover .tool-card-icon svg {
+  transform: scale(1.04) !important;
+}
+
 .bottom-nav-btn.nav-btn-chat {
   animation: none !important;
   box-shadow:
-    0 8px 22px -6px rgba(29, 78, 216, 0.55),
+    0 8px 22px -6px rgba(30, 58, 138, 0.6),
     inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
 }
 
 .bottom-nav-btn.nav-btn-chat:hover,
 .bottom-nav-btn.nav-btn-chat.active {
   box-shadow:
-    0 10px 26px -6px rgba(59, 130, 246, 0.55),
-    0 0 0 3px rgba(59, 130, 246, 0.16) !important;
+    0 10px 26px -6px rgba(37, 99, 235, 0.6),
+    0 0 0 3px rgba(37, 99, 235, 0.18) !important;
 }
 
-/* ═══ 5. NARROW SIDE NAV BAR & PERFECT SLIDER ALIGNMENT ═══ */
+/* ═══ 5. NARROW SIDE NAV & ROUNDED BUTTON PILLS ═══ */
 html:is([data-nav-position="left"],[data-nav-position="right"]) {
   --nav-reserve-open: 94px;
 }
@@ -222,7 +276,7 @@ html:is([data-nav-position="left"],[data-nav-position="right"]) #bottomNav {
   padding: 6px 5px !important;
   min-width: 70px !important;
   width: 70px !important;
-  border-radius: 24px !important;
+  border-radius: 26px !important;
 }
 
 html:is([data-nav-position="left"],[data-nav-position="right"]) #bottomNav .bottom-nav-btn:not(.nav-btn-chat) {
@@ -233,7 +287,7 @@ html:is([data-nav-position="left"],[data-nav-position="right"]) #bottomNav .bott
   min-height: 48px !important;
   max-height: 48px !important;
   border: none !important;
-  border-radius: 16px !important;
+  border-radius: 24px !important;
 }
 
 html:is([data-nav-position="left"],[data-nav-position="right"]) #bottomNav .bottom-nav-btn.nav-btn-chat {
@@ -250,7 +304,7 @@ html:is([data-nav-position="left"],[data-nav-position="right"]) #bottomNav .nav-
   transform: none !important;
   width: 100% !important;
   height: 100% !important;
-  border-radius: 16px !important;
+  border-radius: 24px !important;
 }
 
 html:is([data-nav-position="bottom"],[data-nav-position="top"]) .nav-slider-fill,
@@ -261,7 +315,65 @@ html:is([data-nav-position="bottom"],[data-nav-position="top"]) #bottomNav .nav-
   border-radius: 999px !important;
 }
 
-/* ═══ 6. FLOATING ROUNDED STUDY DRAWERS (CONCURRENT LEFT & RIGHT) ═══ */
+/* ═══ 6. SAFE BOTTOM STRIP FOR SITE CREDIT (NO CONTAINER OVERLAP) ═══ */
+html:is([data-nav-position="left"],[data-nav-position="right"],[data-nav-position="top"]) .app-container {
+  padding-bottom: 36px !important;
+}
+
+.site-credit {
+  bottom: 8px !important;
+  left: 16px !important;
+  opacity: 0.62 !important;
+}
+
+/* ═══ 7. WELCOME CARD SAFE FIT INSIDE CHROME & PWA ═══ */
+.welcome-screen {
+  top: 72px !important;
+  bottom: 92px !important;
+  left: 0 !important;
+  right: 0 !important;
+  padding: 12px 20px !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  justify-content: flex-start !important;
+}
+
+.welcome-card {
+  margin: auto !important;
+  max-width: 540px !important;
+  width: 100%;
+}
+
+@media (max-height: 780px) {
+  .welcome-card {
+    padding: 20px 24px 18px !important;
+    gap: 10px !important;
+    border-radius: 24px !important;
+  }
+  .welcome-logo {
+    width: 60px !important;
+    height: 60px !important;
+  }
+  .welcome-title {
+    font-size: 21px !important;
+  }
+  .welcome-tagline {
+    font-size: 13.5px !important;
+  }
+  .welcome-sub {
+    font-size: 11.5px !important;
+    line-height: 1.75 !important;
+  }
+  .dahept-quick-chips {
+    gap: 8px !important;
+    margin-top: 4px !important;
+  }
+  .dq-chip {
+    padding: 9px 12px !important;
+  }
+}
+
+/* ═══ 8. FLOATING ROUNDED STUDY DRAWERS WITH SILKY MOTION ═══ */
 .study-drawer {
   top: 18px !important;
   bottom: 18px !important;
@@ -270,43 +382,48 @@ html:is([data-nav-position="bottom"],[data-nav-position="top"]) #bottomNav .nav-
   border-radius: 28px !important;
   overflow: hidden !important;
   border: none !important;
-  backdrop-filter: blur(24px) saturate(165%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(165%) !important;
+  backdrop-filter: blur(26px) saturate(170%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(170%) !important;
   box-shadow:
     0 24px 64px -14px rgba(2, 6, 23, 0.78),
     0 8px 24px -6px rgba(2, 6, 23, 0.48),
     inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
   transition:
-    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.32s ease,
-    visibility 0.42s !important;
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.42s ease,
+    visibility 0.5s !important;
 }
 
 .study-drawer-left {
   left: 18px !important;
   right: auto !important;
-  transform: translateX(calc(-100% - 36px)) !important;
+  transform: translateX(-34px) scale(0.95) !important;
   opacity: 0 !important;
+  filter: blur(8px) !important;
   pointer-events: none !important;
 }
 
 .study-drawer-left.open {
-  transform: translateX(0) !important;
+  transform: translateX(0) scale(1) !important;
   opacity: 1 !important;
+  filter: blur(0) !important;
   pointer-events: auto !important;
 }
 
 .study-drawer-right {
   right: 18px !important;
   left: auto !important;
-  transform: translateX(calc(100% + 36px)) !important;
+  transform: translateX(34px) scale(0.95) !important;
   opacity: 0 !important;
+  filter: blur(8px) !important;
   pointer-events: none !important;
 }
 
 .study-drawer-right.open {
-  transform: translateX(0) !important;
+  transform: translateX(0) scale(1) !important;
   opacity: 1 !important;
+  filter: blur(0) !important;
   pointer-events: auto !important;
 }
 
@@ -333,11 +450,25 @@ html[data-theme^="light"] .study-drawer {
   }
 }
 
-/* ═══ 7. SMOOTH CLOSING ANIMATIONS (STUDY & POPUPS) ═══ */
+/* ═══ 9. SMOOTH CLOSING ANIMATIONS (SETTINGS, STUDY & POPUPS) ═══ */
+.modal-overlay {
+  transition:
+    opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0.38s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.modal-overlay.closing {
+  z-index: 9999 !important;
+  display: flex !important;
+  opacity: 0 !important;
+  visibility: visible !important;
+  pointer-events: none !important;
+}
+
 .study-overlay {
   transition:
     opacity 0.44s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.52s cubic-bezier(0.34, 1.35, 0.64, 1),
+    transform 0.52s cubic-bezier(0.16, 1, 0.3, 1),
     filter 0.38s ease,
     visibility 0.44s !important;
 }
@@ -381,12 +512,12 @@ html[data-theme^="light"] .study-drawer {
 
 .notif-panel {
   transition:
-    opacity 0.28s cubic-bezier(0.4, 0, 0.2, 1),
-    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0.28s !important;
+    opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.38s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0.3s !important;
 }
 
-/* ═══ 8. WELCOME QUICK-START ARABIC CHIPS ═══ */
+/* ═══ 10. WELCOME QUICK-START ARABIC CHIPS ═══ */
 .dahept-quick-chips {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -403,7 +534,7 @@ html[data-theme^="light"] .study-drawer {
   gap: 4px;
   padding: 12px 14px;
   border-radius: 16px;
-  background: rgba(20, 29, 50, 0.68);
+  background: rgba(18, 28, 52, 0.72);
   border: none !important;
   backdrop-filter: blur(18px) saturate(150%);
   -webkit-backdrop-filter: blur(18px) saturate(150%);
@@ -414,15 +545,15 @@ html[data-theme^="light"] .study-drawer {
   text-align: right;
   cursor: pointer;
   font-family: 'Vazirmatn', sans-serif;
-  transition: transform 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), background 0.22s ease, box-shadow 0.26s ease;
 }
 
 .dq-chip:hover {
   transform: translateY(-2px);
-  background: rgba(59, 130, 246, 0.16);
+  background: rgba(37, 99, 235, 0.18);
   box-shadow:
     0 14px 28px -10px rgba(2, 6, 23, 0.65),
-    0 6px 18px -6px rgba(59, 130, 246, 0.32);
+    0 6px 18px -6px rgba(37, 99, 235, 0.34);
 }
 
 .dq-chip:active {
@@ -456,7 +587,7 @@ html[data-theme^="light"] .dq-chip {
 html[data-theme^="light"] .dq-chip:hover {
   background: rgba(239, 246, 255, 0.95);
   box-shadow:
-    0 14px 28px -10px rgba(59, 130, 246, 0.22),
+    0 14px 28px -10px rgba(37, 99, 235, 0.22),
     0 4px 12px -4px rgba(15, 23, 42, 0.1);
 }
 

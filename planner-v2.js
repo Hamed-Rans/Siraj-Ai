@@ -1273,6 +1273,29 @@
       }
     }
 
+    function positionNotifPanel(panel){
+      if(!panel) return;
+      var activeV = document.querySelector('.view.active');
+      var notifBtn = (activeV && activeV.querySelector('#notifBtn')) || document.getElementById('notifBtn');
+      if(!notifBtn) return;
+      var rect = notifBtn.getBoundingClientRect();
+      if(!rect.width && !rect.height) return;
+      var panelW = Math.min(380, window.innerWidth - 32);
+      var panelLeft = rect.left;
+      if(panelLeft + panelW > window.innerWidth - 8){
+        panelLeft = window.innerWidth - panelW - 8;
+      }
+      if(panelLeft < 8) panelLeft = 8;
+      panel.style.setProperty('left', panelLeft + 'px', 'important');
+      panel.style.setProperty('top', (rect.bottom + 12) + 'px', 'important');
+      var originX = Math.max(18, Math.min(panelW - 18, (rect.left + rect.width / 2) - panelLeft));
+      panel.style.setProperty('transform-origin', originX.toFixed(0) + 'px top', 'important');
+    }
+    window.addEventListener('resize', function(){
+      var p = document.getElementById('notifPanel');
+      if(p && p.classList.contains('open')) positionNotifPanel(p);
+    });
+
     window.__toggleNotifPanel = function(){
       var panel = document.getElementById('notifPanel');
       if(panel){
@@ -1281,9 +1304,13 @@
           panel.classList.remove('open');
           document.removeEventListener('click', __notifOutsideClose);
         } else {
+          positionNotifPanel(panel);
           renderNotifPanel();
           markAllNotifsRead();
-          panel.classList.add('open');
+          requestAnimationFrame(function(){
+            positionNotifPanel(panel);
+            panel.classList.add('open');
+          });
           setTimeout(function(){ document.addEventListener('click', __notifOutsideClose); }, 50);
         }
         return;
@@ -1299,20 +1326,8 @@
         +'<div class="notif-tabs" id="notifTabs"></div>'
         +'<div class="notif-list" id="notifList"></div>';
       document.body.appendChild(panel);
-      /* ★ موقعیت پنل نسبت به دکمه نوتیف */
-      var notifBtn = document.getElementById('notifBtn');
-      if (notifBtn) {
-        var rect = notifBtn.getBoundingClientRect();
-        var panelLeft = rect.left;
-        var panelW = Math.min(380, window.innerWidth - 32);
-        if (panelLeft + panelW > window.innerWidth - 8) {
-          panelLeft = window.innerWidth - panelW - 8;
-        }
-        if (panelLeft < 8) panelLeft = 8;
-        panel.style.setProperty('left', panelLeft + 'px', 'important');
-        panel.style.setProperty('top', (rect.bottom + 12) + 'px', 'important');
-        panel.style.setProperty('transform-origin', 'top left', 'important');
-      }
+      /* ★ موقعیت پنل وابسته به دکمه نوتیف فعال */
+      positionNotifPanel(panel);
       requestAnimationFrame(function(){
         requestAnimationFrame(function(){
           panel.classList.add('open');
@@ -2702,12 +2717,23 @@
           {role:'user',content:prompt}
         ], { stream:false, reasoningEffort:'low', temperature:0.1, maxTokens:512 });
 
-        var res = await fetch(getBaseURL(),{
-          method:'POST',
-          headers:{'Content-Type':'application/json','Accept':'application/json, text/event-stream, */*'},
-          body:JSON.stringify(reasonPayload)
-        });
-        if(!res.ok){ return { valid: false }; }  /* ★ خطای شبکه = غیرموجه */
+        var doFetch = function(u, p){
+          return fetch(u, {
+            method:'POST',
+            headers:{'Content-Type':'application/json','Accept':'application/json, text/event-stream, */*'},
+            body:JSON.stringify(p)
+          });
+        };
+        var res = null;
+        try {
+          res = await doFetch(getBaseURL(), reasonPayload);
+        } catch (e1) {}
+        if (!res || !res.ok) {
+          var fbUrl = 'https://siraj-proxy.hamedansarifar.workers.dev/openai/chat/completions';
+          var fbPayload = { model:'gemini-2.5-flash', messages:reasonPayload.messages, stream:false, max_tokens:512 };
+          try { res = await doFetch(fbUrl, fbPayload); } catch (e2) {}
+        }
+        if(!res || !res.ok){ return { valid: false }; }  /* ★ خطای شبکه = غیرموجه */
         var rawTxt = await res.text();
         var ans = '';
         try{
@@ -2894,17 +2920,41 @@
           else cleanHist.push({role:hrole,content:htxt});
         }
         while(cleanHist.length&&cleanHist[0].role==='assistant') cleanHist.shift();
+        var studyMsgs = [{role:'system',content:sysPrompt}].concat(cleanHist);
         var studyPayload=buildPlannerChatPayload(
-          [{role:'system',content:sysPrompt}].concat(cleanHist),
+          studyMsgs,
           {stream:true,reasoningEffort:'medium',temperature:0.7}
         );
-        var res=await fetch(getBaseURL(),{
-          method:'POST',
-          headers:{'Content-Type':'application/json','Accept':'application/json, text/event-stream, */*'},
-          body:JSON.stringify(studyPayload)
-        });
+        var studyFetchOnce = function(targetUrl, bodyObj){
+          return fetch(targetUrl,{
+            method:'POST',
+            headers:{'Content-Type':'application/json','Accept':'application/json, text/event-stream, */*'},
+            body:JSON.stringify(bodyObj)
+          });
+        };
+        var primaryUrl = getBaseURL();
+        var fallbackUrl = 'https://siraj-proxy.hamedansarifar.workers.dev/openai/chat/completions';
+        var res = null;
+        try {
+          res = await studyFetchOnce(primaryUrl, studyPayload);
+        } catch(firstErr) {
+          await new Promise(function(r){ setTimeout(r, 500); });
+          try {
+            res = await studyFetchOnce(fallbackUrl, { model:'gemini-2.5-flash', messages:studyMsgs, stream:true });
+          } catch(secErr) {}
+        }
+        if(res && !res.ok){
+          await new Promise(function(r){ setTimeout(r, 600); });
+          try {
+            var retryRes = await studyFetchOnce(fallbackUrl, { model:'gemini-2.5-flash', messages:studyMsgs, stream:true });
+            if(retryRes && retryRes.ok) res = retryRes;
+          } catch(thirdErr) {}
+        }
         var te=document.getElementById(tid);
-        if(!res.ok){if(te) te.textContent='خطا ('+res.status+')';return;}
+        if(!res || !res.ok){
+          if(te) te.textContent='خطا در اتصال به هوش مصنوعی ('+(res ? res.status : 'شبکه')+') — دوباره امتحان کن';
+          return;
+        }
         if(te) te.remove();
         var botId='scb_'+Date.now();
         box.insertAdjacentHTML('beforeend','<div class="sc-msg sc-bot" id="'+botId+'"></div>');
@@ -2916,7 +2966,9 @@
           var dd=tr.slice(5).trim();if(!dd||dd==='[DONE]') return;
           try{
             var j=JSON.parse(dd);
-            var delta=j.choices&&j.choices[0]&&j.choices[0].delta&&j.choices[0].delta.content;
+            var delta=(j.choices&&j.choices[0]&&j.choices[0].delta&&j.choices[0].delta.content)
+              ||(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)
+              ||(j.candidates&&j.candidates[0]&&j.candidates[0].content&&Array.isArray(j.candidates[0].content.parts)?j.candidates[0].content.parts.filter(function(p){return !p.thought&&p.text;}).map(function(p){return p.text;}).join(''):'');
             if(delta){full+=delta;botEl.textContent=full;box.scrollTop=box.scrollHeight;}
           }catch(e){}
         };
@@ -2943,7 +2995,7 @@
           }catch(e){}
           botEl.textContent=full||'⚠️ پاسخی نیامد.';
         }
-        if(full){
+        if(full && !/^⚠️|^خطا/.test(full.trim())){
           studyChatHistory.push({role:'assistant',content:full});
           saveStudyChat();
         }
@@ -3311,11 +3363,12 @@
     if (Math.abs(tgt.w - smooth.w) < 0.7) smooth.w = tgt.w;
     if (Math.abs(tgt.h - smooth.h) < 0.7) smooth.h = tgt.h;
 
-    /* ★ opacity خیلی نرم */
+    /* ★ بازبینی سریع اوپاسیتی اسلایدر هنگام خروج از دکمه چت به تب دیگر */
     var curOp = parseFloat(slider.dataset.op);
     if (isNaN(curOp)) curOp = tgt.chat ? 0 : 1;
     var targetOp = tgt.chat ? 0 : 1;
-    var opLerp = 0.09;
+    var opLerp = targetOp > curOp ? 0.36 : 0.24;
+    if (targetOp > 0.5 && curOp < 0.55) curOp = 0.55;
     curOp += (targetOp - curOp) * opLerp;
     slider.dataset.op = String(curOp);
 
@@ -3555,6 +3608,10 @@
       } catch (e) { console.warn('[Planner re-render]', e); }
     }, 100);
 
+    window.__renderStudyChat = renderStudyChat;
+    window.__handleStudyBookUpload = handleStudyBookUpload;
+    window.__renderStudyLibraryList = renderStudyLibraryList;
+
     console.log('[Siraj v2.5] planner loaded ✓');
   }
 })();
@@ -3591,9 +3648,11 @@ window.toggleStudyChat = function(){
       '<button class="study-chat-send" onclick="window.__studyChatSend()">➤</button>' +
     '</div>';
   document.body.appendChild(p);
-  if (typeof renderStudyChat === 'function') renderStudyChat();
-  requestAnimationFrame(function(){ p.classList.add('open'); });
-  setTimeout(function(){ var i = document.getElementById('studyChatInput'); if (i) i.focus(); }, 350);
+  if (typeof window.__renderStudyChat === 'function') window.__renderStudyChat();
+  requestAnimationFrame(function(){
+    requestAnimationFrame(function(){ p.classList.add('open'); });
+  });
+  setTimeout(function(){ var i = document.getElementById('studyChatInput'); if (i) i.focus(); }, 380);
 };
 
 window.openStudyRightDrawer = function(tab){
@@ -3628,7 +3687,9 @@ window.openStudyRightDrawer = function(tab){
     };
   });
   window.renderStudyRightContent(_tab);
-  requestAnimationFrame(function(){ p.classList.add('open'); });
+  requestAnimationFrame(function(){
+    requestAnimationFrame(function(){ p.classList.add('open'); });
+  });
 };
 
 window.renderStudyRightContent = function(tab){
@@ -3654,9 +3715,30 @@ window.renderStudyRightContent = function(tab){
       '</div>' +
       '<div class="study-lib-list" id="studyLibList"></div>';
     var fi = document.getElementById('studyLibFileInput');
-    if (fi) fi.onchange = handleStudyBookUpload;
-    if (typeof renderStudyLibraryList === 'function') renderStudyLibraryList();
+    if (fi && typeof window.__handleStudyBookUpload === 'function') fi.onchange = window.__handleStudyBookUpload;
+    if (typeof window.__renderStudyLibraryList === 'function') window.__renderStudyLibraryList();
   }
+};
+
+window.__studyTool = function(topic){
+  var prompts = {
+    'اعراب': 'اعراب، نقش و تحلیل صرفی و نحوی این عبارت را بگو: ',
+    'تحلیل بیت': 'این بیت عربی را از نظر معنی، آرایه‌های بلاغی و نکات ادبی تحلیل کن: ',
+    'قواعد': 'این قاعده یا نکته دستوری عربی را ساده و با مثال توضیح بده: ',
+    'ترجمه': 'این متن را با معانی دقیق به فارسی روان ترجمه کن: ',
+    'تمرین': 'از مبحثی که الان می‌خوانم ۳ تمرین یا سؤال تستی/تشریحی با پاسخ بساز: ',
+    'واژه': 'معنی، ریشه، باب و هم‌خانواده‌های این واژه عربی را بگو: '
+  };
+  if (!document.getElementById('studyLeftDrawer') && typeof window.toggleStudyChat === 'function') {
+    window.toggleStudyChat();
+  }
+  setTimeout(function(){
+    var inp = document.getElementById('studyChatInput');
+    if (inp) {
+      inp.value = prompts[topic] || (topic + ': ');
+      inp.focus();
+    }
+  }, 160);
 };
 
 window.toggleStudyTools = function(){ window.openStudyRightDrawer('tools'); };
