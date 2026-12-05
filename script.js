@@ -335,18 +335,26 @@ function loadSettings() {
         }
         if (!s.models) s.models = JSON.parse(JSON.stringify(APP_CONFIG.models));
         let migrated = false;
+        if (Array.isArray(s.models)) {
+            s.models.forEach(function (m) {
+                if (!m || !m.id) return;
+                const defM = APP_CONFIG.models.find(function (d) { return d.id === m.id; });
+                if (defM) {
+                    if (!m.baseURL || !String(m.baseURL).includes('siraj-proxy.hamedansarifar.workers.dev/openai/chat/completions')) {
+                        m.baseURL = defM.baseURL;
+                        migrated = true;
+                    }
+                    if (!m.apiModel || legacyModels.includes(m.apiModel)) {
+                        m.apiModel = defM.apiModel;
+                        migrated = true;
+                    }
+                }
+            });
+        }
         if (Object.keys(l).length > 0 && (!l.apiModelVersion || l.apiModelVersion < 4)) {
             if (!s.model || legacyModels.includes(s.model)) {
                 s.model = targetModel;
                 migrated = true;
-            }
-            if (Array.isArray(s.models)) {
-                s.models.forEach(function (m) {
-                    if (m && (!m.apiModel || legacyModels.includes(m.apiModel))) {
-                        m.apiModel = targetModel;
-                        migrated = true;
-                    }
-                });
             }
             s.apiModelVersion = 4;
             migrated = true;
@@ -874,7 +882,7 @@ function updateNavSlider(animate) {
     const isVertical = pos === 'left' || pos === 'right';
     if (animate === false) { slider.style.transition = 'none'; }
     if (isVertical) {
-        slider.style.left = '6px'; slider.style.width = 'calc(100% - 12px)';
+        slider.style.left = (btnRect.left - navRect.left) + 'px'; slider.style.width = btnRect.width + 'px';
         slider.style.top = (btnRect.top - navRect.top) + 'px'; slider.style.height = btnRect.height + 'px';
     } else {
         slider.style.left = (btnRect.left - navRect.left) + 'px'; slider.style.width = btnRect.width + 'px';
@@ -1817,15 +1825,37 @@ async function send() {
 
         console.log('[Siraj] POST →', url, '| model:', apiModel);
 
-        const res = await RateLimiter.run(() => fetch(url, {
+        const tryFetchOnce = (targetUrl, bodyObj) => RateLimiter.run(() => fetch(targetUrl, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
                 'Accept': 'application/json, text/event-stream, */*'
             },
-            body: JSON.stringify(payload),
+            body: JSON.stringify(bodyObj),
             signal: controller.signal
         }));
+
+        let res = null;
+        try {
+            res = await tryFetchOnce(url, payload);
+        } catch (firstNetErr) {
+            if (controller.signal.aborted) throw firstNetErr;
+            const fbUrl = (APP_CONFIG.baseURL && APP_CONFIG.baseURL.trim()) ? APP_CONFIG.baseURL.trim() : url;
+            await new Promise(r => setTimeout(r, 600));
+            res = await tryFetchOnce(fbUrl, buildChatPayload('gemini-2.5-flash', messages, { temperature: 0.75, stream: true }));
+        }
+
+        if (res && !res.ok && [400, 403, 404, 429, 500, 502, 503].includes(res.status) && !controller.signal.aborted) {
+            const fbUrl = (APP_CONFIG.baseURL && APP_CONFIG.baseURL.trim()) ? APP_CONFIG.baseURL.trim() : url;
+            const fbPayload = buildChatPayload('gemini-2.5-flash', messages, { temperature: 0.75, stream: true });
+            try {
+                await new Promise(r => setTimeout(r, 700));
+                const retryRes = await tryFetchOnce(fbUrl, fbPayload);
+                if (retryRes && retryRes.ok) res = retryRes;
+            } catch (retryErr) {
+                if (controller.signal.aborted) throw retryErr;
+            }
+        }
 
         const ctypeRaw = res.headers.get('content-type') || '';
         clearTimeout(timeoutId);

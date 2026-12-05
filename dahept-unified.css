@@ -1,19 +1,19 @@
 /* ═══════════════════════════════════════════════════════════════
    STUDIO DAHEPT / VIJAR (ویژار) UNIFIED GLASSMORPHIC THEME
-   Persian Indigo & Lapis Lazuli Design System for Siraj AI
+   Clean Borderless Elevation, Smooth Closings & Responsive Nav
    ═══════════════════════════════════════════════════════════════ */
 
 /* ═══ 1. COLOR TOKENS & BACKDROP (dark-navy) ═══ */
 html[data-theme="dark-navy"] {
   --primary: #080C16;
-  --panel-bg: rgba(14, 20, 36, 0.74);
-  --bubble-bot-bg: rgba(20, 29, 50, 0.78);
+  --panel-bg: rgba(14, 20, 36, 0.76);
+  --bubble-bot-bg: rgba(20, 29, 50, 0.8);
   --accent: #3B82F6;
   --accent-light: #60A5FA;
   --accent-dark: #1D4ED8;
   --accent-soft: rgba(59, 130, 246, 0.14);
-  --border: rgba(148, 180, 255, 0.13);
-  --border-strong: rgba(148, 180, 255, 0.22);
+  --border: transparent;
+  --border-strong: transparent;
   --primary-gradient:
     radial-gradient(960px circle at 16% 12%, rgba(59, 130, 246, 0.14) 0%, transparent 56%),
     radial-gradient(820px circle at 84% 88%, rgba(29, 78, 216, 0.12) 0%, transparent 58%),
@@ -44,19 +44,42 @@ h1, h2, h3, h4,
   line-height: 2 !important;
 }
 
-/* ═══ 3. REFINED FROSTED GLASS SURFACES (REPLACING NEON GLOW) ═══ */
+/* ═══ 3. BORDERLESS FROSTED GLASS + SHADOW DEPTH ═══ */
 .main-chat,
 .side-panel,
 .chat-header,
+.planner-hero,
+.page-title-bar,
 .welcome-card,
-.bottom-nav {
-  background: var(--panel-bg) !important;
+.bottom-nav,
+.settings-modal,
+.learn-library-box,
+.siraj-popup,
+.exit-reason-box,
+.notif-panel,
+.study-drawer,
+.task-notif-popup,
+.ai-popup-float,
+.dd-panel,
+.siraj-select-panel {
+  border: none !important;
   backdrop-filter: blur(24px) saturate(165%) !important;
   -webkit-backdrop-filter: blur(24px) saturate(165%) !important;
-  border: 1px solid rgba(148, 180, 255, 0.13) !important;
   box-shadow:
-    0 18px 44px -18px rgba(2, 6, 23, 0.65),
+    0 20px 50px -16px rgba(2, 6, 23, 0.72),
+    0 4px 16px -4px rgba(2, 6, 23, 0.45),
     inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+}
+
+.chat-header,
+.planner-hero,
+.page-title-bar,
+.panel-header,
+.settings-header,
+.learn-library-header,
+.notif-header,
+.study-drawer-header {
+  border-bottom: none !important;
 }
 
 .daily-card,
@@ -64,12 +87,37 @@ h1, h2, h3, h4,
 .tool-card,
 .history-item,
 .task-item,
-.setting-group {
-  backdrop-filter: blur(24px) saturate(165%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(165%) !important;
-  border: 1px solid rgba(148, 180, 255, 0.13) !important;
+.setting-group,
+.month-calendar,
+.month-goals,
+.year-overview,
+.planner-hero-card,
+.planner-stats-card,
+.week-grid-wrap,
+.week-summary,
+.tasks-done-list,
+.tasks-done-empty,
+.ll-item,
+.ll-stat,
+.contact-row,
+.study-tool-card,
+.study-task,
+.study-empty-box,
+.stp-wrap,
+.session-row,
+.dd-trigger,
+.siraj-select-trigger,
+.row-btn,
+.color-opt,
+.pattern-opt,
+.default-view-opt,
+.level-opt,
+.bot .msg,
+.lock-box {
+  border: none !important;
   box-shadow:
-    0 10px 28px -16px rgba(2, 6, 23, 0.55),
+    0 10px 28px -12px rgba(2, 6, 23, 0.58),
+    0 2px 8px -2px rgba(2, 6, 23, 0.36),
     inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
 }
 
@@ -77,29 +125,55 @@ h1, h2, h3, h4,
 .panel-card:hover,
 .tool-card:hover,
 .history-item:hover,
-.task-item:hover {
-  border-color: rgba(96, 165, 250, 0.28) !important;
+.task-item:hover,
+.contact-row:hover,
+.ll-item:hover,
+.study-tool-card:hover {
+  border: none !important;
   box-shadow:
-    0 14px 32px -14px rgba(2, 6, 23, 0.68),
-    0 0 0 1px rgba(59, 130, 246, 0.1) !important;
+    0 16px 36px -12px rgba(2, 6, 23, 0.72),
+    0 6px 18px -6px rgba(59, 130, 246, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
 }
 
-/* Preserve light theme legibility on frosted glass surfaces */
+/* Clean light-theme shadows without borders */
 html[data-theme^="light"] .main-chat,
 html[data-theme^="light"] .side-panel,
 html[data-theme^="light"] .chat-header,
+html[data-theme^="light"] .planner-hero,
+html[data-theme^="light"] .page-title-bar,
 html[data-theme^="light"] .welcome-card,
 html[data-theme^="light"] .bottom-nav,
+html[data-theme^="light"] .settings-modal,
+html[data-theme^="light"] .learn-library-box,
+html[data-theme^="light"] .siraj-popup,
+html[data-theme^="light"] .exit-reason-box,
+html[data-theme^="light"] .notif-panel,
+html[data-theme^="light"] .study-drawer,
 html[data-theme^="light"] .daily-card,
 html[data-theme^="light"] .panel-card,
 html[data-theme^="light"] .tool-card,
 html[data-theme^="light"] .history-item,
 html[data-theme^="light"] .task-item,
-html[data-theme^="light"] .setting-group {
-  border-color: rgba(15, 23, 42, 0.09) !important;
+html[data-theme^="light"] .setting-group,
+html[data-theme^="light"] .month-calendar,
+html[data-theme^="light"] .month-goals,
+html[data-theme^="light"] .year-overview,
+html[data-theme^="light"] .planner-hero-card,
+html[data-theme^="light"] .planner-stats-card,
+html[data-theme^="light"] .week-grid-wrap,
+html[data-theme^="light"] .week-summary,
+html[data-theme^="light"] .tasks-done-list,
+html[data-theme^="light"] .tasks-done-empty,
+html[data-theme^="light"] .ll-item,
+html[data-theme^="light"] .contact-row,
+html[data-theme^="light"] .bot .msg,
+html[data-theme^="light"] .lock-box {
+  border: none !important;
   box-shadow:
-    0 12px 28px -14px rgba(15, 23, 42, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
+    0 12px 32px -12px rgba(15, 23, 42, 0.14),
+    0 3px 10px -3px rgba(15, 23, 42, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75) !important;
 }
 
 /* Respect solid surface setting if user explicitly toggles it */
@@ -128,29 +202,38 @@ html[data-element-style="solid"] .task-item {
 }
 
 .input-bar {
-  background: rgba(14, 20, 36, 0.82) !important;
+  background: rgba(14, 20, 36, 0.84) !important;
   backdrop-filter: blur(24px) saturate(165%) !important;
   -webkit-backdrop-filter: blur(24px) saturate(165%) !important;
-  border: 1px solid rgba(148, 180, 255, 0.16) !important;
+  border: none !important;
   border-radius: 26px !important;
   box-shadow:
-    0 14px 34px -14px rgba(2, 6, 23, 0.65),
-    inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
-  transition: border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease !important;
+    0 16px 38px -12px rgba(2, 6, 23, 0.72),
+    0 4px 12px -4px rgba(2, 6, 23, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  transition: box-shadow 0.24s ease, background 0.24s ease !important;
 }
 
 html[data-theme^="light"] .input-bar {
-  background: rgba(255, 255, 255, 0.86) !important;
-  border-color: rgba(15, 23, 42, 0.12) !important;
+  background: rgba(255, 255, 255, 0.88) !important;
+  border: none !important;
+  box-shadow:
+    0 14px 32px -12px rgba(15, 23, 42, 0.16),
+    0 3px 10px -2px rgba(15, 23, 42, 0.07) !important;
 }
 
 .input-bar-shell:focus-within .input-bar,
 .input-bar-shell:has(.bar-input:focus) .input-bar,
 .input-bar:focus-within {
-  border-color: rgba(96, 165, 250, 0.45) !important;
+  border: none !important;
   box-shadow:
-    0 0 0 3px rgba(59, 130, 246, 0.14),
-    0 16px 36px -14px rgba(2, 6, 23, 0.7) !important;
+    0 0 0 3px rgba(59, 130, 246, 0.16),
+    0 18px 40px -12px rgba(2, 6, 23, 0.76) !important;
+}
+
+.bottom-nav-btn,
+.nav-collapse-tab {
+  border: none !important;
 }
 
 .bottom-nav-btn.nav-btn-chat {
@@ -164,10 +247,106 @@ html[data-theme^="light"] .input-bar {
 .bottom-nav-btn.nav-btn-chat.active {
   box-shadow:
     0 10px 26px -6px rgba(59, 130, 246, 0.55),
-    0 0 0 3px rgba(59, 130, 246, 0.14) !important;
+    0 0 0 3px rgba(59, 130, 246, 0.16) !important;
 }
 
-/* ═══ 5. WELCOME QUICK-START ARABIC CHIPS ═══ */
+/* ═══ 5. LEFT / RIGHT NAV SLIDER WIDTH ALIGNMENT ═══ */
+html:is([data-nav-position="left"],[data-nav-position="right"]) #bottomNav {
+  --slot-w: 74px;
+  --slot-h: 52px;
+  --pill-w: 74px;
+  --pill-h: 52px;
+  padding: 6px !important;
+  min-width: 86px !important;
+  width: 86px !important;
+}
+
+html:is([data-nav-position="left"],[data-nav-position="right"]) #bottomNav .bottom-nav-btn:not(.nav-btn-chat) {
+  width: var(--slot-w) !important;
+  min-width: var(--slot-w) !important;
+  max-width: var(--slot-w) !important;
+  height: var(--slot-h) !important;
+  min-height: var(--slot-h) !important;
+  max-height: var(--slot-h) !important;
+  border: none !important;
+  border-radius: 18px !important;
+}
+
+html:is([data-nav-position="left"],[data-nav-position="right"]) #bottomNav .nav-slider {
+  width: var(--slot-w) !important;
+  height: var(--slot-h) !important;
+}
+
+html:is([data-nav-position="left"],[data-nav-position="right"]) .nav-slider-fill,
+html:is([data-nav-position="left"],[data-nav-position="right"]) #bottomNav .nav-slider-fill {
+  transform: none !important;
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 18px !important;
+}
+
+/* ═══ 6. SMOOTH CLOSING ANIMATIONS (STUDY & POPUPS) ═══ */
+.study-overlay {
+  transition:
+    opacity 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.52s cubic-bezier(0.34, 1.35, 0.64, 1),
+    filter 0.38s ease,
+    visibility 0.44s !important;
+}
+
+.study-overlay.closing {
+  opacity: 0 !important;
+  visibility: visible !important;
+  pointer-events: none !important;
+  transform: scale(0.93) translateY(24px) !important;
+  filter: blur(6px) !important;
+  transition:
+    opacity 0.42s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.44s cubic-bezier(0.4, 0, 0.2, 1),
+    filter 0.34s ease !important;
+}
+
+.siraj-popup-overlay,
+.exit-reason-overlay {
+  transition:
+    opacity 0.34s cubic-bezier(0.4, 0, 0.2, 1),
+    visibility 0.34s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.siraj-popup-overlay.closing,
+.exit-reason-overlay.closing {
+  opacity: 0 !important;
+  visibility: visible !important;
+  pointer-events: none !important;
+  animation: none !important;
+}
+
+.siraj-popup-overlay.closing .siraj-popup,
+.exit-reason-overlay.closing .exit-reason-box {
+  animation: daheptPopupExit 0.36s cubic-bezier(0.4, 0, 0.2, 1) both !important;
+}
+
+@keyframes daheptPopupExit {
+  0% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
+  100% { opacity: 0; transform: scale(0.9) translateY(18px); filter: blur(4px); }
+}
+
+.notif-panel {
+  transition:
+    opacity 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0.28s !important;
+}
+
+.study-drawer-left,
+.study-drawer-right {
+  transition:
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.32s ease,
+    visibility 0.38s !important;
+}
+
+/* ═══ 7. WELCOME QUICK-START ARABIC CHIPS ═══ */
 .dahept-quick-chips {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -184,22 +363,26 @@ html[data-theme^="light"] .input-bar {
   gap: 4px;
   padding: 12px 14px;
   border-radius: 16px;
-  background: rgba(20, 29, 50, 0.62);
-  border: 1px solid rgba(148, 180, 255, 0.14);
+  background: rgba(20, 29, 50, 0.68);
+  border: none !important;
   backdrop-filter: blur(18px) saturate(150%);
   -webkit-backdrop-filter: blur(18px) saturate(150%);
+  box-shadow:
+    0 10px 24px -10px rgba(2, 6, 23, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
   color: var(--text-main);
   text-align: right;
   cursor: pointer;
   font-family: 'Vazirmatn', sans-serif;
-  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
 }
 
 .dq-chip:hover {
   transform: translateY(-2px);
-  background: rgba(59, 130, 246, 0.14);
-  border-color: rgba(96, 165, 250, 0.38);
-  box-shadow: 0 10px 24px -12px rgba(59, 130, 246, 0.4);
+  background: rgba(59, 130, 246, 0.16);
+  box-shadow:
+    0 14px 28px -10px rgba(2, 6, 23, 0.65),
+    0 6px 18px -6px rgba(59, 130, 246, 0.32);
 }
 
 .dq-chip:active {
@@ -223,29 +406,18 @@ html[data-theme^="light"] .input-bar {
 }
 
 html[data-theme^="light"] .dq-chip {
-  background: rgba(255, 255, 255, 0.72);
-  border-color: rgba(15, 23, 42, 0.1);
+  background: rgba(255, 255, 255, 0.8);
+  border: none !important;
+  box-shadow:
+    0 10px 24px -10px rgba(15, 23, 42, 0.14),
+    0 2px 6px -2px rgba(15, 23, 42, 0.06);
 }
 
 html[data-theme^="light"] .dq-chip:hover {
-  background: rgba(59, 130, 246, 0.08);
-  border-color: rgba(59, 130, 246, 0.32);
-}
-
-.dahept-eco-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 6px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: var(--accent-soft);
-  border: 1px solid rgba(148, 180, 255, 0.16);
-  color: var(--accent-light);
-  font-family: 'Estedad', 'Vazirmatn', sans-serif;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
+  background: rgba(239, 246, 255, 0.95);
+  box-shadow:
+    0 14px 28px -10px rgba(59, 130, 246, 0.22),
+    0 4px 12px -4px rgba(15, 23, 42, 0.1);
 }
 
 @media (max-width: 600px) {

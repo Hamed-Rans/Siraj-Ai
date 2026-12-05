@@ -303,7 +303,15 @@
       requestAnimationFrame(function(){
         requestAnimationFrame(function(){ el.classList.add('open'); });
       });
-      el.querySelector('#sirajPopupOk').onclick=function(){el.classList.remove('open');setTimeout(function(){el.remove();},380);};
+      var closePopupEl = function(){
+        if(el.dataset.closing==='1') return;
+        el.dataset.closing='1';
+        el.classList.add('closing');
+        el.classList.remove('open');
+        setTimeout(function(){ if(el.parentNode) el.remove(); }, 380);
+      };
+      el.querySelector('#sirajPopupOk').onclick = closePopupEl;
+      el.addEventListener('click', function(e){ if(e.target===el) closePopupEl(); });
     }
     function showConfirm(emoji,title,text,onYes,yesText,noText){
       var old=document.getElementById('sirajConfirmPopup'); if(old) old.remove();
@@ -313,9 +321,16 @@
       requestAnimationFrame(function(){
         requestAnimationFrame(function(){ el.classList.add('open'); });
       });
-      var close=function(){el.classList.remove('open');setTimeout(function(){el.remove();},380);};
+      var close=function(){
+        if(el.dataset.closing==='1') return;
+        el.dataset.closing='1';
+        el.classList.add('closing');
+        el.classList.remove('open');
+        setTimeout(function(){ if(el.parentNode) el.remove(); }, 380);
+      };
       el.querySelector('#sirajConfirmYes').onclick=function(){close();if(onYes)onYes();};
       el.querySelector('#sirajConfirmNo').onclick=close;
+      el.addEventListener('click', function(e){ if(e.target===el) close(); });
     }
     function showTriple(emoji,title,text,opt1,opt2,opt3){
       var old=document.getElementById('sirajTriplePopup'); if(old) old.remove();
@@ -325,11 +340,17 @@
       requestAnimationFrame(function(){
         requestAnimationFrame(function(){ el.classList.add('open'); });
       });
-      var close=function(){el.classList.remove('open');setTimeout(function(){el.remove();},380);};
-      var close=function(){el.classList.remove('open');setTimeout(function(){el.remove();},320);};
+      var close=function(){
+        if(el.dataset.closing==='1') return;
+        el.dataset.closing='1';
+        el.classList.add('closing');
+        el.classList.remove('open');
+        setTimeout(function(){ if(el.parentNode) el.remove(); }, 380);
+      };
       el.querySelector('#sirajTriple1').onclick=function(){close();if(opt1.onClick)opt1.onClick();};
       el.querySelector('#sirajTriple2').onclick=function(){close();if(opt2.onClick)opt2.onClick();};
       el.querySelector('#sirajTriple3').onclick=function(){close();if(opt3.onClick)opt3.onClick();};
+      el.addEventListener('click', function(e){ if(e.target===el) close(); });
     }
 
     function makeSelect(id,value,options,label){
@@ -1148,10 +1169,17 @@
       requestAnimationFrame(function(){
         requestAnimationFrame(function(){ el.classList.add('open'); });
       });
-      var close = function(){ el.classList.remove('open'); setTimeout(function(){ el.remove(); }, 380); };
+      var close = function(){
+        if(el.dataset.closing==='1') return;
+        el.dataset.closing='1';
+        el.classList.add('closing');
+        el.classList.remove('open');
+        setTimeout(function(){ if(el.parentNode) el.remove(); }, 380);
+      };
       el.querySelector('#ncpDel').onclick = function(){ close(); deleteTask(n.taskId, n.dayKey); };
       el.querySelector('#ncpResch').onclick = function(){ close(); smartReschedule(n.taskId, n.dayKey); };
       el.querySelector('#ncpKeep').onclick = close;
+      el.addEventListener('click', function(e){ if(e.target===el) close(); });
     }
 
     function renderNotifPanel(){
@@ -2556,9 +2584,16 @@
       requestAnimationFrame(function(){
         requestAnimationFrame(function(){ el.classList.add('open'); });
       });
-      var close=function(){el.classList.remove('open');setTimeout(function(){el.remove();},380);};
+      var close=function(){
+        if(el.dataset.closing==='1') return;
+        el.dataset.closing='1';
+        el.classList.add('closing');
+        el.classList.remove('open');
+        setTimeout(function(){ if(el.parentNode) el.remove(); }, 380);
+      };
       el.querySelector('#earlyStay').onclick=function(){close();if(window.toast) window.toast('ادامه بده! 💪','success');};
       el.querySelector('#earlyLeave').onclick=function(){close();showExitReasonPopup();};
+      el.addEventListener('click',function(e){if(e.target===el) close();});
     }
     function showExitReasonPopup(){
       var old=document.getElementById('exitReasonPopup');if(old) old.remove();
@@ -2580,7 +2615,14 @@
       });
       setTimeout(function(){var t=document.getElementById('exitReasonText');if(t) t.focus();},300);
       var errEl=el.querySelector('#exitReasonError');
-      el.querySelector('#exitReasonCancel').onclick=function(){el.classList.remove('open');setTimeout(function(){el.remove();},380);};
+      var closeReasonPopup=function(){
+        if(el.dataset.closing==='1') return;
+        el.dataset.closing='1';
+        el.classList.add('closing');
+        el.classList.remove('open');
+        setTimeout(function(){ if(el.parentNode) el.remove(); }, 380);
+      };
+      el.querySelector('#exitReasonCancel').onclick=closeReasonPopup;
       el.querySelector('#exitReasonSubmit').onclick=async function(){
         var reason=(document.getElementById('exitReasonText')||{}).value||'';
         reason=reason.trim();
@@ -2594,7 +2636,7 @@
             +'<div class="exit-reason-title">دلیلت موجه بود</div>'
             +'<div class="exit-reason-text">باشه، می‌تونی خارج شی. موفق باشی 🌱</div>'
             +'<div class="exit-reason-actions"><button class="btn-continue" id="finalExitBtn">خروج</button></div>';
-          box.querySelector('#finalExitBtn').onclick=function(){el.remove();doFinishRecord();};
+          box.querySelector('#finalExitBtn').onclick=function(){closeReasonPopup();doFinishRecord();};
         } else {
           box.innerHTML='<span class="exit-reason-emoji">❌</span>'
             +'<div class="exit-reason-title">دلیلت موجه نیست</div>'
@@ -2607,7 +2649,7 @@
             +'<button class="btn-continue secondary" id="stayBtn">✋ نه، ادامه می‌دم</button>'
             +'<button class="btn-exit" id="acceptPunish">قبول می‌کنم و خارج می‌شم</button>'
             +'</div>';
-          box.querySelector('#stayBtn').onclick=function(){el.classList.remove('open');setTimeout(function(){el.remove();},380);};
+          box.querySelector('#stayBtn').onclick=closeReasonPopup;
           box.querySelector('#acceptPunish').onclick=function(){
             try{
               var baseDate = window.plannerDate || new Date();
@@ -2626,7 +2668,7 @@
               window.savePlanner(pl);
               if(window.toast) window.toast('یادآور برای فردا ثبت شد ⚖️','info');
             }catch(e){}
-            el.remove();doFinishRecord();
+            closeReasonPopup();doFinishRecord();
           };
         }
       };
@@ -2700,23 +2742,24 @@
         return { valid: false };
       }catch(e){ return { valid: false }; }
     }
-               function closeStudy(){
-      /* ★ پاکسازی فوری همه‌چیز */
+    function closeStudy(){
       try{stopAudio();}catch(e){}
       try{
-        var overlay=document.getElementById('studyOverlay');
-        var chat=document.getElementById('studyLeftDrawer');
-        var tools=document.getElementById('studyRightDrawer');
-        var exitP=document.getElementById('exitReasonPopup');
-        var earlyP=document.getElementById('earlyExitPopup');
-        var choiceP=document.getElementById('notifChoicePopup');
-        var popup=document.getElementById('sirajPopup');
-        if(chat) chat.remove();
-        if(tools) tools.remove();
-        if(exitP) exitP.remove();
-        if(earlyP) earlyP.remove();
-        if(choiceP) choiceP.remove();
-        if(popup) popup.remove();
+        var softClose=function(id, ms){
+          var node=document.getElementById(id);
+          if(!node) return;
+          if(node.dataset.closing==='1') return;
+          node.dataset.closing='1';
+          node.classList.add('closing');
+          node.classList.remove('open');
+          setTimeout(function(){ if(node.parentNode) node.remove(); }, ms || 380);
+        };
+        softClose('studyLeftDrawer', 420);
+        softClose('studyRightDrawer', 420);
+        softClose('exitReasonPopup', 380);
+        softClose('earlyExitPopup', 380);
+        softClose('notifChoicePopup', 380);
+        softClose('sirajPopup', 380);
       }catch(e){}
       if(_studyDragHandlers){
         try{
@@ -2739,15 +2782,18 @@
         window.__studyTaskSourceDay=null;
         unlockSite();
       }catch(e){}
-      /* ★ حذف overlay با انیمیشن */
+      /* ★ حذف overlay با انیمیشن واقعی */
       var o=document.getElementById('studyOverlay');
-      if(o){
-        o.style.transition='opacity .35s ease, transform .35s ease';
-        o.style.opacity='0';
-        o.style.transform='scale(.94)';
+      if(o && o.dataset.closing!=='1'){
+        o.dataset.closing='1';
+        o.style.transition='';
+        o.style.opacity='';
+        o.style.transform='';
+        o.classList.add('closing');
+        o.classList.remove('open');
         setTimeout(function(){
           if(o.parentNode) o.remove();
-        }, 380);
+        }, 460);
       }
       /* ★ رفرش پنل */
       setTimeout(function(){
@@ -2755,7 +2801,7 @@
           if(typeof window.renderPanelForPlanner==='function') window.renderPanelForPlanner();
           if(typeof refreshBody==='function') refreshBody('left');
         }catch(e){}
-      }, 420);
+      }, 480);
     }
     function blockKey(e){
       if(!studyRunning) return;
@@ -2784,13 +2830,14 @@
       buildStudyOverlay();
       var o=document.getElementById('studyOverlay');
       if(!o) return;
-      o.style.opacity='0';o.style.transform='scale(.92)';o.style.transition='none';
+      o.dataset.closing='';
+      o.classList.remove('closing','open');
+      o.style.opacity='';
+      o.style.transform='';
+      o.style.transition='';
       requestAnimationFrame(function(){
         requestAnimationFrame(function(){
-          o.style.transition='opacity .4s cubic-bezier(.22,1,.36,1), transform .55s cubic-bezier(.34,1.4,.64,1), visibility .4s';
           o.classList.add('open');
-          o.style.opacity='';
-          o.style.transform='';
         });
       });
     };
