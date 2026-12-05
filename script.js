@@ -1843,12 +1843,12 @@ async function send() {
             if (controller.signal.aborted) throw firstNetErr;
             const fbUrl = (APP_CONFIG.baseURL && APP_CONFIG.baseURL.trim()) ? APP_CONFIG.baseURL.trim() : url;
             await new Promise(r => setTimeout(r, 600));
-            res = await tryFetchOnce(fbUrl, buildChatPayload('gemini-2.5-flash', messages, { temperature: 0.75, stream: true }));
+            res = await tryFetchOnce(fbUrl, buildChatPayload('gemini-3.5-flash-lite', messages, { temperature: 0.75, stream: true }));
         }
 
         if (res && !res.ok && [400, 403, 404, 429, 500, 502, 503].includes(res.status) && !controller.signal.aborted) {
             const fbUrl = (APP_CONFIG.baseURL && APP_CONFIG.baseURL.trim()) ? APP_CONFIG.baseURL.trim() : url;
-            const fbPayload = buildChatPayload('gemini-2.5-flash', messages, { temperature: 0.75, stream: true });
+            const fbPayload = buildChatPayload('gemini-3.5-flash-lite', messages, { temperature: 0.75, stream: true });
             try {
                 await new Promise(r => setTimeout(r, 700));
                 const retryRes = await tryFetchOnce(fbUrl, fbPayload);

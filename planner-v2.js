@@ -2730,7 +2730,7 @@
         } catch (e1) {}
         if (!res || !res.ok) {
           var fbUrl = 'https://siraj-proxy.hamedansarifar.workers.dev/openai/chat/completions';
-          var fbPayload = { model:'gemini-2.5-flash', messages:reasonPayload.messages, stream:false, max_tokens:512 };
+          var fbPayload = { model:'gemini-3.5-flash-lite', messages:reasonPayload.messages, stream:false, max_tokens:512 };
           try { res = await doFetch(fbUrl, fbPayload); } catch (e2) {}
         }
         if(!res || !res.ok){ return { valid: false }; }  /* ★ خطای شبکه = غیرموجه */
@@ -2940,13 +2940,13 @@
         } catch(firstErr) {
           await new Promise(function(r){ setTimeout(r, 500); });
           try {
-            res = await studyFetchOnce(fallbackUrl, { model:'gemini-2.5-flash', messages:studyMsgs, stream:true });
+            res = await studyFetchOnce(fallbackUrl, { model:'gemini-3.5-flash-lite', messages:studyMsgs, stream:true });
           } catch(secErr) {}
         }
         if(res && !res.ok){
           await new Promise(function(r){ setTimeout(r, 600); });
           try {
-            var retryRes = await studyFetchOnce(fallbackUrl, { model:'gemini-2.5-flash', messages:studyMsgs, stream:true });
+            var retryRes = await studyFetchOnce(fallbackUrl, { model:'gemini-3.5-flash-lite', messages:studyMsgs, stream:true });
             if(retryRes && retryRes.ok) res = retryRes;
           } catch(thirdErr) {}
         }
