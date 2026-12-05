@@ -19,8 +19,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100..900&family=Estedad:wght@100..900&family=Inter:wght@100..900&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/gh/aminabedi68/Morabba@master/dist/font-face.css" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=2.6.5">
-<link rel="stylesheet" href="style-v2.css?v=2.6.5">
-<link rel="stylesheet" href="dahept-unified.css?v=1.0.4">
+<link rel="stylesheet" href="style-v2.css?v=2.6.6">
+<link rel="stylesheet" href="dahept-unified.css?v=1.0.5">
 <body>
    
 <div class="splash-loader" id="splashLoader">
@@ -110,14 +110,17 @@
             <div class="image-preview-wrap" id="imagePreviewWrap"></div>
             <div class="input-bar-shell">
               <div class="input-bar">
-                <button class="bar-btn" id="thinkBtn" onclick="toggleThink()" onmousedown="event.preventDefault()" title="تفکر عمیق">
-                  <svg viewBox="0 0 24 24"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2z"/></svg>
-                  <span class="btn-label">تفکر</span>
-                </button>
-                <button class="bar-btn" id="quickBtn" onclick="toggleQuick()" onmousedown="event.preventDefault()" title="پاسخ سریع">
-                  <svg viewBox="0 0 24 24"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2z"/><path d="M3 21 L21 3"/></svg>
-                  <span class="btn-label">سریع</span>
-                </button>
+                <div class="mode-pill-toggle" id="modePill" data-mode="fast" role="group" aria-label="حالت تفکر پاسخ">
+                  <div class="mode-pill-thumb" id="modePillThumb"></div>
+                  <button type="button" class="mode-pill-opt active" id="quickBtn" onclick="toggleQuick()" onmousedown="event.preventDefault()" title="پاسخ سریع (کمترین تأخیر)">
+                    <svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                    <span>سریع</span>
+                  </button>
+                  <button type="button" class="mode-pill-opt" id="thinkBtn" onclick="toggleThink()" onmousedown="event.preventDefault()" title="تفکر عمیق (تحلیل جامع)">
+                    <svg viewBox="0 0 24 24"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2z"/></svg>
+                    <span>عمیق</span>
+                  </button>
+                </div>
                 <div class="dropdown" id="modelDD"></div>
                 <div class="dropdown" id="dialectDD"></div>
                 <form style="flex:1;display:flex;min-width:0" onsubmit="event.preventDefault();send()">
@@ -196,7 +199,7 @@
   </div>
 </div>
 
-<div class="site-credit"><img src="siraj-logo.png" alt=""><span>created by Studio dahpat</span><span class="site-version" id="versionBadge">v2.5</span></div>
+<div class="site-credit"><img src="siraj-logo.png" alt=""><span>created by Studio Dahpat</span><span class="site-version" id="versionBadge">v1.0</span></div>
 <div class="toast-container" id="toastContainer"></div>
 
 <div class="modal-overlay" id="settingsModal">
@@ -241,7 +244,7 @@
   </div>
 </div>
 
-<script src="script.js?v=3.0.5"></script>
-<script src="planner-v2.js?v=2.5.36"></script>
+<script src="script.js?v=3.0.6"></script>
+<script src="planner-v2.js?v=2.5.37"></script>
 </body>
 </html>

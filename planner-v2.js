@@ -194,7 +194,7 @@
       }
       opts=opts||{};
       var payload={model:m,messages:messages,stream:opts.stream!==false};
-      if(/^gemini-(3|4)/.test(m)) payload.reasoning_effort=opts.reasoningEffort||'medium';
+      if(/^gemini-(3|4)/.test(m)) payload.reasoning_effort=opts.reasoningEffort||'low';
       if(!/^gemini-(4|3\.[5-9])/.test(m)&&typeof opts.temperature==='number') payload.temperature=opts.temperature;
       if(typeof opts.maxTokens==='number') payload.max_tokens=opts.maxTokens;
       return payload;
@@ -2868,6 +2868,33 @@
       });
     };
 
+    var STUDY_MODE_KEY = 'siraj_study_thinking_mode';
+    window.__getStudyThinkingMode = function(){
+      try{
+        var saved = localStorage.getItem(STUDY_MODE_KEY);
+        if(saved==='deep'||saved==='fast') return saved;
+      }catch(e){}
+      return (typeof settings!=='undefined'&&settings&&settings.thinking)?'deep':'fast';
+    };
+    window.__setStudyThinkingMode = function(mode){
+      var m = (mode==='deep')?'deep':'fast';
+      try{ localStorage.setItem(STUDY_MODE_KEY, m); }catch(e){}
+      var pill = document.getElementById('studyModePill');
+      if(pill){
+        pill.setAttribute('data-mode', m);
+        var qb = pill.querySelector('#studyQuickBtn');
+        var tb = pill.querySelector('#studyThinkBtn');
+        if(qb) qb.classList.toggle('active', m==='fast');
+        if(tb) tb.classList.toggle('active', m==='deep');
+      }
+      if(window.toast) window.toast(m==='deep'?'🧠 حالت مطالعه: تفکر عمیق':'⚡ حالت مطالعه: پاسخ سریع','info');
+    };
+    function formatStudyTehranTime(ts){
+      try{
+        var d=new Date(ts||Date.now());
+        return new Intl.DateTimeFormat('fa-IR',{timeZone:'Asia/Tehran',hour:'2-digit',minute:'2-digit',hour12:false}).format(d);
+      }catch(e){return '';}
+    }
     function renderStudyChat(){
       var box=document.getElementById('studyChatMessages');if(!box) return;
       var p=getProfile();
@@ -2875,8 +2902,9 @@
       var greetingText = 'سلام '+name+' 👋<br>من سراجم — الان توی حالت تمرکزیم 📚<br>حواست به درس باشه، من هم اینجام اگه سؤالی داشتی بپرس ✨';
       var html='<div class="sc-msg sc-bot">'+greetingText+'</div>';
       studyChatHistory.forEach(function(m){
-        if(m.role==='user') html+='<div class="sc-msg sc-user">'+esc(m.content)+'</div>';
-        else if(m.role==='assistant') html+='<div class="sc-msg sc-bot">'+esc(m.content)+'</div>';
+        var tm = m.ts ? '<span class="sc-meta-time">'+esc(formatStudyTehranTime(m.ts))+'</span>' : '';
+        if(m.role==='user') html+='<div class="sc-msg sc-user"><div>'+esc(m.content)+'</div>'+tm+'</div>';
+        else if(m.role==='assistant') html+='<div class="sc-msg sc-bot"><div>'+(typeof window.formatMd==='function'?window.formatMd(m.content):esc(m.content).replace(/\n/g,'<br>'))+'</div>'+tm+'</div>';
       });
       box.innerHTML=html;
       box.scrollTop=box.scrollHeight;
@@ -2887,13 +2915,20 @@
       var box=document.getElementById('studyChatMessages');
       if(!inp||!box) return;
       var q=inp.value.trim();if(!q) return;
-      box.insertAdjacentHTML('beforeend','<div class="sc-msg sc-user">'+esc(q)+'</div>');
+      var nowTs=Date.now();
+      box.insertAdjacentHTML('beforeend','<div class="sc-msg sc-user"><div>'+esc(q)+'</div><span class="sc-meta-time">'+esc(formatStudyTehranTime(nowTs))+'</span></div>');
       inp.value='';
       box.scrollTop=box.scrollHeight;
-      studyChatHistory.push({role:'user',content:q});
+      studyChatHistory.push({role:'user',content:q,ts:nowTs});
       saveStudyChat();
+      var studyMode = window.__getStudyThinkingMode();
+      var isStudyDeep = (studyMode === 'deep');
+      var studyEffort = isStudyDeep ? 'high' : 'low';
       var tid='sct_'+Date.now();
-      box.insertAdjacentHTML('beforeend','<div class="sc-msg sc-bot" id="'+tid+'">💭 ...</div>');
+      var loaderHtml = (typeof window.__sirajThinkingLoaderHTML==='function')
+        ? window.__sirajThinkingLoaderHTML(isStudyDeep, true)
+        : '<div class="siraj-loader-pill compact"><div class="siraj-loader-orb"><span class="siraj-loader-ring"></span></div><span class="siraj-loader-title">سراج در حال پاسخ...</span></div>';
+      box.insertAdjacentHTML('beforeend','<div class="sc-msg sc-bot sc-thinking" id="'+tid+'">'+loaderHtml+'</div>');
       box.scrollTop=box.scrollHeight;
       var activeStudyTask = (window.__studyTask || '').trim();
       var sysPrompt = 'تو «سراج» در حالت مطالعه و تمرکز عمیق هستی.\n'
@@ -2923,36 +2958,43 @@
         var studyMsgs = [{role:'system',content:sysPrompt}].concat(cleanHist);
         var studyPayload=buildPlannerChatPayload(
           studyMsgs,
-          {stream:true,reasoningEffort:'medium',temperature:0.7}
+          {stream:true,reasoningEffort:studyEffort}
         );
         var studyFetchOnce = function(targetUrl, bodyObj){
+          var ctrl = (typeof AbortController!=='undefined') ? new AbortController() : null;
+          var toMs = isStudyDeep ? 55000 : 32000;
+          var tidTo = ctrl ? setTimeout(function(){ try{ctrl.abort();}catch(e){} }, toMs) : null;
           return fetch(targetUrl,{
             method:'POST',
             headers:{'Content-Type':'application/json','Accept':'application/json, text/event-stream, */*'},
-            body:JSON.stringify(bodyObj)
-          });
+            body:JSON.stringify(bodyObj),
+            signal: ctrl ? ctrl.signal : undefined
+          }).finally(function(){ if(tidTo) clearTimeout(tidTo); });
         };
         var primaryUrl = getBaseURL();
         var fallbackUrl = 'https://siraj-proxy.hamedansarifar.workers.dev/openai/chat/completions';
         var res = null;
         try {
           res = await studyFetchOnce(primaryUrl, studyPayload);
-        } catch(firstErr) {
-          await new Promise(function(r){ setTimeout(r, 500); });
+        } catch(firstErr) {}
+        if(!res || !res.ok){
           try {
-            res = await studyFetchOnce(fallbackUrl, { model:'gemini-3.5-flash-lite', messages:studyMsgs, stream:true });
+            var retryRes = await studyFetchOnce(fallbackUrl, { model:getModel(), messages:studyMsgs, stream:true, reasoning_effort:studyEffort });
+            if(retryRes && retryRes.ok) res = retryRes;
           } catch(secErr) {}
         }
-        if(res && !res.ok){
-          await new Promise(function(r){ setTimeout(r, 600); });
+        if(!res || !res.ok){
           try {
-            var retryRes = await studyFetchOnce(fallbackUrl, { model:'gemini-3.5-flash-lite', messages:studyMsgs, stream:true });
-            if(retryRes && retryRes.ok) res = retryRes;
+            var liteRes = await studyFetchOnce(fallbackUrl, { model:'gemini-3.5-flash-lite', messages:studyMsgs, stream:true, reasoning_effort:'low' });
+            if(liteRes && liteRes.ok) res = liteRes;
           } catch(thirdErr) {}
         }
         var te=document.getElementById(tid);
         if(!res || !res.ok){
-          if(te) te.textContent='خطا در اتصال به هوش مصنوعی ('+(res ? res.status : 'شبکه')+') — دوباره امتحان کن';
+          if(te){
+            te.classList.remove('sc-thinking');
+            te.textContent='خطا در اتصال به هوش مصنوعی ('+(res ? res.status : 'شبکه')+') — دوباره امتحان کن';
+          }
           return;
         }
         if(te) te.remove();
@@ -2969,7 +3011,11 @@
             var delta=(j.choices&&j.choices[0]&&j.choices[0].delta&&j.choices[0].delta.content)
               ||(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)
               ||(j.candidates&&j.candidates[0]&&j.candidates[0].content&&Array.isArray(j.candidates[0].content.parts)?j.candidates[0].content.parts.filter(function(p){return !p.thought&&p.text;}).map(function(p){return p.text;}).join(''):'');
-            if(delta){full+=delta;botEl.textContent=full;box.scrollTop=box.scrollHeight;}
+            if(delta){
+              full+=delta;
+              botEl.innerHTML=(typeof window.formatMd==='function'?window.formatMd(full):esc(full).replace(/\n/g,'<br>'));
+              box.scrollTop=box.scrollHeight;
+            }
           }catch(e){}
         };
         if(ctype.indexOf('text/event-stream')>=0 && res.body){
@@ -2981,6 +3027,9 @@
             for(var i=0;i<lines.length;i++) parseStudySSELine(lines[i]);
           }
           if(buf.trim()) parseStudySSELine(buf);
+          if(!full.trim()){
+            botEl.textContent='⚠️ پاسخی نیامد — دوباره امتحان کن.';
+          }
         }else{
           var raw=await res.text();
           try{
@@ -2993,14 +3042,19 @@
               full='⚠️ '+j2.error.message;
             }
           }catch(e){}
-          botEl.textContent=full||'⚠️ پاسخی نیامد.';
+          botEl.innerHTML=full ? (typeof window.formatMd==='function'?window.formatMd(full):esc(full).replace(/\n/g,'<br>')) : '⚠️ پاسخی نیامد.';
         }
         if(full && !/^⚠️|^خطا/.test(full.trim())){
-          studyChatHistory.push({role:'assistant',content:full});
+          var botTs=Date.now();
+          studyChatHistory.push({role:'assistant',content:full,ts:botTs});
           saveStudyChat();
+          botEl.insertAdjacentHTML('beforeend','<span class="sc-meta-time">'+esc(formatStudyTehranTime(botTs))+'</span>');
+          box.scrollTop=box.scrollHeight;
         }
       }catch(err){
-        var t2=document.getElementById(tid);if(t2) t2.textContent='خطا: '+err.message;
+        var t2=document.getElementById(tid);
+        if(t2){ t2.classList.remove('sc-thinking'); t2.textContent='خطا در پاسخگویی: '+(err&&err.message?err.message:'مشکل ارتباط'); }
+        else if(botEl && !botEl.textContent){ botEl.textContent='خطا در دریافت پاسخ: '+(err&&err.message?err.message:'مشکل ارتباط'); }
       }
     };
 
@@ -3152,11 +3206,7 @@
           h.appendChild(w);
 
           w.querySelector('.main-top-avatar').onclick=function(){
-            if(typeof window.openSettings==='function') window.openSettings();
-            setTimeout(function(){
-              var b=document.querySelector('.settings-tab-btn[data-cat="profile"]');
-              if(b) b.click();
-            }, 350);
+            if(typeof window.openSettings==='function') window.openSettings('profile');
           };
           w.querySelector('#notifBtn').onclick=function(e){
             e.stopPropagation();
@@ -3612,7 +3662,7 @@
     window.__handleStudyBookUpload = handleStudyBookUpload;
     window.__renderStudyLibraryList = renderStudyLibraryList;
 
-    console.log('[Siraj v2.5] planner loaded ✓');
+    console.log('[Siraj v1.0] planner loaded ✓');
   }
 })();
 
@@ -3634,6 +3684,8 @@ window.toggleStudyChat = function(){
   var ex = document.getElementById('studyLeftDrawer');
   if (ex) { window.closeStudyDrawer('left'); return; }
 
+  var curMode = (typeof window.__getStudyThinkingMode === 'function') ? window.__getStudyThinkingMode() : 'fast';
+  var isDeep = curMode === 'deep';
   var p = document.createElement('div');
   p.id = 'studyLeftDrawer';
   p.className = 'study-drawer study-drawer-left';
@@ -3641,6 +3693,19 @@ window.toggleStudyChat = function(){
     '<div class="study-drawer-header">' +
       '<div class="study-drawer-title">🤖 سراج — دستیار مطالعه</div>' +
       '<button class="study-drawer-close" onclick="window.__closeStudyDrawer(\'left\')">✕</button>' +
+    '</div>' +
+    '<div class="study-mode-bar">' +
+      '<div class="mode-pill-toggle study-mode-pill" id="studyModePill" data-mode="' + curMode + '" role="group" aria-label="حالت تفکر مطالعه">' +
+        '<div class="mode-pill-thumb"></div>' +
+        '<button type="button" class="mode-pill-opt' + (!isDeep ? ' active' : '') + '" id="studyQuickBtn" onclick="window.__setStudyThinkingMode(\'fast\')" title="پاسخ سریع در مطالعه">' +
+          '<svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>' +
+          '<span>سریع</span>' +
+        '</button>' +
+        '<button type="button" class="mode-pill-opt' + (isDeep ? ' active' : '') + '" id="studyThinkBtn" onclick="window.__setStudyThinkingMode(\'deep\')" title="تحلیل عمیق در مطالعه">' +
+          '<svg viewBox="0 0 24 24"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2z"/></svg>' +
+          '<span>عمیق</span>' +
+        '</button>' +
+      '</div>' +
     '</div>' +
     '<div class="study-chat-messages" id="studyChatMessages"></div>' +
     '<div class="study-chat-input-row">' +

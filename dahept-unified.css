@@ -1,13 +1,13 @@
 /* ═══════════════════════════════════════════════════════════════
-   STUDIO DAHEPT / VIJAR (ویژار) UNIFIED GLASSMORPHIC THEME
-   Lapis Lazuli Blue, Smooth Hovers & Closings, Floating Study Drawers
+   STUDIO DAHPAT / VIJAR (ویژار) UNIFIED GLASSMORPHIC THEME — v1.0
+   Lapis Lazuli Depth, Tonal Glass Layers, Unboxed AI & Symmetrical Closing
    ═══════════════════════════════════════════════════════════════ */
 
 /* ═══ 1. COLOR TOKENS & LAPIS LAZULI (dark-navy) ═══ */
 html[data-theme="dark-navy"] {
-  --primary: #070B16;
-  --panel-bg: rgba(12, 19, 36, 0.78);
-  --bubble-bot-bg: rgba(18, 28, 52, 0.82);
+  --primary: #060A15;
+  --panel-bg: rgba(11, 18, 36, 0.84);
+  --bubble-bot-bg: rgba(18, 29, 56, 0.86);
   --accent: #2563EB;
   --accent-light: #60A5FA;
   --accent-dark: #1E3A8A;
@@ -15,9 +15,9 @@ html[data-theme="dark-navy"] {
   --border: transparent;
   --border-strong: transparent;
   --primary-gradient:
-    radial-gradient(960px circle at 16% 12%, rgba(37, 99, 235, 0.16) 0%, transparent 56%),
-    radial-gradient(820px circle at 84% 88%, rgba(30, 58, 138, 0.18) 0%, transparent 58%),
-    linear-gradient(160deg, #070B16 0%, #0B1328 52%, #070B16 100%);
+    radial-gradient(960px circle at 16% 12%, rgba(37, 99, 235, 0.18) 0%, transparent 56%),
+    radial-gradient(820px circle at 84% 88%, rgba(30, 58, 138, 0.22) 0%, transparent 58%),
+    linear-gradient(160deg, #050913 0%, #0A1328 52%, #050913 100%);
 }
 
 html[data-theme="dark-navy"],
@@ -27,7 +27,7 @@ html[data-theme="dark-navy"] body {
   background-attachment: fixed !important;
 }
 
-/* Unified Lapis Lazuli palette across all buttons & active accents in dark-navy */
+/* Unified Lapis Lazuli palette across primary buttons & active accents in dark-navy */
 html[data-theme="dark-navy"] .me .msg,
 html[data-theme="dark-navy"] .send-btn,
 html[data-theme="dark-navy"] .btn-primary,
@@ -70,12 +70,54 @@ h1, h2, h3, h4,
   line-height: 2 !important;
 }
 
-/* ═══ 3. BORDERLESS FROSTED GLASS + SHADOW DEPTH ═══ */
-.main-chat,
+/* ═══ 3. TONAL SURFACE HIERARCHY & BORDERLESS FROSTED GLASS ═══ */
+/* Level 1: Structural Shells (.main-chat sits gently lighter than .side-panel) */
 .side-panel,
+.settings-tabs {
+  background: color-mix(in srgb, var(--panel-bg) 90%, #02040a 10%) !important;
+  border: none !important;
+  backdrop-filter: blur(26px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(165%) !important;
+  box-shadow:
+    0 22px 54px -14px rgba(2, 6, 23, 0.78),
+    inset 0 0 0 1px rgba(148, 184, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+}
+
+.main-chat {
+  background: color-mix(in srgb, var(--panel-bg) 72%, rgba(255, 255, 255, 0.04) 28%) !important;
+  border: none !important;
+  backdrop-filter: blur(24px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(160%) !important;
+  box-shadow:
+    0 24px 58px -16px rgba(2, 6, 23, 0.72),
+    inset 0 0 0 1px rgba(148, 184, 255, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+
 .chat-header,
 .planner-hero,
-.page-title-bar,
+.page-title-bar {
+  background: color-mix(in srgb, var(--panel-bg) 92%, rgba(255, 255, 255, 0.06) 8%) !important;
+  border: none !important;
+  border-bottom: none !important;
+  backdrop-filter: blur(24px) saturate(170%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(170%) !important;
+  box-shadow:
+    0 12px 30px -12px rgba(2, 6, 23, 0.75),
+    inset 0 -1px 0 rgba(148, 184, 255, 0.08) !important;
+}
+
+.panel-header,
+.settings-header,
+.learn-library-header,
+.notif-header,
+.study-drawer-header {
+  border-bottom: none !important;
+  box-shadow: inset 0 -1px 0 rgba(148, 184, 255, 0.07) !important;
+}
+
+/* Level 2: Floating Overlays, Modals & Navigation */
 .welcome-card,
 .bottom-nav,
 .settings-modal,
@@ -88,25 +130,16 @@ h1, h2, h3, h4,
 .dd-panel,
 .siraj-select-panel {
   border: none !important;
-  backdrop-filter: blur(24px) saturate(165%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(165%) !important;
+  backdrop-filter: blur(28px) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(175%) !important;
   box-shadow:
-    0 20px 50px -16px rgba(2, 6, 23, 0.72),
-    0 4px 16px -4px rgba(2, 6, 23, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+    0 26px 64px -14px rgba(2, 6, 23, 0.85),
+    0 6px 20px -6px rgba(2, 6, 23, 0.55),
+    inset 0 0 0 1px rgba(148, 184, 255, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
 }
 
-.chat-header,
-.planner-hero,
-.page-title-bar,
-.panel-header,
-.settings-header,
-.learn-library-header,
-.notif-header,
-.study-drawer-header {
-  border-bottom: none !important;
-}
-
+/* Level 3: Elevated Content Cards (clearly separated above their parent background) */
 .daily-card,
 .panel-card,
 .tool-card,
@@ -124,7 +157,6 @@ h1, h2, h3, h4,
 .tasks-done-empty,
 .ll-item,
 .ll-stat,
-.contact-row,
 .study-tool-card,
 .study-task,
 .study-empty-box,
@@ -137,13 +169,14 @@ h1, h2, h3, h4,
 .pattern-opt,
 .default-view-opt,
 .level-opt,
-.bot .msg,
 .lock-box {
+  background: color-mix(in srgb, var(--panel-bg) 82%, rgba(148, 184, 255, 0.14) 18%) !important;
   border: none !important;
   box-shadow:
-    0 10px 28px -12px rgba(2, 6, 23, 0.58),
-    0 2px 8px -2px rgba(2, 6, 23, 0.36),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+    0 10px 26px -10px rgba(2, 6, 23, 0.58),
+    0 2px 8px -2px rgba(2, 6, 23, 0.34),
+    inset 0 0 0 1px rgba(148, 184, 255, 0.075),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
 }
 
 .daily-card:hover,
@@ -151,19 +184,34 @@ h1, h2, h3, h4,
 .tool-card:hover,
 .history-item:hover,
 .task-item:hover,
-.contact-row:hover,
 .ll-item:hover,
 .study-tool-card:hover {
   border: none !important;
   box-shadow:
     0 16px 36px -12px rgba(2, 6, 23, 0.72),
-    0 6px 18px -6px rgba(37, 99, 235, 0.25),
-    inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
+    0 6px 20px -6px color-mix(in srgb, var(--accent) 30%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--accent) 32%, rgba(255, 255, 255, 0.08)),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
 }
 
-/* Clean light-theme shadows without borders */
-html[data-theme^="light"] .main-chat,
+/* Light-theme matching tonal separation */
 html[data-theme^="light"] .side-panel,
+html[data-theme^="light"] .settings-tabs {
+  background: rgba(241, 246, 255, 0.92) !important;
+  border: none !important;
+  box-shadow:
+    0 14px 36px -12px rgba(15, 23, 42, 0.12),
+    inset 0 0 0 1px rgba(15, 23, 42, 0.06) !important;
+}
+
+html[data-theme^="light"] .main-chat {
+  background: rgba(255, 255, 255, 0.84) !important;
+  border: none !important;
+  box-shadow:
+    0 16px 40px -12px rgba(15, 23, 42, 0.12),
+    inset 0 0 0 1px rgba(15, 23, 42, 0.06) !important;
+}
+
 html[data-theme^="light"] .chat-header,
 html[data-theme^="light"] .planner-hero,
 html[data-theme^="light"] .page-title-bar,
@@ -190,14 +238,14 @@ html[data-theme^="light"] .week-summary,
 html[data-theme^="light"] .tasks-done-list,
 html[data-theme^="light"] .tasks-done-empty,
 html[data-theme^="light"] .ll-item,
-html[data-theme^="light"] .contact-row,
-html[data-theme^="light"] .bot .msg,
 html[data-theme^="light"] .lock-box {
+  background: rgba(255, 255, 255, 0.94) !important;
   border: none !important;
   box-shadow:
-    0 12px 32px -12px rgba(15, 23, 42, 0.14),
-    0 3px 10px -3px rgba(15, 23, 42, 0.07),
-    inset 0 1px 0 rgba(255, 255, 255, 0.75) !important;
+    0 12px 30px -12px rgba(15, 23, 42, 0.12),
+    0 3px 10px -3px rgba(15, 23, 42, 0.06),
+    inset 0 0 0 1px rgba(15, 23, 42, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
 }
 
 html[data-element-style="solid"] .daily-card,
@@ -208,7 +256,370 @@ html[data-element-style="solid"] .task-item {
   -webkit-backdrop-filter: none !important;
 }
 
-/* ═══ 4. INPUT BAR BORDER CLEANUP & SMOOTH ICON HOVERS ═══ */
+/* ═══ 4. FULL-WIDTH UNBOXED AI REPLIES & TEHRAN TIMESTAMPS ═══ */
+.msg-wrap.bot {
+  width: 100% !important;
+  max-width: 100% !important;
+  align-self: stretch !important;
+  align-items: flex-start !important;
+}
+
+.bot .msg {
+  width: 100% !important;
+  max-width: 100% !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-radius: 0 !important;
+  padding: 6px 4px 2px !important;
+  color: var(--text-main) !important;
+}
+
+html[data-theme^="light"] .bot .msg {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.msg-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+  padding: 0 4px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  opacity: 0.78;
+  user-select: none;
+}
+
+.msg-meta-row.me-meta {
+  justify-content: flex-start;
+}
+
+.msg-meta-row.bot-meta {
+  justify-content: flex-start;
+}
+
+.msg-meta-row .latency-timer {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-light);
+  font-size: 10px;
+  font-weight: 700;
+  direction: ltr;
+}
+
+html[data-theme^="light"] .msg-meta-row .latency-timer {
+  color: var(--accent-dark);
+}
+
+.msg-tehran-time {
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 0;
+}
+
+.sc-meta-time {
+  display: block;
+  margin-top: 5px;
+  font-size: 9.5px;
+  color: var(--text-muted);
+  opacity: 0.72;
+}
+
+.sc-msg.sc-user .sc-meta-time {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+/* ═══ 5. OVAL SEGMENTED SLIDING TOGGLE (FAST / DEEP) ═══ */
+.mode-pill-toggle {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  height: 38px;
+  min-width: 146px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(8, 13, 28, 0.78);
+  box-shadow:
+    inset 0 1px 4px rgba(0, 0, 0, 0.48),
+    inset 0 0 0 1px rgba(148, 184, 255, 0.12);
+  direction: rtl;
+  flex-shrink: 0;
+  user-select: none;
+  overflow: hidden;
+}
+
+html[data-theme^="light"] .mode-pill-toggle {
+  background: rgba(226, 232, 240, 0.85);
+  box-shadow:
+    inset 0 1px 3px rgba(15, 23, 42, 0.12),
+    inset 0 0 0 1px rgba(15, 23, 42, 0.08);
+}
+
+.mode-pill-thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  right: 3px;
+  width: calc(50% - 3px);
+  border-radius: 999px;
+  background: linear-gradient(155deg, var(--accent-light), var(--accent-dark));
+  box-shadow:
+    0 4px 14px -4px color-mix(in srgb, var(--accent) 75%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition:
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.3s ease,
+    box-shadow 0.3s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.mode-pill-toggle[data-mode="fast"] .mode-pill-thumb {
+  transform: translateX(0);
+}
+
+.mode-pill-toggle[data-mode="deep"] .mode-pill-thumb {
+  transform: translateX(-100%);
+  background: linear-gradient(155deg, #8B5CF6, #4F46E5);
+  box-shadow:
+    0 4px 16px -4px rgba(99, 102, 241, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.mode-pill-opt {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 100%;
+  padding: 0 11px;
+  border: none !important;
+  background: transparent !important;
+  color: var(--text-muted);
+  font-family: var(--font-text);
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.25s ease, transform 0.2s ease;
+}
+
+.mode-pill-opt svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.1;
+  flex-shrink: 0;
+}
+
+.mode-pill-opt.active {
+  color: #fff !important;
+}
+
+.mode-pill-opt:active {
+  transform: scale(0.95);
+}
+
+.study-mode-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 14px 4px;
+  background: color-mix(in srgb, var(--primary) 92%, transparent);
+  flex-shrink: 0;
+}
+
+.study-mode-pill {
+  height: 34px;
+  min-width: 158px;
+}
+
+.study-mode-pill .mode-pill-opt {
+  font-size: 10.5px;
+  padding: 0 10px;
+}
+
+@media (max-width: 600px) {
+  .mode-pill-toggle {
+    height: 34px;
+    min-width: 118px;
+  }
+  .mode-pill-opt {
+    padding: 0 8px;
+    font-size: 10px;
+    gap: 3px;
+  }
+  .mode-pill-opt svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+/* ═══ 6. GROK / GEMINI LIVE THINKING LOADER ═══ */
+.siraj-thinking-msg,
+.sc-msg.sc-thinking {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 4px 2px !important;
+}
+
+.siraj-loader-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--panel-bg) 88%, rgba(59, 130, 246, 0.14) 12%);
+  box-shadow:
+    0 12px 28px -12px rgba(2, 6, 23, 0.65),
+    inset 0 0 0 1px rgba(148, 184, 255, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  position: relative;
+  overflow: hidden;
+}
+
+html[data-theme^="light"] .siraj-loader-pill {
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow:
+    0 10px 24px -10px rgba(37, 99, 235, 0.18),
+    inset 0 0 0 1px rgba(37, 99, 235, 0.14);
+}
+
+.siraj-loader-pill.compact {
+  padding: 8px 12px;
+  gap: 9px;
+  border-radius: 14px;
+}
+
+.siraj-loader-pill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 20%, rgba(96, 165, 250, 0.14) 50%, transparent 80%);
+  transform: translateX(-100%);
+  animation: sirajLoaderSweep 2.1s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes sirajLoaderSweep {
+  0% { transform: translateX(-120%); }
+  65%, 100% { transform: translateX(120%); }
+}
+
+.siraj-loader-orb {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.siraj-loader-pill.compact .siraj-loader-orb {
+  width: 22px;
+  height: 22px;
+}
+
+.siraj-loader-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, var(--accent-light), var(--accent), transparent 65%, #8B5CF6);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+  animation: sirajOrbSpin 1.15s linear infinite;
+}
+
+.siraj-loader-ring-2 {
+  inset: 3px;
+  opacity: 0.55;
+  animation: sirajOrbSpinRev 1.9s linear infinite;
+}
+
+@keyframes sirajOrbSpin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes sirajOrbSpinRev {
+  to { transform: rotate(-360deg); }
+}
+
+.siraj-loader-spark {
+  width: 13px;
+  height: 13px;
+  fill: var(--accent-light);
+  filter: drop-shadow(0 0 6px var(--accent));
+  animation: sirajSparkPulse 1.5s ease-in-out infinite;
+}
+
+.siraj-loader-pill[data-mode="deep"] .siraj-loader-spark {
+  fill: #A78BFA;
+  filter: drop-shadow(0 0 8px rgba(139, 92, 246, 0.85));
+}
+
+.siraj-loader-pill.compact .siraj-loader-spark {
+  width: 11px;
+  height: 11px;
+}
+
+@keyframes sirajSparkPulse {
+  0%, 100% { transform: scale(0.84) rotate(0deg); opacity: 0.78; }
+  50% { transform: scale(1.16) rotate(45deg); opacity: 1; }
+}
+
+.siraj-loader-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.siraj-loader-title {
+  font-size: 12px;
+  font-weight: 800;
+  background: linear-gradient(90deg, var(--text-main) 0%, var(--accent-light) 50%, var(--text-main) 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: sirajTextShimmer 2.4s linear infinite;
+}
+
+html[data-theme^="light"] .siraj-loader-title {
+  background: linear-gradient(90deg, #0F172A 0%, #2563EB 50%, #0F172A 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.siraj-loader-sub {
+  font-size: 10px;
+  color: var(--text-muted);
+  opacity: 0.78;
+}
+
+@keyframes sirajTextShimmer {
+  0% { background-position: 200% center; }
+  100% { background-position: -200% center; }
+}
+
+/* ═══ 7. INPUT BAR CLEANUP & SMOOTH ICON HOVERS ═══ */
 .input-bar {
   border: none !important;
 }
@@ -218,7 +629,6 @@ html[data-element-style="solid"] .task-item {
   border: none !important;
 }
 
-/* Silky smooth icon hover transitions without harsh spring overshoot */
 .bottom-nav-btn svg,
 .nav-collapse-tab svg,
 .panel-planner-tab svg,
@@ -261,7 +671,130 @@ html[data-element-style="solid"] .task-item {
     0 0 0 3px rgba(37, 99, 235, 0.18) !important;
 }
 
-/* ═══ 5. NARROW SIDE NAV & ROUNDED BUTTON PILLS ═══ */
+/* ═══ 8. SETTINGS SUBMENU CONTAINMENT, ARROW & CONTACT HOVER FIXES ═══ */
+.settings-tab-parent.active .settings-tab-arrow {
+  transform: rotate(0deg) !important;
+}
+
+.settings-tab-parent.sub-open .settings-tab-arrow {
+  transform: rotate(180deg) !important;
+  opacity: 1 !important;
+}
+
+.settings-submenu {
+  overflow: hidden !important;
+  margin: 0 4px !important;
+  padding: 0 6px !important;
+  max-height: 0 !important;
+  opacity: 0 !important;
+  border-right: 2px solid color-mix(in srgb, var(--accent) 40%, transparent) !important;
+  transition:
+    max-height 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    margin 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    padding 0.36s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.settings-submenu.open {
+  max-height: 280px !important;
+  opacity: 1 !important;
+  margin: 4px 4px 8px !important;
+  padding: 4px 6px !important;
+}
+
+.settings-submenu-btn {
+  position: relative !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+  padding: 8px 22px 8px 10px !important;
+  margin: 0 !important;
+  border: none !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  transform: none !important;
+  transition: background-color 0.25s ease, color 0.22s ease, padding-right 0.25s ease !important;
+}
+
+.settings-submenu-btn::before {
+  right: 8px !important;
+  left: auto !important;
+  top: 50% !important;
+  width: 5px !important;
+  height: 5px !important;
+}
+
+.settings-submenu-btn:hover {
+  transform: none !important;
+  filter: none !important;
+  box-shadow: none !important;
+  border: none !important;
+  background: var(--accent-soft) !important;
+  color: var(--accent-light) !important;
+  padding-right: 24px !important;
+}
+
+.settings-submenu-btn.active {
+  transform: none !important;
+  box-shadow: none !important;
+  border: none !important;
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+  padding-right: 24px !important;
+}
+
+.settings-submenu-btn:active {
+  transform: scale(0.98) !important;
+}
+
+/* Smooth single-surface Contact Rows (About Tab) */
+.about-contacts .contact-row {
+  background: color-mix(in srgb, var(--panel-bg) 82%, rgba(148, 184, 255, 0.14) 18%) !important;
+  border: none !important;
+  border-radius: 16px !important;
+  box-shadow:
+    0 10px 24px -12px rgba(2, 6, 23, 0.56),
+    inset 0 0 0 1px rgba(148, 184, 255, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  transform: translateY(0) !important;
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.25s ease,
+    box-shadow 0.3s ease !important;
+}
+
+.about-contacts .contact-row::before,
+.about-contacts .contact-row::after {
+  content: none !important;
+  display: none !important;
+}
+
+.about-contacts .contact-row:hover {
+  border: none !important;
+  transform: translateY(-2px) !important;
+  background: color-mix(in srgb, var(--accent-soft) 75%, var(--panel-bg) 25%) !important;
+  box-shadow:
+    0 14px 32px -12px rgba(2, 6, 23, 0.72),
+    0 4px 16px -6px color-mix(in srgb, var(--accent) 32%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--accent) 32%, rgba(255, 255, 255, 0.1)) !important;
+}
+
+html[data-theme^="light"] .about-contacts .contact-row {
+  background: rgba(255, 255, 255, 0.94) !important;
+  box-shadow:
+    0 10px 24px -10px rgba(15, 23, 42, 0.12),
+    inset 0 0 0 1px rgba(15, 23, 42, 0.06) !important;
+}
+
+html[data-theme^="light"] .about-contacts .contact-row:hover {
+  background: rgba(239, 246, 255, 0.96) !important;
+  box-shadow:
+    0 14px 28px -10px rgba(37, 99, 235, 0.2),
+    inset 0 0 0 1px rgba(37, 99, 235, 0.24) !important;
+}
+
+/* ═══ 9. NARROW SIDE NAV & ROUNDED BUTTON PILLS ═══ */
 html:is([data-nav-position="left"],[data-nav-position="right"]) {
   --nav-reserve-open: 94px;
 }
@@ -315,7 +848,7 @@ html:is([data-nav-position="bottom"],[data-nav-position="top"]) #bottomNav .nav-
   border-radius: 999px !important;
 }
 
-/* ═══ 6. SAFE BOTTOM STRIP FOR SITE CREDIT (NO CONTAINER OVERLAP) ═══ */
+/* ═══ 10. SAFE BOTTOM STRIP FOR SITE CREDIT (NO CONTAINER OVERLAP) ═══ */
 html:is([data-nav-position="left"],[data-nav-position="right"],[data-nav-position="top"]) .app-container {
   padding-bottom: 36px !important;
 }
@@ -323,10 +856,10 @@ html:is([data-nav-position="left"],[data-nav-position="right"],[data-nav-positio
 .site-credit {
   bottom: 8px !important;
   left: 16px !important;
-  opacity: 0.62 !important;
+  opacity: 0.68 !important;
 }
 
-/* ═══ 7. WELCOME CARD SAFE FIT INSIDE CHROME & PWA ═══ */
+/* ═══ 11. WELCOME CARD SAFE FIT INSIDE CHROME & PWA ═══ */
 .welcome-screen {
   top: 72px !important;
   bottom: 92px !important;
@@ -373,7 +906,7 @@ html:is([data-nav-position="left"],[data-nav-position="right"],[data-nav-positio
   }
 }
 
-/* ═══ 8. FLOATING ROUNDED STUDY DRAWERS WITH SILKY MOTION ═══ */
+/* ═══ 12. FLOATING ROUNDED STUDY DRAWERS WITH SILKY MOTION ═══ */
 .study-drawer {
   top: 18px !important;
   bottom: 18px !important;
@@ -385,9 +918,10 @@ html:is([data-nav-position="left"],[data-nav-position="right"],[data-nav-positio
   backdrop-filter: blur(26px) saturate(170%) !important;
   -webkit-backdrop-filter: blur(26px) saturate(170%) !important;
   box-shadow:
-    0 24px 64px -14px rgba(2, 6, 23, 0.78),
-    0 8px 24px -6px rgba(2, 6, 23, 0.48),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+    0 24px 64px -14px rgba(2, 6, 23, 0.8),
+    0 8px 24px -6px rgba(2, 6, 23, 0.5),
+    inset 0 0 0 1px rgba(148, 184, 255, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
   transition:
     transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
     opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1),
@@ -432,7 +966,8 @@ html[data-theme^="light"] .study-drawer {
   box-shadow:
     0 20px 54px -12px rgba(15, 23, 42, 0.2),
     0 6px 18px -4px rgba(15, 23, 42, 0.09),
-    inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
+    inset 0 0 0 1px rgba(15, 23, 42, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
 }
 
 @media (max-width: 900px) {
@@ -450,11 +985,26 @@ html[data-theme^="light"] .study-drawer {
   }
 }
 
-/* ═══ 9. SMOOTH CLOSING ANIMATIONS (SETTINGS, STUDY & POPUPS) ═══ */
+/* ═══ 13. SYMMETRICAL REVERSE POPUP & MODAL CLOSING ANIMATIONS ═══ */
+/* Open and close trace the exact mirror scale/translate/blur path */
 .modal-overlay {
   transition:
     opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1),
     visibility 0.38s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.modal-overlay:not(.open):not(.closing) .settings-modal {
+  transform: scale(0.92) translateY(22px) !important;
+  filter: blur(4px) !important;
+}
+
+.modal-overlay.open .settings-modal {
+  transform: scale(1) translateY(0) !important;
+  filter: blur(0) !important;
+  transition:
+    transform 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.36s ease,
+    filter 0.36s ease !important;
 }
 
 .modal-overlay.closing {
@@ -463,33 +1013,80 @@ html[data-theme^="light"] .study-drawer {
   opacity: 0 !important;
   visibility: visible !important;
   pointer-events: none !important;
+  transition: opacity 0.38s cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
 
-.study-overlay {
+.modal-overlay.closing .settings-modal {
+  animation: daheptModalReverse 0.4s cubic-bezier(0.4, 0, 0.2, 1) both !important;
+}
+
+@keyframes daheptModalReverse {
+  0% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
+  100% { opacity: 0; transform: scale(0.92) translateY(22px); filter: blur(4px); }
+}
+
+.learn-library-overlay {
   transition:
-    opacity 0.44s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.52s cubic-bezier(0.16, 1, 0.3, 1),
-    filter 0.38s ease,
-    visibility 0.44s !important;
+    opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0.38s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
-.study-overlay.closing {
+.learn-library-box {
+  transform: scale(0.92) translateY(22px) !important;
+  filter: blur(4px) !important;
+  transition:
+    transform 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.36s ease,
+    filter 0.36s ease !important;
+}
+
+.learn-library-overlay.open .learn-library-box {
+  opacity: 1 !important;
+  transform: scale(1) translateY(0) !important;
+  filter: blur(0) !important;
+}
+
+.learn-library-overlay.closing {
   opacity: 0 !important;
   visibility: visible !important;
   pointer-events: none !important;
-  transform: scale(0.93) translateY(24px) !important;
-  filter: blur(6px) !important;
-  transition:
-    opacity 0.42s cubic-bezier(0.4, 0, 0.2, 1),
-    transform 0.44s cubic-bezier(0.4, 0, 0.2, 1),
-    filter 0.34s ease !important;
+  transition: opacity 0.42s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.learn-library-overlay.closing .learn-library-box {
+  animation: daheptModalReverse 0.44s cubic-bezier(0.4, 0, 0.2, 1) both !important;
 }
 
 .siraj-popup-overlay,
 .exit-reason-overlay {
   transition:
-    opacity 0.34s cubic-bezier(0.4, 0, 0.2, 1),
-    visibility 0.34s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0.34s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.siraj-popup {
+  transform: scale(0.86) translateY(22px) !important;
+  filter: blur(4px) !important;
+  transition:
+    transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.32s ease,
+    filter 0.32s ease !important;
+}
+
+.exit-reason-box {
+  transform: scale(0.9) translateY(22px) !important;
+  filter: blur(4px) !important;
+  transition:
+    transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.32s ease,
+    filter 0.32s ease !important;
+}
+
+.siraj-popup-overlay.open .siraj-popup,
+.exit-reason-overlay.open .exit-reason-box {
+  opacity: 1 !important;
+  transform: scale(1) translateY(0) !important;
+  filter: blur(0) !important;
 }
 
 .siraj-popup-overlay.closing,
@@ -497,27 +1094,57 @@ html[data-theme^="light"] .study-drawer {
   opacity: 0 !important;
   visibility: visible !important;
   pointer-events: none !important;
-  animation: none !important;
+  transition: opacity 0.36s cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
 
-.siraj-popup-overlay.closing .siraj-popup,
+.siraj-popup-overlay.closing .siraj-popup {
+  animation: daheptSmallPopupReverse 0.36s cubic-bezier(0.4, 0, 0.2, 1) both !important;
+}
+
 .exit-reason-overlay.closing .exit-reason-box {
-  animation: daheptPopupExit 0.36s cubic-bezier(0.4, 0, 0.2, 1) both !important;
+  animation: daheptModalReverse 0.36s cubic-bezier(0.4, 0, 0.2, 1) both !important;
 }
 
-@keyframes daheptPopupExit {
+@keyframes daheptSmallPopupReverse {
   0% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
-  100% { opacity: 0; transform: scale(0.9) translateY(18px); filter: blur(4px); }
+  100% { opacity: 0; transform: scale(0.86) translateY(22px); filter: blur(4px); }
+}
+
+.study-overlay {
+  transition:
+    opacity 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.48s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.38s ease,
+    visibility 0.44s !important;
+}
+
+.study-overlay.open {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: scale(1) translateY(0) !important;
+  filter: blur(0) !important;
+}
+
+.study-overlay.closing {
+  opacity: 0 !important;
+  visibility: visible !important;
+  pointer-events: none !important;
+  transform: scale(0.92) translateY(28px) !important;
+  filter: blur(6px) !important;
+  transition:
+    opacity 0.42s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.44s cubic-bezier(0.4, 0, 0.2, 1),
+    filter 0.34s ease !important;
 }
 
 .notif-panel {
   transition:
-    opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1),
     transform 0.38s cubic-bezier(0.16, 1, 0.3, 1),
-    visibility 0.3s !important;
+    visibility 0.32s !important;
 }
 
-/* ═══ 10. WELCOME QUICK-START ARABIC CHIPS ═══ */
+/* ═══ 14. WELCOME QUICK-START ARABIC CHIPS ═══ */
 .dahept-quick-chips {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -534,13 +1161,14 @@ html[data-theme^="light"] .study-drawer {
   gap: 4px;
   padding: 12px 14px;
   border-radius: 16px;
-  background: rgba(18, 28, 52, 0.72);
+  background: rgba(18, 28, 54, 0.78);
   border: none !important;
   backdrop-filter: blur(18px) saturate(150%);
   -webkit-backdrop-filter: blur(18px) saturate(150%);
   box-shadow:
     0 10px 24px -10px rgba(2, 6, 23, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    inset 0 0 0 1px rgba(148, 184, 255, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
   color: var(--text-main);
   text-align: right;
   cursor: pointer;
@@ -550,10 +1178,11 @@ html[data-theme^="light"] .study-drawer {
 
 .dq-chip:hover {
   transform: translateY(-2px);
-  background: rgba(37, 99, 235, 0.18);
+  background: rgba(37, 99, 235, 0.2);
   box-shadow:
     0 14px 28px -10px rgba(2, 6, 23, 0.65),
-    0 6px 18px -6px rgba(37, 99, 235, 0.34);
+    0 6px 18px -6px rgba(37, 99, 235, 0.34),
+    inset 0 0 0 1px rgba(96, 165, 250, 0.28);
 }
 
 .dq-chip:active {
@@ -577,15 +1206,15 @@ html[data-theme^="light"] .study-drawer {
 }
 
 html[data-theme^="light"] .dq-chip {
-  background: rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.88);
   border: none !important;
   box-shadow:
     0 10px 24px -10px rgba(15, 23, 42, 0.14),
-    0 2px 6px -2px rgba(15, 23, 42, 0.06);
+    inset 0 0 0 1px rgba(15, 23, 42, 0.06);
 }
 
 html[data-theme^="light"] .dq-chip:hover {
-  background: rgba(239, 246, 255, 0.95);
+  background: rgba(239, 246, 255, 0.96);
   box-shadow:
     0 14px 28px -10px rgba(37, 99, 235, 0.22),
     0 4px 12px -4px rgba(15, 23, 42, 0.1);
