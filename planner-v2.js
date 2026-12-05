@@ -2869,7 +2869,17 @@
       var tid='sct_'+Date.now();
       box.insertAdjacentHTML('beforeend','<div class="sc-msg sc-bot" id="'+tid+'">💭 ...</div>');
       box.scrollTop=box.scrollHeight;
-      var sysPrompt='تو «سراج» هستی.\n\n'+profilePrompt();
+      var activeStudyTask = (window.__studyTask || '').trim();
+      var sysPrompt = 'تو «سراج» در حالت مطالعه و تمرکز عمیق هستی.\n'
+        + (activeStudyTask ? ('موضوع مطالعه فعلی کاربر: «' + activeStudyTask + '»\n') : '')
+        + '\nقوانین بسیار مهم حالت مطالعه:\n'
+        + '۱. اول بررسی کن که پیام کاربر مربوط به درس، مطالعه، زبان عربی، تکلیف، برنامه‌ریزی درسی یا رفع اشکال آموزشی هست یا نه.\n'
+        + '۲. اگر سؤالش مرتبط با درس و مطالعه بود، دقیق، خلاصه و کاربردی راهنماییش کن.\n'
+        + '۳. اما اگر کاربر سؤال متفرقه، بی‌ربط به درس، سرگرمی، گپ غیرآموزشی یا حاشیه‌ای پرسید:\n'
+        + '   - به سؤال متفرقه‌اش پاسخ نده!\n'
+        + '   - اول با لحن دلسوزانه و محکم به او **اخطار تمرکز** بده و یادآوری کن که الان در حال مطالعه است و تایمر دارد می‌گذرد.\n'
+        + '   - بعد ۲ یا ۳ **توصیه روانشناسی و مشاوره‌ای عملی** برای بالا بردن تمرکز و برگشتن به درس بده (مثل نوشتن فکر مزاحم روی کاغذ برای بعد از پایان تایمر، ۳ نفس عمیق، قانون ۵ دقیقه شروع، و یادآوری حس خوب تمام کردن هدف امروز).\n'
+        + profilePrompt();
       try{
         var rawHist=studyChatHistory.slice(-10);
         var cleanHist=[];
@@ -3566,8 +3576,6 @@ window.__closeStudyDrawer = window.closeStudyDrawer;
 window.toggleStudyChat = function(){
   var ex = document.getElementById('studyLeftDrawer');
   if (ex) { window.closeStudyDrawer('left'); return; }
-  var right = document.getElementById('studyRightDrawer');
-  if (right) window.closeStudyDrawer('right');
 
   var p = document.createElement('div');
   p.id = 'studyLeftDrawer';
@@ -3598,8 +3606,6 @@ window.openStudyRightDrawer = function(tab){
     window.renderStudyRightContent(_tab);
     return;
   }
-  var left = document.getElementById('studyLeftDrawer');
-  if (left) window.closeStudyDrawer('left');
 
   var p = document.createElement('div');
   p.id = 'studyRightDrawer';

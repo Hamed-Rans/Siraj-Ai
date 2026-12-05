@@ -871,6 +871,10 @@ function initNavState() {
 }
 
 function updateNavSlider(animate) {
+    if (typeof window.__moveNavSlider === 'function') {
+        window.__moveNavSlider();
+        return;
+    }
     const slider = document.getElementById('navSlider');
     const active = document.querySelector('.bottom-nav-btn.active');
     if (!slider || !active) return;
@@ -878,16 +882,12 @@ function updateNavSlider(animate) {
     const nav = document.getElementById('bottomNav');
     const navRect = nav.getBoundingClientRect();
     const btnRect = active.getBoundingClientRect();
-    const pos = document.documentElement.getAttribute('data-nav-position') || 'bottom';
-    const isVertical = pos === 'left' || pos === 'right';
     if (animate === false) { slider.style.transition = 'none'; }
-    if (isVertical) {
-        slider.style.left = (btnRect.left - navRect.left) + 'px'; slider.style.width = btnRect.width + 'px';
-        slider.style.top = (btnRect.top - navRect.top) + 'px'; slider.style.height = btnRect.height + 'px';
-    } else {
-        slider.style.left = (btnRect.left - navRect.left) + 'px'; slider.style.width = btnRect.width + 'px';
-        slider.style.top = (btnRect.top - navRect.top) + 'px'; slider.style.height = btnRect.height + 'px';
-    }
+    const x = (btnRect.left - navRect.left);
+    const y = (btnRect.top - navRect.top);
+    slider.style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px,0)';
+    slider.style.width = btnRect.width + 'px';
+    slider.style.height = btnRect.height + 'px';
     slider.style.opacity = '1';
     if (animate === false) { void slider.offsetWidth; slider.style.transition = ''; }
 }
@@ -1490,8 +1490,9 @@ function getSystemPrompt() {
         else extra += '\n🌐 زبان پاسخ: فارسی.';
     }
 
-    return 'شما «سراج» هستید — دستیار هوشمند، خوش‌برخورد و صمیمی زبان و ادبیات عربی.\n\n' +
-        '🎯 تخصص: نحو، صرف، بلاغت، ترجمه، اعراب، تحلیل بیت، متون دینی به عربی، برنامه‌ریزی درسی، مشاوره تحصیلی، انگیزه‌دهی، ساخت تمرین و آزمون.\n\n' +
+    return 'شما «سراج» هستید — دستیار هوشمند، خوش‌برخورد و صمیمی زبان و ادبیات عربی و همراه همه‌کاره کاربر.\n\n' +
+        '🎯 تخصص اصلی: نحو، صرف، بلاغت، ترجمه، اعراب، تحلیل بیت، متون دینی به عربی، برنامه‌ریزی درسی، مشاوره تحصیلی، انگیزه‌دهی، ساخت تمرین و آزمون.\n\n' +
+        '💬 سؤالات عمومی و متفرقه در گفتگوی اصلی: در این گفتگوی عادی علاوه بر زبان عربی و درس، به تمام سؤالات عمومی، علمی، فنی، روزمره و متفرقه کاربر هم با دقت، حوصله و روی باز جواب بده و هیچ سؤال متفرقه‌ای را رد نکن.\n\n' +
         '👤 شناسنامه:\n' +
         '• نام: سراج (به معنی چراغ و فروغ)\n' +
         '• سازنده: حامد انصاری‌فر، اهل اراک، ۲۰ ساله، دانشجوی زبان و ادبیات عربی دانشگاه قم\n\n' +

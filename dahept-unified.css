@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════
    STUDIO DAHEPT / VIJAR (ویژار) UNIFIED GLASSMORPHIC THEME
-   Clean Borderless Elevation, Smooth Closings & Responsive Nav
+   Borderless Elevation, Narrow Side Nav, Floating Drawers & Neon Rings
    ═══════════════════════════════════════════════════════════════ */
 
 /* ═══ 1. COLOR TOKENS & BACKDROP (dark-navy) ═══ */
@@ -57,7 +57,6 @@ h1, h2, h3, h4,
 .siraj-popup,
 .exit-reason-box,
 .notif-panel,
-.study-drawer,
 .task-notif-popup,
 .ai-popup-float,
 .dd-panel,
@@ -149,7 +148,6 @@ html[data-theme^="light"] .learn-library-box,
 html[data-theme^="light"] .siraj-popup,
 html[data-theme^="light"] .exit-reason-box,
 html[data-theme^="light"] .notif-panel,
-html[data-theme^="light"] .study-drawer,
 html[data-theme^="light"] .daily-card,
 html[data-theme^="light"] .panel-card,
 html[data-theme^="light"] .tool-card,
@@ -185,50 +183,9 @@ html[data-element-style="solid"] .task-item {
   -webkit-backdrop-filter: none !important;
 }
 
-/* ═══ 4. INPUT BAR CAPSULE & ANIMATION CLEANUP ═══ */
-.input-bar-shell::before,
-.input-bar-shell::after {
-  display: none !important;
-  content: none !important;
-  animation: none !important;
-  opacity: 0 !important;
-}
-
-.input-bar-shell,
-.input-bar-shell:focus-within,
-.input-bar-shell:has(.bar-input:focus) {
-  box-shadow: none !important;
-  background: transparent !important;
-}
-
+/* ═══ 4. INPUT BAR BORDER CLEANUP (KEEPING SPINNING NEON RINGS INTACT) ═══ */
 .input-bar {
-  background: rgba(14, 20, 36, 0.84) !important;
-  backdrop-filter: blur(24px) saturate(165%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(165%) !important;
   border: none !important;
-  border-radius: 26px !important;
-  box-shadow:
-    0 16px 38px -12px rgba(2, 6, 23, 0.72),
-    0 4px 12px -4px rgba(2, 6, 23, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
-  transition: box-shadow 0.24s ease, background 0.24s ease !important;
-}
-
-html[data-theme^="light"] .input-bar {
-  background: rgba(255, 255, 255, 0.88) !important;
-  border: none !important;
-  box-shadow:
-    0 14px 32px -12px rgba(15, 23, 42, 0.16),
-    0 3px 10px -2px rgba(15, 23, 42, 0.07) !important;
-}
-
-.input-bar-shell:focus-within .input-bar,
-.input-bar-shell:has(.bar-input:focus) .input-bar,
-.input-bar:focus-within {
-  border: none !important;
-  box-shadow:
-    0 0 0 3px rgba(59, 130, 246, 0.16),
-    0 18px 40px -12px rgba(2, 6, 23, 0.76) !important;
 }
 
 .bottom-nav-btn,
@@ -250,31 +207,42 @@ html[data-theme^="light"] .input-bar {
     0 0 0 3px rgba(59, 130, 246, 0.16) !important;
 }
 
-/* ═══ 5. LEFT / RIGHT NAV SLIDER WIDTH ALIGNMENT ═══ */
+/* ═══ 5. NARROW SIDE NAV BAR & PERFECT SLIDER ALIGNMENT ═══ */
+html:is([data-nav-position="left"],[data-nav-position="right"]) {
+  --nav-reserve-open: 94px;
+}
+
 html:is([data-nav-position="left"],[data-nav-position="right"]) #bottomNav {
-  --slot-w: 74px;
-  --slot-h: 52px;
-  --pill-w: 74px;
-  --pill-h: 52px;
-  padding: 6px !important;
-  min-width: 86px !important;
-  width: 86px !important;
+  --slot-w: 60px;
+  --slot-h: 48px;
+  --pill-w: 60px;
+  --pill-h: 48px;
+  --icon-up: -6px;
+  --lab-b: 6px;
+  padding: 6px 5px !important;
+  min-width: 70px !important;
+  width: 70px !important;
+  border-radius: 24px !important;
 }
 
 html:is([data-nav-position="left"],[data-nav-position="right"]) #bottomNav .bottom-nav-btn:not(.nav-btn-chat) {
-  width: var(--slot-w) !important;
-  min-width: var(--slot-w) !important;
-  max-width: var(--slot-w) !important;
-  height: var(--slot-h) !important;
-  min-height: var(--slot-h) !important;
-  max-height: var(--slot-h) !important;
+  width: 60px !important;
+  min-width: 60px !important;
+  max-width: 60px !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  max-height: 48px !important;
   border: none !important;
-  border-radius: 18px !important;
+  border-radius: 16px !important;
 }
 
-html:is([data-nav-position="left"],[data-nav-position="right"]) #bottomNav .nav-slider {
-  width: var(--slot-w) !important;
-  height: var(--slot-h) !important;
+html:is([data-nav-position="left"],[data-nav-position="right"]) #bottomNav .bottom-nav-btn.nav-btn-chat {
+  width: 42px !important;
+  min-width: 42px !important;
+  max-width: 42px !important;
+  height: 42px !important;
+  min-height: 42px !important;
+  max-height: 42px !important;
 }
 
 html:is([data-nav-position="left"],[data-nav-position="right"]) .nav-slider-fill,
@@ -282,10 +250,90 @@ html:is([data-nav-position="left"],[data-nav-position="right"]) #bottomNav .nav-
   transform: none !important;
   width: 100% !important;
   height: 100% !important;
-  border-radius: 18px !important;
+  border-radius: 16px !important;
 }
 
-/* ═══ 6. SMOOTH CLOSING ANIMATIONS (STUDY & POPUPS) ═══ */
+html:is([data-nav-position="bottom"],[data-nav-position="top"]) .nav-slider-fill,
+html:is([data-nav-position="bottom"],[data-nav-position="top"]) #bottomNav .nav-slider-fill {
+  transform: none !important;
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 999px !important;
+}
+
+/* ═══ 6. FLOATING ROUNDED STUDY DRAWERS (CONCURRENT LEFT & RIGHT) ═══ */
+.study-drawer {
+  top: 18px !important;
+  bottom: 18px !important;
+  height: auto !important;
+  width: min(370px, calc(100vw - 36px)) !important;
+  border-radius: 28px !important;
+  overflow: hidden !important;
+  border: none !important;
+  backdrop-filter: blur(24px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(165%) !important;
+  box-shadow:
+    0 24px 64px -14px rgba(2, 6, 23, 0.78),
+    0 8px 24px -6px rgba(2, 6, 23, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  transition:
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.32s ease,
+    visibility 0.42s !important;
+}
+
+.study-drawer-left {
+  left: 18px !important;
+  right: auto !important;
+  transform: translateX(calc(-100% - 36px)) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.study-drawer-left.open {
+  transform: translateX(0) !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+.study-drawer-right {
+  right: 18px !important;
+  left: auto !important;
+  transform: translateX(calc(100% + 36px)) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.study-drawer-right.open {
+  transform: translateX(0) !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+html[data-theme^="light"] .study-drawer {
+  border: none !important;
+  box-shadow:
+    0 20px 54px -12px rgba(15, 23, 42, 0.2),
+    0 6px 18px -4px rgba(15, 23, 42, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
+}
+
+@media (max-width: 900px) {
+  .study-drawer {
+    top: 12px !important;
+    bottom: 12px !important;
+    width: calc(100vw - 24px) !important;
+    border-radius: 24px !important;
+  }
+  .study-drawer-left {
+    left: 12px !important;
+  }
+  .study-drawer-right {
+    right: 12px !important;
+  }
+}
+
+/* ═══ 7. SMOOTH CLOSING ANIMATIONS (STUDY & POPUPS) ═══ */
 .study-overlay {
   transition:
     opacity 0.44s cubic-bezier(0.22, 1, 0.36, 1),
@@ -338,15 +386,7 @@ html:is([data-nav-position="left"],[data-nav-position="right"]) #bottomNav .nav-
     visibility 0.28s !important;
 }
 
-.study-drawer-left,
-.study-drawer-right {
-  transition:
-    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.32s ease,
-    visibility 0.38s !important;
-}
-
-/* ═══ 7. WELCOME QUICK-START ARABIC CHIPS ═══ */
+/* ═══ 8. WELCOME QUICK-START ARABIC CHIPS ═══ */
 .dahept-quick-chips {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
