@@ -63,7 +63,7 @@ const APP_CONFIG = {
         navShadowLevel: 40, bgImage: '', bgImageOpacity: 100, bgPreset: 'none',
         fontFamily: 'dastkhat', fontVersion: 2, thinkingLevel: 'auto', uiLang: 'fa',
         aiTools: { webSearch: false, urlContext: true },
-        liveVoice: 'Aoede', liveModel: 'gemini-3.8-live', liveTalkMode: 'tap',
+        liveVoice: 'Aoede', liveModel: 'gemini-2.5-flash-native-audio-preview-12-2025', liveTalkMode: 'tap',
         password: '', passwordEnabled: false,
         autoLockMinutes: 0, autoCloseLockMinutes: 0, lockOnTabSwitch: false,
         profileImage: '',
@@ -400,7 +400,12 @@ function loadSettings() {
             migrated = true;
         }
         if (!s.liveVoice) s.liveVoice = localStorage.getItem('siraj_live_voice') || 'Aoede';
-        if (!s.liveModel) s.liveModel = localStorage.getItem('siraj_live_model') || 'gemini-3.8-live';
+        if (!s.liveModel || s.liveModel === 'gemini-3.8-live') {
+            var storedLive = localStorage.getItem('siraj_live_model');
+            s.liveModel = (storedLive && storedLive !== 'gemini-3.8-live') ? storedLive : 'gemini-2.5-flash-native-audio-preview-12-2025';
+            try { localStorage.setItem('siraj_live_model', s.liveModel); } catch (e3) {}
+            migrated = true;
+        }
         if (!s.liveTalkMode) s.liveTalkMode = localStorage.getItem('siraj_live_talk_mode') || 'tap';
         if (typeof s.autoCloseLockMinutes !== 'number' || ![0, 5, 10, 20, 30].includes(s.autoCloseLockMinutes)) {
             s.autoCloseLockMinutes = 0;
@@ -1539,16 +1544,6 @@ function renderUserMsg(text, fileData, fileType, noAnim, ts) {
 function createBotMetaRow(rawText, elapsedSec, ts) {
     const meta = document.createElement('div');
     meta.className = 'msg-meta-row bot-meta';
-    if (elapsedSec !== null && elapsedSec !== undefined) {
-        const lat = document.createElement('span');
-        lat.className = 'latency-timer';
-        lat.textContent = elapsedSec + 's';
-        meta.appendChild(lat);
-    }
-    const tm = document.createElement('span');
-    tm.className = 'msg-tehran-time';
-    tm.textContent = formatTehranDateTime(ts || Date.now());
-    meta.appendChild(tm);
     const ttsBtn = document.createElement('button');
     ttsBtn.type = 'button';
     ttsBtn.className = 'msg-tts-btn';
@@ -1557,6 +1552,20 @@ function createBotMetaRow(rawText, elapsedSec, ts) {
     ttsBtn.innerHTML = '<svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg><span>پخش صوت</span>';
     ttsBtn.onclick = function () { if (typeof window.toggleMsgTTS === 'function') window.toggleMsgTTS(ttsBtn); };
     meta.appendChild(ttsBtn);
+
+    const leftGroup = document.createElement('div');
+    leftGroup.className = 'bot-meta-left';
+    const tm = document.createElement('span');
+    tm.className = 'msg-tehran-time';
+    tm.textContent = formatTehranDateTime(ts || Date.now());
+    leftGroup.appendChild(tm);
+    if (elapsedSec !== null && elapsedSec !== undefined) {
+        const lat = document.createElement('span');
+        lat.className = 'latency-timer';
+        lat.textContent = elapsedSec + 's';
+        leftGroup.appendChild(lat);
+    }
+    meta.appendChild(leftGroup);
     return meta;
 }
 
@@ -1818,7 +1827,7 @@ function startTypewriter(el) {
     (async () => {
         while (true) {
             if (streamQueue.length > 0) {
-                const take = streamQueue.length > 100 ? 14 : (streamQueue.length > 40 ? 7 : (streamQueue.length > 12 ? 3 : 2));
+                const take = streamQueue.length > 140 ? 8 : (streamQueue.length > 60 ? 4 : (streamQueue.length > 18 ? 2 : 1));
                 const piece = streamQueue.slice(0, take);
                 streamQueue = streamQueue.slice(take);
                 streamResultFull += piece;
@@ -1831,9 +1840,9 @@ function startTypewriter(el) {
                     const box = document.getElementById('box');
                     if (box) box.scrollTop = box.scrollHeight;
                 }
-                await new Promise(r => setTimeout(r, 8));
+                await new Promise(r => setTimeout(r, 18));
             } else if (streamFinished) { break; }
-            else await new Promise(r => setTimeout(r, 8));
+            else await new Promise(r => setTimeout(r, 18));
         }
         streamWriting = false;
     })();
@@ -1892,6 +1901,44 @@ function handleSmartActionClick() {
     else toggleVoiceSTT();
 }
 function handleSendClick() { handleSmartActionClick(); }
+function setSirajAiBusy(flag) {
+    if (document && document.body) {
+        document.body.classList.toggle('siraj-ai-busy', !!flag);
+    }
+}
+let _thinkingStageTimer = null;
+function stopThinkingStageCycler() {
+    if (_thinkingStageTimer) { clearInterval(_thinkingStageTimer); _thinkingStageTimer = null; }
+}
+function startThinkingStageCycler(rootEl, levelOrDeep) {
+    stopThinkingStageCycler();
+    if (!rootEl) return;
+    var lvl = typeof levelOrDeep === 'string' ? levelOrDeep : (levelOrDeep ? 'high' : 'low');
+    var stageMap = {
+        auto: ['خواندن پرسش...', 'بررسی معنا و بافت...', 'جمع‌بندی پاسخ...'],
+        low: ['دریافت پیام...', 'نگارش سریع پاسخ...'],
+        medium: ['خواندن دقیق سؤال...', 'تطبیق قواعد و ساختار...', 'تنظیم پاسخ روشن...'],
+        high: ['کالبدشکافی پرسش...', 'بررسی صرف، نحو و شواهد...', 'بازبینی استدلال...', 'نگارش نهایی پاسخ...']
+    };
+    var stages = stageMap[lvl] || stageMap.auto;
+    var idx = 0;
+    _thinkingStageTimer = setInterval(function () {
+        if (!rootEl || !document.body.contains(rootEl)) { stopThinkingStageCycler(); return; }
+        idx = (idx + 1) % stages.length;
+        var stEl = rootEl.querySelector('.siraj-loader-stage');
+        if (stEl) {
+            stEl.style.opacity = '0';
+            setTimeout(function () {
+                if (stEl && document.body.contains(rootEl)) {
+                    stEl.textContent = stages[idx];
+                    stEl.style.opacity = '1';
+                }
+            }, 150);
+        }
+    }, 1850);
+}
+window.__sirajStartThinkingCycler = startThinkingStageCycler;
+
 function pauseStream() {
     if (activeChatId && pendingRequests[activeChatId]) {
         try { pendingRequests[activeChatId].abort(); } catch (e) {}
@@ -1899,6 +1946,8 @@ function pauseStream() {
     }
     chatInFlight = false;
     isStreaming = false;
+    setSirajAiBusy(false);
+    stopThinkingStageCycler();
     setSendButton();
     const t = document.getElementById('typing-indicator');
     if (t) t.remove();
@@ -1920,33 +1969,20 @@ function setSendButton() {
 }
 function buildThinkingLoaderHTML(levelOrDeep, compact) {
     var lvl = typeof levelOrDeep === 'string' ? levelOrDeep : (levelOrDeep ? 'high' : 'low');
-    var labelMap = {
-        auto: 'سراج در حال نگارش...',
-        low: 'پاسخ سریع سراج...',
-        medium: 'در حال تحلیل و بررسی...',
-        high: 'تفکر عمیق سراج...'
+    var firstStage = {
+        auto: 'در حال اندیشیدن...',
+        low: 'در حال پردازش سریع...',
+        medium: 'بررسی متن و قواعد...',
+        high: 'تحلیل عمیق پرسش...'
     };
-    var subMap = {
-        auto: 'پالایش هوشمند و دقیق پاسخ',
-        low: 'پردازش بی‌درنگ',
-        medium: 'سنجش دقیق قواعد و متن',
-        high: 'تحلیل چندلایه و دقیق'
-    };
-    var title = labelMap[lvl] || labelMap.auto;
-    var sub = subMap[lvl] || subMap.auto;
-    return '<div class="siraj-loader-pill siraj-sigil-loader' + (compact ? ' compact' : '') + '" data-mode="' + lvl + '">' +
-        '<div class="siraj-sigil-orb" aria-hidden="true">' +
-            '<svg class="siraj-sigil-svg" viewBox="0 0 32 32" fill="none">' +
-                '<circle class="sigil-halo" cx="16" cy="16" r="11.5" stroke="currentColor" stroke-width="1.2" opacity="0.22"/>' +
-                '<path class="sigil-arc" d="M16 4.5 A11.5 11.5 0 0 1 27.5 16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>' +
-                '<path class="sigil-arc sigil-arc-2" d="M16 27.5 A11.5 11.5 0 0 1 4.5 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.55"/>' +
-                '<path class="sigil-core" d="M16 9.5 L18 14 L22.5 16 L18 18 L16 22.5 L14 18 L9.5 16 L14 14 Z" fill="currentColor"/>' +
-            '</svg>' +
+    var stageText = firstStage[lvl] || firstStage.auto;
+    return '<div class="siraj-loader-pill siraj-reeds-loader' + (compact ? ' compact' : '') + '" data-mode="' + lvl + '">' +
+        '<div class="siraj-reeds" aria-hidden="true">' +
+            '<span class="siraj-reed r1"></span>' +
+            '<span class="siraj-reed r2"></span>' +
+            '<span class="siraj-reed r3"></span>' +
         '</div>' +
-        '<div class="siraj-loader-copy">' +
-            '<span class="siraj-loader-title">' + title + '</span>' +
-            (compact ? '' : '<span class="siraj-loader-sub">' + sub + '</span>') +
-        '</div>' +
+        '<span class="siraj-loader-stage">' + stageText + '</span>' +
     '</div>';
 }
 window.__sirajThinkingLoaderHTML = buildThinkingLoaderHTML;
@@ -2335,6 +2371,7 @@ async function send() {
     const chatId = currentChatId;
     activeChatId = chatId;
     isStreaming = true;
+    setSirajAiBusy(true);
     setPauseButton();
 
     const userText = q || 'این رو تحلیل کن';
@@ -2364,8 +2401,10 @@ async function send() {
         const w = document.createElement('div');
         w.className = 'msg-wrap bot siraj-thinking-wrap';
         w.id = 'typing-indicator';
-        w.innerHTML = '<div class="msg siraj-thinking-msg">' + buildThinkingLoaderHTML(getActiveThinkingLevel(), false) + '</div>';
+        const activeLvl = getActiveThinkingLevel();
+        w.innerHTML = '<div class="msg siraj-thinking-msg">' + buildThinkingLoaderHTML(activeLvl, false) + '</div>';
         box.appendChild(w);
+        startThinkingStageCycler(w, activeLvl);
         box.scrollTop = box.scrollHeight;
     }
     const t0 = Date.now();
@@ -2416,6 +2455,7 @@ async function send() {
         clearTimeout(timeoutId);
 
         if (!res.ok) {
+            stopThinkingStageCycler();
             const t = document.getElementById('typing-indicator');
             if (t) t.remove();
             let msg = '';
@@ -2456,6 +2496,7 @@ async function send() {
             delete pendingRequests[chatId];
             chatInFlight = false;
             isStreaming = false;
+            setSirajAiBusy(false);
             setSendButton();
             return;
         }
@@ -2468,6 +2509,7 @@ async function send() {
 
         /* ★ stream element — فقط اگه روی همون chat هستیم */
         if (chatId === currentChatId && !controller.signal.aborted) {
+            stopThinkingStageCycler();
             const t = document.getElementById('typing-indicator');
             if (t) t.remove();
             const w = document.createElement('div');
@@ -2592,6 +2634,7 @@ async function send() {
         delete pendingRequests[chatId];
     } catch (err) {
         clearTimeout(timeoutId);
+        stopThinkingStageCycler();
         const t = document.getElementById('typing-indicator');
         if (t) t.remove();
         delete pendingRequests[chatId];
@@ -2604,6 +2647,7 @@ async function send() {
             }
             chatInFlight = false;
             isStreaming = false;
+            setSirajAiBusy(false);
             setSendButton();
             return;
         }
@@ -2617,6 +2661,7 @@ async function send() {
     }
     chatInFlight = false;
     isStreaming = false;
+    setSirajAiBusy(false);
     setSendButton();
 }
 
@@ -3771,9 +3816,18 @@ function renderSettingsControls() {
             '</div>' +
             '<div class="setting-group">' +
                 '<label>هوش مکالمه زنده</label>' +
-                '<div class="row-btns" style="grid-template-columns:1fr 1fr">' +
-                    '<button class="row-btn' + ((s.liveModel || localStorage.getItem('siraj_live_model') || 'gemini-3.8-live') === 'gemini-3.8-live' ? ' active' : '') + '" onclick="updateDraft(\'liveModel\',\'gemini-3.8-live\');if(window.__setLiveModelPref)window.__setLiveModelPref(\'gemini-3.8-live\');renderSettingsControls()"><span class="rb-label">⚡ پاسخ طبیعی و فوری</span></button>' +
-                    '<button class="row-btn' + ((s.liveModel || localStorage.getItem('siraj_live_model') || 'gemini-3.8-live') === 'gemini-3.8-live-extended-thinking' ? ' active' : '') + '" onclick="updateDraft(\'liveModel\',\'gemini-3.8-live-extended-thinking\');if(window.__setLiveModelPref)window.__setLiveModelPref(\'gemini-3.8-live-extended-thinking\');renderSettingsControls()"><span class="rb-label">🧠 تأمل و تحلیل عمیق</span></button>' +
+                '<div class="row-btns" style="grid-template-columns:repeat(3,1fr)">' +
+                    (function () {
+                        var curLm = s.liveModel || localStorage.getItem('siraj_live_model') || 'gemini-2.5-flash-native-audio-preview-12-2025';
+                        if (curLm === 'gemini-3.8-live') curLm = 'gemini-2.5-flash-native-audio-preview-12-2025';
+                        return [
+                            { id: 'gemini-2.5-flash-native-audio-preview-12-2025', lbl: '⚡ پایدار و طبیعی' },
+                            { id: 'gemini-3.1-flash-live-preview', lbl: '💨 سریع و چابک' },
+                            { id: 'gemini-3.8-live-extended-thinking', lbl: '🧠 تأمل عمیق' }
+                        ].map(function (m) {
+                            return '<button class="row-btn' + (curLm === m.id ? ' active' : '') + '" onclick="updateDraft(\'liveModel\',\'' + m.id + '\');if(window.__setLiveModelPref)window.__setLiveModelPref(\'' + m.id + '\');renderSettingsControls()"><span class="rb-label">' + m.lbl + '</span></button>';
+                        }).join('');
+                    })() +
                 '</div>' +
             '</div>' +
             '<div class="setting-group">' +
@@ -4285,3 +4339,141 @@ function hideAiPopup() {
 window.__showAiPopup = showAiPopup;
 window.__updateAiPopupContent = updateAiPopupContent;
 window.__hideAiPopup = hideAiPopup;
+
+/* ═══════════════════════════════════════════════════════════════
+   WEB RESEARCH DRAWER — پنل پژوهش و جستجوی وب کنار سراج
+   ═══════════════════════════════════════════════════════════════ */
+let _researchLang = 'auto';
+let _researchLastQuery = '';
+
+function escResearchHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, function (c) {
+        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+}
+
+window.toggleResearchPanel = function (forceState) {
+    var drawer = document.getElementById('sirajResearchDrawer');
+    var btn = document.getElementById('composerResearchBtn');
+    if (!drawer) return;
+    var nextOpen = typeof forceState === 'boolean' ? forceState : !drawer.classList.contains('open');
+    drawer.classList.toggle('open', nextOpen);
+    drawer.setAttribute('aria-hidden', nextOpen ? 'false' : 'true');
+    if (btn) btn.classList.toggle('active', nextOpen);
+    if (nextOpen) {
+        var inp = document.getElementById('researchQueryInput');
+        if (inp) setTimeout(function () { try { inp.focus(); } catch (e) {} }, 180);
+    }
+};
+
+window.setResearchLang = function (lang, btnEl) {
+    _researchLang = lang || 'auto';
+    document.querySelectorAll('.research-lang-btn').forEach(function (b) {
+        b.classList.toggle('active', b.getAttribute('data-rlang') === _researchLang);
+    });
+    var inp = document.getElementById('researchQueryInput');
+    if (inp && inp.value.trim()) window.runWebResearch();
+};
+
+window.openGoogleSidePopup = function () {
+    var inp = document.getElementById('researchQueryInput');
+    var qEl = document.getElementById('q');
+    var q = (inp && inp.value.trim()) || _researchLastQuery || (qEl && qEl.value.trim()) || '';
+    var target = q
+        ? ('https://www.google.com/search?q=' + encodeURIComponent(q))
+        : 'https://www.google.com/';
+    var w = Math.min(540, Math.max(380, Math.round(window.screen.availWidth * 0.36)));
+    var h = Math.max(540, Math.round(window.screen.availHeight * 0.84));
+    var left = Math.max(16, (window.screenX || 0) + 24);
+    var top = Math.max(24, (window.screenY || 0) + 60);
+    var pop = window.open(target, 'SirajGooglePopup', 'popup=yes,width=' + w + ',height=' + h + ',left=' + left + ',top=' + top + ',resizable=yes,scrollbars=yes');
+    if (!pop) window.open(target, '_blank', 'noopener,noreferrer');
+};
+
+window.useResearchInChat = function (idx) {
+    var list = window.__sirajResearchResults || [];
+    var item = list[idx];
+    if (!item) return;
+    var qEl = document.getElementById('q');
+    if (!qEl) return;
+    var promptText = 'با تکیه بر این منبع علمی/دانشنامه‌ای:\n«' + item.title + '» (' + (item.source || 'وب') + ')\n' +
+        (item.snippet ? ('خلاصه: ' + item.snippet + '\n') : '') +
+        (item.url ? ('لینک: ' + item.url + '\n\n') : '\n') +
+        'این موضوع را دقیق و شیوا توضیح بده و نکات کلیدی‌اش را استخراج کن:';
+    if (typeof window.__sirajTypeIntoInput === 'function') {
+        window.__sirajTypeIntoInput(qEl, promptText, handleInput);
+    } else {
+        qEl.value = promptText;
+        handleInput();
+    }
+    qEl.focus();
+    toast('منبع وارد کادر گفتگو شد', 'success');
+};
+
+window.runWebResearch = async function () {
+    var inp = document.getElementById('researchQueryInput');
+    var listEl = document.getElementById('researchResultsList');
+    if (!inp || !listEl) return;
+    var query = inp.value.trim();
+    if (!query) {
+        var qEl = document.getElementById('q');
+        if (qEl && qEl.value.trim()) {
+            query = qEl.value.trim();
+            inp.value = query;
+        }
+    }
+    if (!query) {
+        toast('عبارتی برای پژوهش بنویس', 'info');
+        inp.focus();
+        return;
+    }
+    _researchLastQuery = query;
+    listEl.innerHTML = '<div class="research-loading"><span class="research-spin"></span><span>در حال جستجو در دانشنامه‌ها و منابع معتبر...</span></div>';
+    try {
+        var workerBase = (typeof getWorkerRootURL === 'function')
+            ? getWorkerRootURL()
+            : 'https://siraj-proxy.hamedansarifar.workers.dev';
+        var res = await fetch(workerBase + '/tools/research?q=' + encodeURIComponent(query) + '&lang=' + encodeURIComponent(_researchLang), {
+            method: 'GET',
+            headers: { 'Accept': 'application/json' }
+        });
+        var data = await res.json();
+        if (!res.ok || data.error) throw new Error(data.error || ('HTTP ' + res.status));
+        var results = Array.isArray(data.results) ? data.results : [];
+        window.__sirajResearchResults = results;
+        var html = '';
+        if (results.length) {
+            html += results.map(function (item, idx) {
+                return '<article class="research-card">' +
+                    '<div class="research-card-top">' +
+                        '<span class="research-source-badge">' + escResearchHtml(item.source || 'منبع وب') + '</span>' +
+                        '<button type="button" class="research-use-btn" onclick="window.useResearchInChat(' + idx + ')">استفاده در گفتگو</button>' +
+                    '</div>' +
+                    '<a class="research-card-title" href="' + escResearchHtml(item.url || '#') + '" target="_blank" rel="noopener noreferrer">' + escResearchHtml(item.title || '') + '</a>' +
+                    (item.snippet ? '<p class="research-card-snippet">' + escResearchHtml(item.snippet) + '</p>' : '') +
+                '</article>';
+            }).join('');
+        } else {
+            html += '<div class="research-empty">نتیجه مستقیمی در ویکی‌پدیا یا دانشنامه یافت نشد — از پیوندهای جستجوی مستقیم زیر استفاده کن:</div>';
+        }
+        var links = Array.isArray(data.searchLinks) && data.searchLinks.length
+            ? data.searchLinks
+            : [
+                { label: 'جستجو در گوگل', url: 'https://www.google.com/search?q=' + encodeURIComponent(query) },
+                { label: 'گوگل اسکولار', url: 'https://scholar.google.com/scholar?q=' + encodeURIComponent(query) },
+                { label: 'معجم المعانی', url: 'https://www.almaany.com/ar/dict/ar-ar/' + encodeURIComponent(query) + '/' }
+            ];
+        if (links.length) {
+            html += '<div class="research-direct-links">' +
+                links.map(function (lk) {
+                    return '<a class="research-ext-pill" href="' + escResearchHtml(lk.url) + '" target="_blank" rel="noopener noreferrer">' + escResearchHtml(lk.label) + ' ↗</a>';
+                }).join('') +
+            '</div>';
+        }
+        listEl.innerHTML = html;
+    } catch (err) {
+        var fallbackG = 'https://www.google.com/search?q=' + encodeURIComponent(query);
+        listEl.innerHTML = '<div class="research-empty">خطا در ارتباط با سرویس پژوهش: ' + escResearchHtml(err && err.message ? err.message : 'نامشخص') +
+            '<div class="research-direct-links" style="margin-top:12px"><a class="research-ext-pill" href="' + escResearchHtml(fallbackG) + '" target="_blank" rel="noopener noreferrer">جستجو مستقیم در گوگل ↗</a></div></div>';
+    }
+};

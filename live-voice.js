@@ -17,9 +17,15 @@
     ];
 
     const MODEL_OPTIONS = [
-        { id: 'gemini-3.8-live', name: 'پاسخ طبیعی و فوری', vibe: 'چابک · گفتگو' },
+        { id: 'gemini-2.5-flash-native-audio-preview-12-2025', name: 'پایدار و طبیعی', vibe: 'پاسخ‌گویی روان و مطمئن' },
+        { id: 'gemini-3.1-flash-live-preview', name: 'چابک و سریع', vibe: 'پاسخ فوری و سبک' },
         { id: 'gemini-3.8-live-extended-thinking', name: 'تأمل و تحلیل عمیق', vibe: 'تحلیل چندمرحله‌ای' }
     ];
+
+    function normalizeLiveModel(m) {
+        if (!m || m === 'gemini-3.8-live') return 'gemini-2.5-flash-native-audio-preview-12-2025';
+        return m;
+    }
 
     const state = {
         rendered: false,
@@ -30,7 +36,7 @@
         talkMode: localStorage.getItem('siraj_live_talk_mode') || 'tap', // 'tap' | 'hold'
         holding: false,
         voice: localStorage.getItem('siraj_live_voice') || 'Aoede',
-        model: localStorage.getItem('siraj_live_model') || 'gemini-3.8-live',
+        model: normalizeLiveModel(localStorage.getItem('siraj_live_model')),
         charMode: 'idle', // 'idle' | 'listening' | 'thinking' | 'speaking' | 'muted' | 'error'
         ws: null,
         micStream: null,
@@ -155,7 +161,7 @@
         if (!container) return;
         if (state.rendered && $('hsStage')) {
             state.voice = localStorage.getItem('siraj_live_voice') || state.voice || 'Aoede';
-            state.model = localStorage.getItem('siraj_live_model') || state.model || 'gemini-3.8-live';
+            state.model = normalizeLiveModel(localStorage.getItem('siraj_live_model') || state.model);
             state.talkMode = localStorage.getItem('siraj_live_talk_mode') || state.talkMode || 'tap';
             updateControlsUI();
             return;
@@ -196,100 +202,108 @@
                         '<div class="hs-avatar-wrap">' +
                             '<svg class="hs-avatar-svg" id="hsAvatarSvg" data-state="idle" viewBox="0 0 280 280" fill="none" aria-label="ربات هم‌سخن سراج">' +
                                 '<defs>' +
-                                    '<radialGradient id="botShellGrad" cx="42%" cy="30%" r="72%">' +
-                                        '<stop offset="0%" stop-color="#F8FAFC"/>' +
-                                        '<stop offset="55%" stop-color="#DDE7F7"/>' +
-                                        '<stop offset="100%" stop-color="#A8B9D6"/>' +
+                                    '<radialGradient id="botShellGrad" cx="38%" cy="24%" r="76%">' +
+                                        '<stop offset="0%" stop-color="#FFFFFF"/>' +
+                                        '<stop offset="42%" stop-color="#E6EFFB"/>' +
+                                        '<stop offset="78%" stop-color="#C0D0EA"/>' +
+                                        '<stop offset="100%" stop-color="#8DA3C7"/>' +
                                     '</radialGradient>' +
-                                    '<linearGradient id="botVisorGrad" x1="0" y1="0" x2="0" y2="1">' +
-                                        '<stop offset="0%" stop-color="#0B1328"/>' +
-                                        '<stop offset="100%" stop-color="#172548"/>' +
+                                    '<radialGradient id="botBodyGrad" cx="40%" cy="22%" r="76%">' +
+                                        '<stop offset="0%" stop-color="#FFFFFF"/>' +
+                                        '<stop offset="48%" stop-color="#DCE7F7"/>' +
+                                        '<stop offset="100%" stop-color="#8FA4C7"/>' +
+                                    '</radialGradient>' +
+                                    '<linearGradient id="botVisorGrad" x1="0.2" y1="0" x2="0.8" y2="1">' +
+                                        '<stop offset="0%" stop-color="#0A1226"/>' +
+                                        '<stop offset="55%" stop-color="#111E3C"/>' +
+                                        '<stop offset="100%" stop-color="#1A2C54"/>' +
                                     '</linearGradient>' +
-                                    '<radialGradient id="botEyeGlow" cx="50%" cy="50%" r="55%">' +
-                                        '<stop offset="0%" stop-color="#E0F2FE"/>' +
-                                        '<stop offset="65%" stop-color="#38BDF8"/>' +
+                                    '<linearGradient id="botVisorRim" x1="0" y1="0" x2="0" y2="1">' +
+                                        '<stop offset="0%" stop-color="#93C5FD" stop-opacity="0.48"/>' +
+                                        '<stop offset="100%" stop-color="#3B82F6" stop-opacity="0.12"/>' +
+                                    '</linearGradient>' +
+                                    '<radialGradient id="botEyeGlow" cx="46%" cy="42%" r="58%">' +
+                                        '<stop offset="0%" stop-color="#F0F9FF"/>' +
+                                        '<stop offset="58%" stop-color="#38BDF8"/>' +
                                         '<stop offset="100%" stop-color="#0284C7"/>' +
                                     '</radialGradient>' +
                                     '<linearGradient id="botAccentGrad" x1="0" y1="0" x2="1" y2="1">' +
-                                        '<stop offset="0%" stop-color="#60A5FA"/>' +
-                                        '<stop offset="100%" stop-color="#2563EB"/>' +
+                                        '<stop offset="0%" stop-color="#93C5FD"/>' +
+                                        '<stop offset="50%" stop-color="#3B82F6"/>' +
+                                        '<stop offset="100%" stop-color="#1D4ED8"/>' +
                                     '</linearGradient>' +
-                                    '<linearGradient id="botHandGrad" x1="0" y1="0" x2="1" y2="1">' +
+                                    '<radialGradient id="botHandGrad" cx="35%" cy="25%" r="75%">' +
                                         '<stop offset="0%" stop-color="#FFFFFF"/>' +
-                                        '<stop offset="100%" stop-color="#B8C8E2"/>' +
-                                    '</linearGradient>' +
+                                        '<stop offset="58%" stop-color="#DEE8F7"/>' +
+                                        '<stop offset="100%" stop-color="#98ADCE"/>' +
+                                    '</radialGradient>' +
+                                    '<filter id="botDrop3d" x="-25%" y="-25%" width="150%" height="160%">' +
+                                        '<feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#020617" flood-opacity="0.28"/>' +
+                                    '</filter>' +
                                 '</defs>' +
 
-                                '<!-- Ambient Resonance Rings -->' +
-                                '<circle class="hs-ring hs-ring-1" cx="140" cy="136" r="96" stroke="currentColor" stroke-width="1.1" stroke-dasharray="4 7"/>' +
-                                '<circle class="hs-ring hs-ring-2" cx="140" cy="136" r="112" stroke="currentColor" stroke-width="0.9"/>' +
+                                '<!-- Minimal Ambient Resonance Ring -->' +
+                                '<circle class="hs-ring hs-ring-1" cx="140" cy="136" r="102" stroke="currentColor" stroke-width="0.9" stroke-dasharray="3 9"/>' +
 
-                                '<!-- Soft Floating Floor Shadow -->' +
-                                '<ellipse id="hsBotShadow" cx="140" cy="252" rx="48" ry="8" fill="#020617" opacity="0.28"/>' +
+                                '<!-- Soft Ground Contact Shadow -->' +
+                                '<ellipse id="hsBotShadow" cx="140" cy="252" rx="44" ry="7.5" fill="#020617" opacity="0.26"/>' +
 
-                                '<!-- Cute Plump Round Torso -->' +
-                                '<g id="hsBotBodyGroup">' +
-                                    '<ellipse cx="140" cy="204" rx="42" ry="34" fill="url(#botShellGrad)"/>' +
-                                    '<rect x="121" y="192" width="38" height="22" rx="11" fill="#0F172A" opacity="0.12"/>' +
-                                    '<circle id="hsChestLed" cx="140" cy="203" r="6" fill="url(#botAccentGrad)"/>' +
-                                    '<circle cx="140" cy="203" r="2.6" fill="#E0F2FE"/>' +
+                                '<!-- Minimal 3D Capsule Torso -->' +
+                                '<g id="hsBotBodyGroup" filter="url(#botDrop3d)">' +
+                                    '<ellipse cx="140" cy="204" rx="37" ry="31" fill="url(#botBodyGrad)"/>' +
+                                    '<path d="M118 186 Q140 179 162 186" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.52" fill="none"/>' +
+                                    '<circle id="hsChestLed" cx="140" cy="204" r="5" fill="url(#botAccentGrad)"/>' +
+                                    '<circle cx="139" cy="203" r="1.9" fill="#FFFFFF" opacity="0.88"/>' +
                                 '</g>' +
 
-                                '<!-- Left Cute Oval Floating Hand -->' +
-                                '<g id="hsLeftHand" transform="translate(66,190) rotate(-12)">' +
-                                    '<rect x="-12" y="-17" width="24" height="34" rx="12" fill="url(#botHandGrad)" stroke="#94A3B8" stroke-opacity="0.35" stroke-width="1.2"/>' +
-                                    '<ellipse cx="-3" cy="-6" rx="4" ry="8" fill="#FFFFFF" opacity="0.55"/>' +
+                                '<!-- Left Minimal 3D Sphere-Pill Hand -->' +
+                                '<g id="hsLeftHand" transform="translate(68,192) rotate(-10)" filter="url(#botDrop3d)">' +
+                                    '<rect x="-11" y="-15" width="22" height="30" rx="11" fill="url(#botHandGrad)"/>' +
+                                    '<ellipse cx="-3" cy="-6" rx="3.4" ry="6.5" fill="#FFFFFF" opacity="0.65"/>' +
                                 '</g>' +
 
-                                '<!-- Cute Round Marshmallow Head + Antenna + Ears + Visor -->' +
-                                '<g id="hsBotHeadGroup">' +
-                                    '<!-- Antenna -->' +
-                                    '<line x1="140" y1="68" x2="140" y2="52" stroke="#94A3B8" stroke-width="4" stroke-linecap="round"/>' +
-                                    '<circle id="hsAntennaTip" cx="140" cy="48" r="7.5" fill="url(#botAccentGrad)"/>' +
-                                    '<circle cx="138" cy="45.5" r="2.2" fill="#FFFFFF" opacity="0.8"/>' +
+                                '<!-- Minimal 3D Rounded Head + Glossy Visor -->' +
+                                '<g id="hsBotHeadGroup" filter="url(#botDrop3d)">' +
+                                    '<line x1="140" y1="70" x2="140" y2="54" stroke="#A6B9D8" stroke-width="3.6" stroke-linecap="round"/>' +
+                                    '<circle id="hsAntennaTip" cx="140" cy="49" r="6.8" fill="url(#botAccentGrad)"/>' +
+                                    '<circle cx="138" cy="47" r="2.1" fill="#FFFFFF" opacity="0.85"/>' +
 
-                                    '<!-- Cute Side Ear-Cups -->' +
-                                    '<rect x="64" y="108" width="14" height="32" rx="7" fill="url(#botAccentGrad)"/>' +
-                                    '<rect x="202" y="108" width="14" height="32" rx="7" fill="url(#botAccentGrad)"/>' +
+                                    '<!-- Smooth Ear Pods -->' +
+                                    '<rect x="65" y="110" width="12" height="28" rx="6" fill="url(#botAccentGrad)"/>' +
+                                    '<rect x="203" y="110" width="12" height="28" rx="6" fill="url(#botAccentGrad)"/>' +
 
-                                    '<!-- Right hand goes behind ear in listening, below chin in thinking! -->' +
+                                    '<!-- Sculpted 3D Head Shell -->' +
                                     '<rect x="74" y="68" width="132" height="106" rx="53" fill="url(#botShellGrad)"/>' +
-                                    '<!-- Subtle top sheen on round head -->' +
-                                    '<path d="M104 82 Q140 72 176 82" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.55" fill="none"/>' +
+                                    '<path d="M100 81 Q140 70 180 81" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" opacity="0.68" fill="none"/>' +
+                                    '<path d="M98 164 Q140 173 182 164" stroke="#64748B" stroke-width="2" stroke-linecap="round" opacity="0.22" fill="none"/>' +
 
-                                    '<!-- Glossy Dark Visor -->' +
-                                    '<rect x="88" y="88" width="104" height="72" rx="34" fill="url(#botVisorGrad)" stroke="#60A5FA" stroke-opacity="0.28" stroke-width="1.5"/>' +
-                                    '<path d="M102 97 Q140 91 178 97" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.16" fill="none"/>' +
+                                    '<!-- Embedded Dark Glass Visor -->' +
+                                    '<rect x="89" y="88" width="102" height="71" rx="34" fill="url(#botVisorGrad)" stroke="url(#botVisorRim)" stroke-width="1.6"/>' +
+                                    '<path d="M106 96 Q140 90 174 96" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" opacity="0.18" fill="none"/>' +
 
-                                    '<!-- Expressive Cute Glowing Eyes (Gaze + Blink Layer) -->' +
+                                    '<!-- Minimal 3D Soft-Glow Eyes -->' +
                                     '<g id="hsEyeGazeGroup">' +
-                                        '<g id="hsEyeLeftWrap" transform="translate(116,118)">' +
-                                            '<ellipse id="hsEyeLeft" cx="0" cy="0" rx="10.5" ry="12.5" fill="url(#botEyeGlow)"/>' +
-                                            '<circle cx="-3" cy="-4" r="3.4" fill="#FFFFFF" opacity="0.92"/>' +
-                                            '<circle cx="3.2" cy="4" r="1.6" fill="#FFFFFF" opacity="0.55"/>' +
+                                        '<g id="hsEyeLeftWrap" transform="translate(116,119)">' +
+                                            '<ellipse id="hsEyeLeft" cx="0" cy="0" rx="9.6" ry="11.6" fill="url(#botEyeGlow)"/>' +
+                                            '<circle cx="-2.6" cy="-3.6" r="3" fill="#FFFFFF" opacity="0.92"/>' +
                                         '</g>' +
-                                        '<g id="hsEyeRightWrap" transform="translate(164,118)">' +
-                                            '<ellipse id="hsEyeRight" cx="0" cy="0" rx="10.5" ry="12.5" fill="url(#botEyeGlow)"/>' +
-                                            '<circle cx="-3" cy="-4" r="3.4" fill="#FFFFFF" opacity="0.92"/>' +
-                                            '<circle cx="3.2" cy="4" r="1.6" fill="#FFFFFF" opacity="0.55"/>' +
+                                        '<g id="hsEyeRightWrap" transform="translate(164,119)">' +
+                                            '<ellipse id="hsEyeRight" cx="0" cy="0" rx="9.6" ry="11.6" fill="url(#botEyeGlow)"/>' +
+                                            '<circle cx="-2.6" cy="-3.6" r="3" fill="#FFFFFF" opacity="0.92"/>' +
                                         '</g>' +
                                     '</g>' +
 
-                                    '<!-- Cute Visor Cheeks -->' +
-                                    '<ellipse id="hsCheekL" cx="103" cy="136" rx="6" ry="3.4" fill="#F472B6" opacity="0.28"/>' +
-                                    '<ellipse id="hsCheekR" cx="177" cy="136" rx="6" ry="3.4" fill="#F472B6" opacity="0.28"/>' +
-
-                                    '<!-- Smooth Animated Visor Mouth (Smile / Thinking / Open Lip-Sync) -->' +
+                                    '<!-- Smooth Visor Mouth -->' +
                                     '<g id="hsBotMouthGroup">' +
                                         '<rect id="hsMouthPill" x="131" y="140" width="18" height="3" rx="1.5" fill="#7DD3FC" opacity="0"/>' +
-                                        '<path id="hsMouthCurve" d="M128 142 Q140 150 152 142" stroke="#7DD3FC" stroke-width="3.2" stroke-linecap="round" fill="none"/>' +
+                                        '<path id="hsMouthCurve" d="M129 142 Q140 149 151 142" stroke="#7DD3FC" stroke-width="3" stroke-linecap="round" fill="none"/>' +
                                     '</g>' +
                                 '</g>' +
 
-                                '<!-- Right Cute Simple Oval Hand (Ear-cup in Listening / Under-Chin in Thinking!) -->' +
-                                '<g id="hsRightHand" transform="translate(214,190) rotate(12)">' +
-                                    '<rect x="-12" y="-17" width="24" height="34" rx="12" fill="url(#botHandGrad)" stroke="#94A3B8" stroke-opacity="0.35" stroke-width="1.2"/>' +
-                                    '<ellipse cx="-3" cy="-6" rx="4" ry="8" fill="#FFFFFF" opacity="0.55"/>' +
+                                '<!-- Right Minimal 3D Sphere-Pill Hand (Listener / Thinker Pose) -->' +
+                                '<g id="hsRightHand" transform="translate(212,192) rotate(10)" filter="url(#botDrop3d)">' +
+                                    '<rect x="-11" y="-15" width="22" height="30" rx="11" fill="url(#botHandGrad)"/>' +
+                                    '<ellipse cx="-3" cy="-6" rx="3.4" ry="6.5" fill="#FFFFFF" opacity="0.65"/>' +
                                 '</g>' +
                             '</svg>' +
                         '</div>' +
@@ -391,11 +405,13 @@
         }
     });
 
-    /* ═══ 60FPS CUTE ROBOT SPRING RIG + REAL-TIME LIP-SYNC ═══ */
+    /* ═══ 60FPS MINIMAL 3D ROBOT SPRING RIG + ORGANIC BLINK + LIP-SYNC ═══ */
     function startRigLoop() {
         if (state.rafId) return;
-        let nextBlinkAt = performance.now() + 2400;
-        let blinkProgress = 0;
+        let nextBlinkAt = performance.now() + 2600;
+        let blinkStartAt = 0;
+        let isBlinking = false;
+        const BLINK_MS = 270;
 
         const lerp = (a, b, f) => a + (b - a) * f;
 
@@ -435,18 +451,26 @@
             const mRate = rawAmp > state.mouthOpenSmooth ? 0.38 : 0.22;
             state.mouthOpenSmooth += (rawAmp - state.mouthOpenSmooth) * mRate;
 
-            // 2. Cute blinking
-            if (now >= nextBlinkAt) {
-                blinkProgress += 0.19;
-                if (blinkProgress >= 2) {
-                    blinkProgress = 0;
-                    nextBlinkAt = now + 2200 + Math.random() * 2600;
+            // 2. Soft organic eased blink
+            if (!isBlinking && now >= nextBlinkAt) {
+                isBlinking = true;
+                blinkStartAt = now;
+            }
+            let blinkFactor = 0;
+            if (isBlinking) {
+                const elapsed = now - blinkStartAt;
+                if (elapsed >= BLINK_MS) {
+                    isBlinking = false;
+                    nextBlinkAt = now + 2900 + Math.random() * 2800;
+                } else {
+                    const p = elapsed / BLINK_MS;
+                    // Smooth bell curve ease-in-out
+                    blinkFactor = Math.pow(Math.sin(p * Math.PI), 1.55);
                 }
             }
-            const blinkFactor = blinkProgress > 0 ? Math.sin(Math.min(1, blinkProgress) * Math.PI) : 0;
-            const eyeScaleY = Math.max(0.08, 1 - blinkFactor * 0.92);
-            if (eyeL) eyeL.setAttribute('transform', 'translate(116,118) scale(1,' + eyeScaleY.toFixed(3) + ')');
-            if (eyeR) eyeR.setAttribute('transform', 'translate(164,118) scale(1,' + eyeScaleY.toFixed(3) + ')');
+            const eyeScaleY = Math.max(0.11, 1 - blinkFactor * 0.89);
+            if (eyeL) eyeL.setAttribute('transform', 'translate(116,119) scale(1,' + eyeScaleY.toFixed(3) + ')');
+            if (eyeR) eyeR.setAttribute('transform', 'translate(164,119) scale(1,' + eyeScaleY.toFixed(3) + ')');
 
             // 3. Target poses for each state
             const floatY = Math.sin(t * 2.1) * 3.2;
@@ -454,9 +478,9 @@
             let tHeadRot = Math.sin(t * 1.1) * 1.4;
             let tHeadScale = 1;
             let tGazeX = 0, tGazeY = 0;
-            // Right hand default at resting side (cx 214, cy 190)
-            let tRHX = 214, tRHY = 190 + floatY * 0.85, tRHRot = 12 + Math.sin(t * 1.8) * 3;
-            let tLHY = 190 + floatY * 0.85, tLHRot = -12 - Math.sin(t * 1.8) * 3;
+            // Right hand default at resting side (cx 212, cy 192)
+            let tRHX = 212, tRHY = 192 + floatY * 0.85, tRHRot = 10 + Math.sin(t * 1.8) * 2.5;
+            let tLHY = 192 + floatY * 0.85, tLHRot = -10 - Math.sin(t * 1.8) * 2.5;
 
             if (state.charMode === 'listening') {
                 // Lean forward + cute oval hand cupping right behind head / ear!
@@ -513,7 +537,7 @@
             }
             if (gazeG) gazeG.setAttribute('transform', 'translate(' + state.rig.gazeX.toFixed(2) + ',' + state.rig.gazeY.toFixed(2) + ')');
             if (rHand) rHand.setAttribute('transform', 'translate(' + state.rig.rHandX.toFixed(2) + ',' + state.rig.rHandY.toFixed(2) + ') rotate(' + state.rig.rHandRot.toFixed(2) + ')');
-            if (lHand) lHand.setAttribute('transform', 'translate(66,' + state.rig.lHandY.toFixed(2) + ') rotate(' + state.rig.lHandRot.toFixed(2) + ')');
+            if (lHand) lHand.setAttribute('transform', 'translate(68,' + state.rig.lHandY.toFixed(2) + ') rotate(' + state.rig.lHandRot.toFixed(2) + ')');
             if (shadow) shadow.setAttribute('rx', (48 - state.rig.headY * 0.7).toFixed(1));
 
             // 4. Color accent sync on LED / Antenna per state
@@ -685,21 +709,28 @@
         const src = ctx.createBufferSource();
         src.buffer = audioBuf;
         src.connect(state.analyser);
-        const now = ctx.currentTime;
-        const startAt = Math.max(now + 0.02, state.nextPlayTime);
-        state.nextPlayTime = startAt + audioBuf.duration;
-        state.activeSources.add(src);
-        src.onended = function () {
-            state.activeSources.delete(src);
-            if (state.activeSources.size === 0 && state.connected) {
-                if (state.talkMode === 'hold' && !state.holding) {
-                    setCharMode('muted', 'برای صحبت دکمه را نگه‌دار');
-                } else {
-                    setCharMode(state.muted ? 'muted' : 'listening', state.muted ? 'میکروفون بسته است' : 'گوش می‌دهم — صحبت کن');
+        const startBuf = function () {
+            const now = ctx.currentTime;
+            const startAt = Math.max(now + 0.02, state.nextPlayTime);
+            state.nextPlayTime = startAt + audioBuf.duration;
+            state.activeSources.add(src);
+            src.onended = function () {
+                state.activeSources.delete(src);
+                if (state.activeSources.size === 0 && state.connected) {
+                    if (state.talkMode === 'hold' && !state.holding) {
+                        setCharMode('muted', 'برای صحبت دکمه را نگه‌دار');
+                    } else {
+                        setCharMode(state.muted ? 'muted' : 'listening', state.muted ? 'میکروفون بسته است' : 'گوش می‌دهم — صحبت کن');
+                    }
                 }
-            }
+            };
+            src.start(startAt);
         };
-        src.start(startAt);
+        if (ctx.state === 'suspended') {
+            ctx.resume().then(startBuf).catch(startBuf);
+        } else {
+            startBuf();
+        }
     }
 
     function sendAudioStreamEndSignal() {
@@ -731,6 +762,7 @@
             state.setupComplete = true;
             state.connected = true;
             state.connecting = false;
+            ensurePlayCtxUnlocked();
             updateControlsUI();
             if (state.talkMode === 'hold' && !state.holding) {
                 state.muted = true;
@@ -739,7 +771,18 @@
             } else {
                 state.muted = false;
                 updateControlsUI();
-                setCharMode('listening', 'متصل شد! گوش می‌دهم — راحت صحبت کن');
+                setCharMode('listening', 'متصل شد! سراج خوش‌آمد می‌گوید...');
+                // Immediate warm spoken greeting in Tap mode so audio channel + speaker work is heard immediately!
+                try {
+                    if (state.ws && state.ws.readyState === 1) {
+                        state.ws.send(JSON.stringify({
+                            clientContent: {
+                                turns: [{ role: 'user', parts: [{ text: 'سلام سراج! خیلی کوتاه در یک جمله فارسی احوالپرسی کن و بگو آماده‌ای گوش بدی.' }] }],
+                                turnComplete: true
+                            }
+                        }));
+                    }
+                } catch (_) {}
             }
             return;
         }
@@ -825,6 +868,7 @@
                 }
             });
             state.micStream = stream;
+            ensurePlayCtxUnlocked();
 
             const AC = window.AudioContext || window.webkitAudioContext;
             state.micCtx = new AC();
@@ -840,7 +884,7 @@
             silentGain.connect(state.micCtx.destination);
 
             setCharMode('thinking', 'در حال اتصال به هم‌سخن...');
-            const liveModel = state.model || 'gemini-3.8-live';
+            const liveModel = normalizeLiveModel(state.model);
             const voiceName = state.voice || 'Aoede';
 
             const ws = new WebSocket(LIVE_WS_BASE + '?model=' + encodeURIComponent(liveModel));
@@ -897,22 +941,18 @@
                 const rms = Math.sqrt(sum / input.length);
                 const stage = $('hsStage');
                 if (stage && state.activeSources.size === 0) {
-                    stage.style.setProperty('--hs-mic-lvl', Math.min(1, rms * 6).toFixed(3));
-                    if (rms > 0.022) {
+                    stage.style.setProperty('--hs-mic-lvl', Math.min(1, rms * 10).toFixed(3));
+                    if (rms > 0.008) {
                         state.vadSpeechActive = true;
                         state.vadLastSpeechAt = performance.now();
-                        if (state.vadEndTimer) { clearTimeout(state.vadEndTimer); state.vadEndTimer = null; }
                         if (state.charMode !== 'listening') {
                             setCharMode('listening', 'گوش می‌دهم — صحبت کن');
                         }
-                    } else if (state.vadSpeechActive && state.talkMode === 'tap' && !state.vadEndTimer && (performance.now() - state.vadLastSpeechAt > 850)) {
-                        state.vadEndTimer = setTimeout(function () {
-                            state.vadEndTimer = null;
-                            if (state.connected && state.talkMode === 'tap' && !state.muted && state.activeSources.size === 0) {
-                                sendAudioStreamEndSignal();
-                                setCharMode('thinking', 'سراج در حال تأمل...');
-                            }
-                        }, 180);
+                    } else if (state.vadSpeechActive && state.talkMode === 'tap' && (performance.now() - state.vadLastSpeechAt > 1100)) {
+                        state.vadSpeechActive = false;
+                        if (state.connected && !state.muted && state.activeSources.size === 0) {
+                            setCharMode('thinking', 'سراج در حال تأمل...');
+                        }
                     }
                 }
                 const pcm16 = downsampleToInt16(input, state.micCtx.sampleRate, 16000);
@@ -1063,7 +1103,7 @@
         }
     };
     window.__setLiveModelPref = function (m) {
-        state.model = m || 'gemini-3.8-live';
+        state.model = normalizeLiveModel(m);
         localStorage.setItem('siraj_live_model', state.model);
         syncPrefToSettings('liveModel', state.model);
         updateControlsUI();
@@ -1108,7 +1148,12 @@
             if (window.toast) window.toast('اول هم‌صحبتی را شروع کن', 'info');
             return;
         }
-        state.ws.send(JSON.stringify({ realtimeInput: { text: text } }));
+        state.ws.send(JSON.stringify({
+            clientContent: {
+                turns: [{ role: 'user', parts: [{ text: text }] }],
+                turnComplete: true
+            }
+        }));
         appendTranscript('user', text);
         state.activeUserTurn = null;
         inp.value = '';

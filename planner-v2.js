@@ -2954,6 +2954,9 @@
         ? window.__sirajThinkingLoaderHTML(studyEffort, true)
         : '<div class="siraj-loader-pill siraj-sigil-loader compact" data-mode="' + studyEffort + '"><div class="siraj-loader-copy"><span class="siraj-loader-title">سراج در حال پاسخ...</span></div></div>';
       box.insertAdjacentHTML('beforeend','<div class="sc-msg sc-bot sc-thinking" id="'+tid+'">'+loaderHtml+'</div>');
+      if (typeof window.__sirajStartThinkingCycler === 'function') {
+        window.__sirajStartThinkingCycler(document.getElementById(tid), studyEffort);
+      }
       box.scrollTop=box.scrollHeight;
       var activeStudyTask = (window.__studyTask || '').trim();
       var sysPrompt = 'تو «سراج» در حالت مطالعه هستی.\n'
@@ -3406,44 +3409,41 @@
     var tgt = readTarget(btn);
     if(!tgt) return;
 
-    /* اگه smooth نداشتیم (اولین بار) بساز */
     if(!smooth){
-      smooth = {x: tgt.x, y: tgt.y, w: tgt.w, h: tgt.h};
+      var chatBtn = nav.querySelector('.nav-btn-chat');
+      var originTgt = (!tgt.chat && chatBtn) ? readTarget(chatBtn) : tgt;
+      smooth = {x: originTgt.x, y: originTgt.y, w: originTgt.w, h: originTgt.h};
     }
 
-    /* ★ Lerp تطبیقی: موقع لگ اطراف حالت 0.22، موقع دور نزدیک 0.12 */
     var dist = Math.sqrt(
       Math.pow(tgt.x - smooth.x, 2) +
       Math.pow(tgt.y - smooth.y, 2) +
       Math.pow(tgt.w - smooth.w, 2) +
       Math.pow(tgt.h - smooth.h, 2)
     );
-   var lerp;
-    if (dist > 250)      lerp = 0.09;
-    else if (dist > 100) lerp = 0.115;
-    else if (dist > 20)  lerp = 0.16;
-    else                 lerp = 0.24;
+    var lerp = dist > 200 ? 0.26 : (dist > 60 ? 0.30 : 0.34);
 
     smooth.x += (tgt.x - smooth.x) * lerp;
     smooth.y += (tgt.y - smooth.y) * lerp;
     smooth.w += (tgt.w - smooth.w) * lerp;
     smooth.h += (tgt.h - smooth.h) * lerp;
 
-    /* ★ Snap: وقتی نزدیک شد، یه‌جا بچسبون (رفع لگ آخر) */
     if (Math.abs(tgt.x - smooth.x) < 0.7) smooth.x = tgt.x;
     if (Math.abs(tgt.y - smooth.y) < 0.7) smooth.y = tgt.y;
     if (Math.abs(tgt.w - smooth.w) < 0.7) smooth.w = tgt.w;
     if (Math.abs(tgt.h - smooth.h) < 0.7) smooth.h = tgt.h;
 
-    /* ★ بازبینی سریع اوپاسیتی اسلایدر هنگام خروج از دکمه چت به تب دیگر */
-    var curOp = parseFloat(slider.dataset.op);
-    if (isNaN(curOp)) curOp = tgt.chat ? 0 : 1;
     var targetOp = tgt.chat ? 0 : 1;
-    var opLerp = targetOp > curOp ? 0.36 : 0.24;
-    if (targetOp > 0.5 && curOp < 0.55) curOp = 0.55;
-    curOp += (targetOp - curOp) * opLerp;
+    var curOp = targetOp ? 1 : parseFloat(slider.dataset.op || '0');
+    if (!targetOp) {
+      curOp += (0 - curOp) * 0.34;
+      if (curOp < 0.02) curOp = 0;
+    } else {
+      curOp = 1;
+    }
     slider.dataset.op = String(curOp);
 
+    imp(slider, 'transition', 'none');
     imp(slider, 'transform', 'translate3d(' + smooth.x.toFixed(2) + 'px,' + smooth.y.toFixed(2) + 'px,0)');
     imp(slider, 'width',  smooth.w.toFixed(2) + 'px');
     imp(slider, 'height', smooth.h.toFixed(2) + 'px');
@@ -3541,6 +3541,7 @@
           }
           var oldName=_currentMainView;
           if(oldName===view){_currentMainView=view;return;}
+          if(typeof window.__navActivate==='function') window.__navActivate(view);
                     /* ★ AI Popup — وقتی از chat خارج شدیم */
           if (view !== 'chat') {
             setTimeout(function () {

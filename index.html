@@ -20,7 +20,7 @@
 <link rel="preload" href="fonts/DastkhatBarDots-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css?v=2.6.8">
 <link rel="stylesheet" href="style-v2.css?v=2.6.8">
-<link rel="stylesheet" href="dahept-unified.css?v=3.1.0">
+<link rel="stylesheet" href="dahept-unified.css?v=3.2.0">
 <body>
    
 <div class="splash-loader" id="splashLoader">
@@ -202,6 +202,9 @@
                     <svg class="morph-pause-svg" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
                   </span>
                 </button>
+                <button type="button" class="bar-btn composer-research-btn" id="composerResearchBtn" onclick="if(window.toggleResearchPanel)window.toggleResearchPanel()" title="پژوهش و جستجوی وب کنار سراج">
+                  <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                </button>
                 <label class="bar-btn composer-upload-btn" for="fileInput" title="بارگذاری فایل یا تصویر">
                   <svg viewBox="0 0 24 24"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
                   <input type="file" id="fileInput" accept="image/*,.pdf,.txt,.doc,.docx" onchange="handleFilePick(event)">
@@ -209,6 +212,27 @@
               </div>
             </div>
           </div>
+          <aside class="siraj-research-drawer" id="sirajResearchDrawer" aria-hidden="true">
+            <div class="research-float-header">
+              <div class="research-title">🔍 پژوهش و جستجوی وب</div>
+              <button type="button" class="study-drawer-close" onclick="if(window.toggleResearchPanel)window.toggleResearchPanel(false)" title="بستن">✕</button>
+            </div>
+            <form class="research-search-bar" onsubmit="event.preventDefault();if(window.runWebResearch)window.runWebResearch()">
+              <input type="text" id="researchQueryInput" placeholder="موضوع را بنویس (مثلاً قواعد حال یا حافظ)..." autocomplete="off">
+              <button type="submit" class="research-go-btn">جستجو</button>
+            </form>
+            <div class="research-quick-actions">
+              <div class="research-lang-pills">
+                <button type="button" class="research-lang-btn active" data-rlang="auto" onclick="if(window.setResearchLang)window.setResearchLang('auto',this)">همه</button>
+                <button type="button" class="research-lang-btn" data-rlang="fa" onclick="if(window.setResearchLang)window.setResearchLang('fa',this)">فارسی</button>
+                <button type="button" class="research-lang-btn" data-rlang="ar" onclick="if(window.setResearchLang)window.setResearchLang('ar',this)">عربی</button>
+              </div>
+              <button type="button" class="research-google-pop" onclick="if(window.openGoogleSidePopup)window.openGoogleSidePopup()" title="باز کردن نتایج کامل گوگل کنار صفحه">گوگل ↗</button>
+            </div>
+            <div class="research-results-list" id="researchResultsList">
+              <div class="research-empty">عبارتی بنویس تا منابع فارسی، عربی و بین‌المللی را همین کنار سراج ببینی و با یک کلیک وارد گفتگو کنی.</div>
+            </div>
+          </aside>
         </div>
       </div>
 
@@ -321,8 +345,8 @@
   </div>
 </div>
 
-<script src="script.js?v=3.3.0"></script>
-<script src="live-voice.js?v=2.1.0"></script>
-<script src="planner-v2.js?v=2.8.0"></script>
+<script src="script.js?v=3.4.0"></script>
+<script src="live-voice.js?v=2.2.0"></script>
+<script src="planner-v2.js?v=2.9.0"></script>
 </body>
 </html>
