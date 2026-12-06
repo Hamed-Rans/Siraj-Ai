@@ -62,7 +62,8 @@ const APP_CONFIG = {
         navStartCollapsed: false, navPosition: 'bottom', navStyle: 'default',
         navShadowLevel: 40, bgImage: '', bgImageOpacity: 100, bgPreset: 'none',
         fontFamily: 'dastkhat', fontVersion: 2, thinkingLevel: 'auto', uiLang: 'fa',
-        aiTools: { webSearch: false, urlContext: true, codeExec: false },
+        aiTools: { webSearch: false, urlContext: true },
+        liveVoice: 'Aoede', liveModel: 'gemini-3.8-live', liveTalkMode: 'tap',
         password: '', passwordEnabled: false,
         autoLockMinutes: 0, autoCloseLockMinutes: 0, lockOnTabSwitch: false,
         profileImage: '',
@@ -392,9 +393,15 @@ function loadSettings() {
             migrated = true;
         }
         if (!s.aiTools || typeof s.aiTools !== 'object') {
-            s.aiTools = { webSearch: false, urlContext: true, codeExec: false };
+            s.aiTools = { webSearch: false, urlContext: true };
+            migrated = true;
+        } else if (s.aiTools.webSearch || s.aiTools.codeExec) {
+            s.aiTools = { webSearch: false, urlContext: s.aiTools.urlContext !== false };
             migrated = true;
         }
+        if (!s.liveVoice) s.liveVoice = localStorage.getItem('siraj_live_voice') || 'Aoede';
+        if (!s.liveModel) s.liveModel = localStorage.getItem('siraj_live_model') || 'gemini-3.8-live';
+        if (!s.liveTalkMode) s.liveTalkMode = localStorage.getItem('siraj_live_talk_mode') || 'tap';
         if (typeof s.autoCloseLockMinutes !== 'number' || ![0, 5, 10, 20, 30].includes(s.autoCloseLockMinutes)) {
             s.autoCloseLockMinutes = 0;
         }
@@ -1772,9 +1779,8 @@ window.getActiveThinkingLevel = getActiveThinkingLevel;
 function getActiveAiTools() {
     const t = (settings && settings.aiTools) || {};
     return {
-        webSearch: Boolean(t.webSearch),
-        urlContext: t.urlContext !== false,
-        codeExec: t.codeExec !== false
+        webSearch: false,
+        urlContext: t.urlContext !== false
     };
 }
 window.getActiveAiTools = getActiveAiTools;
@@ -1921,24 +1927,26 @@ function buildThinkingLoaderHTML(levelOrDeep, compact) {
         high: 'تفکر عمیق سراج...'
     };
     var subMap = {
-        auto: 'تنظیم هوشمند عمق پاسخ',
+        auto: 'پالایش هوشمند و دقیق پاسخ',
         low: 'پردازش بی‌درنگ',
         medium: 'سنجش دقیق قواعد و متن',
         high: 'تحلیل چندلایه و دقیق'
     };
     var title = labelMap[lvl] || labelMap.auto;
     var sub = subMap[lvl] || subMap.auto;
-    return '<div class="siraj-loader-pill siraj-min-loader' + (compact ? ' compact' : '') + '" data-mode="' + lvl + '">' +
-        '<div class="siraj-reeds" aria-hidden="true">' +
-            '<span class="reed r1"></span>' +
-            '<span class="reed r2"></span>' +
-            '<span class="reed r3"></span>' +
+    return '<div class="siraj-loader-pill siraj-sigil-loader' + (compact ? ' compact' : '') + '" data-mode="' + lvl + '">' +
+        '<div class="siraj-sigil-orb" aria-hidden="true">' +
+            '<svg class="siraj-sigil-svg" viewBox="0 0 32 32" fill="none">' +
+                '<circle class="sigil-halo" cx="16" cy="16" r="11.5" stroke="currentColor" stroke-width="1.2" opacity="0.22"/>' +
+                '<path class="sigil-arc" d="M16 4.5 A11.5 11.5 0 0 1 27.5 16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>' +
+                '<path class="sigil-arc sigil-arc-2" d="M16 27.5 A11.5 11.5 0 0 1 4.5 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.55"/>' +
+                '<path class="sigil-core" d="M16 9.5 L18 14 L22.5 16 L18 18 L16 22.5 L14 18 L9.5 16 L14 14 Z" fill="currentColor"/>' +
+            '</svg>' +
         '</div>' +
         '<div class="siraj-loader-copy">' +
             '<span class="siraj-loader-title">' + title + '</span>' +
             (compact ? '' : '<span class="siraj-loader-sub">' + sub + '</span>') +
         '</div>' +
-        '<span class="siraj-filament-track" aria-hidden="true"></span>' +
     '</div>';
 }
 window.__sirajThinkingLoaderHTML = buildThinkingLoaderHTML;
@@ -1996,7 +2004,7 @@ function syncAiToolsUI(t) {
     var countEl = document.getElementById('aiToolsCount');
     var btn = document.getElementById('aiToolsBtn');
     var activeCount = 0;
-    ['webSearch', 'urlContext', 'codeExec'].forEach(function (k) {
+    ['urlContext'].forEach(function (k) {
         var on = !!tools[k];
         if (on) activeCount++;
         if (panel) {
@@ -2024,14 +2032,14 @@ window.toggleAiToolsDropdown = toggleAiToolsDropdown;
 
 function toggleAiTool(toolKey, e) {
     if (e) e.stopPropagation();
+    if (toolKey !== 'urlContext') return;
     if (!settings.aiTools || typeof settings.aiTools !== 'object') {
-        settings.aiTools = { webSearch: false, urlContext: true, codeExec: true };
+        settings.aiTools = { webSearch: false, urlContext: true };
     }
-    settings.aiTools[toolKey] = !settings.aiTools[toolKey];
+    settings.aiTools.urlContext = !settings.aiTools.urlContext;
     saveSettings();
     syncAiToolsUI();
-    var names = { webSearch: 'جستجوی وب', urlContext: 'خواندن لینک', codeExec: 'اجرای کد پایتون' };
-    toast((names[toolKey] || toolKey) + (settings.aiTools[toolKey] ? ' روشن شد ✓' : ' خاموش شد'), 'info');
+    toast('مطالعه لینک' + (settings.aiTools.urlContext ? ' روشن شد ✓' : ' خاموش شد'), 'info');
 }
 window.toggleAiTool = toggleAiTool;
 
@@ -2163,6 +2171,38 @@ function stopVoiceSTT() {
     updateSmartActionBtn();
 }
 
+/* ★ Smooth human-like typewriter insertion into text inputs for Voice-to-Text */
+window.__sirajTypeIntoInput = function (el, targetFull, onChangeCb) {
+    if (!el) return;
+    el.__sttTarget = String(targetFull || '');
+    if (el.__sttTypingTimer) return;
+    const step = () => {
+        const tgt = el.__sttTarget || '';
+        const cur = el.value || '';
+        if (cur === tgt) {
+            el.__sttTypingTimer = null;
+            if (typeof onChangeCb === 'function') onChangeCb();
+            return;
+        }
+        let prefixLen = 0;
+        const minL = Math.min(cur.length, tgt.length);
+        while (prefixLen < minL && cur[prefixLen] === tgt[prefixLen]) prefixLen++;
+        if (cur.length > prefixLen) {
+            el.value = cur.slice(0, Math.max(prefixLen, cur.length - 3));
+        } else {
+            const remaining = tgt.length - prefixLen;
+            const take = remaining > 45 ? 3 : (remaining > 18 ? 2 : 1);
+            el.value = tgt.slice(0, prefixLen + take);
+        }
+        el.scrollLeft = el.scrollWidth;
+        if (typeof onChangeCb === 'function') onChangeCb();
+        const ch = el.value.slice(-1);
+        const delay = ch === ' ' ? 26 : ((ch === '،' || ch === '.') ? 48 : 16);
+        el.__sttTypingTimer = setTimeout(step, delay);
+    };
+    step();
+};
+
 async function startWorkerSTTFallback() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         toast('مرورگر امکان ضبط میکروفون را نمی‌دهد', 'error');
@@ -2200,9 +2240,9 @@ async function startWorkerSTTFallback() {
                         const qEl = document.getElementById('q');
                         if (qEl) {
                             const prev = qEl.value.trim();
-                            qEl.value = (prev ? prev + ' ' : '') + data.text.trim();
-                            handleInput();
+                            const target = (prev ? prev + ' ' : '') + data.text.trim();
                             qEl.focus();
+                            window.__sirajTypeIntoInput(qEl, target, handleInput);
                         }
                     } else {
                         toast('متنی از صدا تشخیص داده نشد', 'error');
@@ -2252,8 +2292,8 @@ function toggleVoiceSTT() {
             }
             const combined = [_sttBaseText, committed, interim.trim()].filter(Boolean).join(' ');
             if (qEl) {
-                qEl.value = combined;
-                qEl.scrollLeft = qEl.scrollWidth;
+                qEl.focus();
+                window.__sirajTypeIntoInput(qEl, combined, handleInput);
             }
         };
         rec.onerror = function (ev) {
@@ -2322,7 +2362,7 @@ async function send() {
     /* ★ typing indicator — فقط اگه روی همون chat هستیم */
         if (chatId === currentChatId && !controller.signal.aborted) {
         const w = document.createElement('div');
-        w.className = 'msg-wrap bot';
+        w.className = 'msg-wrap bot siraj-thinking-wrap';
         w.id = 'typing-indicator';
         w.innerHTML = '<div class="msg siraj-thinking-msg">' + buildThinkingLoaderHTML(getActiveThinkingLevel(), false) + '</div>';
         box.appendChild(w);
@@ -2373,9 +2413,6 @@ async function send() {
         }
 
         const ctypeRaw = res.headers.get('content-type') || '';
-        if (res.headers.get('X-Siraj-Search-Fallback') === 'quota') {
-            toast('سهمیه رایگان جستجوی وب الان پر بود؛ با دانش پایه پاسخ می‌دم', 'info');
-        }
         clearTimeout(timeoutId);
 
         if (!res.ok) {
@@ -3395,13 +3432,14 @@ function renderSettingsControls() {
                 '<span style="flex:1;text-align:right">ظاهر</span>' +
                 '<svg class="settings-tab-arrow" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>' +
             '</button>';
-        tabsHTML += '<div class="settings-submenu' + (subOpen ? ' open' : '') + '" id="settingsAppearanceSub">';
-        tabsHTML += subs.map(function (sub) {
-            return '<button class="settings-submenu-btn' + (subState === sub.id ? ' active' : '') + '" data-sub="' + sub.id + '" onclick="event.stopPropagation();window._settingsSub=\'' + sub.id + '\';renderSettingsControls();">' + sub.label + '</button>';
+        tabsHTML += '<div class="settings-submenu' + (subOpen ? ' open' : '') + '" id="settingsAppearanceSub"><div class="settings-submenu-inner">';
+        tabsHTML += subs.map(function (sub, idx) {
+            return '<button class="settings-submenu-btn' + (subState === sub.id ? ' active' : '') + '" style="--sub-i:' + idx + '" data-sub="' + sub.id + '" onclick="event.stopPropagation();window._settingsSub=\'' + sub.id + '\';renderSettingsControls();">' + sub.label + '</button>';
         }).join('');
-        tabsHTML += '</div>';
+        tabsHTML += '</div></div>';
         tabsHTML += '<button class="settings-tab-btn' + (settingsCat === 'style' ? ' active' : '') + '" data-cat="style" onclick="switchSettingsCat(\'style\')"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/></svg>استایل</button>';
         tabsHTML += '<button class="settings-tab-btn' + (settingsCat === 'behavior' ? ' active' : '') + '" data-cat="behavior" onclick="switchSettingsCat(\'behavior\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>تنظیم سراج</button>';
+        tabsHTML += '<button class="settings-tab-btn' + (settingsCat === 'hamsokhan' ? ' active' : '') + '" data-cat="hamsokhan" onclick="switchSettingsCat(\'hamsokhan\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18"/><path d="M8 7v10"/><path d="M16 7v10"/><path d="M4 10v4"/><path d="M20 10v4"/></svg>هم‌سخن</button>';
         if (admin) {
             tabsHTML += '<button class="settings-tab-btn' + (settingsCat === 'models' ? ' active' : '') + '" data-cat="models" onclick="switchSettingsCat(\'models\')"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-4 12.7V17a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-2.3A7 7 0 0 0 12 2z"/></svg>مدل‌ها</button>';
         }
@@ -3685,12 +3723,10 @@ function renderSettingsControls() {
             '</div>' +
             '<div class="setting-group">' +
                 '<label>ابزارهای هوشمند سراج</label>' +
-                '<div class="row-btns" style="grid-template-columns:repeat(3,1fr)">' +
-                    '<button class="row-btn' + ((!(s.aiTools) || s.aiTools.urlContext !== false) ? ' active' : '') + '" onclick="updateDraft(\'aiTools.urlContext\',' + ((s.aiTools && s.aiTools.urlContext === false) ? 'true' : 'false') + ');renderSettingsControls()"><span class="rb-label">🔗 مطالعه لینک</span></button>' +
-                    '<button class="row-btn' + ((s.aiTools && s.aiTools.webSearch) ? ' active' : '') + '" onclick="updateDraft(\'aiTools.webSearch\',' + (!(s.aiTools && s.aiTools.webSearch)) + ');renderSettingsControls()"><span class="rb-label">🌐 جستجوی وب</span></button>' +
-                    '<button class="row-btn' + ((s.aiTools && s.aiTools.codeExec) ? ' active' : '') + '" onclick="updateDraft(\'aiTools.codeExec\',' + (!(s.aiTools && s.aiTools.codeExec)) + ');renderSettingsControls()"><span class="rb-label">⚡ محاسبه کد</span></button>' +
+                '<div class="row-btns" style="grid-template-columns:1fr">' +
+                    '<button class="row-btn' + ((!(s.aiTools) || s.aiTools.urlContext !== false) ? ' active' : '') + '" onclick="updateDraft(\'aiTools.urlContext\',' + ((s.aiTools && s.aiTools.urlContext === false) ? 'true' : 'false') + ');renderSettingsControls()"><span class="rb-label">🔗 مطالعه خودکار لینک‌ها</span></button>' +
                 '</div>' +
-                '<div style="font-size:10px;color:var(--text-muted);line-height:1.6;margin-top:4px">با روشن بودن «مطالعه لینک»، اگر آدرس اینترنتی در پیام بفرستی سراج آن صفحه را می‌خواند.</div>' +
+                '<div style="font-size:10px;color:var(--text-muted);line-height:1.6;margin-top:4px">اگر آدرس اینترنتی در پیام بفرستی سراج آن صفحه را می‌خواند. (سرچ آنلاین به‌دلیل محدودیت کلیدهای رایگان فعلاً غیرفعال است)</div>' +
             '</div>' +
             '<div class="setting-group">' +
                 '<label>پاپ‌آپ هوش مصنوعی در دیگر صفحات</label>' +
@@ -3706,6 +3742,42 @@ function renderSettingsControls() {
                     '<button class="row-btn' + (s.notifEnabled !== false ? ' active' : '') + '" onclick="updateDraft(\'notifEnabled\',true);renderSettingsControls()"><span class="rb-label">فعال ✓</span></button>' +
                     '<button class="row-btn' + (s.notifEnabled === false ? ' active' : '') + '" onclick="updateDraft(\'notifEnabled\',false);renderSettingsControls()"><span class="rb-label">خاموش ✗</span></button>' +
                 '</div>' +
+            '</div>' +
+        '</div>' +
+        '<div class="settings-content' + (settingsCat === 'hamsokhan' ? ' active' : '') + '" data-cat="hamsokhan">' +
+            '<div class="setting-group">' +
+                '<label>نحوه فعال‌سازی میکروفون</label>' +
+                '<div class="row-btns" style="grid-template-columns:1fr 1fr">' +
+                    '<button class="row-btn' + ((s.liveTalkMode || localStorage.getItem('siraj_live_talk_mode') || 'tap') === 'tap' ? ' active' : '') + '" onclick="updateDraft(\'liveTalkMode\',\'tap\');if(window.__setLiveTalkModePref)window.__setLiveTalkModePref(\'tap\');renderSettingsControls()"><svg class="rb-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span class="rb-label">کلیکی (مداوم)</span></button>' +
+                    '<button class="row-btn' + ((s.liveTalkMode || localStorage.getItem('siraj_live_talk_mode') || 'tap') === 'hold' ? ' active' : '') + '" onclick="updateDraft(\'liveTalkMode\',\'hold\');if(window.__setLiveTalkModePref)window.__setLiveTalkModePref(\'hold\');renderSettingsControls()"><svg class="rb-icon" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg><span class="rb-label">نگه‌داشتن دکمه (Hold)</span></button>' +
+                '</div>' +
+                '<div style="font-size:10px;color:var(--text-muted);line-height:1.7;margin-top:4px">در حالت «نگه‌داشتن دکمه»، با نگه‌داشتن دکمه صحبت (یا کلید Space) ربات گوش می‌دهد و به محض رها کردن شروع به فکر و پاسخ‌گویی می‌کند.</div>' +
+            '</div>' +
+            '<div class="setting-group">' +
+                '<label>گوینده صوتی هم‌سخن</label>' +
+                '<div class="row-btns" style="grid-template-columns:repeat(3,1fr)">' +
+                    [
+                        { id: 'Aoede', name: 'آئوده (گرم)' },
+                        { id: 'Puck', name: 'پاک (پرانرژی)' },
+                        { id: 'Kore', name: 'کوره (آرام)' },
+                        { id: 'Fenrir', name: 'فنریر (جدی)' },
+                        { id: 'Orus', name: 'اوروس (رسا)' },
+                        { id: 'Zephyr', name: 'زفیر (ملایم)' }
+                    ].map(function (v) {
+                        var curV = s.liveVoice || localStorage.getItem('siraj_live_voice') || 'Aoede';
+                        return '<button class="row-btn' + (curV === v.id ? ' active' : '') + '" onclick="updateDraft(\'liveVoice\',\'' + v.id + '\');if(window.__setLiveVoicePref)window.__setLiveVoicePref(\'' + v.id + '\');renderSettingsControls()"><span class="rb-label">' + v.name + '</span></button>';
+                    }).join('') +
+                '</div>' +
+            '</div>' +
+            '<div class="setting-group">' +
+                '<label>هوش مکالمه زنده</label>' +
+                '<div class="row-btns" style="grid-template-columns:1fr 1fr">' +
+                    '<button class="row-btn' + ((s.liveModel || localStorage.getItem('siraj_live_model') || 'gemini-3.8-live') === 'gemini-3.8-live' ? ' active' : '') + '" onclick="updateDraft(\'liveModel\',\'gemini-3.8-live\');if(window.__setLiveModelPref)window.__setLiveModelPref(\'gemini-3.8-live\');renderSettingsControls()"><span class="rb-label">⚡ پاسخ طبیعی و فوری</span></button>' +
+                    '<button class="row-btn' + ((s.liveModel || localStorage.getItem('siraj_live_model') || 'gemini-3.8-live') === 'gemini-3.8-live-extended-thinking' ? ' active' : '') + '" onclick="updateDraft(\'liveModel\',\'gemini-3.8-live-extended-thinking\');if(window.__setLiveModelPref)window.__setLiveModelPref(\'gemini-3.8-live-extended-thinking\');renderSettingsControls()"><span class="rb-label">🧠 تأمل و تحلیل عمیق</span></button>' +
+                '</div>' +
+            '</div>' +
+            '<div class="setting-group">' +
+                '<button class="btn-primary" style="width:100%;justify-content:center" onclick="closeSettings();if(typeof switchView===\'function\')switchView(\'live\')">🎙️ باز کردن استودیو هم‌سخن</button>' +
             '</div>' +
         '</div>' +
         (admin ? '<div class="settings-content' + (settingsCat === 'models' ? ' active' : '') + '" data-cat="models">' + modelsHTML + '</div>' : '') +
