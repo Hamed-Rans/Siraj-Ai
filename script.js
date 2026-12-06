@@ -62,9 +62,9 @@ const APP_CONFIG = {
         navStartCollapsed: false, navPosition: 'bottom', navStyle: 'default',
         navShadowLevel: 40, bgImage: '', bgImageOpacity: 100, bgPreset: 'none',
         fontFamily: 'dastkhat', fontVersion: 2, thinkingLevel: 'auto', uiLang: 'fa',
-        aiTools: { webSearch: false, urlContext: true, codeExec: true },
+        aiTools: { webSearch: false, urlContext: true, codeExec: false },
         password: '', passwordEnabled: false,
-        autoLockMinutes: 0, lockOnTabSwitch: false,
+        autoLockMinutes: 0, autoCloseLockMinutes: 0, lockOnTabSwitch: false,
         profileImage: '',
         notifEnabled: true,
         notifPreMinutes: 10,
@@ -187,6 +187,8 @@ const VIDEOS_KEY = 'siraj-videos';
 const NAV_KEY = 'siraj-nav-collapsed';
 const PIN_KEY = 'siraj-nav-pinned';
 const LOCK_SESSION_KEY = 'siraj-unlocked-session';
+const LOCK_LAST_ACTIVE_KEY = 'siraj-last-active-ts';
+const LOCK_GRACE_UNLOCKED_KEY = 'siraj-unlock-grace-ok';
 const SESSIONS_KEY = 'siraj-active-sessions';
 const SESSION_ID_KEY = 'siraj-session-id';
 const PROFILE_IMG_KEY = 'siraj-profile-img';
@@ -199,7 +201,7 @@ const DEFAULT_VIEW_KEY = 'siraj-default-view';
 const PROFILE_KEY = 'siraj-profile';
 
 const LEVEL_LABELS = { beginner: 'مبتدی', intermediate: 'متوسط', advanced: 'پیشرفته' };
-const VIEW_LABELS = { chat: 'گفتگو', planner: 'برنامه‌ریز', blog: 'مقالات', videos: 'دیوان', tools: 'دستیار' };
+const VIEW_LABELS = { chat: 'گفتگو', live: 'هم‌سخن', planner: 'برنامه‌ریز', blog: 'مقالات', videos: 'دیوان', tools: 'دستیار' };
 
 function getUserLevel() { try { return localStorage.getItem(LEVEL_KEY) || 'beginner'; } catch (e) { return 'beginner'; } }
 function setUserLevel(l) { try { localStorage.setItem(LEVEL_KEY, l); } catch (e) {} }
@@ -390,8 +392,11 @@ function loadSettings() {
             migrated = true;
         }
         if (!s.aiTools || typeof s.aiTools !== 'object') {
-            s.aiTools = { webSearch: false, urlContext: true, codeExec: true };
+            s.aiTools = { webSearch: false, urlContext: true, codeExec: false };
             migrated = true;
+        }
+        if (typeof s.autoCloseLockMinutes !== 'number' || ![0, 5, 10, 20, 30].includes(s.autoCloseLockMinutes)) {
+            s.autoCloseLockMinutes = 0;
         }
         if (s.appVersion !== '1.0') s.appVersion = '1.0';
         if (migrated) {
@@ -614,12 +619,22 @@ function unregisterMySession() {
 /* ═══════════════════════════════════════════════════════════════
    INACTIVITY
    ═══════════════════════════════════════════════════════════════ */
+function recordLockActivity() {
+    if (settings.passwordEnabled && settings.password && sessionStorage.getItem(LOCK_SESSION_KEY) === '1') {
+        try {
+            localStorage.setItem(LOCK_LAST_ACTIVE_KEY, String(Date.now()));
+            localStorage.setItem(LOCK_GRACE_UNLOCKED_KEY, '1');
+        } catch (e) {}
+    }
+}
 function resetInactivityTimer() {
+    recordLockActivity();
     if (inactivityTimer) clearTimeout(inactivityTimer);
     const mins = parseInt(settings.autoLockMinutes) || 0;
     if (mins > 0 && settings.passwordEnabled && settings.password && sessionStorage.getItem(LOCK_SESSION_KEY) === '1') {
         inactivityTimer = setTimeout(() => {
             sessionStorage.removeItem(LOCK_SESSION_KEY);
+            try { localStorage.removeItem(LOCK_GRACE_UNLOCKED_KEY); } catch (e) {}
             const ls = document.getElementById('lockScreen');
             if (ls) ls.classList.add('open');
             const hb = document.getElementById('headerLockBtn');
@@ -630,6 +645,7 @@ function resetInactivityTimer() {
 ['mousemove', 'keydown', 'click', 'scroll', 'touchstart'].forEach(ev => {
     document.addEventListener(ev, resetInactivityTimer, { passive: true });
 });
+window.addEventListener('pagehide', recordLockActivity);
 
 /* ═══════════════════════════════════════════════════════════════
    TOAST
@@ -878,8 +894,32 @@ document.addEventListener('click', e => {
         const ts = document.getElementById('thinkingSelector');
         if (ts) ts.classList.remove('open');
     }
+    if (!e.target.closest('#studyThinkingSelector')) {
+        const sts = document.getElementById('studyThinkingSelector');
+        if (sts) sts.classList.remove('open');
+    }
+    if (!e.target.closest('#ghProfileIsland')) {
+        closeProfileMenu();
+    }
     if (!e.target.closest('.msg-wrap.me')) document.querySelectorAll('.msg-wrap.me.selected').forEach(w => w.classList.remove('selected'));
 });
+
+window.toggleProfileMenu = function (e) {
+    if (e) e.stopPropagation();
+    const p = document.getElementById('profileMenuPanel');
+    if (!p) return;
+    const notif = document.getElementById('notifPanel');
+    if (notif && notif.classList.contains('open')) notif.classList.remove('open');
+    p.classList.toggle('open');
+};
+window.closeProfileMenu = function () {
+    const p = document.getElementById('profileMenuPanel');
+    if (p) p.classList.remove('open');
+};
+window.handleSubscriptionClick = function () {
+    closeProfileMenu();
+    toast('طرح‌های اشتراک سراج به‌زودی فعال می‌شوند ✨', 'info');
+};
 
 /* ═══════════════════════════════════════════════════════════════
    PANEL
@@ -954,6 +994,11 @@ const GLOBAL_HEADER_META = {
         sub: 'دستیار هوشمند زبان، پژوهش و یادگیری',
         icon: '<img src="siraj-logo.png" alt="سراج" onerror="this.style.opacity=0.15">'
     },
+    live: {
+        title: 'هم‌سخن',
+        sub: 'هم‌صحبتی صوتی زنده و تعاملی با سراج',
+        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18"/><path d="M8 7v10"/><path d="M16 7v10"/><path d="M4 10v4"/><path d="M20 10v4"/></svg>'
+    },
     planner: {
         title: 'برنامه‌ریز سراج',
         sub: 'روزانه، هفتگی و ماهانه — همراه برنامه‌ات',
@@ -1004,10 +1049,12 @@ function switchView(view) {
     const btn = document.querySelector('.bottom-nav-btn[data-view="' + view + '"]');
     if (btn) { btn.classList.add('pop'); setTimeout(() => btn.classList.remove('pop'), 450); }
     if (view === 'chat') renderPanelForChat();
+    else if (view === 'live') renderPanelForLive();
     else if (view === 'planner') renderPanelForPlanner();
     else if (view === 'blog') renderPanelForBlog();
     else if (view === 'videos') renderPanelForVideos();
     else if (view === 'tools') renderPanelForTools();
+    if (view === 'live' && typeof window.renderLivePage === 'function') window.renderLivePage();
     if (view === 'planner') renderPlanner();
     if (view === 'blog') renderBlog();
     if (view === 'videos') renderCommunity();
@@ -1110,6 +1157,16 @@ function renderPanelForPlanner() {
     document.getElementById('panelTitleText').textContent = 'برنامه‌ریزی';
     document.getElementById('panelSubText').textContent = 'خلاصه هفته';
     document.getElementById('panelContent').innerHTML = '';
+}
+function renderPanelForLive() {
+    document.getElementById('panelTitleText').textContent = 'هم‌سخن';
+    document.getElementById('panelSubText').textContent = 'مکالمه صوتی دوطرفه';
+    document.getElementById('panelContent').innerHTML =
+        '<div class="panel-card">' +
+            '<div class="card-title"><svg viewBox="0 0 24 24"><path d="M12 3v18M8 7v10M16 7v10M4 10v4M20 10v4"/></svg><span>راهنمای هم‌سخن</span></div>' +
+            '<div class="list-item"><div class="li-body"><div class="li-title">مکالمه طبیعی فارسی و عربی</div><div class="li-desc">وسط صحبت سراج هم می‌توانی حرف بزنی و موضوع را عوض کنی.</div></div></div>' +
+            '<div class="list-item"><div class="li-body"><div class="li-title">شخصیت واکنش‌گرا</div><div class="li-desc">هنگام شنیدن گوش می‌دهد، حین تأمل دست به چانه می‌گیرد و هنگام پاسخ لب می‌زند.</div></div></div>' +
+        '</div>';
 }
 function renderPanelForBlog() {
     document.getElementById('panelTitleText').textContent = 'مقالات سراج';
@@ -1779,9 +1836,36 @@ function startTypewriter(el) {
 /* ═══════════════════════════════════════════════════════════════
    INPUT HANDLERS
    ═══════════════════════════════════════════════════════════════ */
+let _sttRec = null;
+let _sttListening = false;
+let _sttBaseText = '';
+let _sttFallbackStream = null;
+let _sttFallbackRecorder = null;
+let _sttFallbackChunks = [];
+
+function updateSmartActionBtn() {
+    const inp = document.getElementById('q');
+    const sb = document.getElementById('sendBtn');
+    if (!sb) return;
+    const v = inp ? inp.value.trim() : '';
+    const hasContent = v.length > 0 || !!currentFile;
+    sb.classList.toggle('has-content', hasContent);
+    sb.classList.toggle('stt-listening', _sttListening);
+    sb.classList.toggle('stt-mode', !hasContent && !isStreaming && !_sttListening);
+    sb.classList.toggle('visible', hasContent || isStreaming);
+    if (isStreaming) {
+        sb.title = 'توقف پاسخ';
+    } else if (_sttListening) {
+        sb.title = 'پایان تبدیل صدا به متن';
+    } else if (hasContent) {
+        sb.title = 'ارسال پیام';
+    } else {
+        sb.title = 'تبدیل صدا به متن';
+    }
+}
+
 function handleInput() {
-    const v = document.getElementById('q').value.trim();
-    document.getElementById('sendBtn').classList.toggle('visible', v.length > 0 || !!currentFile);
+    updateSmartActionBtn();
 }
 window.useQuickPrompt = function (text) {
     const inp = document.getElementById('q');
@@ -1793,10 +1877,15 @@ window.useQuickPrompt = function (text) {
 function handleKeydown(e) {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
 }
-function handleSendClick() {
-    if (isStreaming) pauseStream();
-    else send();
+function handleSmartActionClick() {
+    if (isStreaming) { pauseStream(); return; }
+    if (_sttListening) { stopVoiceSTT(); return; }
+    const qEl = document.getElementById('q');
+    const hasContent = (qEl && qEl.value.trim().length > 0) || !!currentFile;
+    if (hasContent) send();
+    else toggleVoiceSTT();
 }
+function handleSendClick() { handleSmartActionClick(); }
 function pauseStream() {
     if (activeChatId && pendingRequests[activeChatId]) {
         try { pendingRequests[activeChatId].abort(); } catch (e) {}
@@ -1805,8 +1894,6 @@ function pauseStream() {
     chatInFlight = false;
     isStreaming = false;
     setSendButton();
-    const sb = document.getElementById('sendBtn');
-    if (sb) sb.classList.add('visible');
     const t = document.getElementById('typing-indicator');
     if (t) t.remove();
     streamFinished = true;
@@ -1814,15 +1901,16 @@ function pauseStream() {
 }
 function setPauseButton() {
     const btn = document.getElementById('sendBtn');
+    if (!btn) return;
     btn.classList.add('pause-mode');
-    btn.title = 'توقف';
-    document.getElementById('sendIcon').innerHTML = '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>';
+    btn.classList.remove('stt-mode');
+    updateSmartActionBtn();
 }
 function setSendButton() {
     const btn = document.getElementById('sendBtn');
+    if (!btn) return;
     btn.classList.remove('pause-mode');
-    btn.title = 'ارسال';
-    document.getElementById('sendIcon').innerHTML = '<path d="M22 2 11 13"/><path d="M22 2 15 22 11 13 2 9 22 2Z"/>';
+    updateSmartActionBtn();
 }
 function buildThinkingLoaderHTML(levelOrDeep, compact) {
     var lvl = typeof levelOrDeep === 'string' ? levelOrDeep : (levelOrDeep ? 'high' : 'low');
@@ -2062,44 +2150,143 @@ async function blobToWav(blob) {
     }
     return new Blob([arr], { type: 'audio/wav' });
 }
-async function toggleVoice() {
-    const btn = document.getElementById('voiceBtn');
-    if (isRecording) { try { if (mediaRecorder) mediaRecorder.stop(); } catch (e) {} return; }
-    if (!navigator.mediaDevices) { toast('مرورگر پشتیبانی نمی‌کنه', 'error'); return; }
-    try {
-        const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
-        mediaRecorder = new MediaRecorder(s);
-        recordedChunks = [];
-        mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
-        mediaRecorder.onstop = async () => {
-            const webm = new Blob(recordedChunks, { type: 'audio/webm' });
-            try {
-                const wav = await blobToWav(webm);
-                const r = new FileReader();
-                r.onload = ev => {
-                    currentFile = ev.target.result;
-                    currentFileType = 'audio';
-                    renderFilePreview('voice.wav', 'audio');
-                    handleInput();
-                    toast('صدا ضبط شد', 'success');
-                };
-                r.readAsDataURL(wav);
-            } catch (e) { toast('خطا', 'error'); }
-            s.getTracks().forEach(tr => tr.stop());
-            isRecording = false;
-            btn.classList.remove('recording', 'active');
-        };
-        mediaRecorder.start();
-        isRecording = true;
-        btn.classList.add('recording', 'active');
-        toast('در حال ضبط...', 'info');
-    } catch (e) { toast('دسترسی میکروفون ممکن نشد', 'error'); }
+function stopVoiceSTT() {
+    _sttListening = false;
+    isRecording = false;
+    if (_sttRec) {
+        try { _sttRec.onend = null; _sttRec.stop(); } catch (_) {}
+        _sttRec = null;
+    }
+    if (_sttFallbackRecorder) {
+        try { if (_sttFallbackRecorder.state !== 'inactive') _sttFallbackRecorder.stop(); } catch (_) {}
+    }
+    updateSmartActionBtn();
 }
+
+async function startWorkerSTTFallback() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        toast('مرورگر امکان ضبط میکروفون را نمی‌دهد', 'error');
+        return;
+    }
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+        _sttFallbackStream = stream;
+        const rec = new MediaRecorder(stream);
+        _sttFallbackRecorder = rec;
+        _sttFallbackChunks = [];
+        rec.ondataavailable = e => { if (e.data.size > 0) _sttFallbackChunks.push(e.data); };
+        rec.onstop = async () => {
+            _sttListening = false;
+            isRecording = false;
+            updateSmartActionBtn();
+            try { stream.getTracks().forEach(tr => tr.stop()); } catch (_) {}
+            _sttFallbackStream = null;
+            _sttFallbackRecorder = null;
+            const blob = new Blob(_sttFallbackChunks, { type: rec.mimeType || 'audio/webm' });
+            if (blob.size < 400) return;
+            toast('در حال تبدیل صدا به متن...', 'info');
+            try {
+                const wavBlob = await blobToWav(blob);
+                const r = new FileReader();
+                r.onload = async ev => {
+                    const b64 = String(ev.target.result || '').split(',')[1] || '';
+                    const res = await fetch('https://siraj-proxy.hamedansarifar.workers.dev/tools/transcribe', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ audioBase64: b64, mimeType: 'audio/wav', lang: settings.aiLang || 'fa' })
+                    });
+                    const data = await res.json();
+                    if (res.ok && data.text) {
+                        const qEl = document.getElementById('q');
+                        if (qEl) {
+                            const prev = qEl.value.trim();
+                            qEl.value = (prev ? prev + ' ' : '') + data.text.trim();
+                            handleInput();
+                            qEl.focus();
+                        }
+                    } else {
+                        toast('متنی از صدا تشخیص داده نشد', 'error');
+                    }
+                };
+                r.readAsDataURL(wavBlob);
+            } catch (err) {
+                toast('خطا در تبدیل صدا به متن', 'error');
+            }
+        };
+        rec.start();
+        _sttListening = true;
+        isRecording = true;
+        updateSmartActionBtn();
+        toast('در حال شنیدن... برای پایان دوباره کلیک کن', 'info');
+    } catch (e) {
+        _sttListening = false;
+        isRecording = false;
+        updateSmartActionBtn();
+        toast('دسترسی میکروفون ممکن نشد', 'error');
+    }
+}
+
+function toggleVoiceSTT() {
+    if (_sttListening) { stopVoiceSTT(); return; }
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+        startWorkerSTTFallback();
+        return;
+    }
+    try {
+        const rec = new SR();
+        _sttRec = rec;
+        rec.continuous = true;
+        rec.interimResults = true;
+        rec.lang = settings.aiLang === 'ar' ? 'ar-SA' : (settings.aiLang === 'en' ? 'en-US' : 'fa-IR');
+        const qEl = document.getElementById('q');
+        _sttBaseText = qEl ? qEl.value.trim() : '';
+        let committed = '';
+
+        rec.onresult = function (event) {
+            let interim = '';
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+                const tr = event.results[i][0].transcript;
+                if (event.results[i].isFinal) committed += (committed ? ' ' : '') + tr.trim();
+                else interim += tr;
+            }
+            const combined = [_sttBaseText, committed, interim.trim()].filter(Boolean).join(' ');
+            if (qEl) {
+                qEl.value = combined;
+                qEl.scrollLeft = qEl.scrollWidth;
+            }
+        };
+        rec.onerror = function (ev) {
+            if (ev.error === 'not-allowed') {
+                stopVoiceSTT();
+                toast('اجازه دسترسی میکروفون داده نشد', 'error');
+            } else if (ev.error === 'network' || ev.error === 'service-not-allowed') {
+                stopVoiceSTT();
+                startWorkerSTTFallback();
+            }
+        };
+        rec.onend = function () {
+            _sttListening = false;
+            isRecording = false;
+            _sttRec = null;
+            updateSmartActionBtn();
+        };
+        rec.start();
+        _sttListening = true;
+        isRecording = true;
+        updateSmartActionBtn();
+        toast('بگو تا بنویسم... (رایگان و لحظه‌ای)', 'info');
+    } catch (err) {
+        startWorkerSTTFallback();
+    }
+}
+async function toggleVoice() { toggleVoiceSTT(); }
 
 /* ═══════════════════════════════════════════════════════════════
    SEND — Main Function
    ═══════════════════════════════════════════════════════════════ */
 async function send() {
+    if (_sttListening) stopVoiceSTT();
     const input = document.getElementById('q');
     const q = input.value.trim();
     if (!q && !currentFile) return;
@@ -2459,9 +2646,37 @@ function updatePinBoxes(val) {
 }
 window.updatePinBoxes = updatePinBoxes;
 
+function shouldBypassLockWithCloseGrace() {
+    const closeMins = parseInt(settings.autoCloseLockMinutes) || 0;
+    if (sessionStorage.getItem(LOCK_SESSION_KEY) === '1') {
+        if (closeMins > 0) {
+            const lastTs = parseInt(localStorage.getItem(LOCK_LAST_ACTIVE_KEY) || '0', 10);
+            if (lastTs > 0 && (Date.now() - lastTs) >= (closeMins * 60 * 1000)) {
+                sessionStorage.removeItem(LOCK_SESSION_KEY);
+                try { localStorage.removeItem(LOCK_GRACE_UNLOCKED_KEY); } catch (e) {}
+                return false;
+            }
+        }
+        return true;
+    }
+    if (closeMins > 0) {
+        try {
+            const graceOk = localStorage.getItem(LOCK_GRACE_UNLOCKED_KEY) === '1';
+            const lastTs = parseInt(localStorage.getItem(LOCK_LAST_ACTIVE_KEY) || '0', 10);
+            if (graceOk && lastTs > 0 && (Date.now() - lastTs) < (closeMins * 60 * 1000)) {
+                sessionStorage.setItem(LOCK_SESSION_KEY, '1');
+                return true;
+            }
+            localStorage.removeItem(LOCK_GRACE_UNLOCKED_KEY);
+        } catch (e) {}
+    }
+    return false;
+}
+
 function checkLock() {
     if (!settings.passwordEnabled || !settings.password) return;
-    if (sessionStorage.getItem(LOCK_SESSION_KEY) === '1') {
+    if (shouldBypassLockWithCloseGrace()) {
+        recordLockActivity();
         registerMySession();
         return;
     }
@@ -2586,6 +2801,7 @@ function tryUnlock() {
     if (!val) { err.textContent = 'رمز را وارد کنید'; return; }
     if (val === settings.password) {
         sessionStorage.setItem(LOCK_SESSION_KEY, '1');
+        recordLockActivity();
         syncLockTypedRow(val, 'success');
         inp.style.opacity = '0';
         inp.style.pointerEvents = 'none';
@@ -2639,6 +2855,7 @@ function lockNow() {
         return;
     }
     sessionStorage.removeItem(LOCK_SESSION_KEY);
+    try { localStorage.removeItem(LOCK_GRACE_UNLOCKED_KEY); localStorage.removeItem(LOCK_LAST_ACTIVE_KEY); } catch (e) {}
     const ls = document.getElementById('lockScreen');
     if (!ls) return;
     const pinRow = document.getElementById('lockPinRow');
@@ -2835,13 +3052,17 @@ function updatePvNavPreview() {
     pz.setAttribute('data-nav-style', settingsDraft.navStyle || 'default');
     pv.classList.remove('collapsed', 'collapsed-bottom', 'collapsed-top', 'collapsed-left', 'collapsed-right');
     if (collapsed) { pv.classList.add('collapsed'); pv.classList.add('collapsed-' + pos); }
-    pv.style.boxShadow = computeNavShadow(settingsDraft.navShadowLevel || 0);
 }
 
 function updateDraft(key, value) {
     if (!settingsDraft) return;
-    if (['patternSize', 'patternOpacity', 'patternPerCorner', 'navShadowLevel', 'bgImageOpacity', 'autoLockMinutes', 'notifPreMinutes', 'studyDefaultMinutes'].includes(key)) value = parseInt(value, 10);
+    if (['patternSize', 'patternOpacity', 'patternPerCorner', 'navShadowLevel', 'bgImageOpacity', 'autoLockMinutes', 'autoCloseLockMinutes', 'notifPreMinutes', 'studyDefaultMinutes'].includes(key)) value = parseInt(value, 10);
     if (key === 'bgPreset') { settingsDraft.bgImage = ''; settingsDraft.bgPreset = value; }
+    else if (key && key.indexOf('aiTools.') === 0) {
+        const subK = key.split('.')[1];
+        if (!settingsDraft.aiTools || typeof settingsDraft.aiTools !== 'object') settingsDraft.aiTools = { webSearch: false, urlContext: true, codeExec: false };
+        settingsDraft.aiTools[subK] = value;
+    }
     else settingsDraft[key] = value;
         /* ★ رفع باگ: تشخیص state دکمه‌ها با parse کردن onclick */
     var allBtns = document.querySelectorAll('#settingsContentWrap .row-btn, #settingsContentWrap .color-opt, #settingsContentWrap .pattern-opt, #settingsContentWrap .bg-opt, #settingsContentWrap .pattern-preset');
@@ -2908,7 +3129,7 @@ function updatePreview() {
         }
     }
     if (!pl) return;
-    const scale = pz.offsetWidth / 900;
+    const scale = (pz.offsetWidth > 60 ? pz.offsetWidth : 310) / 900;
     const pvSize = Math.max(20, settingsDraft.patternSize * scale);
     pl.style.position = 'absolute';
     pl.style.inset = '0';
@@ -3363,7 +3584,7 @@ function renderSettingsControls() {
     var dv = getDefaultView();
     var lo = ['beginner', 'intermediate', 'advanced'];
     var lh = lo.map(function (k) { return '<button class="level-opt' + (k === lvl ? ' active' : '') + '" data-level="' + k + '">' + LEVEL_LABELS[k] + '</button>'; }).join('');
-    var vo = ['chat', 'planner', 'blog', 'videos', 'tools'];
+    var vo = ['chat', 'live', 'planner', 'blog', 'videos', 'tools'];
     var vh = vo.map(function (k) { return '<button class="default-view-opt' + (k === dv ? ' active' : '') + '" data-view="' + k + '">' + VIEW_LABELS[k] + '</button>'; }).join('');
         try {
         var savedProfImg2 = localStorage.getItem(PROFILE_IMG_KEY);
@@ -3417,9 +3638,6 @@ function renderSettingsControls() {
                     '<button class="row-btn' + (s.navStyle === st.id ? ' active' : '') + '" onclick="updateDraft(\'navStyle\',\'' + st.id + '\')"><svg class="rb-icon" viewBox="0 0 24 24">' + st.icon + '</svg><span class="rb-label">' + st.name + '</span></button>'
                 ).join('') + '</div>' +
             '</div>' +
-            '<div class="setting-group"><label>شدت سایه نوار</label>' +
-                '<div class="slider-row"><input type="range" min="0" max="100" step="5" value="' + (s.navShadowLevel || 0) + '" oninput="updateDraft(\'navShadowLevel\',this.value)"><span class="slider-val">' + (s.navShadowLevel || 0) + '%</span></div>' +
-            '</div>' +
         '</div>' +
 
         '<div class="settings-content' + (settingsCat === 'behavior' ? ' active' : '') + '" data-cat="behavior">' +
@@ -3436,10 +3654,17 @@ function renderSettingsControls() {
                 '</div>' +
             '</div>' +
             '<div class="setting-group">' +
-                '<label>حالت پاسخ</label>' +
-                '<div class="row-btns" style="grid-template-columns:1fr 1fr">' +
-                    '<button class="row-btn' + (!s.thinking ? ' active' : '') + '" onclick="updateDraft(\'quick\',true);updateDraft(\'thinking\',false);renderSettingsControls()"><span class="rb-label">⚡ پاسخ سریع</span></button>' +
-                    '<button class="row-btn' + (s.thinking ? ' active' : '') + '" onclick="updateDraft(\'thinking\',true);updateDraft(\'quick\',false);renderSettingsControls()"><span class="rb-label">🧠 تفکر عمیق</span></button>' +
+                '<label>شدت تفکر پیش‌فرض سراج</label>' +
+                '<div class="row-btns" style="grid-template-columns:repeat(4,1fr)">' +
+                    [
+                        { id: 'auto', name: '✨ خودکار' },
+                        { id: 'low', name: '⚡ کم' },
+                        { id: 'medium', name: '🔮 متوسط' },
+                        { id: 'high', name: '🧠 زیاد' }
+                    ].map(function(tk){
+                        var curTk = s.thinkingLevel || (s.thinking ? 'high' : 'auto');
+                        return '<button class="row-btn' + (curTk === tk.id ? ' active' : '') + '" onclick="updateDraft(\'thinkingLevel\',\'' + tk.id + '\');updateDraft(\'thinking\',' + (tk.id==='high') + ');updateDraft(\'quick\',' + (tk.id==='low') + ');renderSettingsControls()"><span class="rb-label">' + tk.name + '</span></button>';
+                    }).join('') +
                 '</div>' +
             '</div>' +
             '<div class="setting-group">' +
@@ -3458,8 +3683,17 @@ function renderSettingsControls() {
                     '<button class="row-btn' + ((s.aiLang||'fa')==='en'?' active':'') + '" onclick="updateDraft(\'aiLang\',\'en\');renderSettingsControls()"><span class="rb-label">English</span></button>' +
                 '</div>' +
             '</div>' +
-                   '<div class="setting-group">' +
-                '<label>حالت پاپ‌آپ هوش مصنوعی</label>' +
+            '<div class="setting-group">' +
+                '<label>ابزارهای هوشمند سراج</label>' +
+                '<div class="row-btns" style="grid-template-columns:repeat(3,1fr)">' +
+                    '<button class="row-btn' + ((!(s.aiTools) || s.aiTools.urlContext !== false) ? ' active' : '') + '" onclick="updateDraft(\'aiTools.urlContext\',' + ((s.aiTools && s.aiTools.urlContext === false) ? 'true' : 'false') + ');renderSettingsControls()"><span class="rb-label">🔗 مطالعه لینک</span></button>' +
+                    '<button class="row-btn' + ((s.aiTools && s.aiTools.webSearch) ? ' active' : '') + '" onclick="updateDraft(\'aiTools.webSearch\',' + (!(s.aiTools && s.aiTools.webSearch)) + ');renderSettingsControls()"><span class="rb-label">🌐 جستجوی وب</span></button>' +
+                    '<button class="row-btn' + ((s.aiTools && s.aiTools.codeExec) ? ' active' : '') + '" onclick="updateDraft(\'aiTools.codeExec\',' + (!(s.aiTools && s.aiTools.codeExec)) + ');renderSettingsControls()"><span class="rb-label">⚡ محاسبه کد</span></button>' +
+                '</div>' +
+                '<div style="font-size:10px;color:var(--text-muted);line-height:1.6;margin-top:4px">با روشن بودن «مطالعه لینک»، اگر آدرس اینترنتی در پیام بفرستی سراج آن صفحه را می‌خواند.</div>' +
+            '</div>' +
+            '<div class="setting-group">' +
+                '<label>پاپ‌آپ هوش مصنوعی در دیگر صفحات</label>' +
                 '<div class="row-btns" style="grid-template-columns:1fr 1fr 1fr">' +
                     '<button class="row-btn' + ((s.aiPopup||'off')==='off'?' active':'') + '" onclick="updateDraft(\'aiPopup\',\'off\');renderSettingsControls()"><span class="rb-label">خاموش</span></button>' +
                     '<button class="row-btn' + ((s.aiPopup||'off')==='always'?' active':'') + '" onclick="updateDraft(\'aiPopup\',\'always\');renderSettingsControls()"><span class="rb-label">همیشه</span></button>' +
@@ -3471,13 +3705,6 @@ function renderSettingsControls() {
                 '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">' +
                     '<button class="row-btn' + (s.notifEnabled !== false ? ' active' : '') + '" onclick="updateDraft(\'notifEnabled\',true);renderSettingsControls()"><span class="rb-label">فعال ✓</span></button>' +
                     '<button class="row-btn' + (s.notifEnabled === false ? ' active' : '') + '" onclick="updateDraft(\'notifEnabled\',false);renderSettingsControls()"><span class="rb-label">خاموش ✗</span></button>' +
-                '</div>' +
-            '</div>' +
-            '<div class="setting-group">' +
-                '<label>تست و مجوز اعلان</label>' +
-                '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">' +
-                    '<button class="btn-primary" onclick="if(window.__sendTestNotification)window.__sendTestNotification()">ارسال نوتیف تست</button>' +
-                    '<button class="btn-secondary" onclick="if(window.__requestNotifPermission)window.__requestNotifPermission()">درخواست مجوز</button>' +
                 '</div>' +
             '</div>' +
         '</div>' +
@@ -3500,6 +3727,26 @@ function renderSettingsControls() {
                     '<input type="password" class="password-input" id="newPass2" placeholder="تکرار رمز" maxlength="32" style="margin-bottom:10px">' +
                     '<button class="btn-primary" style="width:100%;justify-content:center" onclick="updatePassword()">فعال‌سازی قفل</button>'
                 ) +
+            '</div>' +
+            '<div class="setting-group">' +
+                '<label>قفل خودکار پس از بسته شدن برنامه</label>' +
+                '<div class="row-btns" style="grid-template-columns:repeat(5,1fr)">' +
+                    [
+                        { v: 0, n: 'فوری (با بستن)' },
+                        { v: 5, n: '۵ دقیقه' },
+                        { v: 10, n: '۱۰ دقیقه' },
+                        { v: 20, n: '۲۰ دقیقه' },
+                        { v: 30, n: '۳۰ دقیقه' }
+                    ].map(function(opt){
+                        var curCl = parseInt(s.autoCloseLockMinutes) || 0;
+                        return '<button class="row-btn' + (curCl === opt.v ? ' active' : '') + '" style="min-height:46px;padding:8px 4px" onclick="updateDraft(\'autoCloseLockMinutes\',' + opt.v + ');renderSettingsControls()"><span class="rb-label">' + opt.n + '</span></button>';
+                    }).join('') +
+                '</div>' +
+                '<div style="font-size:10px;color:var(--text-muted);line-height:1.7;margin-top:4px">' +
+                    ((s.passwordEnabled && s.password)
+                        ? 'اگر بعد از بستن یا ترک اپ بیش از زمان انتخابی برنگردی، در ورود بعدی خودکار رمز می‌خواهد.'
+                        : '⚠️ برای کارکرد این بخش، ابتدا رمز قفل برنامه را در کادر بالا فعال کن.') +
+                '</div>' +
             '</div>' +
             '<div class="setting-group">' +
                 '<label>دستگاه‌های فعال</label>' +
@@ -3650,19 +3897,28 @@ document.addEventListener('visibilitychange', () => {
                 root.style.setProperty('--siraj-bg', cur);
             }
         }, 100);
-        if (settings.lockOnTabSwitch && settings.passwordEnabled && settings.password) {
-            sessionStorage.removeItem(LOCK_SESSION_KEY);
-            const ls = document.getElementById('lockScreen');
-            if (ls) ls.classList.add('open');
+        if (settings.passwordEnabled && settings.password) {
+            const closeMins = parseInt(settings.autoCloseLockMinutes) || 0;
+            const lastTs = parseInt(localStorage.getItem(LOCK_LAST_ACTIVE_KEY) || '0', 10);
+            const expiredCloseLock = (closeMins > 0 && lastTs > 0 && (Date.now() - lastTs) >= (closeMins * 60 * 1000));
+            if (settings.lockOnTabSwitch || expiredCloseLock) {
+                sessionStorage.removeItem(LOCK_SESSION_KEY);
+                try { localStorage.removeItem(LOCK_GRACE_UNLOCKED_KEY); } catch (e) {}
+                const ls = document.getElementById('lockScreen');
+                if (ls) ls.classList.add('open');
+            }
         }
         if (settings.passwordEnabled && settings.password && sessionStorage.getItem(LOCK_SESSION_KEY) === '1') {
+            recordLockActivity();
             pingMySession();
         }
+    } else {
+        recordLockActivity();
     }
 });
 window.addEventListener('scroll', ensureClickable, { passive: true });
 window.addEventListener('resize', () => { if (typeof window.updateNavSlider === 'function') window.updateNavSlider(false); });
-window.addEventListener('beforeunload', () => { try { unregisterMySession(); } catch (e) {} });
+window.addEventListener('beforeunload', () => { try { recordLockActivity(); unregisterMySession(); } catch (e) {} });
 
 /* ═══════════════════════════════════════════════════════════════
    DEV NOTIFICATIONS

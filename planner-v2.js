@@ -22,7 +22,7 @@
     var DEFAULT_VIEW_KEY = 'siraj-default-view';
     var DAILY_STATE_KEY  = 'siraj-daily-state';
     var USER_AVATAR_URL  = 'siraj-logo.png';
-    var VIEW_ORDER       = ['planner','tools','chat','blog','videos'];
+    var VIEW_ORDER       = ['planner','tools','chat','live','blog','videos'];
     var _currentMainView = 'chat';
     var _lastTab         = 'daily';
     var _injectingHeaderActions = false;
@@ -33,7 +33,7 @@
     };
 
     var LEVEL_LABELS = {beginner:'مبتدی', intermediate:'متوسط', advanced:'پیشرفته'};
-    var VIEW_LABELS  = {chat:'گفتگو', planner:'برنامه‌ریز', blog:'مقالات', videos:'دیوان', tools:'دستیار'};
+    var VIEW_LABELS  = {chat:'گفتگو', live:'هم‌سخن', planner:'برنامه‌ریز', blog:'مقالات', videos:'دیوان', tools:'دستیار'};
 
     if(typeof window._plannerNavState === 'undefined'){
       window._plannerNavState = { daily:false, weekly:false, monthly:false, yearly:false };
@@ -2868,7 +2868,7 @@
       });
     };
 
-    var STUDY_LEVEL_MAP = {
+    var STUDY_LEVEL_MAP = window.__STUDY_LEVEL_MAP = {
       auto: { label: 'خودکار', toast: '✨ مطالعه: تفکر خودکار' },
       low: { label: 'کم', toast: '⚡ مطالعه: تفکر کم' },
       medium: { label: 'متوسط', toast: '🔮 مطالعه: تفکر متوسط' },
@@ -3199,56 +3199,60 @@
       try{
         var p=getProfile();
         var src=p.avatar||USER_AVATAR_URL;
-        var name=p.name?p.name:'مشخصات من';
-        var mount = document.getElementById('ghActionsMount');
+        var name=p.name?p.name:'حساب کاربری';
+        var utilsMount = document.getElementById('ghUtilsIsland');
+        var profMount = document.getElementById('ghProfileMount');
         document.querySelectorAll('#headerLockBtn').forEach(function(el){el.style.display='none';});
 
-        if(mount){
-          var existing = mount.querySelector('#sirajHeaderActions');
-          if(existing){
-            var avImg = existing.querySelector('.main-top-avatar img');
-            if(avImg && avImg.getAttribute('src') !== src) avImg.src = src;
-            var avBox = existing.querySelector('.main-top-avatar');
-            if(avBox) avBox.title = name;
-            return;
+        if(utilsMount){
+          if(!utilsMount.querySelector('#notifBtn') || !utilsMount.querySelector('#lockHeaderBtn')){
+            utilsMount.innerHTML =
+              '<button type="button" class="main-top-icon-btn notif-bell" id="notifBtn" title="اعلان‌ها">'
+              +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+              +'<path d="M18 8.5a6 6 0 1 0-12 0c0 4.5-2 6-2 6h16s-2-1.5-2-6z"/>'
+              +'<path d="M10.5 17a1.5 1.5 0 0 0 3 0"/>'
+              +'</svg></button>'
+              +'<button type="button" class="main-top-icon-btn" id="lockHeaderBtn" title="قفل کردن سایت">'
+              +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+              +'<rect x="5" y="10" width="14" height="10" rx="2.5"/>'
+              +'<path d="M8 10V7a4 4 0 0 1 8 0v3"/>'
+              +'<circle cx="12" cy="15" r="1.5" fill="currentColor" stroke="none"/>'
+              +'</svg></button>';
+            utilsMount.querySelector('#notifBtn').onclick=function(e){
+              e.stopPropagation();
+              if(typeof window.closeProfileMenu==='function') window.closeProfileMenu();
+              if(typeof window.__toggleNotifPanel==='function') window.__toggleNotifPanel();
+            };
+            utilsMount.querySelector('#lockHeaderBtn').onclick=function(){
+              if(typeof window.closeProfileMenu==='function') window.closeProfileMenu();
+              if(typeof window.lockNow==='function') window.lockNow();
+            };
+            setTimeout(updateNotifBadge, 100);
           }
-          var w=document.createElement('div');
-          w.id='sirajHeaderActions';
-          w.className='header-left-actions';
-          w.innerHTML =
-            '<div class="main-top-avatar" title="'+esc(name)+'"><img src="'+src+'" alt="" draggable="false"></div>'
-            +'<button type="button" class="main-top-icon-btn notif-bell" id="notifBtn" title="اعلان‌ها">'
-            +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
-            +'<path d="M18 8.5a6 6 0 1 0-12 0c0 4.5-2 6-2 6h16s-2-1.5-2-6z"/>'
-            +'<path d="M10.5 17a1.5 1.5 0 0 0 3 0"/>'
-            +'</svg></button>'
-            +'<button type="button" class="main-top-icon-btn" id="lockHeaderBtn" title="قفل کردن سایت">'
-            +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
-            +'<rect x="5" y="10" width="14" height="10" rx="2.5"/>'
-            +'<path d="M8 10V7a4 4 0 0 1 8 0v3"/>'
-            +'<circle cx="12" cy="15" r="1.5" fill="currentColor" stroke="none"/>'
-            +'</svg></button>';
-          mount.appendChild(w);
-          w.querySelector('.main-top-avatar').onclick=function(){
-            if(typeof window.openSettings==='function') window.openSettings('profile');
-          };
-          w.querySelector('#notifBtn').onclick=function(e){
-            e.stopPropagation();
-            if(typeof window.__toggleNotifPanel==='function') window.__toggleNotifPanel();
-          };
-          w.querySelector('#lockHeaderBtn').onclick=function(){
-            if(typeof window.lockNow==='function') window.lockNow();
-          };
-          setTimeout(updateNotifBadge, 100);
-          return;
+        }
+        if(profMount){
+          var avExisting = profMount.querySelector('.main-top-avatar');
+          if(avExisting){
+            var avImg = avExisting.querySelector('img');
+            if(avImg && avImg.getAttribute('src') !== src) avImg.src = src;
+            avExisting.title = name;
+          } else {
+            profMount.innerHTML = '<div class="main-top-avatar" title="'+esc(name)+'"><img src="'+src+'" alt="" draggable="false"></div>';
+            profMount.querySelector('.main-top-avatar').onclick=function(e){
+              e.stopPropagation();
+              if(typeof window.toggleProfileMenu==='function') window.toggleProfileMenu(e);
+              else if(typeof window.openSettings==='function') window.openSettings('profile');
+            };
+          }
         }
       }finally{_injectingHeaderActions=false;}
     }
-    setTimeout(injectMainTopActions,120);
+    setTimeout(injectMainTopActions,100);
     setTimeout(injectMainTopActions,600);
     setInterval(function(){
-      var mount = document.getElementById('ghActionsMount');
-      if(mount && (!mount.querySelector('#sirajHeaderActions') || !mount.querySelector('#notifBtn') || !mount.querySelector('#lockHeaderBtn') || !mount.querySelector('.main-top-avatar'))){
+      var u = document.getElementById('ghUtilsIsland');
+      var pm = document.getElementById('ghProfileMount');
+      if((u && (!u.querySelector('#notifBtn') || !u.querySelector('#lockHeaderBtn'))) || (pm && !pm.querySelector('.main-top-avatar'))){
         injectMainTopActions();
       }
     },2500);
@@ -3701,8 +3705,14 @@ window.toggleStudyChat = function(){
   var ex = document.getElementById('studyLeftDrawer');
   if (ex) { window.closeStudyDrawer('left'); return; }
 
+  var lvlMap = window.__STUDY_LEVEL_MAP || {
+    auto: { label: 'خودکار' },
+    low: { label: 'کم' },
+    medium: { label: 'متوسط' },
+    high: { label: 'زیاد' }
+  };
   var curLvl = (typeof window.__getStudyThinkingLevel === 'function') ? window.__getStudyThinkingLevel() : 'auto';
-  var curMeta = STUDY_LEVEL_MAP[curLvl] || STUDY_LEVEL_MAP.auto;
+  var curMeta = lvlMap[curLvl] || lvlMap.auto;
   var p = document.createElement('div');
   p.id = 'studyLeftDrawer';
   p.className = 'study-drawer study-drawer-left';
@@ -3712,18 +3722,18 @@ window.toggleStudyChat = function(){
       '<button class="study-drawer-close" onclick="window.__closeStudyDrawer(\'left\')">✕</button>' +
     '</div>' +
     '<div class="study-mode-bar">' +
-      '<div class="thinking-selector study-thinking-selector" id="studyThinkingSelector">' +
+      '<div class="thinking-selector click-only study-thinking-selector" id="studyThinkingSelector">' +
         '<div class="mode-pill-toggle thinking-4-wrap study-mode-pill" id="studyModePill" data-mode="' + curLvl + '" role="group" aria-label="شدت تفکر مطالعه">' +
-          '<button type="button" class="thinking-active-btn" onclick="window.__toggleStudyThinkingTray(event)" title="شدت تفکر مطالعه">' +
+          '<button type="button" class="thinking-active-btn" onclick="if(window.__toggleStudyThinkingTray)window.__toggleStudyThinkingTray(event)" title="شدت تفکر مطالعه">' +
             '<span class="tk-dot"></span>' +
             '<span class="tk-text" id="studyThinkingActiveLabel">' + curMeta.label + '</span>' +
             '<svg class="tk-caret" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg>' +
           '</button>' +
           '<div class="thinking-tray">' +
-            '<button type="button" class="tk-opt' + (curLvl==='auto'?' active':'') + '" data-level="auto" onclick="window.__setStudyThinkingLevel(\'auto\', event)"><span class="tk-opt-badge"></span><span>خودکار</span></button>' +
-            '<button type="button" class="tk-opt' + (curLvl==='low'?' active':'') + '" id="studyQuickBtn" data-level="low" onclick="window.__setStudyThinkingLevel(\'low\', event)"><span class="tk-opt-badge"></span><span>کم</span></button>' +
-            '<button type="button" class="tk-opt' + (curLvl==='medium'?' active':'') + '" data-level="medium" onclick="window.__setStudyThinkingLevel(\'medium\', event)"><span class="tk-opt-badge"></span><span>متوسط</span></button>' +
-            '<button type="button" class="tk-opt' + (curLvl==='high'?' active':'') + '" id="studyThinkBtn" data-level="high" onclick="window.__setStudyThinkingLevel(\'high\', event)"><span class="tk-opt-badge"></span><span>زیاد</span></button>' +
+            '<button type="button" class="tk-opt' + (curLvl==='auto'?' active':'') + '" data-level="auto" onclick="if(window.__setStudyThinkingLevel)window.__setStudyThinkingLevel(\'auto\', event)"><span class="tk-opt-badge"></span><span>خودکار</span></button>' +
+            '<button type="button" class="tk-opt' + (curLvl==='low'?' active':'') + '" id="studyQuickBtn" data-level="low" onclick="if(window.__setStudyThinkingLevel)window.__setStudyThinkingLevel(\'low\', event)"><span class="tk-opt-badge"></span><span>کم</span></button>' +
+            '<button type="button" class="tk-opt' + (curLvl==='medium'?' active':'') + '" data-level="medium" onclick="if(window.__setStudyThinkingLevel)window.__setStudyThinkingLevel(\'medium\', event)"><span class="tk-opt-badge"></span><span>متوسط</span></button>' +
+            '<button type="button" class="tk-opt' + (curLvl==='high'?' active':'') + '" id="studyThinkBtn" data-level="high" onclick="if(window.__setStudyThinkingLevel)window.__setStudyThinkingLevel(\'high\', event)"><span class="tk-opt-badge"></span><span>زیاد</span></button>' +
           '</div>' +
         '</div>' +
       '</div>' +
