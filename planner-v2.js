@@ -2346,13 +2346,13 @@
         +'<div class="study-title">حالت مطالعه</div>'
         +tf
         +'<div class="stp-wrap" id="studyTimePicker"><div class="stp-hint">↑ بکش بالا / ↓ پایین</div><span class="stp-num" id="studyTimeNum">۰۰:۲۵</span></div>'
-        +'<div class="study-music-section"><div class="study-music-title"><span>🎵 صدای محیطی</span></div>'
+        +'<div class="study-music-section"><div class="study-music-title"><svg viewBox="0 0 24 24" class="study-h-ico"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>صدای محیطی</span></div>'
         +'<div class="study-sound-grid">'
-        +'<button class="study-sound-btn" data-sound="nature"><span class="ss-icon">🌊</span><span>موج دریا</span></button>'
-        +'<button class="study-sound-btn" data-sound="forest"><span class="ss-icon">🌳</span><span>جنگل</span></button>'
-        +'<button class="study-sound-btn" data-sound="hall"><span class="ss-icon">🌙</span><span>سکوت گرم</span></button>'
-        +'<button class="study-sound-btn" data-sound="rain"><span class="ss-icon">☔</span><span>بارش</span></button>'
-        +'<button class="study-sound-btn off-btn on" data-sound=""><span class="ss-icon">🔇</span><span>خاموش</span></button>'
+        +'<button class="study-sound-btn" data-sound="nature"><span class="ss-icon"><svg viewBox="0 0 24 24"><path d="M2 12c2.5-2.5 5-2.5 7.5 0s5 2.5 7.5 0 5-2.5 5 0"/><path d="M2 17c2.5-2.5 5-2.5 7.5 0s5 2.5 7.5 0 5-2.5 5 0"/></svg></span><span>موج دریا</span></button>'
+        +'<button class="study-sound-btn" data-sound="forest"><span class="ss-icon"><svg viewBox="0 0 24 24"><path d="M12 3 5 12h4l-3 6h12l-3-6h4z"/><path d="M12 18v3"/></svg></span><span>جنگل</span></button>'
+        +'<button class="study-sound-btn" data-sound="hall"><span class="ss-icon"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span><span>سکوت گرم</span></button>'
+        +'<button class="study-sound-btn" data-sound="rain"><span class="ss-icon"><svg viewBox="0 0 24 24"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M8 19v2m4-4v2m4-2v2"/></svg></span><span>بارش</span></button>'
+        +'<button class="study-sound-btn off-btn on" data-sound=""><span class="ss-icon"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg></span><span>خاموش</span></button>'
         +'</div>'
         +'<div class="study-volume-row"><input type="range" min="0" max="100" value="40" id="studyVolume" style="--vp:40%"></div>'
         +'</div>'
@@ -2362,15 +2362,15 @@
         +'</div></div>'
         +'<div id="studyRunning" class="study-setup" style="display:none">'
         +'<div class="study-icon"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-4 12.7V17a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-2.3A7 7 0 0 0 12 2z"/><path d="M9 22h6"/></svg></div>'
-        +'<div class="study-mode-badge">🎯 در حال تمرکز</div>'
+        +'<div class="study-mode-badge"><svg viewBox="0 0 24 24" class="study-h-ico"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></svg><span>در حال تمرکز</span></div>'
         +'<div class="study-timer" id="studyTimer"><span class="study-digit" data-k="m1">۰</span><span class="study-digit" data-k="m2">۰</span><span class="study-colon">:</span><span class="study-digit" data-k="s1">۰</span><span class="study-digit" data-k="s2">۰</span></div>'
         +'<div class="study-task" id="studyTaskName">—</div>'
-        +'<div class="study-sub" id="studyRunningSub">تا اتمام تایمر نمیتونی خارج شی 💪</div>'
+        +'<div class="study-sub" id="studyRunningSub">تا اتمام تایمر متمرکز بمان</div>'
         +'<div class="study-actions">'
         +'<div class="study-actions-row top">'
-        +'<button class="study-btn" id="studyToolsBtn">🛠️ دستیار</button>'
-        +'<button class="study-btn" id="studyChatBtn">🤖 هوش مصنوعی سراج</button>'
-        +'<button class="study-btn" id="studyLibraryBtn">📚 کتابخانه</button>'
+        +'<button class="study-btn" id="studyToolsBtn"><svg viewBox="0 0 24 24" class="study-btn-ico"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>دستیار</span></button>'
+        +'<button class="study-btn" id="studyChatBtn"><svg viewBox="0 0 24 24" class="study-btn-ico"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg><span>هوش مصنوعی</span></button>'
+        +'<button class="study-btn" id="studyLibraryBtn"><svg viewBox="0 0 24 24" class="study-btn-ico"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>کتابخانه</span></button>'
         +'</div>'
         +'<div class="study-actions-row bottom">'
         +'<button class="study-btn pause-mode" id="studyPauseBtn"><span id="studyPauseLabel">توقف</span></button>'
@@ -2529,7 +2529,7 @@
           if(b){b.classList.remove('pause-mode');b.classList.add('resume-mode');}
           if(l) l.textContent='ادامه';
           if(currentAudio) currentAudio.volume=0;
-          if(s) s.textContent='⏸️ متوقف شده';
+          if(s) s.textContent='متوقف شده';
         } else {
           o.classList.remove('paused');
           if(b){b.classList.remove('resume-mode');b.classList.add('pause-mode');}
@@ -2537,7 +2537,7 @@
           var vol=o.querySelector('#studyVolume');
           var v=vol?(parseInt(vol.value)/100):0.4;
           if(currentAudio) currentAudio.volume=v;
-          if(s) s.textContent='تا اتمام تایمر 💪';
+          if(s) s.textContent='تا اتمام تایمر متمرکز بمان';
         }
         setTimeout(function(){if(b) b.classList.remove('switching');},240);
       },140);
@@ -3421,22 +3421,22 @@
       Math.pow(tgt.w - smooth.w, 2) +
       Math.pow(tgt.h - smooth.h, 2)
     );
-    var lerp = dist > 200 ? 0.26 : (dist > 60 ? 0.30 : 0.34);
+    var lerp = dist > 200 ? 0.12 : (dist > 60 ? 0.14 : 0.16);
 
     smooth.x += (tgt.x - smooth.x) * lerp;
     smooth.y += (tgt.y - smooth.y) * lerp;
     smooth.w += (tgt.w - smooth.w) * lerp;
     smooth.h += (tgt.h - smooth.h) * lerp;
 
-    if (Math.abs(tgt.x - smooth.x) < 0.7) smooth.x = tgt.x;
-    if (Math.abs(tgt.y - smooth.y) < 0.7) smooth.y = tgt.y;
-    if (Math.abs(tgt.w - smooth.w) < 0.7) smooth.w = tgt.w;
-    if (Math.abs(tgt.h - smooth.h) < 0.7) smooth.h = tgt.h;
+    if (Math.abs(tgt.x - smooth.x) < 0.35) smooth.x = tgt.x;
+    if (Math.abs(tgt.y - smooth.y) < 0.35) smooth.y = tgt.y;
+    if (Math.abs(tgt.w - smooth.w) < 0.35) smooth.w = tgt.w;
+    if (Math.abs(tgt.h - smooth.h) < 0.35) smooth.h = tgt.h;
 
     var targetOp = tgt.chat ? 0 : 1;
     var curOp = targetOp ? 1 : parseFloat(slider.dataset.op || '0');
     if (!targetOp) {
-      curOp += (0 - curOp) * 0.34;
+      curOp += (0 - curOp) * 0.18;
       if (curOp < 0.02) curOp = 0;
     } else {
       curOp = 1;
@@ -3533,9 +3533,23 @@
         if(window.switchView.__hooked) return true;
         var orig=window.switchView;
         window.switchView=function(view){
+          var hadPending = !!(window.switchView.__t1);
+          if(window.switchView.__t1){ clearTimeout(window.switchView.__t1); window.switchView.__t1=null; }
+          if(window.switchView.__t2){ clearTimeout(window.switchView.__t2); window.switchView.__t2=null; }
           var currentActive=document.querySelector('.view.active');
           var currentName=currentActive?currentActive.id.replace('view-',''):'';
-          if(currentName===view){
+          if(currentName===view && !hadPending){
+            if(typeof window.__moveNavSlider==='function') window.__moveNavSlider();
+            return;
+          }
+          if(currentName===view && hadPending){
+            document.querySelectorAll('.view').forEach(function(v){
+              v.classList.remove('leaving','view-out-left','view-out-right','view-in-from-left','view-in-from-right');
+              v.style.pointerEvents='';
+            });
+            _currentMainView=view;
+            if(typeof window.__navActivate==='function') window.__navActivate(view);
+            if(view==='chat' && typeof window.__hideAiPopup==='function') window.__hideAiPopup();
             if(typeof window.__moveNavSlider==='function') window.__moveNavSlider();
             return;
           }
@@ -3705,6 +3719,17 @@ window.__closeStudyDrawer = window.closeStudyDrawer;
 
 var _studySttRec = null;
 var _studySttListening = false;
+var _studySttHoldActive = false;
+var _studySttHoldEndTs = 0;
+var _studySttGraceTimer = null;
+var _studyLeftMode = 'ai';
+var _studySearchLang = 'auto';
+var _studySuggestTimer = null;
+
+function _escStudyHtml(s){
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
 window.__updateStudySendBtn = function(){
   var inp = document.getElementById('studyChatInput');
   var sb = document.getElementById('studySendBtn');
@@ -3713,18 +3738,20 @@ window.__updateStudySendBtn = function(){
   sb.classList.toggle('has-content', hasText);
   sb.classList.toggle('stt-listening', _studySttListening);
   sb.classList.toggle('stt-mode', !hasText && !_studySttListening);
-  sb.title = _studySttListening ? 'توقف تبدیل صدا' : (hasText ? 'ارسال پیام' : 'تبدیل صدا به متن');
+  sb.title = _studySttListening ? 'در حال گوش دادن — رها کنید تا متوقف شود' : (hasText ? 'ارسال پیام' : 'دکمه را نگه دارید و صحبت کنید');
 };
 window.__stopStudyVoiceSTT = function(){
   _studySttListening = false;
+  _studySttHoldActive = false;
+  if (_studySttGraceTimer) { clearTimeout(_studySttGraceTimer); _studySttGraceTimer = null; }
   if (_studySttRec) {
     try { _studySttRec.onend = null; _studySttRec.stop(); } catch (_) {}
     _studySttRec = null;
   }
   window.__updateStudySendBtn();
 };
-window.__toggleStudyVoiceSTT = function(){
-  if (_studySttListening) { window.__stopStudyVoiceSTT(); return; }
+window.__startStudyVoiceSTT = function(){
+  if (_studySttListening) return;
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) {
     if (window.toast) window.toast('مرورگر امکان تشخیص گفتار مستقیم ندارد', 'error');
@@ -3757,25 +3784,195 @@ window.__toggleStudyVoiceSTT = function(){
       }
     };
     rec.onerror = function(){ window.__stopStudyVoiceSTT(); };
-    rec.onend = function(){ _studySttListening = false; _studySttRec = null; window.__updateStudySendBtn(); };
+    rec.onend = function(){ _studySttListening = false; _studySttHoldActive = false; _studySttRec = null; window.__updateStudySendBtn(); };
     rec.start();
     _studySttListening = true;
     window.__updateStudySendBtn();
-    if (window.toast) window.toast('بگو تا بنویسم...', 'info');
   } catch (e) {
     window.__stopStudyVoiceSTT();
   }
 };
+window.__toggleStudyVoiceSTT = function(){
+  if (_studySttListening) window.__stopStudyVoiceSTT();
+  else window.__startStudyVoiceSTT();
+};
+window.__bindStudyHoldStt = function(sb, inp){
+  if (!sb || sb.dataset.holdBound === '1') return;
+  sb.dataset.holdBound = '1';
+  var startHold = function(e){
+    if (inp && inp.value.trim().length > 0) return;
+    if (e && e.button !== undefined && e.button !== 0) return;
+    if (e && e.cancelable) e.preventDefault();
+    _studySttHoldActive = true;
+    try { if (sb.setPointerCapture && e.pointerId !== undefined) sb.setPointerCapture(e.pointerId); } catch (_) {}
+    window.__startStudyVoiceSTT();
+  };
+  var endHold = function(){
+    if (!_studySttHoldActive) return;
+    _studySttHoldActive = false;
+    _studySttHoldEndTs = Date.now();
+    if (_studySttGraceTimer) clearTimeout(_studySttGraceTimer);
+    _studySttGraceTimer = setTimeout(function(){ window.__stopStudyVoiceSTT(); }, 180);
+  };
+  sb.addEventListener('pointerdown', startHold);
+  sb.addEventListener('pointerup', endHold);
+  sb.addEventListener('pointercancel', endHold);
+  window.addEventListener('pointerup', endHold);
+};
 window.__handleStudySmartClick = function(){
-  if (_studySttListening) { window.__stopStudyVoiceSTT(); return; }
+  if (Date.now() - _studySttHoldEndTs < 280) return;
   var inp = document.getElementById('studyChatInput');
-  if (inp && inp.value.trim().length > 0) window.__studyChatSend();
-  else window.__toggleStudyVoiceSTT();
+  if (inp && inp.value.trim().length > 0) {
+    window.__studyChatSend();
+  } else if (window.toast) {
+    window.toast('برای تبدیل صدا به متن، دکمه میکروفون را نگه دارید', 'info');
+  }
 };
 
-window.toggleStudyChat = function(){
+window.__switchStudyLeftTab = function(mode){
+  _studyLeftMode = (mode === 'search') ? 'search' : 'ai';
+  var drawer = document.getElementById('studyLeftDrawer');
+  if (!drawer) return;
+  drawer.querySelectorAll('.study-sw-btn').forEach(function(b){
+    b.classList.toggle('active', b.getAttribute('data-smode') === _studyLeftMode);
+  });
+  var aiPane = document.getElementById('studyAiPane');
+  var searchPane = document.getElementById('studySearchPane');
+  if (aiPane) aiPane.style.display = (_studyLeftMode === 'ai') ? 'flex' : 'none';
+  if (searchPane) searchPane.style.display = (_studyLeftMode === 'search') ? 'flex' : 'none';
+  setTimeout(function(){
+    var target = document.getElementById(_studyLeftMode === 'search' ? 'studySearchInput' : 'studyChatInput');
+    if (target) target.focus();
+  }, 60);
+};
+
+window.__setStudySearchLang = function(lang, btn){
+  _studySearchLang = lang || 'auto';
+  var wrap = document.getElementById('studySearchPane');
+  if (wrap) {
+    wrap.querySelectorAll('.research-lang-btn').forEach(function(b){ b.classList.toggle('active', b === btn); });
+  }
+  var qEl = document.getElementById('studySearchInput');
+  if (qEl && qEl.value.trim()) window.__runStudyGoogleSearch(qEl.value.trim());
+};
+
+window.__injectStudySearchResult = function(idx){
+  var list = window.__lastStudySearchResults || [];
+  var item = list[idx];
+  if (!item) return;
+  window.__switchStudyLeftTab('ai');
+  setTimeout(function(){
+    var inp = document.getElementById('studyChatInput');
+    if (!inp) return;
+    inp.value = 'این نتیجه جستجو را خلاصه و با مثال آموزشی توضیح بده:\n«' + (item.title || '') + '»\n' + (item.snippet || '') + '\n' + (item.url || '');
+    if (typeof window.__updateStudySendBtn === 'function') window.__updateStudySendBtn();
+    inp.focus();
+  }, 80);
+};
+
+window.__runStudyGoogleSearch = async function(qOverride){
+  var inp = document.getElementById('studySearchInput');
+  var sugBox = document.getElementById('studySearchSuggest');
+  var listEl = document.getElementById('studySearchResults');
+  if (sugBox) { sugBox.innerHTML = ''; sugBox.classList.remove('open'); }
+  var q = String(qOverride !== undefined ? qOverride : (inp ? inp.value : '')).trim();
+  if (!q) {
+    if (listEl) listEl.innerHTML = '<div class="study-gsearch-empty">عبارت مورد نظرت را تایپ کن تا از گوگل، ویکی‌پدیا و منابع علمی جستجو شود.</div>';
+    return;
+  }
+  if (inp && qOverride !== undefined) inp.value = q;
+  if (!listEl) return;
+  listEl.innerHTML = '<div class="study-gsearch-loading"><span></span><span></span><span></span><div>در حال جستجو در وب...</div></div>';
+  try {
+    var fetcher = (typeof window.__fetchSirajWebSearch === 'function')
+      ? window.__fetchSirajWebSearch
+      : null;
+    if (!fetcher) throw new Error('search_unavailable');
+    var data = await fetcher(q, _studySearchLang);
+    var results = Array.isArray(data && data.results) ? data.results : [];
+    var searchLinks = Array.isArray(data && data.searchLinks) ? data.searchLinks : [];
+    window.__lastStudySearchResults = results;
+    if (!results.length && !searchLinks.length) {
+      listEl.innerHTML = '<div class="study-gsearch-empty">نتیجه‌ای یافت نشد. با عبارت ساده‌تر یا دکمه «گوگل ↗» امتحان کن.</div>';
+      return;
+    }
+    var html = '';
+    if (results.length) {
+      html += '<div class="study-gsearch-meta">حدود ' + results.length + ' نتیجه یافت شد برای «' + _escStudyHtml(q) + '»</div>';
+      html += results.map(function(r, idx){
+        var dom = r.domain || r.source || 'web';
+        var favTxt = dom.replace(/^www\./,'').charAt(0).toUpperCase() || 'G';
+        return '<article class="study-g-card">' +
+          '<div class="study-g-cite">' +
+            '<span class="study-g-fav">' + _escStudyHtml(favTxt) + '</span>' +
+            '<span class="study-g-dom">' + _escStudyHtml(dom) + '</span>' +
+            '<span class="study-g-src">› ' + _escStudyHtml(r.source || 'منبع وب') + '</span>' +
+          '</div>' +
+          '<a class="study-g-title" href="' + _escStudyHtml(r.url || '#') + '" target="_blank" rel="noopener noreferrer">' + _escStudyHtml(r.title || 'بدون عنوان') + '</a>' +
+          (r.snippet ? '<p class="study-g-snippet">' + _escStudyHtml(r.snippet) + '</p>' : '') +
+          '<div class="study-g-actions">' +
+            '<button type="button" class="study-g-use-btn" onclick="window.__injectStudySearchResult(' + idx + ')">استفاده در دستیار سراج</button>' +
+          '</div>' +
+        '</article>';
+      }).join('');
+    }
+    if (searchLinks.length) {
+      html += '<div class="study-g-ext-links">' + searchLinks.map(function(l){
+        return '<a class="study-g-ext-chip" href="' + _escStudyHtml(l.url || '#') + '" target="_blank" rel="noopener noreferrer">' + _escStudyHtml(l.label || 'جستجو') + ' ↗</a>';
+      }).join('') + '</div>';
+    }
+    listEl.innerHTML = html;
+  } catch (e) {
+    listEl.innerHTML = '<div class="study-gsearch-empty">اتصال جستجو برقرار نشد. از دکمه «گوگل ↗» استفاده کن یا دوباره امتحان کن.</div>';
+  }
+};
+
+window.__bindStudySearchEvents = function(){
+  var inp = document.getElementById('studySearchInput');
+  var sug = document.getElementById('studySearchSuggest');
+  if (!inp || inp.dataset.gBound === '1') return;
+  inp.dataset.gBound = '1';
+  inp.addEventListener('input', function(){
+    var q = inp.value.trim();
+    if (_studySuggestTimer) clearTimeout(_studySuggestTimer);
+    if (!q || q.length < 2) {
+      if (sug) { sug.innerHTML = ''; sug.classList.remove('open'); }
+      return;
+    }
+    _studySuggestTimer = setTimeout(async function(){
+      if (typeof window.__fetchGoogleSuggest !== 'function') return;
+      var hl = _studySearchLang === 'ar' ? 'ar' : 'fa';
+      var list = await window.__fetchGoogleSuggest(q, hl);
+      if (!sug || document.activeElement !== inp) return;
+      if (!list || !list.length) { sug.innerHTML = ''; sug.classList.remove('open'); return; }
+      sug.innerHTML = list.slice(0, 6).map(function(txt){
+        return '<button type="button" class="study-gsug-item"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>' + _escStudyHtml(txt) + '</span></button>';
+      }).join('');
+      sug.classList.add('open');
+      sug.querySelectorAll('.study-gsug-item').forEach(function(btn){
+        btn.onmousedown = function(ev){
+          ev.preventDefault();
+          var val = btn.textContent.trim();
+          window.__runStudyGoogleSearch(val);
+        };
+      });
+    }, 180);
+  });
+  inp.addEventListener('blur', function(){
+    setTimeout(function(){ if (sug) sug.classList.remove('open'); }, 150);
+  });
+};
+
+window.toggleStudyChat = function(initialTab){
   var ex = document.getElementById('studyLeftDrawer');
-  if (ex) { window.closeStudyDrawer('left'); return; }
+  if (ex) {
+    if (initialTab === 'search' || initialTab === 'ai') {
+      window.__switchStudyLeftTab(initialTab);
+      return;
+    }
+    window.closeStudyDrawer('left');
+    return;
+  }
 
   var lvlMap = window.__STUDY_LEVEL_MAP || {
     auto: { label: 'خودکار' },
@@ -3789,46 +3986,84 @@ window.toggleStudyChat = function(){
   p.id = 'studyLeftDrawer';
   p.className = 'study-drawer study-drawer-left';
   p.innerHTML =
-    '<div class="study-drawer-header">' +
-      '<div class="study-drawer-title">🤖 سراج — دستیار مطالعه</div>' +
+    '<div class="study-drawer-header study-left-header">' +
+      '<div class="study-left-switcher" id="studyLeftSwitcher">' +
+        '<button type="button" class="study-sw-btn active" data-smode="ai" onclick="window.__switchStudyLeftTab(\'ai\')">' +
+          '<svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>' +
+          '<span>دستیار سراج</span>' +
+        '</button>' +
+        '<button type="button" class="study-sw-btn" data-smode="search" onclick="window.__switchStudyLeftTab(\'search\')">' +
+          '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>' +
+          '<span>جستجوی گوگل</span>' +
+        '</button>' +
+      '</div>' +
       '<button class="study-drawer-close" onclick="window.__closeStudyDrawer(\'left\')">✕</button>' +
     '</div>' +
-    '<div class="study-chat-messages" id="studyChatMessages"></div>' +
-    '<div class="study-composer-wrap">' +
-      '<div class="study-composer-row">' +
-        '<div class="study-input-bar">' +
-          '<input type="text" class="study-chat-input" id="studyChatInput" placeholder="سؤالت رو بپرس..." autocomplete="off" oninput="if(window.__updateStudySendBtn)window.__updateStudySendBtn()" onkeydown="if(event.key===\'Enter\')window.__studyChatSend()">' +
-          '<div class="thinking-selector click-only study-thinking-selector" id="studyThinkingSelector">' +
-            '<div class="mode-pill-toggle thinking-4-wrap study-mode-pill" id="studyModePill" data-mode="' + curLvl + '" role="group" aria-label="شدت تفکر مطالعه">' +
-              '<button type="button" class="thinking-active-btn" onclick="if(window.__toggleStudyThinkingTray)window.__toggleStudyThinkingTray(event)" title="شدت تفکر مطالعه">' +
-                '<span class="tk-dot"></span>' +
-                '<span class="tk-text" id="studyThinkingActiveLabel">' + curMeta.label + '</span>' +
-                '<svg class="tk-caret" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg>' +
-              '</button>' +
-              '<div class="thinking-tray">' +
-                '<button type="button" class="tk-opt' + (curLvl==='auto'?' active':'') + '" data-level="auto" onclick="if(window.__setStudyThinkingLevel)window.__setStudyThinkingLevel(\'auto\', event)"><span class="tk-opt-badge"></span><span>خودکار</span></button>' +
-                '<button type="button" class="tk-opt' + (curLvl==='low'?' active':'') + '" id="studyQuickBtn" data-level="low" onclick="if(window.__setStudyThinkingLevel)window.__setStudyThinkingLevel(\'low\', event)"><span class="tk-opt-badge"></span><span>کم</span></button>' +
-                '<button type="button" class="tk-opt' + (curLvl==='medium'?' active':'') + '" data-level="medium" onclick="if(window.__setStudyThinkingLevel)window.__setStudyThinkingLevel(\'medium\', event)"><span class="tk-opt-badge"></span><span>متوسط</span></button>' +
-                '<button type="button" class="tk-opt' + (curLvl==='high'?' active':'') + '" id="studyThinkBtn" data-level="high" onclick="if(window.__setStudyThinkingLevel)window.__setStudyThinkingLevel(\'high\', event)"><span class="tk-opt-badge"></span><span>زیاد</span></button>' +
+    '<div class="study-left-pane" id="studyAiPane">' +
+      '<div class="study-chat-messages" id="studyChatMessages"></div>' +
+      '<div class="study-composer-wrap">' +
+        '<div class="study-composer-row">' +
+          '<div class="study-input-bar">' +
+            '<input type="text" class="study-chat-input" id="studyChatInput" placeholder="سؤالت رو بپرس..." autocomplete="off" oninput="if(window.__updateStudySendBtn)window.__updateStudySendBtn()" onkeydown="if(event.key===\'Enter\')window.__studyChatSend()">' +
+            '<div class="thinking-selector click-only study-thinking-selector" id="studyThinkingSelector">' +
+              '<div class="mode-pill-toggle thinking-4-wrap study-mode-pill" id="studyModePill" data-mode="' + curLvl + '" role="group" aria-label="شدت تفکر مطالعه">' +
+                '<button type="button" class="thinking-active-btn" onclick="if(window.__toggleStudyThinkingTray)window.__toggleStudyThinkingTray(event)" title="شدت تفکر مطالعه">' +
+                  '<span class="tk-dot"></span>' +
+                  '<span class="tk-text" id="studyThinkingActiveLabel">' + curMeta.label + '</span>' +
+                  '<svg class="tk-caret" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg>' +
+                '</button>' +
+                '<div class="thinking-tray">' +
+                  '<button type="button" class="tk-opt' + (curLvl==='auto'?' active':'') + '" data-level="auto" onclick="if(window.__setStudyThinkingLevel)window.__setStudyThinkingLevel(\'auto\', event)"><span class="tk-opt-badge"></span><span>خودکار</span></button>' +
+                  '<button type="button" class="tk-opt' + (curLvl==='low'?' active':'') + '" id="studyQuickBtn" data-level="low" onclick="if(window.__setStudyThinkingLevel)window.__setStudyThinkingLevel(\'low\', event)"><span class="tk-opt-badge"></span><span>کم</span></button>' +
+                  '<button type="button" class="tk-opt' + (curLvl==='medium'?' active':'') + '" data-level="medium" onclick="if(window.__setStudyThinkingLevel)window.__setStudyThinkingLevel(\'medium\', event)"><span class="tk-opt-badge"></span><span>متوسط</span></button>' +
+                  '<button type="button" class="tk-opt' + (curLvl==='high'?' active':'') + '" id="studyThinkBtn" data-level="high" onclick="if(window.__setStudyThinkingLevel)window.__setStudyThinkingLevel(\'high\', event)"><span class="tk-opt-badge"></span><span>زیاد</span></button>' +
+                '</div>' +
               '</div>' +
             '</div>' +
           '</div>' +
+          '<button type="button" class="send-btn smart-morph-btn stt-mode study-morph-btn" id="studySendBtn" onclick="if(window.__handleStudySmartClick)window.__handleStudySmartClick()" title="نگه دارید و صحبت کنید">' +
+            '<span class="morph-icon-slot">' +
+              '<svg class="morph-mic-svg" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/><path d="M8 22h8"/></svg>' +
+              '<svg class="morph-send-svg" viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2 15 22 11 13 2 9 22 2Z"/></svg>' +
+            '</span>' +
+          '</button>' +
         '</div>' +
-        '<button type="button" class="send-btn smart-morph-btn stt-mode study-morph-btn" id="studySendBtn" onclick="if(window.__handleStudySmartClick)window.__handleStudySmartClick()" title="تبدیل صدا به متن">' +
-          '<span class="morph-icon-slot">' +
-            '<svg class="morph-mic-svg" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/><path d="M8 22h8"/></svg>' +
-            '<svg class="morph-send-svg" viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2 15 22 11 13 2 9 22 2Z"/></svg>' +
-          '</span>' +
-        '</button>' +
+      '</div>' +
+    '</div>' +
+    '<div class="study-left-pane study-search-pane" id="studySearchPane" style="display:none">' +
+      '<div class="study-gsearch-top">' +
+        '<form class="study-gsearch-form" onsubmit="event.preventDefault();window.__runStudyGoogleSearch()">' +
+          '<svg class="study-g-logo" viewBox="0 0 24 24"><path d="M21.35 11.1H12v3.7h5.35c-.45 2.4-2.45 4.1-5.35 4.1a6.4 6.4 0 1 1 0-12.8c1.65 0 3.1.62 4.2 1.65l2.7-2.7A10.2 10.2 0 1 0 12 22.2c5.9 0 9.8-4.15 9.8-9.95 0-.4-.04-.8-.08-1.15h-.37z"/></svg>' +
+          '<input type="text" id="studySearchInput" class="study-gsearch-input" placeholder="جستجو در گوگل، ویکی‌پدیا و منابع علمی..." autocomplete="off">' +
+          '<button type="submit" class="study-gsearch-go" title="جستجو"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>' +
+        '</form>' +
+        '<div class="study-gsuggest-box" id="studySearchSuggest"></div>' +
+        '<div class="study-gsearch-toolbar">' +
+          '<div class="research-lang-pills">' +
+            '<button type="button" class="research-lang-btn active" data-rlang="auto" onclick="window.__setStudySearchLang(\'auto\',this)">همه</button>' +
+            '<button type="button" class="research-lang-btn" data-rlang="fa" onclick="window.__setStudySearchLang(\'fa\',this)">فارسی</button>' +
+            '<button type="button" class="research-lang-btn" data-rlang="ar" onclick="window.__setStudySearchLang(\'ar\',this)">عربی</button>' +
+          '</div>' +
+          '<button type="button" class="research-google-pop" onclick="if(window.openGoogleSidePopup){var el=document.getElementById(\'studySearchInput\');window.openGoogleSidePopup(el?el.value.trim():\'\')}" title="باز کردن نتایج کامل گوگل">گوگل ↗</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="study-gsearch-results" id="studySearchResults">' +
+        '<div class="study-gsearch-empty">موضوع درسی یا واژه را بنویس تا سریع نتایج معتبر را ببینی و مستقیم وارد گفتگو کنی.</div>' +
       '</div>' +
     '</div>';
   document.body.appendChild(p);
   if (typeof window.__renderStudyChat === 'function') window.__renderStudyChat();
   if (typeof window.__updateStudySendBtn === 'function') window.__updateStudySendBtn();
+  window.__bindStudyHoldStt(document.getElementById('studySendBtn'), document.getElementById('studyChatInput'));
+  window.__bindStudySearchEvents();
+  if (initialTab === 'search') window.__switchStudyLeftTab('search');
   requestAnimationFrame(function(){
     requestAnimationFrame(function(){ p.classList.add('open'); });
   });
-  setTimeout(function(){ var i = document.getElementById('studyChatInput'); if (i) i.focus(); }, 380);
+  setTimeout(function(){
+    var i = document.getElementById(initialTab === 'search' ? 'studySearchInput' : 'studyChatInput');
+    if (i) i.focus();
+  }, 380);
 };
 
 window.openStudyRightDrawer = function(tab){
@@ -3848,8 +4083,8 @@ window.openStudyRightDrawer = function(tab){
   p.innerHTML =
     '<div class="study-drawer-header">' +
       '<div class="study-drawer-tabs">' +
-        '<button class="study-drawer-tab' + (_tab==='tools'?' active':'') + '" data-tab="tools">🛠️ دستیار</button>' +
-        '<button class="study-drawer-tab' + (_tab==='library'?' active':'') + '" data-tab="library">📚 کتابخانه</button>' +
+        '<button class="study-drawer-tab' + (_tab==='tools'?' active':'') + '" data-tab="tools"><svg viewBox="0 0 24 24" class="study-btn-ico"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>دستیار</span></button>' +
+        '<button class="study-drawer-tab' + (_tab==='library'?' active':'') + '" data-tab="library"><svg viewBox="0 0 24 24" class="study-btn-ico"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>کتابخانه</span></button>' +
       '</div>' +
       '<button class="study-drawer-close" onclick="window.__closeStudyDrawer(\'right\')">✕</button>' +
     '</div>' +
@@ -3886,7 +4121,8 @@ window.renderStudyRightContent = function(tab){
       '<div class="study-lib-upload-row">' +
         '<label class="study-lib-upload-btn">' +
           '<input type="file" id="studyLibFileInput" accept=".pdf,.epub,.txt,.doc,.docx,.jpg,.png" multiple style="display:none">' +
-          '📁 آپلود کتاب' +
+          '<svg viewBox="0 0 24 24" class="study-btn-ico"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>' +
+          '<span>آپلود کتاب</span>' +
         '</label>' +
       '</div>' +
       '<div class="study-lib-list" id="studyLibList"></div>';
@@ -3906,7 +4142,9 @@ window.__studyTool = function(topic){
     'واژه': 'معنی، ریشه، باب و هم‌خانواده‌های این واژه عربی را بگو: '
   };
   if (!document.getElementById('studyLeftDrawer') && typeof window.toggleStudyChat === 'function') {
-    window.toggleStudyChat();
+    window.toggleStudyChat('ai');
+  } else if (typeof window.__switchStudyLeftTab === 'function') {
+    window.__switchStudyLeftTab('ai');
   }
   setTimeout(function(){
     var inp = document.getElementById('studyChatInput');

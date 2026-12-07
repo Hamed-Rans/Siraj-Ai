@@ -1034,19 +1034,19 @@ const GLOBAL_HEADER_META = {
 };
 
 function syncGlobalHeader(view, instant) {
-    const meta = GLOBAL_HEADER_META[view] || GLOBAL_HEADER_META.chat;
-    const stack = document.getElementById('ghTitleStack');
+    // تیتر اصلی هدر همیشه ثابت «هوشواره سراج» باقی می‌ماند تا کاربر دچار گمراهی نشود
     const emb = document.getElementById('ghEmblem');
     const titleEl = document.getElementById('ghTitle');
     const subEl = document.getElementById('ghSub');
-    if (!titleEl || !subEl) return;
-    if (emb) emb.innerHTML = meta.icon;
-    titleEl.innerHTML = meta.title;
-    subEl.textContent = meta.sub;
-    if (stack && !instant) {
-        stack.classList.remove('gh-swap');
-        void stack.offsetWidth;
-        stack.classList.add('gh-swap');
+    if (emb && !emb.querySelector('img')) {
+        emb.innerHTML = '<img src="siraj-logo.png" alt="سراج" onerror="this.style.opacity=0.15">';
+    }
+    if (titleEl && titleEl.dataset.lockedTitle !== '1') {
+        titleEl.innerHTML = '<span class="small-word">هوشواره</span> <span class="accent-word">سراج</span>';
+        titleEl.dataset.lockedTitle = '1';
+    }
+    if (subEl && !subEl.textContent) {
+        subEl.textContent = 'دستیار هوشمند زبان، پژوهش و یادگیری';
     }
 }
 
@@ -1172,13 +1172,18 @@ function renderPanelForPlanner() {
 }
 function renderPanelForLive() {
     document.getElementById('panelTitleText').textContent = 'هم‌سخن';
-    document.getElementById('panelSubText').textContent = 'مکالمه صوتی دوطرفه';
-    document.getElementById('panelContent').innerHTML =
-        '<div class="panel-card">' +
-            '<div class="card-title"><svg viewBox="0 0 24 24"><path d="M12 3v18M8 7v10M16 7v10M4 10v4M20 10v4"/></svg><span>راهنمای هم‌سخن</span></div>' +
-            '<div class="list-item"><div class="li-body"><div class="li-title">مکالمه طبیعی فارسی و عربی</div><div class="li-desc">وسط صحبت سراج هم می‌توانی حرف بزنی و موضوع را عوض کنی.</div></div></div>' +
-            '<div class="list-item"><div class="li-body"><div class="li-title">شخصیت واکنش‌گرا</div><div class="li-desc">هنگام شنیدن گوش می‌دهد، حین تأمل دست به چانه می‌گیرد و هنگام پاسخ لب می‌زند.</div></div></div>' +
-        '</div>';
+    document.getElementById('panelSubText').textContent = 'متن مکالمه زنده و چت کمکی';
+    var pc = document.getElementById('panelContent');
+    if (typeof window.__mountLiveRightPanel === 'function') {
+        window.__mountLiveRightPanel(pc);
+    } else if (pc) {
+        pc.innerHTML = '';
+        setTimeout(function () {
+            if (currentView === 'live' && typeof window.__mountLiveRightPanel === 'function') {
+                window.__mountLiveRightPanel(document.getElementById('panelContent'));
+            }
+        }, 250);
+    }
 }
 function renderPanelForBlog() {
     document.getElementById('panelTitleText').textContent = 'مقالات سراج';
@@ -1485,7 +1490,7 @@ function newChat() { createNewChat(); }
 /* ═══════════════════════════════════════════════════════════════
    RENDER MESSAGES
    ═══════════════════════════════════════════════════════════════ */
-function formatTehranDateTime(ts) {
+function formatTehranParts(ts) {
     try {
         var d = new Date(ts || Date.now());
         var datePart = new Intl.DateTimeFormat('fa-IR', {
@@ -1500,10 +1505,14 @@ function formatTehranDateTime(ts) {
             minute: '2-digit',
             hour12: false
         }).format(d);
-        return datePart + ' · ' + timePart;
+        return { datePart: datePart, timePart: timePart };
     } catch (e) {
-        return '';
+        return { datePart: '', timePart: '' };
     }
+}
+function formatTehranDateTime(ts) {
+    var p = formatTehranParts(ts);
+    return p.datePart ? (p.datePart + ' · ' + p.timePart) : p.timePart;
 }
 
 function renderUserMsg(text, fileData, fileType, noAnim, ts) {
@@ -1511,6 +1520,7 @@ function renderUserMsg(text, fileData, fileType, noAnim, ts) {
     if (!box) return;
     const wrap = document.createElement('div');
     wrap.className = 'msg-wrap me';
+    wrap.dataset.rawText = text || '';
     if (noAnim) wrap.classList.add('no-anim');
     const msg = document.createElement('div');
     msg.className = 'msg';
@@ -1524,18 +1534,12 @@ function renderUserMsg(text, fileData, fileType, noAnim, ts) {
     meta.className = 'msg-meta-row me-meta';
     meta.innerHTML = '<span class="msg-tehran-time">' + escapeHtml(formatTehranDateTime(ts || Date.now())) + '</span>';
     wrap.appendChild(meta);
-    const acts = document.createElement('div');
-    acts.className = 'msg-actions';
-    acts.innerHTML =
-        '<button class="msg-act" onclick="editMsg(event,this)" title="ویرایش"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>' +
-        '<button class="msg-act" onclick="retryMsg(event,this)" title="تلاش دوباره"><svg viewBox="0 0 24 24"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"/><path d="M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></button>' +
-        '<button class="msg-act del" onclick="deleteMsg(event,this)" title="حذف"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button>';
-    wrap.appendChild(acts);
-    msg.addEventListener('click', e => {
+    wrap.addEventListener('contextmenu', function (e) {
+        e.preventDefault();
         e.stopPropagation();
-        const was = wrap.classList.contains('selected');
-        document.querySelectorAll('.msg-wrap.selected').forEach(w => w.classList.remove('selected'));
-        if (!was) wrap.classList.add('selected');
+        if (typeof window.__showUserMsgContextMenu === 'function') {
+            window.__showUserMsgContextMenu(e, wrap);
+        }
     });
     box.appendChild(wrap);
     box.scrollTop = box.scrollHeight;
@@ -1544,6 +1548,10 @@ function renderUserMsg(text, fileData, fileType, noAnim, ts) {
 function createBotMetaRow(rawText, elapsedSec, ts) {
     const meta = document.createElement('div');
     meta.className = 'msg-meta-row bot-meta';
+
+    const rightActs = document.createElement('div');
+    rightActs.className = 'bot-meta-actions';
+
     const ttsBtn = document.createElement('button');
     ttsBtn.type = 'button';
     ttsBtn.className = 'msg-tts-btn';
@@ -1551,14 +1559,84 @@ function createBotMetaRow(rawText, elapsedSec, ts) {
     ttsBtn._sirajText = rawText || '';
     ttsBtn.innerHTML = '<svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg><span>پخش صوت</span>';
     ttsBtn.onclick = function () { if (typeof window.toggleMsgTTS === 'function') window.toggleMsgTTS(ttsBtn); };
-    meta.appendChild(ttsBtn);
+    rightActs.appendChild(ttsBtn);
 
+    const copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'msg-act-chip msg-copy-btn';
+    copyBtn.title = 'کپی پاسخ';
+    copyBtn.innerHTML = '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>کپی</span>';
+    copyBtn.onclick = function () {
+        if (navigator.clipboard) navigator.clipboard.writeText(rawText || '').catch(function () {});
+        copyBtn.classList.add('copied');
+        var sp = copyBtn.querySelector('span');
+        if (sp) sp.textContent = 'کپی شد';
+        setTimeout(function () {
+            copyBtn.classList.remove('copied');
+            if (sp) sp.textContent = 'کپی';
+        }, 1600);
+    };
+    rightActs.appendChild(copyBtn);
+
+    const likeBtn = document.createElement('button');
+    likeBtn.type = 'button';
+    likeBtn.className = 'msg-act-chip msg-fb-btn like';
+    likeBtn.title = 'پاسخ مفید بود';
+    likeBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2h0a3.13 3.13 0 0 1 3 3.88Z"/></svg>';
+
+    const dislikeBtn = document.createElement('button');
+    dislikeBtn.type = 'button';
+    dislikeBtn.className = 'msg-act-chip msg-fb-btn dislike';
+    dislikeBtn.title = 'پاسخ خوب نبود';
+    dislikeBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22h0a3.13 3.13 0 0 1-3-3.88Z"/></svg>';
+
+    likeBtn.onclick = function () {
+        likeBtn.classList.add('active');
+        dislikeBtn.classList.remove('active');
+        var prevUser = (meta.parentElement && meta.parentElement.previousElementSibling && meta.parentElement.previousElementSibling.classList.contains('me'))
+            ? (meta.parentElement.previousElementSibling.dataset.rawText || '') : '';
+        if (typeof window.__submitSirajFeedback === 'function') {
+            window.__submitSirajFeedback({ rating: 'like', prompt: prevUser, replyExcerpt: rawText || '' });
+        }
+        toast('ممنون از بازخورد مثبت شما', 'success');
+    };
+    dislikeBtn.onclick = function () {
+        var prevUser = (meta.parentElement && meta.parentElement.previousElementSibling && meta.parentElement.previousElementSibling.classList.contains('me'))
+            ? (meta.parentElement.previousElementSibling.dataset.rawText || '') : '';
+        if (typeof window.__openDislikeFeedbackModal === 'function') {
+            window.__openDislikeFeedbackModal({
+                prompt: prevUser,
+                replyExcerpt: rawText || '',
+                onSubmitted: function () {
+                    dislikeBtn.classList.add('active');
+                    likeBtn.classList.remove('active');
+                }
+            });
+        }
+    };
+    rightActs.appendChild(likeBtn);
+    rightActs.appendChild(dislikeBtn);
+    meta.appendChild(rightActs);
+
+    // چیدمان سمت چپ: در جهت چپ‌به‌راست اول [تاریخ] و سمت راستش [ساعت] و زمان پاسخ
     const leftGroup = document.createElement('div');
     leftGroup.className = 'bot-meta-left';
-    const tm = document.createElement('span');
-    tm.className = 'msg-tehran-time';
-    tm.textContent = formatTehranDateTime(ts || Date.now());
-    leftGroup.appendChild(tm);
+    leftGroup.setAttribute('dir', 'ltr');
+    const tp = formatTehranParts(ts || Date.now());
+    if (tp.datePart) {
+        const dt = document.createElement('span');
+        dt.className = 'msg-tehran-date';
+        dt.setAttribute('dir', 'rtl');
+        dt.textContent = tp.datePart;
+        leftGroup.appendChild(dt);
+    }
+    if (tp.timePart) {
+        const tm = document.createElement('span');
+        tm.className = 'msg-tehran-time';
+        tm.setAttribute('dir', 'rtl');
+        tm.textContent = tp.timePart;
+        leftGroup.appendChild(tm);
+    }
     if (elapsedSec !== null && elapsedSec !== undefined) {
         const lat = document.createElement('span');
         lat.className = 'latency-timer';
@@ -1684,10 +1762,9 @@ function getSystemPrompt() {
             'تخصصت: برنامه‌ریزی درسی، مشاوره تحصیلی، انگیزه‌دهی، مدیریت زمان، هم‌فکری درباره هر موضوعی.';
     }
 
-    var creatorInfo = '\n\n✨ **درباره سازنده‌ات (حامد انصاری‌فر):**\n' +
-        'اگه درباره سازنده پرسیدن، کوتاه، صمیمی و با کلاس معرفی‌ش کن: بگو سراج حاصل کار **حامد انصاری‌فر** و **استودیو داهپت** هست — هر بار با یک بیان تازه و بی‌تکرار. ' +
-        'یه اشاره زیرکانه و امیدبخش هم بکن که سراج قرار نیست فقط یه دستیار ساده بمونه و آینده بزرگی پیش روشه. ' +
-        'اگه جزئیات شخصی یا شماره خواستن، خیلی کوتاه و با شوخی دوستانه رد کن.';
+    var creatorInfo = '\n\n✨ **درباره سازنده و هویت توسعه:**\n' +
+        '• اگر کاربر پرسید «سازنده‌ات کیه؟»، «کی تو رو ساخته؟» یا مشابه، **خیلی کوتاه و بی‌اطاله (حداکثر ۲ جمله)** بگو: «من در **استودیو داهپَت** — یک استودیوی توسعه نرم‌افزار — توسعه داده شدم و پایه‌گذار آن **حامد انصاری‌فر** است.»\n' +
+        '• اگر کاربر درباره «حامد» یا «بنیان‌گذار / مؤسس» اطلاعات بیشتری پرسید، ابتدا در یک جمله کوتاه کارکرد خودت (سراج، دستیار هوشمند زبان و یادگیری) را بگو و بعد با یک طنز محترمانه و غیرلوس اضافه کن: «درباره حامد هم باید بگویم حامد شخص خیلی مهمی است؛ من مجاز نیستم اطلاعاتی راجع بهش لو بدهم!»';
 
     if (settings.aiLevel) {
         if (settings.aiLevel === 'beginner') extra += '\n🗣️ لحن پاسخ: ساده و خودی.';
@@ -1779,7 +1856,11 @@ function buildMessagesForWorker(chatId, currentText, currentFileData, currentFil
     return messages;
 }
 
+let _oneShotThinkingLevel = null;
 function getActiveThinkingLevel() {
+    if (_oneShotThinkingLevel && ['auto', 'low', 'medium', 'high'].includes(_oneShotThinkingLevel)) {
+        return _oneShotThinkingLevel;
+    }
     const lvl = (settings && settings.thinkingLevel) || (settings && settings.thinking ? 'high' : 'auto');
     return ['auto', 'low', 'medium', 'high'].includes(lvl) ? lvl : 'auto';
 }
@@ -1892,14 +1973,49 @@ window.useQuickPrompt = function (text) {
 function handleKeydown(e) {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
 }
+let _sttHoldActive = false;
+let _sttHoldStopTimer = null;
+
 function handleSmartActionClick() {
     if (isStreaming) { pauseStream(); return; }
     if (_sttListening) { stopVoiceSTT(); return; }
     const qEl = document.getElementById('q');
     const hasContent = (qEl && qEl.value.trim().length > 0) || !!currentFile;
     if (hasContent) send();
-    else toggleVoiceSTT();
+    else toast('برای تبدیل صدا به متن، دکمه میکروفون را نگه دار و صحبت کن', 'info');
 }
+function startHoldVoiceSTT(e) {
+    if (_sttHoldStopTimer) { clearTimeout(_sttHoldStopTimer); _sttHoldStopTimer = null; }
+    if (isStreaming) return;
+    const qEl = document.getElementById('q');
+    const hasContent = (qEl && qEl.value.trim().length > 0) || !!currentFile;
+    if (hasContent) return;
+    if (e && e.preventDefault) e.preventDefault();
+    _sttHoldActive = true;
+    if (!_sttListening) toggleVoiceSTT();
+}
+function endHoldVoiceSTT() {
+    if (!_sttHoldActive) return;
+    _sttHoldActive = false;
+    _sttHoldStopTimer = setTimeout(function () {
+        _sttHoldStopTimer = null;
+        if (_sttListening) stopVoiceSTT();
+    }, 240);
+}
+window.__initSmartHoldStt = function () {
+    const sb = document.getElementById('sendBtn');
+    if (!sb || sb.dataset.holdBound === '1') return;
+    sb.dataset.holdBound = '1';
+    sb.addEventListener('pointerdown', function (e) {
+        const qEl = document.getElementById('q');
+        const hasContent = (qEl && qEl.value.trim().length > 0) || !!currentFile;
+        if (isStreaming || hasContent) return;
+        try { sb.setPointerCapture(e.pointerId); } catch (_) {}
+        startHoldVoiceSTT(e);
+    });
+    sb.addEventListener('pointerup', endHoldVoiceSTT);
+    sb.addEventListener('pointercancel', endHoldVoiceSTT);
+};
 function handleSendClick() { handleSmartActionClick(); }
 function setSirajAiBusy(flag) {
     if (document && document.body) {
@@ -2361,24 +2477,28 @@ async function toggleVoice() { toggleVoiceSTT(); }
 /* ═══════════════════════════════════════════════════════════════
    SEND — Main Function
    ═══════════════════════════════════════════════════════════════ */
-async function send() {
+async function send(sendOpts) {
     if (_sttListening) stopVoiceSTT();
+    const opts = (sendOpts && typeof sendOpts === 'object' && !sendOpts.preventDefault && !sendOpts.target) ? sendOpts : {};
     const input = document.getElementById('q');
-    const q = input.value.trim();
+    const q = (typeof opts.text === 'string' ? opts.text : (input ? input.value : '')).trim();
     if (!q && !currentFile) return;
     if (chatInFlight) { toast('صبر کن...', 'error'); return; }
     if (!currentChatId) createNewChat(true);
     const chatId = currentChatId;
     activeChatId = chatId;
     isStreaming = true;
+    _oneShotThinkingLevel = opts.thinkingLevel || null;
     setSirajAiBusy(true);
     setPauseButton();
 
     const userText = q || 'این رو تحلیل کن';
     const fileData = currentFile, fileType = currentFileType;
-    renderUserMsg(userText, fileData, fileType);
-    addMsgToHistory(chatId, 'user', userText, fileData, fileType);
-    input.value = '';
+    if (!opts.skipRenderUser) {
+        renderUserMsg(userText, fileData, fileType);
+        addMsgToHistory(chatId, 'user', userText, fileData, fileType);
+    }
+    if (typeof opts.text !== 'string' && input) input.value = '';
     currentFile = null;
     currentFileType = null;
     renderFilePreview();
@@ -2415,7 +2535,9 @@ async function send() {
             : ((APP_CONFIG.baseURL && APP_CONFIG.baseURL.trim()) ? APP_CONFIG.baseURL : '/api/chat');
         const apiModel = (modelCfg && modelCfg.apiModel) ? modelCfg.apiModel : (settings.model || 'gemini-4-hydrogen');
         const messages = buildMessagesForWorker(chatId, userText, fileData, fileType);
-        const payload = buildChatPayload(apiModel, messages, { temperature: 0.75, stream: true });
+        const usedEffort = getActiveThinkingLevel();
+        const payload = buildChatPayload(apiModel, messages, { temperature: 0.75, stream: true, reasoningEffort: usedEffort });
+        _oneShotThinkingLevel = null;
 
         console.log('[Siraj] POST →', url, '| model:', apiModel);
 
@@ -2767,11 +2889,16 @@ function checkLock() {
     const pinRow = document.getElementById('lockPinRow');
     if (pinRow) pinRow.style.display = 'none';
     injectLockTypedRow();
+    var inpInit = document.getElementById('lockInput');
+    if (inpInit) inpInit.value = '';
+    syncLockTypedRow('');
     ls.classList.add('open');
     setTimeout(function () {
         var inp = document.getElementById('lockInput');
-        if (inp) { inp.value = ''; inp.focus(); }
-        syncLockTypedRow('');
+        if (inp) {
+            inp.focus();
+            if (!inp.value) syncLockTypedRow('');
+        }
         if (ls && !ls.dataset.clickBound) {
             ls.dataset.clickBound = '1';
             ls.addEventListener('click', function () {
@@ -2779,7 +2906,7 @@ function checkLock() {
                 if (inp2) inp2.focus();
             });
         }
-    }, 400);
+    }, 360);
 }
 
 function injectLockTypedRow() {
@@ -2818,7 +2945,7 @@ function syncLockTypedRow(val, mode) {
 
     /* ═══ خالی: cursor چشمک‌زن ═══ */
     if (chars.length === 0) {
-        row.innerHTML = '<div class="lock-cursor"></div>';
+        row.innerHTML = '<div class="lock-cursor active-end"></div>';
         return;
     }
     var cursor = row.querySelector('.lock-cursor');
@@ -2839,10 +2966,13 @@ function syncLockTypedRow(val, mode) {
                 existing[j].classList.remove('masked');
             }
         }
+        var curBack = document.createElement('div');
+        curBack.className = 'lock-cursor active-end';
+        row.appendChild(curBack);
         return;
     }
 
-    /* ═══ اضافه شد ═══ */
+    /* ★ همیشه star glyph نمایش بده پس از تاخیر کوتاه تا کاربر حس تایپ بگیرد */
     for (var k = 0; k < chars.length; k++) {
         if (existing[k]) {
             if (existing[k].dataset.raw !== chars[k]) {
@@ -2856,78 +2986,123 @@ function syncLockTypedRow(val, mode) {
             el.dataset.raw = chars[k];
             el.textContent = chars[k];
             row.appendChild(el);
-            /* ★ بعد از ۷۰۰ میلی‌ثانیه تبدیل به نقطه */
             (function (e) {
                 setTimeout(function () {
                     if (e.parentNode && !e.classList.contains('erasing')) {
                         e.classList.add('masking');
                         setTimeout(function () {
                             if (e.parentNode) {
-                                e.textContent = '●';
+                                e.textContent = '★';
                                 e.classList.remove('masking');
                                 e.classList.add('masked');
                             }
-                        }, 200);
+                        }, 160);
                     }
-                }, 700);
+                }, 460);
             })(el);
         }
     }
+    var curEnd = document.createElement('div');
+    curEnd.className = 'lock-cursor active-end';
+    row.appendChild(curEnd);
 }
 window.syncLockTypedRow = syncLockTypedRow;
+
+function flyLogoToTarget(sourceEl, targetEl, onArrive) {
+    if (!sourceEl || !targetEl) { if (onArrive) onArrive(); return; }
+    var r1 = sourceEl.getBoundingClientRect();
+    var r2 = targetEl.getBoundingClientRect();
+    if (!r1.width || !r2.width) { if (onArrive) onArrive(); return; }
+    var ghost = document.createElement('img');
+    ghost.src = sourceEl.getAttribute('src') || 'siraj-logo.png';
+    ghost.className = 'siraj-fly-logo';
+    ghost.style.left = r1.left + 'px';
+    ghost.style.top = r1.top + 'px';
+    ghost.style.width = r1.width + 'px';
+    ghost.style.height = r1.height + 'px';
+    document.body.appendChild(ghost);
+    sourceEl.style.opacity = '0';
+    targetEl.style.opacity = '0';
+    var dx = (r2.left + r2.width / 2) - (r1.left + r1.width / 2);
+    var dy = (r2.top + r2.height / 2) - (r1.top + r1.height / 2);
+    var sc = r2.width / r1.width;
+    requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+            ghost.style.transform = 'translate3d(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px,0) scale(' + sc.toFixed(3) + ')';
+        });
+    });
+    setTimeout(function () {
+        targetEl.style.opacity = '1';
+        ghost.style.opacity = '0';
+        setTimeout(function () {
+            ghost.remove();
+            sourceEl.style.opacity = '';
+            if (onArrive) onArrive();
+        }, 200);
+    }, 620);
+}
+
 function tryUnlock() {
     const inp = document.getElementById('lockInput');
     const err = document.getElementById('lockError');
     if (!inp || !err) return;
     const val = inp.value;
-    if (!val) { err.textContent = 'رمز را وارد کنید'; return; }
+    if (!val) {
+        err.textContent = 'رمز را وارد کنید';
+        const boxEmpty = document.querySelector('.lock-box');
+        if (boxEmpty) {
+            boxEmpty.classList.remove('lock-shake');
+            void boxEmpty.offsetWidth;
+            boxEmpty.classList.add('lock-shake');
+        }
+        return;
+    }
     if (val === settings.password) {
         sessionStorage.setItem(LOCK_SESSION_KEY, '1');
         recordLockActivity();
         syncLockTypedRow(val, 'success');
-        inp.style.opacity = '0';
-        inp.style.pointerEvents = 'none';
-                var ls = document.getElementById('lockScreen');
-        if (ls) ls.classList.add('closing');
+        var boxOk = document.querySelector('.lock-box');
+        if (boxOk) boxOk.classList.add('lock-verified');
+        inp.disabled = true;
         setTimeout(function () {
-            if (ls) { ls.classList.remove('open'); ls.classList.remove('closing'); }
+            var ls = document.getElementById('lockScreen');
+            var lockLogo = document.getElementById('lockBrandImg');
+            var hdrLogo = document.querySelector('#ghEmblem img');
+            if (ls) ls.classList.add('closing');
             const app = document.getElementById('appContainer');
             if (app) {
-                app.classList.add('locked-entering');
-                setTimeout(function () { app.classList.remove('locked-entering'); }, 1100);
+                app.classList.add('app-entering');
+                setTimeout(function () { app.classList.remove('app-entering'); }, 900);
             }
-            inp.value = '';
-            err.textContent = '';
-            var hb = document.getElementById('headerLockBtn');
-            if (hb) hb.classList.remove('locked');
-            setTimeout(function () {
-                var row = document.getElementById('lockTypedRow');
-                if (row) row.innerHTML = '';
-                var chk = document.querySelector('.lock-success-check');
-                if (chk) chk.remove();
-                inp.style.opacity = '';
-                inp.style.pointerEvents = '';
-                var btn = document.querySelector('.lock-btn');
-                if (btn) btn.style.opacity = '';
-            }, 400);
-            registerMySession();
-            resetInactivityTimer();
-        }, 900);
+            flyLogoToTarget(lockLogo, hdrLogo, function () {
+                if (ls) { ls.classList.remove('open', 'closing'); }
+                if (boxOk) boxOk.classList.remove('lock-verified');
+                inp.disabled = false;
+                inp.value = '';
+                err.textContent = '';
+                syncLockTypedRow('');
+                var hb = document.getElementById('headerLockBtn');
+                if (hb) hb.classList.remove('locked');
+                registerMySession();
+                resetInactivityTimer();
+            });
+        }, 380);
     } else {
         err.textContent = 'رمز اشتباه است';
         syncLockTypedRow(val, 'error');
         const box = document.querySelector('.lock-box');
         if (box) {
-            box.style.animation = 'none';
+            box.classList.remove('lock-shake');
             void box.offsetWidth;
-            box.style.animation = 'pinShake .5s ease';
+            box.classList.add('lock-shake');
         }
         setTimeout(function () {
-            var row = document.getElementById('lockTypedRow');
-            if (row) row.innerHTML = '';
+            if (box) box.classList.remove('lock-shake');
             inp.value = '';
+            syncLockTypedRow('');
+            inp.focus();
             err.textContent = '';
-        }, 700);
+        }, 680);
     }
 }
 
@@ -3799,16 +3974,21 @@ function renderSettingsControls() {
                 '<div style="font-size:10px;color:var(--text-muted);line-height:1.7;margin-top:4px">در حالت «نگه‌داشتن دکمه»، با نگه‌داشتن دکمه صحبت (یا کلید Space) ربات گوش می‌دهد و به محض رها کردن شروع به فکر و پاسخ‌گویی می‌کند.</div>' +
             '</div>' +
             '<div class="setting-group">' +
-                '<label>گوینده صوتی هم‌سخن</label>' +
-                '<div class="row-btns" style="grid-template-columns:repeat(3,1fr)">' +
-                    [
-                        { id: 'Aoede', name: 'آئوده (گرم)' },
-                        { id: 'Puck', name: 'پاک (پرانرژی)' },
-                        { id: 'Kore', name: 'کوره (آرام)' },
-                        { id: 'Fenrir', name: 'فنریر (جدی)' },
-                        { id: 'Orus', name: 'اوروس (رسا)' },
-                        { id: 'Zephyr', name: 'زفیر (ملایم)' }
-                    ].map(function (v) {
+                '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">' +
+                    '<label style="margin:0">گوینده صوتی هم‌سخن</label>' +
+                    '<button type="button" class="hs-voice-test-mini" onclick="if(window.testLiveVoice)window.testLiveVoice(\'' + (s.liveVoice || localStorage.getItem('siraj_live_voice') || 'Aoede') + '\')">🔊 تست صدای انتخابی</button>' +
+                '</div>' +
+                '<div class="row-btns" style="grid-template-columns:repeat(4,1fr)">' +
+                    (window.__LIVE_VOICE_OPTIONS || [
+                        { id: 'Aoede', name: 'مهتاب' },
+                        { id: 'Puck', name: 'سهراب' },
+                        { id: 'Kore', name: 'نگار' },
+                        { id: 'Orus', name: 'دارا' },
+                        { id: 'Fenrir', name: 'کیوان' },
+                        { id: 'Zephyr', name: 'نسیم' },
+                        { id: 'Charon', name: 'آرش' },
+                        { id: 'Leda', name: 'یاس' }
+                    ]).map(function (v) {
                         var curV = s.liveVoice || localStorage.getItem('siraj_live_voice') || 'Aoede';
                         return '<button class="row-btn' + (curV === v.id ? ' active' : '') + '" onclick="updateDraft(\'liveVoice\',\'' + v.id + '\');if(window.__setLiveVoicePref)window.__setLiveVoicePref(\'' + v.id + '\');renderSettingsControls()"><span class="rb-label">' + v.name + '</span></button>';
                     }).join('') +
@@ -4188,18 +4368,32 @@ window.addEventListener('appinstalled', function () {
    ═══════════════════════════════════════════════════════════════ */
 window.addEventListener('load', () => {
     var splashStart = Date.now();
-    var splashMinTime = 1200;
-        var tryHideSplash = function () {
+    var splashMinTime = 1100;
+    var needLock = !!(settings.passwordEnabled && settings.password && !shouldBypassLockWithCloseGrace());
+    var tryHideSplash = function () {
         var elapsed = Date.now() - splashStart;
         var wait = Math.max(0, splashMinTime - elapsed);
         setTimeout(function () {
             var sl = document.getElementById('splashLoader');
-            if (sl) sl.classList.add('hidden');
-            /* ★ انیمیشن ورود اپ */
-            var app = document.getElementById('appContainer');
-            if (app) {
-                app.classList.add('app-entering');
-                setTimeout(function () { app.classList.remove('app-entering'); }, 1000);
+            var slImg = sl ? sl.querySelector('.splash-logo img') : null;
+            var hdrImg = document.querySelector('#ghEmblem img');
+            if (needLock) {
+                if (sl) sl.classList.add('zoom-to-lock');
+                setTimeout(function () {
+                    if (sl) { sl.classList.add('hidden'); sl.classList.remove('zoom-to-lock'); }
+                    var inp = document.getElementById('lockInput');
+                    if (inp) inp.focus();
+                }, 580);
+            } else {
+                var app = document.getElementById('appContainer');
+                if (app) {
+                    app.classList.add('app-entering');
+                    setTimeout(function () { app.classList.remove('app-entering'); }, 950);
+                }
+                if (sl) sl.classList.add('fading-out');
+                flyLogoToTarget(slImg, hdrImg, function () {
+                    if (sl) { sl.classList.add('hidden'); sl.classList.remove('fading-out'); }
+                });
             }
         }, wait);
     };
@@ -4241,6 +4435,7 @@ window.addEventListener('load', () => {
 
     cleanupSessions();
     checkLock();
+    if (typeof window.__initSmartHoldStt === 'function') window.__initSmartHoldStt();
 
         sessionPingInterval = setInterval(() => {
         if (settings.passwordEnabled && settings.password && sessionStorage.getItem(LOCK_SESSION_KEY) === '1') {
@@ -4341,44 +4536,174 @@ window.__updateAiPopupContent = updateAiPopupContent;
 window.__hideAiPopup = hideAiPopup;
 
 /* ═══════════════════════════════════════════════════════════════
-   WEB RESEARCH DRAWER — پنل پژوهش و جستجوی وب کنار سراج
+   CONTEXT MENU (راست‌کلیک پیام کاربر) & DISLIKE FEEDBACK MODAL & RESEARCH API
    ═══════════════════════════════════════════════════════════════ */
-let _researchLang = 'auto';
-let _researchLastQuery = '';
-
-function escResearchHtml(str) {
-    return String(str || '').replace(/[&<>"']/g, function (c) {
-        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
-    });
-}
-
-window.toggleResearchPanel = function (forceState) {
-    var drawer = document.getElementById('sirajResearchDrawer');
-    var btn = document.getElementById('composerResearchBtn');
-    if (!drawer) return;
-    var nextOpen = typeof forceState === 'boolean' ? forceState : !drawer.classList.contains('open');
-    drawer.classList.toggle('open', nextOpen);
-    drawer.setAttribute('aria-hidden', nextOpen ? 'false' : 'true');
-    if (btn) btn.classList.toggle('active', nextOpen);
-    if (nextOpen) {
-        var inp = document.getElementById('researchQueryInput');
-        if (inp) setTimeout(function () { try { inp.focus(); } catch (e) {} }, 180);
+(function () {
+    let ctxMenuEl = null;
+    function closeCtxMenu() {
+        if (ctxMenuEl) { ctxMenuEl.remove(); ctxMenuEl = null; }
     }
-};
+    document.addEventListener('click', closeCtxMenu);
+    document.addEventListener('scroll', closeCtxMenu, true);
 
-window.setResearchLang = function (lang, btnEl) {
-    _researchLang = lang || 'auto';
-    document.querySelectorAll('.research-lang-btn').forEach(function (b) {
-        b.classList.toggle('active', b.getAttribute('data-rlang') === _researchLang);
-    });
-    var inp = document.getElementById('researchQueryInput');
-    if (inp && inp.value.trim()) window.runWebResearch();
-};
+    window.__showUserMsgContextMenu = function (e, wrap) {
+        closeCtxMenu();
+        if (!wrap) return;
+        const rawText = wrap.dataset.rawText || (wrap.querySelector('.msg') ? wrap.querySelector('.msg').innerText : '');
+        const nextEl = wrap.nextElementSibling;
+        const hasBotReply = !!(nextEl && nextEl.classList.contains('bot'));
+        const botText = hasBotReply && nextEl.querySelector('.msg') ? nextEl.querySelector('.msg').innerText : '';
+        const isErrorState = !hasBotReply || (typeof isSirajErrorMsg === 'function' && isSirajErrorMsg(botText));
 
-window.openGoogleSidePopup = function () {
-    var inp = document.getElementById('researchQueryInput');
-    var qEl = document.getElementById('q');
-    var q = (inp && inp.value.trim()) || _researchLastQuery || (qEl && qEl.value.trim()) || '';
+        const menu = document.createElement('div');
+        menu.id = 'sirajMsgCtxMenu';
+        menu.className = 'siraj-ctx-menu';
+
+        const addItem = function (label, iconSvg, cls, fn) {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'siraj-ctx-item' + (cls ? ' ' + cls : '');
+            b.innerHTML = iconSvg + '<span>' + label + '</span>';
+            b.onclick = function (ev) { ev.stopPropagation(); closeCtxMenu(); fn(); };
+            menu.appendChild(b);
+        };
+
+        const icCopy = '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+        const icEdit = '<svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>';
+        const icRetry = '<svg viewBox="0 0 24 24"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"/><path d="M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>';
+        const icDeep = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>';
+        const icDel = '<svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>';
+
+        if (isErrorState) {
+            addItem('ویرایش پیام', icEdit, '', function () {
+                var q = document.getElementById('q');
+                if (q) { q.value = rawText; q.focus(); handleInput(); }
+            });
+            addItem('ارسال مجدد', icRetry, '', function () {
+                send({ text: rawText });
+            });
+            addItem('کپی متن', icCopy, '', function () {
+                if (navigator.clipboard) navigator.clipboard.writeText(rawText).catch(function () {});
+                toast('کپی شد', 'success');
+            });
+            addItem('حذف پیام', icDel, 'danger', function () {
+                deleteMsg({ stopPropagation: function () {} }, { closest: function () { return wrap; } });
+            });
+        } else {
+            addItem('ارسال مجدد (سریع)', icRetry, '', function () {
+                send({ text: rawText, thinkingLevel: 'low' });
+            });
+            addItem('ارسال مجدد (تفکر متوسط)', icDeep, '', function () {
+                send({ text: rawText, thinkingLevel: 'medium' });
+            });
+            addItem('ارسال مجدد (تفکر عمیق)', icDeep, '', function () {
+                send({ text: rawText, thinkingLevel: 'high' });
+            });
+            addItem('کپی متن', icCopy, '', function () {
+                if (navigator.clipboard) navigator.clipboard.writeText(rawText).catch(function () {});
+                toast('کپی شد', 'success');
+            });
+            addItem('ویرایش پیام', icEdit, '', function () {
+                var q = document.getElementById('q');
+                if (q) { q.value = rawText; q.focus(); handleInput(); }
+            });
+        }
+
+        document.body.appendChild(menu);
+        ctxMenuEl = menu;
+        const mw = menu.offsetWidth || 210;
+        const mh = menu.offsetHeight || 180;
+        const x = Math.min(window.innerWidth - mw - 12, Math.max(12, e.clientX));
+        const y = Math.min(window.innerHeight - mh - 12, Math.max(12, e.clientY));
+        menu.style.left = x + 'px';
+        menu.style.top = y + 'px';
+        requestAnimationFrame(function () { menu.classList.add('open'); });
+    };
+
+    window.__submitSirajFeedback = async function (payload) {
+        try {
+            var base = (typeof getWorkerRootURL === 'function')
+                ? getWorkerRootURL()
+                : 'https://siraj-proxy.hamedansarifar.workers.dev';
+            await fetch(base + '/feedback', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    rating: payload.rating || 'like',
+                    reason: payload.reason || '',
+                    comment: payload.comment || '',
+                    model: (settings && settings.selectedModel) || 'hakim',
+                    prompt: (payload.prompt || '').slice(0, 600),
+                    replyExcerpt: (payload.replyExcerpt || '').slice(0, 800)
+                })
+            });
+        } catch (_) {}
+    };
+
+    window.__openDislikeFeedbackModal = function (opts) {
+        opts = opts || {};
+        var old = document.getElementById('sirajFeedbackOverlay');
+        if (old) old.remove();
+        var ov = document.createElement('div');
+        ov.id = 'sirajFeedbackOverlay';
+        ov.className = 'siraj-feedback-overlay';
+        var selectedReason = '';
+        ov.innerHTML =
+            '<div class="siraj-feedback-card">' +
+                '<div class="sfb-head">' +
+                    '<h4>ثبت نظر و بازخورد</h4>' +
+                    '<button type="button" class="study-drawer-close" id="sfbClose">✕</button>' +
+                '</div>' +
+                '<p class="sfb-desc">لطفاً نارضایتی خودتون رو برای ما بنویسید تا دفعه بعدی تجربه کاربری بهتری داشته باشید.</p>' +
+                '<div class="sfb-chips">' +
+                    ['پاسخ نادرست بود', 'اعراب یا قواعد غلط بود', 'خیلی طولانی یا مبهم بود', 'پاسخ ناقص ماند'].map(function (r) {
+                        return '<button type="button" class="sfb-chip">' + r + '</button>';
+                    }).join('') +
+                '</div>' +
+                '<textarea class="sfb-textarea" id="sfbComment" placeholder="توضیح کامل‌تان را اینجا بنویسید..."></textarea>' +
+                '<div class="sfb-actions">' +
+                    '<button type="button" class="btn-secondary" id="sfbCancel">انصراف</button>' +
+                    '<button type="button" class="btn-primary" id="sfbSubmit">ارسال بازخورد</button>' +
+                '</div>' +
+            '</div>';
+        document.body.appendChild(ov);
+        requestAnimationFrame(function () { ov.classList.add('open'); });
+        var closeModal = function () {
+            ov.classList.remove('open');
+            setTimeout(function () { ov.remove(); }, 280);
+        };
+        ov.querySelector('#sfbClose').onclick = closeModal;
+        ov.querySelector('#sfbCancel').onclick = closeModal;
+        ov.onclick = function (ev) { if (ev.target === ov) closeModal(); };
+        ov.querySelectorAll('.sfb-chip').forEach(function (ch) {
+            ch.onclick = function () {
+                ov.querySelectorAll('.sfb-chip').forEach(function (x) { x.classList.remove('active'); });
+                ch.classList.add('active');
+                selectedReason = ch.textContent;
+            };
+        });
+        ov.querySelector('#sfbSubmit').onclick = async function () {
+            var comment = (ov.querySelector('#sfbComment').value || '').trim();
+            if (!comment && !selectedReason) {
+                toast('لطفاً علت یا توضیح کوتاهی بنویس', 'info');
+                return;
+            }
+            await window.__submitSirajFeedback({
+                rating: 'dislike',
+                reason: selectedReason,
+                comment: comment,
+                prompt: opts.prompt || '',
+                replyExcerpt: opts.replyExcerpt || ''
+            });
+            if (typeof opts.onSubmitted === 'function') opts.onSubmitted();
+            closeModal();
+            toast('بازخورد شما ثبت شد؛ سپاس از کمک‌تان!', 'success');
+        };
+    };
+})();
+
+window.openGoogleSidePopup = function (qOverride) {
+    var q = (qOverride || '').trim();
     var target = q
         ? ('https://www.google.com/search?q=' + encodeURIComponent(q))
         : 'https://www.google.com/';
@@ -4390,90 +4715,27 @@ window.openGoogleSidePopup = function () {
     if (!pop) window.open(target, '_blank', 'noopener,noreferrer');
 };
 
-window.useResearchInChat = function (idx) {
-    var list = window.__sirajResearchResults || [];
-    var item = list[idx];
-    if (!item) return;
-    var qEl = document.getElementById('q');
-    if (!qEl) return;
-    var promptText = 'با تکیه بر این منبع علمی/دانشنامه‌ای:\n«' + item.title + '» (' + (item.source || 'وب') + ')\n' +
-        (item.snippet ? ('خلاصه: ' + item.snippet + '\n') : '') +
-        (item.url ? ('لینک: ' + item.url + '\n\n') : '\n') +
-        'این موضوع را دقیق و شیوا توضیح بده و نکات کلیدی‌اش را استخراج کن:';
-    if (typeof window.__sirajTypeIntoInput === 'function') {
-        window.__sirajTypeIntoInput(qEl, promptText, handleInput);
-    } else {
-        qEl.value = promptText;
-        handleInput();
-    }
-    qEl.focus();
-    toast('منبع وارد کادر گفتگو شد', 'success');
-};
-
-window.runWebResearch = async function () {
-    var inp = document.getElementById('researchQueryInput');
-    var listEl = document.getElementById('researchResultsList');
-    if (!inp || !listEl) return;
-    var query = inp.value.trim();
-    if (!query) {
-        var qEl = document.getElementById('q');
-        if (qEl && qEl.value.trim()) {
-            query = qEl.value.trim();
-            inp.value = query;
-        }
-    }
-    if (!query) {
-        toast('عبارتی برای پژوهش بنویس', 'info');
-        inp.focus();
-        return;
-    }
-    _researchLastQuery = query;
-    listEl.innerHTML = '<div class="research-loading"><span class="research-spin"></span><span>در حال جستجو در دانشنامه‌ها و منابع معتبر...</span></div>';
+window.__fetchGoogleSuggest = async function (q, hl) {
+    if (!q || !q.trim()) return [];
     try {
-        var workerBase = (typeof getWorkerRootURL === 'function')
+        var base = (typeof getWorkerRootURL === 'function')
             ? getWorkerRootURL()
             : 'https://siraj-proxy.hamedansarifar.workers.dev';
-        var res = await fetch(workerBase + '/tools/research?q=' + encodeURIComponent(query) + '&lang=' + encodeURIComponent(_researchLang), {
-            method: 'GET',
-            headers: { 'Accept': 'application/json' }
-        });
-        var data = await res.json();
-        if (!res.ok || data.error) throw new Error(data.error || ('HTTP ' + res.status));
-        var results = Array.isArray(data.results) ? data.results : [];
-        window.__sirajResearchResults = results;
-        var html = '';
-        if (results.length) {
-            html += results.map(function (item, idx) {
-                return '<article class="research-card">' +
-                    '<div class="research-card-top">' +
-                        '<span class="research-source-badge">' + escResearchHtml(item.source || 'منبع وب') + '</span>' +
-                        '<button type="button" class="research-use-btn" onclick="window.useResearchInChat(' + idx + ')">استفاده در گفتگو</button>' +
-                    '</div>' +
-                    '<a class="research-card-title" href="' + escResearchHtml(item.url || '#') + '" target="_blank" rel="noopener noreferrer">' + escResearchHtml(item.title || '') + '</a>' +
-                    (item.snippet ? '<p class="research-card-snippet">' + escResearchHtml(item.snippet) + '</p>' : '') +
-                '</article>';
-            }).join('');
-        } else {
-            html += '<div class="research-empty">نتیجه مستقیمی در ویکی‌پدیا یا دانشنامه یافت نشد — از پیوندهای جستجوی مستقیم زیر استفاده کن:</div>';
-        }
-        var links = Array.isArray(data.searchLinks) && data.searchLinks.length
-            ? data.searchLinks
-            : [
-                { label: 'جستجو در گوگل', url: 'https://www.google.com/search?q=' + encodeURIComponent(query) },
-                { label: 'گوگل اسکولار', url: 'https://scholar.google.com/scholar?q=' + encodeURIComponent(query) },
-                { label: 'معجم المعانی', url: 'https://www.almaany.com/ar/dict/ar-ar/' + encodeURIComponent(query) + '/' }
-            ];
-        if (links.length) {
-            html += '<div class="research-direct-links">' +
-                links.map(function (lk) {
-                    return '<a class="research-ext-pill" href="' + escResearchHtml(lk.url) + '" target="_blank" rel="noopener noreferrer">' + escResearchHtml(lk.label) + ' ↗</a>';
-                }).join('') +
-            '</div>';
-        }
-        listEl.innerHTML = html;
-    } catch (err) {
-        var fallbackG = 'https://www.google.com/search?q=' + encodeURIComponent(query);
-        listEl.innerHTML = '<div class="research-empty">خطا در ارتباط با سرویس پژوهش: ' + escResearchHtml(err && err.message ? err.message : 'نامشخص') +
-            '<div class="research-direct-links" style="margin-top:12px"><a class="research-ext-pill" href="' + escResearchHtml(fallbackG) + '" target="_blank" rel="noopener noreferrer">جستجو مستقیم در گوگل ↗</a></div></div>';
-    }
+        var r = await fetch(base + '/tools/suggest?q=' + encodeURIComponent(q.trim()) + '&hl=' + encodeURIComponent(hl || 'fa'));
+        var d = await r.json();
+        return Array.isArray(d.suggestions) ? d.suggestions : [];
+    } catch (_) { return []; }
+};
+
+window.__fetchSirajWebSearch = async function (query, lang) {
+    var base = (typeof getWorkerRootURL === 'function')
+        ? getWorkerRootURL()
+        : 'https://siraj-proxy.hamedansarifar.workers.dev';
+    var res = await fetch(base + '/tools/search?q=' + encodeURIComponent(query) + '&lang=' + encodeURIComponent(lang || 'auto'), {
+        method: 'GET',
+        headers: { 'Accept': 'application/json' }
+    });
+    var data = await res.json();
+    if (!res.ok || data.error) throw new Error((data.error && data.error.message) || ('HTTP ' + res.status));
+    return data;
 };

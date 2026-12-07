@@ -1,25 +1,31 @@
 /* ═══════════════════════════════════════════════════════════════
-   SIRAJ HAM-SOKHAN (هم‌سخن) — Live Two-Way Voice Studio & Cute Robot
-   Fixed AudioContext Gesture Unlock · Hybrid VAD & AudioStreamEnd
-   Tap-to-Talk & Hold-to-Talk Modes · Custom Animated Dropdowns
-   60fps Cute Round Minimal Robot with Listening / Thinking / Speaking Rig
+   SIRAJ HAM-SOKHAN (هم‌سخن) — Calm Minimal 3D Voice Studio
+   • Verified Native Audio Models & All 8 Persian-Named Voices
+   • Real Manual VAD (activityStart / activityEnd) for Hold-to-Talk
+   • Gain-Boosted Compressor Output + Session Resumption Auto-Reconnect
+   • Side-Panel Transcript Mount + Voice Sample Test Mode
+   • Calm Minimal 3D Robot: Idle, Listening (ear), Speaking (hands+lips),
+     Thinking (chin+gaze up), and Reconnecting/Switching Pose
    ═══════════════════════════════════════════════════════════════ */
 (function () {
+    const WORKER_BASE = 'https://siraj-proxy.hamedansarifar.workers.dev';
     const LIVE_WS_BASE = 'wss://siraj-proxy.hamedansarifar.workers.dev/live/ws';
 
     const VOICE_OPTIONS = [
-        { id: 'Aoede', name: 'آئوده', vibe: 'گرم و صمیمی' },
-        { id: 'Puck', name: 'پاک', vibe: 'پرانرژی و زنده' },
-        { id: 'Kore', name: 'کوره', vibe: 'آرام و متین' },
-        { id: 'Fenrir', name: 'فنریر', vibe: 'جدی و بم' },
-        { id: 'Orus', name: 'اوروس', vibe: 'رسا و استوار' },
-        { id: 'Zephyr', name: 'زفیر', vibe: 'روشن و ملایم' }
+        { id: 'Aoede', name: 'مهتاب', vibe: 'گرم و صمیمی', sample: 'سلام، من مهتاب هستم؛ صدای گرم گفتگوی شما با سراج.' },
+        { id: 'Puck', name: 'سهراب', vibe: 'پرانرژی و زنده', sample: 'درود! من سهراب هستم، پرانرژی و آماده هم‌صحبتی با شما.' },
+        { id: 'Kore', name: 'نگار', vibe: 'آرام و متین', sample: 'سلام، من نگار هستم؛ آرام، دقیق و همراه شما در یادگیری.' },
+        { id: 'Orus', name: 'دارا', vibe: 'رسا و استوار', sample: 'سلام! من دارا هستم، با بیان رسا در کنار شما.' },
+        { id: 'Fenrir', name: 'کیوان', vibe: 'جدی و بم', sample: 'درود بر شما؛ من کیوان هستم برای گفتگویی عمیق و روشن.' },
+        { id: 'Zephyr', name: 'نسیم', vibe: 'روشن و ملایم', sample: 'سلام! من نسیم هستم، با لحنی ملایم و دوستانه.' },
+        { id: 'Charon', name: 'آرش', vibe: 'آگاه و شمرده', sample: 'سلام، من آرش هستم؛ شمرده، علمی و همراه پرسش‌های شما.' },
+        { id: 'Leda', name: 'یاس', vibe: 'جوان و شاداب', sample: 'سلام! من یاس هستم، با لحنی صمیمی و شاداب در کنار تو.' }
     ];
 
     const MODEL_OPTIONS = [
-        { id: 'gemini-2.5-flash-native-audio-preview-12-2025', name: 'پایدار و طبیعی', vibe: 'پاسخ‌گویی روان و مطمئن' },
-        { id: 'gemini-3.1-flash-live-preview', name: 'چابک و سریع', vibe: 'پاسخ فوری و سبک' },
-        { id: 'gemini-3.8-live-extended-thinking', name: 'تأمل و تحلیل عمیق', vibe: 'تحلیل چندمرحله‌ای' }
+        { id: 'gemini-2.5-flash-native-audio-preview-12-2025', name: 'پایدار و طبیعی', vibe: 'گفتگوی مطمئن و بدون سکوت' },
+        { id: 'gemini-3.1-flash-live-preview', name: 'چابک و سریع', vibe: 'پاسخ‌گویی فوق‌سریع' },
+        { id: 'gemini-3.8-live-extended-thinking', name: 'تأمل عمیق', vibe: 'تحلیل چندلایه قبل از پاسخ' }
     ];
 
     function normalizeLiveModel(m) {
@@ -31,36 +37,45 @@
         rendered: false,
         connected: false,
         connecting: false,
+        reconnecting: false,
         setupComplete: false,
+        userStopped: false,
         muted: false,
         talkMode: localStorage.getItem('siraj_live_talk_mode') || 'tap', // 'tap' | 'hold'
         holding: false,
         voice: localStorage.getItem('siraj_live_voice') || 'Aoede',
         model: normalizeLiveModel(localStorage.getItem('siraj_live_model')),
-        charMode: 'idle', // 'idle' | 'listening' | 'thinking' | 'speaking' | 'muted' | 'error'
+        charMode: 'idle', // 'idle' | 'listening' | 'thinking' | 'speaking' | 'reconnecting' | 'muted' | 'error'
         ws: null,
+        resumeHandle: '',
+        reconnectTries: 0,
+        reconnectTimer: null,
         micStream: null,
         micCtx: null,
         micSource: null,
         micProc: null,
         playCtx: null,
+        gainNode: null,
+        compressorNode: null,
         analyser: null,
         freqData: null,
         nextPlayTime: 0,
         activeSources: new Set(),
-        activeUserTurn: null,
-        activeBotTurn: null,
+        transcriptTurns: [],
+        pendingHoldQueue: [],
         thinkingTimer: null,
         vadSpeechActive: false,
         vadLastSpeechAt: 0,
-        vadEndTimer: null,
+        testingVoice: false,
+        testAudioEl: null,
+        testAudioUrl: '',
         mouthOpenSmooth: 0,
         rafId: 0,
         rig: {
-            headY: 0, headRot: 0, headScale: 1,
+            headX: 0, headY: 0, headRot: 0, headScale: 1,
             gazeX: 0, gazeY: 0,
-            rHandX: 214, rHandY: 190, rHandRot: 12,
-            lHandY: 190, lHandRot: -12
+            rHandX: 204, rHandY: 186, rHandRot: 12,
+            lHandX: 76, lHandY: 186, lHandRot: -12
         }
     };
 
@@ -90,6 +105,22 @@
         if (stTxt && statusMsg) stTxt.textContent = statusMsg;
     }
 
+    function updateNavLiveIndicator() {
+        const navBtn = document.querySelector('.bottom-nav-btn[data-view="live"]');
+        if (!navBtn) return;
+        const active = !!(state.connected || state.connecting || state.reconnecting);
+        navBtn.classList.toggle('live-running', active);
+        // Never use ::after (reserved for nav label!); use dedicated child element .hs-nav-live-dot
+        let dot = navBtn.querySelector('.hs-nav-live-dot');
+        if (active && !dot) {
+            dot = document.createElement('span');
+            dot.className = 'hs-nav-live-dot';
+            navBtn.appendChild(dot);
+        } else if (!active && dot) {
+            dot.remove();
+        }
+    }
+
     function updateControlsUI() {
         const primaryBtn = $('hsConnectBtn');
         const primaryLbl = $('hsConnectLabel');
@@ -97,34 +128,34 @@
         const secLbl = $('hsMuteLabel');
         const modeBtn = $('hsTalkModeBtn');
         const modeLbl = $('hsTalkModeLabel');
-        const navBtn = document.querySelector('.bottom-nav-btn[data-view="live"]');
+        const testBtn = $('hsVoiceTestBtn');
 
         if (modeBtn && modeLbl) {
             modeBtn.classList.toggle('hold-active', state.talkMode === 'hold');
-            modeLbl.textContent = state.talkMode === 'hold' ? 'حالت: نگهداشتنی (Hold)' : 'حالت: کلیکی (مداوم)';
+            modeLbl.textContent = state.talkMode === 'hold' ? 'شیوه: نگهداشتنی (Push-to-Talk)' : 'شیوه: کلیکی (گفتگوی پیوسته)';
         }
 
         if (primaryBtn && primaryLbl) {
             primaryBtn.classList.toggle('connected', state.talkMode === 'tap' && state.connected);
             primaryBtn.classList.toggle('ptt-holding', state.talkMode === 'hold' && state.holding);
-            primaryBtn.disabled = state.connecting && state.talkMode === 'tap';
+            primaryBtn.disabled = (state.connecting || state.reconnecting) && state.talkMode === 'tap';
 
             if (state.talkMode === 'hold') {
-                primaryLbl.textContent = state.holding
-                    ? 'در حال صحبت... (رها کن)'
-                    : (state.connecting ? 'در حال برقراری...' : 'نگه‌دار و صحبت کن');
+                if (state.reconnecting) primaryLbl.textContent = 'در حال اتصال مجدد...';
+                else if (state.holding) primaryLbl.textContent = state.connecting ? 'در حال وصل — نگه دار...' : 'در حال صحبت... (رها کن)';
+                else primaryLbl.textContent = 'نگه‌دار و صحبت کن';
             } else {
-                primaryLbl.textContent = state.connecting
-                    ? 'در حال برقراری...'
-                    : (state.connected ? 'پایان هم‌صحبتی' : 'شروع هم‌صحبتی');
+                if (state.reconnecting) primaryLbl.textContent = 'در حال اتصال مجدد...';
+                else if (state.connecting) primaryLbl.textContent = 'در حال برقراری...';
+                else primaryLbl.textContent = state.connected ? 'پایان هم‌صحبتی' : 'شروع هم‌صحبتی';
             }
         }
 
         if (secBtn && secLbl) {
             if (state.talkMode === 'hold') {
-                secBtn.disabled = !state.connected && !state.connecting;
+                secBtn.disabled = !state.connected && !state.connecting && !state.reconnecting;
                 secBtn.classList.toggle('muted', false);
-                secLbl.textContent = state.connected ? 'قطع اتصال' : 'میکروفون آماده';
+                secLbl.textContent = (state.connected || state.connecting) ? 'قطع اتصال' : 'میکروفون آماده';
             } else {
                 secBtn.disabled = !state.connected;
                 secBtn.classList.toggle('muted', state.muted);
@@ -132,7 +163,6 @@
             }
         }
 
-        // Update custom dropdown labels/active items
         const vObj = VOICE_OPTIONS.find(v => v.id === state.voice) || VOICE_OPTIONS[0];
         const mObj = MODEL_OPTIONS.find(m => m.id === state.model) || MODEL_OPTIONS[0];
         const vVal = $('hsVoiceVal');
@@ -145,8 +175,13 @@
         document.querySelectorAll('#hsModelDD .hs-dd-opt').forEach(o => {
             o.classList.toggle('active', o.dataset.value === state.model);
         });
+        if (testBtn) {
+            testBtn.classList.toggle('playing', state.testingVoice);
+            const tLbl = testBtn.querySelector('span');
+            if (tLbl) tLbl.textContent = state.testingVoice ? 'در حال پخش...' : 'تست صدا';
+        }
 
-        if (navBtn) navBtn.classList.toggle('live-running', state.connected);
+        updateNavLiveIndicator();
     }
 
     function closeAllLiveDropdowns(exceptId) {
@@ -155,7 +190,66 @@
         });
     }
 
-    /* ═══ BUILD FULL PAGE (#view-live) ═══ */
+    /* ═══ RIGHT-PANEL TRANSCRIPT RENDERER (چت کمکی در پنل سمت راست) ═══ */
+    function renderTranscriptIntoPanel() {
+        const box = $('hsTranscriptBox');
+        if (!box) return;
+        if (!state.transcriptTurns.length) {
+            box.innerHTML = '<div class="hs-transcript-empty">متن گفتگوی زنده اینجا ظاهر می‌شود.<br>در حالت «کلیکی» پیوسته صحبت کن یا در حالت «نگهداشتنی» هنگام صحبت دکمه را نگه دار.</div>';
+            return;
+        }
+        box.innerHTML = '';
+        state.transcriptTurns.forEach(function (t) {
+            const turnEl = document.createElement('div');
+            turnEl.className = 'hs-turn ' + (t.role === 'user' ? 'user' : 'bot');
+            const label = document.createElement('span');
+            label.className = 'hs-turn-who';
+            label.textContent = t.role === 'user' ? 'شما' : 'سراج';
+            const txt = document.createElement('div');
+            txt.className = 'hs-turn-txt';
+            txt.textContent = t.text;
+            turnEl.appendChild(label);
+            turnEl.appendChild(txt);
+            box.appendChild(turnEl);
+        });
+        box.scrollTop = box.scrollHeight;
+    }
+
+    function appendTranscript(role, chunk) {
+        if (!chunk) return;
+        const last = state.transcriptTurns[state.transcriptTurns.length - 1];
+        if (last && last.role === role && !last.closed) {
+            last.text += chunk;
+        } else {
+            if (last) last.closed = true;
+            state.transcriptTurns.push({ role: role === 'user' ? 'user' : 'bot', text: chunk, closed: false });
+            if (state.transcriptTurns.length > 60) state.transcriptTurns.shift();
+        }
+        renderTranscriptIntoPanel();
+    }
+    function closeTranscriptTurn(role) {
+        const last = state.transcriptTurns[state.transcriptTurns.length - 1];
+        if (last && (!role || last.role === role)) last.closed = true;
+    }
+
+    window.__mountLiveRightPanel = function (mountEl) {
+        if (!mountEl) return;
+        mountEl.innerHTML =
+            '<div class="hs-panel-chat-wrap">' +
+                '<div class="hs-transcript-head">' +
+                    '<span>متن و دستیار کمکی هم‌سخن</span>' +
+                    '<button type="button" class="hs-clear-btn" onclick="clearLiveTranscript()">پاک کردن</button>' +
+                '</div>' +
+                '<div class="hs-transcript-box" id="hsTranscriptBox"></div>' +
+                '<form class="hs-text-nudge" onsubmit="event.preventDefault();sendLiveTextHint()">' +
+                    '<input type="text" id="hsTextHintInput" placeholder="پیام یا سؤال کمکی حین گفتگو..." autocomplete="off">' +
+                    '<button type="submit" title="ارسال به گفتگو">ارسال</button>' +
+                '</form>' +
+            '</div>';
+        renderTranscriptIntoPanel();
+    };
+
+    /* ═══ BUILD SPACIOUS MAIN STAGE (#view-live) — DEDICATED TO ROBOT + VOICE CONTROLS ═══ */
     function renderLivePage() {
         const container = $('view-live');
         if (!container) return;
@@ -184,130 +278,113 @@
         ).join('');
 
         container.innerHTML =
-            '<div class="hamsokhan-page">' +
-                '<div class="hs-stage-col">' +
-                    '<div class="hs-stage" id="hsStage" data-state="idle">' +
-                        '<div class="hs-stage-aura" aria-hidden="true"></div>' +
-                        '<div class="hs-top-bar">' +
-                            '<div class="hs-status-pill">' +
-                                '<span class="hs-status-dot" id="hsStatusDot" data-state="idle"></span>' +
-                                '<span id="hsStatusText">آماده هم‌صحبتی زنده با سراج</span>' +
-                            '</div>' +
-                            '<button type="button" class="hs-talkmode-btn" id="hsTalkModeBtn" onclick="window.__toggleLiveTalkMode()" title="تغییر شیوه صحبت با دکمه">' +
-                                '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>' +
-                                '<span id="hsTalkModeLabel">حالت: کلیکی (مداوم)</span>' +
-                            '</button>' +
+            '<div class="hamsokhan-page hamsokhan-solo">' +
+                '<div class="hs-stage" id="hsStage" data-state="idle">' +
+                    '<div class="hs-stage-aura" aria-hidden="true"></div>' +
+                    '<div class="hs-top-bar">' +
+                        '<div class="hs-status-pill">' +
+                            '<span class="hs-status-dot" id="hsStatusDot" data-state="idle"></span>' +
+                            '<span id="hsStatusText">آماده هم‌صحبتی زنده با سراج</span>' +
                         '</div>' +
+                        '<button type="button" class="hs-talkmode-btn" id="hsTalkModeBtn" onclick="window.__toggleLiveTalkMode()" title="تغییر شیوه صحبت">' +
+                            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>' +
+                            '<span id="hsTalkModeLabel">شیوه: کلیکی (گفتگوی پیوسته)</span>' +
+                        '</button>' +
+                    '</div>' +
 
-                        '<div class="hs-avatar-wrap">' +
-                            '<svg class="hs-avatar-svg" id="hsAvatarSvg" data-state="idle" viewBox="0 0 280 280" fill="none" aria-label="ربات هم‌سخن سراج">' +
-                                '<defs>' +
-                                    '<radialGradient id="botShellGrad" cx="38%" cy="24%" r="76%">' +
-                                        '<stop offset="0%" stop-color="#FFFFFF"/>' +
-                                        '<stop offset="42%" stop-color="#E6EFFB"/>' +
-                                        '<stop offset="78%" stop-color="#C0D0EA"/>' +
-                                        '<stop offset="100%" stop-color="#8DA3C7"/>' +
-                                    '</radialGradient>' +
-                                    '<radialGradient id="botBodyGrad" cx="40%" cy="22%" r="76%">' +
-                                        '<stop offset="0%" stop-color="#FFFFFF"/>' +
-                                        '<stop offset="48%" stop-color="#DCE7F7"/>' +
-                                        '<stop offset="100%" stop-color="#8FA4C7"/>' +
-                                    '</radialGradient>' +
-                                    '<linearGradient id="botVisorGrad" x1="0.2" y1="0" x2="0.8" y2="1">' +
-                                        '<stop offset="0%" stop-color="#0A1226"/>' +
-                                        '<stop offset="55%" stop-color="#111E3C"/>' +
-                                        '<stop offset="100%" stop-color="#1A2C54"/>' +
-                                    '</linearGradient>' +
-                                    '<linearGradient id="botVisorRim" x1="0" y1="0" x2="0" y2="1">' +
-                                        '<stop offset="0%" stop-color="#93C5FD" stop-opacity="0.48"/>' +
-                                        '<stop offset="100%" stop-color="#3B82F6" stop-opacity="0.12"/>' +
-                                    '</linearGradient>' +
-                                    '<radialGradient id="botEyeGlow" cx="46%" cy="42%" r="58%">' +
-                                        '<stop offset="0%" stop-color="#F0F9FF"/>' +
-                                        '<stop offset="58%" stop-color="#38BDF8"/>' +
-                                        '<stop offset="100%" stop-color="#0284C7"/>' +
-                                    '</radialGradient>' +
-                                    '<linearGradient id="botAccentGrad" x1="0" y1="0" x2="1" y2="1">' +
-                                        '<stop offset="0%" stop-color="#93C5FD"/>' +
-                                        '<stop offset="50%" stop-color="#3B82F6"/>' +
-                                        '<stop offset="100%" stop-color="#1D4ED8"/>' +
-                                    '</linearGradient>' +
-                                    '<radialGradient id="botHandGrad" cx="35%" cy="25%" r="75%">' +
-                                        '<stop offset="0%" stop-color="#FFFFFF"/>' +
-                                        '<stop offset="58%" stop-color="#DEE8F7"/>' +
-                                        '<stop offset="100%" stop-color="#98ADCE"/>' +
-                                    '</radialGradient>' +
-                                    '<filter id="botDrop3d" x="-25%" y="-25%" width="150%" height="160%">' +
-                                        '<feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#020617" flood-opacity="0.28"/>' +
-                                    '</filter>' +
-                                '</defs>' +
+                    '<div class="hs-avatar-wrap">' +
+                        '<svg class="hs-avatar-svg" id="hsAvatarSvg" data-state="idle" viewBox="0 0 280 280" fill="none" aria-label="ربات هم‌سخن سراج">' +
+                            '<defs>' +
+                                '<radialGradient id="hsCeramicHead" cx="38%" cy="24%" r="76%">' +
+                                    '<stop offset="0%" stop-color="#FFFFFF"/>' +
+                                    '<stop offset="48%" stop-color="#EAEFF8"/>' +
+                                    '<stop offset="85%" stop-color="#C8D5EA"/>' +
+                                    '<stop offset="100%" stop-color="#9CB0D0"/>' +
+                                '</radialGradient>' +
+                                '<radialGradient id="hsCeramicBody" cx="40%" cy="22%" r="78%">' +
+                                    '<stop offset="0%" stop-color="#FFFFFF"/>' +
+                                    '<stop offset="52%" stop-color="#E2EBF7"/>' +
+                                    '<stop offset="100%" stop-color="#9EB2D1"/>' +
+                                '</radialGradient>' +
+                                '<linearGradient id="hsVisorGlass" x1="0.15" y1="0" x2="0.85" y2="1">' +
+                                    '<stop offset="0%" stop-color="#0B1325"/>' +
+                                    '<stop offset="55%" stop-color="#132140"/>' +
+                                    '<stop offset="100%" stop-color="#1C2E56"/>' +
+                                '</linearGradient>' +
+                                '<radialGradient id="hsEyeBlue" cx="45%" cy="40%" r="58%">' +
+                                    '<stop offset="0%" stop-color="#F0F9FF"/>' +
+                                    '<stop offset="55%" stop-color="#60A5FA"/>' +
+                                    '<stop offset="100%" stop-color="#2563EB"/>' +
+                                '</radialGradient>' +
+                                '<radialGradient id="hsHand3d" cx="35%" cy="25%" r="76%">' +
+                                    '<stop offset="0%" stop-color="#FFFFFF"/>' +
+                                    '<stop offset="60%" stop-color="#E4ECF8"/>' +
+                                    '<stop offset="100%" stop-color="#A6BAD9"/>' +
+                                '</radialGradient>' +
+                                '<filter id="hsSoft3dShadow" x="-25%" y="-25%" width="150%" height="165%">' +
+                                    '<feDropShadow dx="0" dy="9" stdDeviation="8" flood-color="#020617" flood-opacity="0.24"/>' +
+                                '</filter>' +
+                            '</defs>' +
 
-                                '<!-- Minimal Ambient Resonance Ring -->' +
-                                '<circle class="hs-ring hs-ring-1" cx="140" cy="136" r="102" stroke="currentColor" stroke-width="0.9" stroke-dasharray="3 9"/>' +
+                            '<!-- Ground Ambient Shadow Only (No Rotating Ring!) -->' +
+                            '<ellipse id="hsBotShadow" cx="140" cy="250" rx="44" ry="7" fill="#020617" opacity="0.24"/>' +
 
-                                '<!-- Soft Ground Contact Shadow -->' +
-                                '<ellipse id="hsBotShadow" cx="140" cy="252" rx="44" ry="7.5" fill="#020617" opacity="0.26"/>' +
+                            '<!-- Minimal 3D Pebble Torso -->' +
+                            '<g id="hsBotBodyGroup" filter="url(#hsSoft3dShadow)">' +
+                                '<ellipse cx="140" cy="204" rx="34" ry="28" fill="url(#hsCeramicBody)"/>' +
+                                '<path d="M122 188 Q140 182 158 188" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" opacity="0.58" fill="none"/>' +
+                                '<circle id="hsChestLed" cx="140" cy="204" r="4.5" fill="#60A5FA"/>' +
+                                '<circle cx="139" cy="203" r="1.6" fill="#FFFFFF" opacity="0.9"/>' +
+                            '</g>' +
 
-                                '<!-- Minimal 3D Capsule Torso -->' +
-                                '<g id="hsBotBodyGroup" filter="url(#botDrop3d)">' +
-                                    '<ellipse cx="140" cy="204" rx="37" ry="31" fill="url(#botBodyGrad)"/>' +
-                                    '<path d="M118 186 Q140 179 162 186" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.52" fill="none"/>' +
-                                    '<circle id="hsChestLed" cx="140" cy="204" r="5" fill="url(#botAccentGrad)"/>' +
-                                    '<circle cx="139" cy="203" r="1.9" fill="#FFFFFF" opacity="0.88"/>' +
-                                '</g>' +
+                            '<!-- Left Minimal 3D Capsule Hand -->' +
+                            '<g id="hsLeftHand" transform="translate(76,186) rotate(-12)" filter="url(#hsSoft3dShadow)">' +
+                                '<rect x="-10" y="-13" width="20" height="26" rx="10" fill="url(#hsHand3d)"/>' +
+                                '<ellipse cx="-2.5" cy="-5" rx="3" ry="5.5" fill="#FFFFFF" opacity="0.7"/>' +
+                            '</g>' +
 
-                                '<!-- Left Minimal 3D Sphere-Pill Hand -->' +
-                                '<g id="hsLeftHand" transform="translate(68,192) rotate(-10)" filter="url(#botDrop3d)">' +
-                                    '<rect x="-11" y="-15" width="22" height="30" rx="11" fill="url(#botHandGrad)"/>' +
-                                    '<ellipse cx="-3" cy="-6" rx="3.4" ry="6.5" fill="#FFFFFF" opacity="0.65"/>' +
-                                '</g>' +
+                            '<!-- Right Minimal 3D Ear-Cup (Shown when listening with hand behind ear) -->' +
+                            '<g id="hsBotHeadGroup" filter="url(#hsSoft3dShadow)">' +
+                                '<!-- Reconnect Status Dot on Crown (Calm Subtle Node) -->' +
+                                '<circle id="hsCrownDot" cx="140" cy="58" r="4.2" fill="#60A5FA" opacity="0.85"/>' +
+                                '<!-- Calm Sculpted 3D Head Shell -->' +
+                                '<rect x="76" y="66" width="128" height="102" rx="51" fill="url(#hsCeramicHead)"/>' +
+                                '<path d="M104 79 Q140 70 176 79" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.7" fill="none"/>' +
+                                '<!-- Subtle Acoustic Ear Curves -->' +
+                                '<rect x="69" y="109" width="10" height="24" rx="5" fill="#C4D3EA"/>' +
+                                '<rect x="201" y="109" width="10" height="24" rx="5" fill="#C4D3EA"/>' +
+                                '<!-- Embedded Sleek Dark Glass Visor -->' +
+                                '<rect x="92" y="88" width="96" height="64" rx="32" fill="url(#hsVisorGlass)"/>' +
+                                '<path d="M108 95 Q140 90 172 95" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.16" fill="none"/>' +
 
-                                '<!-- Minimal 3D Rounded Head + Glossy Visor -->' +
-                                '<g id="hsBotHeadGroup" filter="url(#botDrop3d)">' +
-                                    '<line x1="140" y1="70" x2="140" y2="54" stroke="#A6B9D8" stroke-width="3.6" stroke-linecap="round"/>' +
-                                    '<circle id="hsAntennaTip" cx="140" cy="49" r="6.8" fill="url(#botAccentGrad)"/>' +
-                                    '<circle cx="138" cy="47" r="2.1" fill="#FFFFFF" opacity="0.85"/>' +
-
-                                    '<!-- Smooth Ear Pods -->' +
-                                    '<rect x="65" y="110" width="12" height="28" rx="6" fill="url(#botAccentGrad)"/>' +
-                                    '<rect x="203" y="110" width="12" height="28" rx="6" fill="url(#botAccentGrad)"/>' +
-
-                                    '<!-- Sculpted 3D Head Shell -->' +
-                                    '<rect x="74" y="68" width="132" height="106" rx="53" fill="url(#botShellGrad)"/>' +
-                                    '<path d="M100 81 Q140 70 180 81" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" opacity="0.68" fill="none"/>' +
-                                    '<path d="M98 164 Q140 173 182 164" stroke="#64748B" stroke-width="2" stroke-linecap="round" opacity="0.22" fill="none"/>' +
-
-                                    '<!-- Embedded Dark Glass Visor -->' +
-                                    '<rect x="89" y="88" width="102" height="71" rx="34" fill="url(#botVisorGrad)" stroke="url(#botVisorRim)" stroke-width="1.6"/>' +
-                                    '<path d="M106 96 Q140 90 174 96" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" opacity="0.18" fill="none"/>' +
-
-                                    '<!-- Minimal 3D Soft-Glow Eyes -->' +
-                                    '<g id="hsEyeGazeGroup">' +
-                                        '<g id="hsEyeLeftWrap" transform="translate(116,119)">' +
-                                            '<ellipse id="hsEyeLeft" cx="0" cy="0" rx="9.6" ry="11.6" fill="url(#botEyeGlow)"/>' +
-                                            '<circle cx="-2.6" cy="-3.6" r="3" fill="#FFFFFF" opacity="0.92"/>' +
-                                        '</g>' +
-                                        '<g id="hsEyeRightWrap" transform="translate(164,119)">' +
-                                            '<ellipse id="hsEyeRight" cx="0" cy="0" rx="9.6" ry="11.6" fill="url(#botEyeGlow)"/>' +
-                                            '<circle cx="-2.6" cy="-3.6" r="3" fill="#FFFFFF" opacity="0.92"/>' +
-                                        '</g>' +
+                                '<!-- Gaze Group + Organic Blink Eyes -->' +
+                                '<g id="hsEyeGazeGroup">' +
+                                    '<g id="hsEyeLeftWrap" transform="translate(117,117)">' +
+                                        '<ellipse id="hsEyeLeft" cx="0" cy="0" rx="8.5" ry="10.2" fill="url(#hsEyeBlue)"/>' +
+                                        '<circle cx="-2.2" cy="-3.2" r="2.6" fill="#FFFFFF" opacity="0.95"/>' +
                                     '</g>' +
-
-                                    '<!-- Smooth Visor Mouth -->' +
-                                    '<g id="hsBotMouthGroup">' +
-                                        '<rect id="hsMouthPill" x="131" y="140" width="18" height="3" rx="1.5" fill="#7DD3FC" opacity="0"/>' +
-                                        '<path id="hsMouthCurve" d="M129 142 Q140 149 151 142" stroke="#7DD3FC" stroke-width="3" stroke-linecap="round" fill="none"/>' +
+                                    '<g id="hsEyeRightWrap" transform="translate(163,117)">' +
+                                        '<ellipse id="hsEyeRight" cx="0" cy="0" rx="8.5" ry="10.2" fill="url(#hsEyeBlue)"/>' +
+                                        '<circle cx="-2.2" cy="-3.2" r="2.6" fill="#FFFFFF" opacity="0.95"/>' +
                                     '</g>' +
                                 '</g>' +
 
-                                '<!-- Right Minimal 3D Sphere-Pill Hand (Listener / Thinker Pose) -->' +
-                                '<g id="hsRightHand" transform="translate(212,192) rotate(10)" filter="url(#botDrop3d)">' +
-                                    '<rect x="-11" y="-15" width="22" height="30" rx="11" fill="url(#botHandGrad)"/>' +
-                                    '<ellipse cx="-3" cy="-6" rx="3.4" ry="6.5" fill="#FFFFFF" opacity="0.65"/>' +
+                                '<!-- Minimal Soft Visor Mouth -->' +
+                                '<g id="hsBotMouthGroup">' +
+                                    '<rect id="hsMouthPill" x="132" y="137" width="16" height="3" rx="1.5" fill="#93C5FD" opacity="0"/>' +
+                                    '<path id="hsMouthCurve" d="M130 138 Q140 144 150 138" stroke="#93C5FD" stroke-width="2.6" stroke-linecap="round" fill="none"/>' +
                                 '</g>' +
-                            '</svg>' +
-                        '</div>' +
+                            '</g>' +
 
+                            '<!-- Right Minimal 3D Capsule Hand (Ear-listening / Chin-thinking / Gesture-speaking) -->' +
+                            '<g id="hsRightHand" transform="translate(204,186) rotate(12)" filter="url(#hsSoft3dShadow)">' +
+                                '<rect x="-10" y="-13" width="20" height="26" rx="10" fill="url(#hsHand3d)"/>' +
+                                '<ellipse cx="-2.5" cy="-5" rx="3" ry="5.5" fill="#FFFFFF" opacity="0.7"/>' +
+                            '</g>' +
+                        '</svg>' +
+                    '</div>' +
+
+                    '<div class="hs-studio-dock">' +
                         '<div class="hs-controls-row">' +
                             '<button type="button" class="hs-ctrl-btn mute" id="hsMuteBtn" onclick="window.__handleSecondaryLiveBtn()" disabled>' +
                                 '<svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg>' +
@@ -319,18 +396,24 @@
                             '</button>' +
                         '</div>' +
 
-                        '<div class="hs-config-pills">' +
-                            '<div class="hs-dd" id="hsVoiceDD">' +
-                                '<button type="button" class="hs-dd-trigger" onclick="window.__toggleLiveDD(\'hsVoiceDD\', event)">' +
-                                    '<span class="hs-dd-lbl">گوینده:</span>' +
-                                    '<span class="hs-dd-val" id="hsVoiceVal">' + vObj.name + '</span>' +
-                                    '<svg class="hs-dd-caret" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg>' +
+                        '<div class="hs-config-pills hs-config-redesigned">' +
+                            '<div class="hs-dd-with-test">' +
+                                '<div class="hs-dd" id="hsVoiceDD">' +
+                                    '<button type="button" class="hs-dd-trigger" onclick="window.__toggleLiveDD(\'hsVoiceDD\', event)">' +
+                                        '<span class="hs-dd-lbl">گوینده:</span>' +
+                                        '<span class="hs-dd-val" id="hsVoiceVal">' + vObj.name + '</span>' +
+                                        '<svg class="hs-dd-caret" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg>' +
+                                    '</button>' +
+                                    '<div class="hs-dd-panel">' + voiceOptsHtml + '</div>' +
+                                '</div>' +
+                                '<button type="button" class="hs-voice-test-btn" id="hsVoiceTestBtn" onclick="window.testLiveVoice()" title="شنیدن نمونه صدای گوینده">' +
+                                    '<svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>' +
+                                    '<span>تست صدا</span>' +
                                 '</button>' +
-                                '<div class="hs-dd-panel">' + voiceOptsHtml + '</div>' +
                             '</div>' +
                             '<div class="hs-dd" id="hsModelDD">' +
                                 '<button type="button" class="hs-dd-trigger" onclick="window.__toggleLiveDD(\'hsModelDD\', event)">' +
-                                    '<span class="hs-dd-lbl">تفکر:</span>' +
+                                    '<span class="hs-dd-lbl">هوش گفتگو:</span>' +
                                     '<span class="hs-dd-val" id="hsModelVal">' + mObj.name + '</span>' +
                                     '<svg class="hs-dd-caret" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg>' +
                                 '</button>' +
@@ -338,20 +421,6 @@
                             '</div>' +
                         '</div>' +
                     '</div>' +
-                '</div>' +
-
-                '<div class="hs-chat-col">' +
-                    '<div class="hs-transcript-head">' +
-                        '<span>متن گفتگوی زنده</span>' +
-                        '<button type="button" class="hs-clear-btn" onclick="clearLiveTranscript()">پاک کردن متن</button>' +
-                    '</div>' +
-                    '<div class="hs-transcript-box" id="hsTranscriptBox">' +
-                        '<div class="hs-transcript-empty">دکمه گفتگو را بزن یا روی حالت «نگهداشتنی» بگذار و فارسی یا عربی حرف بزن.<br>ربات هنگام شنیدن گوش تیز می‌کند، هنگام تأمل دست به چانه می‌گیرد و هم‌زمان با صدا لب می‌زند!</div>' +
-                    '</div>' +
-                    '<form class="hs-text-nudge" onsubmit="event.preventDefault();sendLiveTextHint()">' +
-                        '<input type="text" id="hsTextHintInput" placeholder="متن یا سؤال کمکی حین صحبت بنویس..." autocomplete="off">' +
-                        '<button type="submit">ارسال</button>' +
-                    '</form>' +
                 '</div>' +
             '</div>';
 
@@ -386,7 +455,6 @@
         if (!e.target.closest('.hs-dd')) closeAllLiveDropdowns();
     });
 
-    /* Spacebar Push-to-Talk shortcut when in Hold Mode inside #view-live */
     document.addEventListener('keydown', function (e) {
         if (e.code !== 'Space' || e.repeat) return;
         const lv = $('view-live');
@@ -405,13 +473,13 @@
         }
     });
 
-    /* ═══ 60FPS MINIMAL 3D ROBOT SPRING RIG + ORGANIC BLINK + LIP-SYNC ═══ */
+    /* ═══ 60FPS CALM MINIMAL 3D ROBOT SPRING RIG ═══ */
     function startRigLoop() {
         if (state.rafId) return;
-        let nextBlinkAt = performance.now() + 2600;
+        let nextBlinkAt = performance.now() + 2800;
         let blinkStartAt = 0;
         let isBlinking = false;
-        const BLINK_MS = 270;
+        const BLINK_MS = 295;
 
         const lerp = (a, b, f) => a + (b - a) * f;
 
@@ -432,23 +500,22 @@
             const mPill = $('hsMouthPill');
             const shadow = $('hsBotShadow');
             const led = $('hsChestLed');
-            const antennaTip = $('hsAntennaTip');
+            const crown = $('hsCrownDot');
 
-            // 1. Live audio analysis for smooth visor mouth animation
+            // 1. Live output volume envelope
             let rawAmp = 0;
-            if (state.charMode === 'speaking' && state.analyser && state.freqData && state.activeSources.size > 0) {
-                state.analyser.getByteFrequencyData(state.freqData);
-                let low = 0, mid = 0, high = 0;
-                const bins = state.freqData.length;
-                for (let i = 1; i < bins; i++) {
-                    const v = state.freqData[i] / 255;
-                    if (i < 8) low += v;
-                    else if (i < 24) mid += v;
-                    else high += v;
+            if (state.charMode === 'speaking') {
+                if (state.analyser && state.freqData && state.activeSources.size > 0) {
+                    state.analyser.getByteFrequencyData(state.freqData);
+                    let sum = 0;
+                    for (let i = 1; i < state.freqData.length; i++) sum += state.freqData[i] / 255;
+                    rawAmp = Math.min(1, (sum / Math.max(1, state.freqData.length - 1)) * 2.5);
+                } else if (state.testingVoice) {
+                    // Gentle synthetic lip sync while preview audio plays via HTMLAudio
+                    rawAmp = 0.35 + Math.abs(Math.sin(t * 9.5)) * 0.45;
                 }
-                rawAmp = Math.min(1, Math.max(0, ((low * 0.35 + mid * 0.6 + high * 0.25) / 13) * 1.95));
             }
-            const mRate = rawAmp > state.mouthOpenSmooth ? 0.38 : 0.22;
+            const mRate = rawAmp > state.mouthOpenSmooth ? 0.34 : 0.2;
             state.mouthOpenSmooth += (rawAmp - state.mouthOpenSmooth) * mRate;
 
             // 2. Soft organic eased blink
@@ -461,63 +528,82 @@
                 const elapsed = now - blinkStartAt;
                 if (elapsed >= BLINK_MS) {
                     isBlinking = false;
-                    nextBlinkAt = now + 2900 + Math.random() * 2800;
+                    nextBlinkAt = now + 3100 + Math.random() * 2900;
                 } else {
                     const p = elapsed / BLINK_MS;
-                    // Smooth bell curve ease-in-out
-                    blinkFactor = Math.pow(Math.sin(p * Math.PI), 1.55);
+                    blinkFactor = Math.pow(Math.sin(p * Math.PI), 1.6);
                 }
             }
-            const eyeScaleY = Math.max(0.11, 1 - blinkFactor * 0.89);
-            if (eyeL) eyeL.setAttribute('transform', 'translate(116,119) scale(1,' + eyeScaleY.toFixed(3) + ')');
-            if (eyeR) eyeR.setAttribute('transform', 'translate(164,119) scale(1,' + eyeScaleY.toFixed(3) + ')');
+            let eyeScaleY = Math.max(0.11, 1 - blinkFactor * 0.89);
+            if (state.charMode === 'reconnecting') {
+                eyeScaleY = Math.min(eyeScaleY, 0.56);
+            }
+            if (eyeL) eyeL.setAttribute('transform', 'translate(117,117) scale(1,' + eyeScaleY.toFixed(3) + ')');
+            if (eyeR) eyeR.setAttribute('transform', 'translate(163,117) scale(1,' + eyeScaleY.toFixed(3) + ')');
 
-            // 3. Target poses for each state
-            const floatY = Math.sin(t * 2.1) * 3.2;
-            let tHeadY = floatY;
-            let tHeadRot = Math.sin(t * 1.1) * 1.4;
-            let tHeadScale = 1;
+            // 3. Calm, purposeful poses per state
+            const floatY = Math.sin(t * 1.8) * 2.8;
+            let tHeadX = 0, tHeadY = floatY, tHeadRot = Math.sin(t * 0.9) * 1.0, tHeadScale = 1;
             let tGazeX = 0, tGazeY = 0;
-            // Right hand default at resting side (cx 212, cy 192)
-            let tRHX = 212, tRHY = 192 + floatY * 0.85, tRHRot = 10 + Math.sin(t * 1.8) * 2.5;
-            let tLHY = 192 + floatY * 0.85, tLHRot = -10 - Math.sin(t * 1.8) * 2.5;
+            // Rest pose: R=(204,186), L=(76,186)
+            let tRHX = 204, tRHY = 186 + floatY * 0.8, tRHRot = 12 + Math.sin(t * 1.5) * 2;
+            let tLHX = 76, tLHY = 186 + floatY * 0.8, tLHRot = -12 - Math.sin(t * 1.5) * 2;
 
             if (state.charMode === 'listening') {
-                // Lean forward + cute oval hand cupping right behind head / ear!
-                tHeadY = floatY + 4.5;
-                tHeadScale = 1.045;
-                tHeadRot = -3.8 + Math.sin(t * 1.6) * 1.2;
-                tGazeX = -1.2;
-                tGazeY = 0.5;
-                tRHX = 205;
-                tRHY = 122 + Math.sin(t * 2.1) * 1.5;
-                tRHRot = -26;
-                tLHY = 193 + floatY * 0.6;
-                tLHRot = -16;
+                // Lean forward subtly + cup hand cleanly BEHIND right ear!
+                tHeadX = -4;
+                tHeadY = floatY + 6.5;
+                tHeadScale = 1.06;
+                tHeadRot = -5.5 + Math.sin(t * 1.4) * 1.1;
+                tGazeX = -1.6;
+                tGazeY = 0.8;
+                tRHX = 208;
+                tRHY = 113 + Math.sin(t * 2) * 1.2;
+                tRHRot = -30;
+                tLHX = 75;
+                tLHY = 190 + floatY * 0.6;
+                tLHRot = -14;
             } else if (state.charMode === 'thinking') {
-                // Lean slightly back + eyes roll UPWARD + cute oval hand smoothly under chin!
-                tHeadY = floatY - 4.2;
-                tHeadScale = 0.975;
-                tHeadRot = 6.2 + Math.sin(t * 0.9) * 1.1;
-                tGazeX = 3.2;
-                tGazeY = -6.2;
-                tRHX = 160;
-                tRHY = 171 + floatY * 0.3;
-                tRHRot = 30;
-                tLHY = 194 + floatY * 0.5;
+                // Slight tilt back + eyes roll CLEARLY UPWARD + hand gently under chin!
+                tHeadY = floatY - 4.5;
+                tHeadScale = 0.98;
+                tHeadRot = 5.8 + Math.sin(t * 0.8) * 1.0;
+                tGazeX = 3.5;
+                tGazeY = -7.6;
+                tRHX = 152;
+                tRHY = 166 + floatY * 0.3;
+                tRHRot = 36;
+                tLHX = 78;
+                tLHY = 190 + floatY * 0.5;
                 tLHRot = -8;
             } else if (state.charMode === 'speaking') {
-                // Animated speech bounce!
-                tHeadY = floatY - state.mouthOpenSmooth * 3.6;
-                tHeadRot = Math.sin(t * 3.2) * (1.8 + state.mouthOpenSmooth * 3.4);
-                tHeadScale = 1 + state.mouthOpenSmooth * 0.025;
-                tRHY = 180 - state.mouthOpenSmooth * 12;
-                tRHRot = 24 + Math.sin(t * 5) * 8 * state.mouthOpenSmooth;
-                tLHY = 182 - state.mouthOpenSmooth * 9;
-                tLHRot = -22 - Math.sin(t * 5) * 7 * state.mouthOpenSmooth;
+                // Smooth mouth sync + both hands gesture naturally while talking!
+                const amp = state.mouthOpenSmooth;
+                tHeadY = floatY - amp * 3.2;
+                tHeadRot = Math.sin(t * 2.8) * (1.4 + amp * 2.6);
+                tHeadScale = 1 + amp * 0.025;
+                tRHX = 206 + Math.sin(t * 4.2) * (4 + amp * 9);
+                tRHY = 176 - amp * 16 + Math.cos(t * 3.5) * 4;
+                tRHRot = 22 + Math.sin(t * 4.6) * (6 + amp * 12);
+                tLHX = 74 - Math.sin(t * 4.2) * (3 + amp * 7);
+                tLHY = 178 - amp * 12 - Math.cos(t * 3.5) * 4;
+                tLHRot = -20 - Math.sin(t * 4.6) * (5 + amp * 10);
+            } else if (state.charMode === 'reconnecting') {
+                // Calibration / Switching Model / Auto-Resume Pose!
+                tHeadY = floatY - 2;
+                tHeadRot = Math.sin(t * 3.4) * 5.2;
+                tGazeX = Math.sin(t * 3.2) * 5.8;
+                tGazeY = -1.5;
+                tRHX = 188;
+                tRHY = 174 + Math.sin(t * 3) * 3;
+                tRHRot = 18;
+                tLHX = 92;
+                tLHY = 174 - Math.sin(t * 3) * 3;
+                tLHRot = -18;
             }
 
-            const sp = 0.14;
+            const sp = 0.13;
+            state.rig.headX = lerp(state.rig.headX, tHeadX, sp);
             state.rig.headY = lerp(state.rig.headY, tHeadY, sp);
             state.rig.headRot = lerp(state.rig.headRot, tHeadRot, sp);
             state.rig.headScale = lerp(state.rig.headScale, tHeadScale, sp);
@@ -526,89 +612,53 @@
             state.rig.rHandX = lerp(state.rig.rHandX, tRHX, sp);
             state.rig.rHandY = lerp(state.rig.rHandY, tRHY, sp);
             state.rig.rHandRot = lerp(state.rig.rHandRot, tRHRot, sp);
+            state.rig.lHandX = lerp(state.rig.lHandX, tLHX, sp);
             state.rig.lHandY = lerp(state.rig.lHandY, tLHY, sp);
             state.rig.lHandRot = lerp(state.rig.lHandRot, tLHRot, sp);
 
-            if (bodyG) bodyG.setAttribute('transform', 'translate(0,' + (state.rig.headY * 0.72).toFixed(2) + ')');
+            if (bodyG) bodyG.setAttribute('transform', 'translate(' + (state.rig.headX * 0.45).toFixed(2) + ',' + (state.rig.headY * 0.7).toFixed(2) + ')');
             if (headG) {
                 const sc = state.rig.headScale.toFixed(4);
                 headG.setAttribute('transform',
-                    'translate(140,' + (126 + state.rig.headY).toFixed(2) + ') rotate(' + state.rig.headRot.toFixed(2) + ') scale(' + sc + ') translate(-140,-126)');
+                    'translate(' + (140 + state.rig.headX).toFixed(2) + ',' + (120 + state.rig.headY).toFixed(2) + ') rotate(' + state.rig.headRot.toFixed(2) + ') scale(' + sc + ') translate(-140,-120)');
             }
             if (gazeG) gazeG.setAttribute('transform', 'translate(' + state.rig.gazeX.toFixed(2) + ',' + state.rig.gazeY.toFixed(2) + ')');
             if (rHand) rHand.setAttribute('transform', 'translate(' + state.rig.rHandX.toFixed(2) + ',' + state.rig.rHandY.toFixed(2) + ') rotate(' + state.rig.rHandRot.toFixed(2) + ')');
-            if (lHand) lHand.setAttribute('transform', 'translate(68,' + state.rig.lHandY.toFixed(2) + ') rotate(' + state.rig.lHandRot.toFixed(2) + ')');
-            if (shadow) shadow.setAttribute('rx', (48 - state.rig.headY * 0.7).toFixed(1));
+            if (lHand) lHand.setAttribute('transform', 'translate(' + state.rig.lHandX.toFixed(2) + ',' + state.rig.lHandY.toFixed(2) + ') rotate(' + state.rig.lHandRot.toFixed(2) + ')');
+            if (shadow) shadow.setAttribute('rx', (44 - state.rig.headY * 0.6).toFixed(1));
 
-            // 4. Color accent sync on LED / Antenna per state
             const accentCol = state.charMode === 'listening' ? '#10B981'
                 : (state.charMode === 'thinking' ? '#A78BFA'
-                : (state.charMode === 'speaking' ? '#60A5FA' : '#3B82F6'));
+                : (state.charMode === 'reconnecting' ? '#F59E0B'
+                : (state.charMode === 'speaking' ? '#60A5FA' : '#3B82F6')));
             if (led) led.setAttribute('fill', accentCol);
-            if (antennaTip) antennaTip.setAttribute('fill', accentCol);
+            if (crown) {
+                crown.setAttribute('fill', accentCol);
+                crown.setAttribute('opacity', state.charMode === 'reconnecting' ? (0.4 + Math.abs(Math.sin(t * 6)) * 0.6).toFixed(2) : '0.85');
+            }
 
-            // 5. Cute visor mouth geometry
+            // 5. Calm Visor Mouth Sync
             const o = state.mouthOpenSmooth;
             if (o > 0.045 && mPill && mCurve) {
                 mCurve.style.opacity = '0';
-                const mw = 16 + o * 14;
-                const mh = 4.5 + o * 12.5;
+                const mw = 14 + o * 13;
+                const mh = 4 + o * 11;
                 mPill.style.opacity = '0.96';
                 mPill.setAttribute('x', (140 - mw / 2).toFixed(1));
-                mPill.setAttribute('y', (143 - mh / 2).toFixed(1));
+                mPill.setAttribute('y', (139 - mh / 2).toFixed(1));
                 mPill.setAttribute('width', mw.toFixed(1));
                 mPill.setAttribute('height', mh.toFixed(1));
                 mPill.setAttribute('rx', (Math.min(mw, mh) / 2).toFixed(1));
             } else if (mCurve && mPill) {
                 mPill.style.opacity = '0';
                 mCurve.style.opacity = '1';
-                if (state.charMode === 'thinking') {
-                    mCurve.setAttribute('d', 'M131 144 Q138 140 148 144');
-                } else if (state.charMode === 'listening') {
-                    mCurve.setAttribute('d', 'M131 142 Q140 148 149 142');
-                } else {
-                    mCurve.setAttribute('d', 'M128 142 Q140 150 152 142');
-                }
+                if (state.charMode === 'thinking') mCurve.setAttribute('d', 'M132 140 Q138 136 147 140');
+                else if (state.charMode === 'reconnecting') mCurve.setAttribute('d', 'M133 139 L147 139');
+                else if (state.charMode === 'listening') mCurve.setAttribute('d', 'M132 138 Q140 143 148 138');
+                else mCurve.setAttribute('d', 'M130 138 Q140 144 150 138');
             }
         };
         state.rafId = requestAnimationFrame(tick);
-    }
-
-    function ensureTranscriptReady() {
-        const box = $('hsTranscriptBox');
-        if (!box) return null;
-        const empty = box.querySelector('.hs-transcript-empty');
-        if (empty) empty.remove();
-        return box;
-    }
-
-    function appendTranscript(role, chunk) {
-        const box = ensureTranscriptReady();
-        if (!box || !chunk) return;
-        const isUser = role === 'user';
-        let turnEl = isUser ? state.activeUserTurn : state.activeBotTurn;
-        if (!turnEl) {
-            turnEl = document.createElement('div');
-            turnEl.className = 'hs-turn ' + (isUser ? 'user' : 'bot');
-            const label = document.createElement('span');
-            label.className = 'hs-turn-who';
-            label.textContent = isUser ? 'شما' : 'سراج';
-            const txt = document.createElement('div');
-            txt.className = 'hs-turn-txt';
-            turnEl.appendChild(label);
-            turnEl.appendChild(txt);
-            box.appendChild(turnEl);
-            if (isUser) {
-                state.activeUserTurn = turnEl;
-                state.activeBotTurn = null;
-            } else {
-                state.activeBotTurn = turnEl;
-                state.activeUserTurn = null;
-            }
-        }
-        const txtNode = turnEl.querySelector('.hs-turn-txt');
-        if (txtNode) txtNode.textContent += chunk;
-        box.scrollTop = box.scrollHeight;
     }
 
     function downsampleToInt16(float32, inRate, outRate) {
@@ -644,20 +694,28 @@
         return btoa(bin);
     }
 
-    /* CRITICAL FIX: Create and unlock AudioContext synchronously inside user click gesture */
+    /* High-volume Gain + Dynamics Compressor Playback Chain */
     function ensurePlayCtxUnlocked() {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return null;
         if (!state.playCtx) {
-            try {
-                state.playCtx = new AC({ sampleRate: 24000 });
-            } catch (_) {
-                state.playCtx = new AC();
-            }
+            try { state.playCtx = new AC({ sampleRate: 24000 }); } catch (_) { state.playCtx = new AC(); }
+            state.gainNode = state.playCtx.createGain();
+            state.gainNode.gain.value = 2.05; // +6.2 dB crisp speech amplification!
+            state.compressorNode = state.playCtx.createDynamicsCompressor();
+            state.compressorNode.threshold.value = -16;
+            state.compressorNode.knee.value = 18;
+            state.compressorNode.ratio.value = 4;
+            state.compressorNode.attack.value = 0.004;
+            state.compressorNode.release.value = 0.16;
+
             state.analyser = state.playCtx.createAnalyser();
             state.analyser.fftSize = 128;
-            state.analyser.smoothingTimeConstant = 0.52;
+            state.analyser.smoothingTimeConstant = 0.5;
             state.freqData = new Uint8Array(state.analyser.frequencyBinCount);
+
+            state.gainNode.connect(state.compressorNode);
+            state.compressorNode.connect(state.analyser);
             state.analyser.connect(state.playCtx.destination);
             state.nextPlayTime = state.playCtx.currentTime;
         }
@@ -708,7 +766,7 @@
 
         const src = ctx.createBufferSource();
         src.buffer = audioBuf;
-        src.connect(state.analyser);
+        src.connect(state.gainNode);
         const startBuf = function () {
             const now = ctx.currentTime;
             const startAt = Math.max(now + 0.02, state.nextPlayTime);
@@ -716,9 +774,9 @@
             state.activeSources.add(src);
             src.onended = function () {
                 state.activeSources.delete(src);
-                if (state.activeSources.size === 0 && state.connected) {
+                if (state.activeSources.size === 0 && state.connected && !state.reconnecting) {
                     if (state.talkMode === 'hold' && !state.holding) {
-                        setCharMode('muted', 'برای صحبت دکمه را نگه‌دار');
+                        setCharMode('muted', 'برای صحبت دوباره دکمه را نگه‌دار');
                     } else {
                         setCharMode(state.muted ? 'muted' : 'listening', state.muted ? 'میکروفون بسته است' : 'گوش می‌دهم — صحبت کن');
                     }
@@ -733,19 +791,18 @@
         }
     }
 
-    function sendAudioStreamEndSignal() {
-        state.vadSpeechActive = false;
-        if (state.vadEndTimer) { clearTimeout(state.vadEndTimer); state.vadEndTimer = null; }
+    function sendRealtimeFrame(obj) {
         if (state.ws && state.ws.readyState === 1 && state.setupComplete) {
-            try { state.ws.send(JSON.stringify({ realtimeInput: { audioStreamEnd: true } })); } catch (_) {}
+            try { state.ws.send(JSON.stringify(obj)); return true; } catch (_) {}
         }
+        return false;
     }
 
     function buildLiveSystemInstruction() {
         const base = (typeof window.getSystemPrompt === 'function') ? window.getSystemPrompt() : '';
-        const cleanBase = base.length > 1800 ? base.slice(0, 1800) : base;
+        const cleanBase = base.length > 1600 ? base.slice(0, 1600) : base;
         return (cleanBase ? cleanBase + '\n\n' : '') +
-            'حالت فعلی: «هم‌سخن» (گفتگوی صوتی زنده دوطرفه فارسی و عربی). پاسخ‌هایت را کوتاه، گرم، طبیعی و گفتاری بیان کن.';
+            'حالت فعلی: «هم‌سخن» (گفتگوی صوتی زنده فارسی و عربی). پاسخ‌ها را صمیمی، روشن و گفتاری بیان کن.';
     }
 
     async function handleServerFrame(raw) {
@@ -758,46 +815,82 @@
         let msg;
         try { msg = JSON.parse(str); } catch (_) { return; }
 
+        if (msg.sessionResumptionUpdate && msg.sessionResumptionUpdate.resumable && msg.sessionResumptionUpdate.newHandle) {
+            state.resumeHandle = msg.sessionResumptionUpdate.newHandle;
+        }
+        if (msg.goAway) {
+            // Proactively reconnect transparently using saved handle before hard drop
+            scheduleAutoReconnect();
+            return;
+        }
+
         if (msg.setupComplete !== undefined) {
+            const wasReconnecting = state.reconnecting;
             state.setupComplete = true;
             state.connected = true;
             state.connecting = false;
+            state.reconnecting = false;
+            state.reconnectTries = 0;
             ensurePlayCtxUnlocked();
             updateControlsUI();
-            if (state.talkMode === 'hold' && !state.holding) {
-                state.muted = true;
+
+            if (state.talkMode === 'hold') {
+                if (state.holding) {
+                    state.muted = false;
+                    sendRealtimeFrame({ realtimeInput: { activityStart: {} } });
+                    while (state.pendingHoldQueue.length) {
+                        const b64 = state.pendingHoldQueue.shift();
+                        sendRealtimeFrame({ realtimeInput: { audio: { mimeType: 'audio/pcm;rate=16000', data: b64 } } });
+                    }
+                    setCharMode('listening', 'گوش می‌دهم — تا پایان صحبت نگه‌دار...');
+                } else {
+                    state.muted = true;
+                    // Flush captured audio if user released slightly before setupComplete!
+                    if (state.pendingHoldQueue.length > 2) {
+                        sendRealtimeFrame({ realtimeInput: { activityStart: {} } });
+                        while (state.pendingHoldQueue.length) {
+                            const b64 = state.pendingHoldQueue.shift();
+                            sendRealtimeFrame({ realtimeInput: { audio: { mimeType: 'audio/pcm;rate=16000', data: b64 } } });
+                        }
+                        sendRealtimeFrame({ realtimeInput: { activityEnd: {} } });
+                        setCharMode('thinking', 'سراج در حال تأمل و پاسخ...');
+                    } else {
+                        state.pendingHoldQueue = [];
+                        setCharMode('muted', wasReconnecting ? 'اتصال بازیابی شد — دکمه را نگه‌دار' : 'آماده است! برای صحبت دکمه را نگه‌دار');
+                    }
+                }
                 updateControlsUI();
-                setCharMode('muted', 'آماده است! برای صحبت دکمه را نگه‌دار');
             } else {
                 state.muted = false;
                 updateControlsUI();
-                setCharMode('listening', 'متصل شد! سراج خوش‌آمد می‌گوید...');
-                // Immediate warm spoken greeting in Tap mode so audio channel + speaker work is heard immediately!
-                try {
-                    if (state.ws && state.ws.readyState === 1) {
-                        state.ws.send(JSON.stringify({
+                setCharMode('listening', wasReconnecting ? 'اتصال بازیابی شد — ادامه بده!' : 'متصل شد! گوش می‌دهم...');
+                if (!wasReconnecting) {
+                    try {
+                        sendRealtimeFrame({
                             clientContent: {
-                                turns: [{ role: 'user', parts: [{ text: 'سلام سراج! خیلی کوتاه در یک جمله فارسی احوالپرسی کن و بگو آماده‌ای گوش بدی.' }] }],
+                                turns: [{ role: 'user', parts: [{ text: 'سلام سراج! خیلی کوتاه در یک جمله گرم احوالپرسی کن و بگو گوش می‌دهی.' }] }],
                                 turnComplete: true
                             }
-                        }));
-                    }
-                } catch (_) {}
+                        });
+                    } catch (_) {}
+                }
             }
             return;
         }
+
         if (msg.error) {
             const errMsg = msg.error.message || 'خطا در مکالمه زنده';
             setCharMode('error', 'خطا: ' + errMsg.slice(0, 60));
             if (window.toast) window.toast('هم‌سخن: ' + errMsg, 'error');
             return;
         }
+
         const sc = msg.serverContent;
         if (!sc) return;
 
         if (sc.interrupted) {
             clearPlaybackQueue();
-            state.activeBotTurn = null;
+            closeTranscriptTurn('bot');
             setCharMode('listening', 'گوش می‌دهم — ادامه بده');
         }
         if (sc.inputTranscription && sc.inputTranscription.text) {
@@ -827,9 +920,8 @@
         }
         if (sc.turnComplete) {
             if (state.thinkingTimer) { clearTimeout(state.thinkingTimer); state.thinkingTimer = null; }
-            state.activeUserTurn = null;
-            state.activeBotTurn = null;
-            if (state.activeSources.size === 0 && state.connected) {
+            closeTranscriptTurn();
+            if (state.activeSources.size === 0 && state.connected && !state.reconnecting) {
                 if (state.talkMode === 'hold' && !state.holding) {
                     setCharMode('muted', 'برای صحبت دوباره دکمه را نگه‌دار');
                 } else {
@@ -839,51 +931,111 @@
         }
     }
 
+    function scheduleAutoReconnect(reasonText) {
+        if (state.userStopped) return;
+        if (state.reconnectTimer) return;
+        if (state.reconnectTries >= 5) {
+            stopLiveSession(true);
+            setCharMode('error', 'اتصال ناپایدار شد — دوباره امتحان کن');
+            return;
+        }
+        state.reconnectTries++;
+        state.reconnecting = true;
+        setCharMode('reconnecting', reasonText || 'در حال اتصال مجدد خودکار...');
+        updateControlsUI();
+        cleanupWsOnly();
+        state.reconnectTimer = setTimeout(function () {
+            state.reconnectTimer = null;
+            if (!state.userStopped) startLiveSession({ isReconnect: true });
+        }, 420);
+    }
+
+    function cleanupWsOnly() {
+        if (state.ws) {
+            try {
+                state.ws.onclose = null;
+                state.ws.onerror = null;
+                state.ws.onmessage = null;
+                if (state.ws.readyState === 0 || state.ws.readyState === 1) state.ws.close(1000, 'reconnect');
+            } catch (_) {}
+            state.ws = null;
+        }
+        state.connected = false;
+        state.connecting = false;
+        state.setupComplete = false;
+    }
+
     async function startLiveSession(opts) {
         opts = opts || {};
         if (state.connecting || state.connected) return;
+        state.userStopped = false;
         ensurePlayCtxUnlocked();
 
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
             setCharMode('error', 'میکروفون در این مرورگر در دسترس نیست');
-            if (window.toast) window.toast('برای میکروفون، سایت را روی HTTPS یا localhost باز کنید', 'error');
+            if (window.toast) window.toast('برای میکروفون، سایت را روی HTTPS باز کنید', 'error');
             return;
         }
         state.connecting = true;
         state.setupComplete = false;
         state.muted = (state.talkMode === 'hold' && !state.holding);
-        state.activeUserTurn = null;
-        state.activeBotTurn = null;
-        state.vadSpeechActive = false;
+        if (!opts.isReconnect) {
+            state.reconnectTries = 0;
+            state.pendingHoldQueue = [];
+        }
         updateControlsUI();
-        setCharMode('thinking', 'در حال دریافت مجوز میکروفون...');
+        setCharMode(opts.isReconnect ? 'reconnecting' : 'reconnecting', opts.isReconnect ? 'در حال اتصال مجدد...' : 'در حال آماده‌سازی هم‌سخن...');
 
         try {
-            const stream = await navigator.mediaDevices.getUserMedia({
-                audio: {
-                    channelCount: 1,
-                    echoCancellation: true,
-                    noiseSuppression: true,
-                    autoGainControl: true
-                }
-            });
-            state.micStream = stream;
-            ensurePlayCtxUnlocked();
+            if (!state.micStream || !state.micCtx) {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+                });
+                state.micStream = stream;
+                ensurePlayCtxUnlocked();
 
-            const AC = window.AudioContext || window.webkitAudioContext;
-            state.micCtx = new AC();
-            if (state.micCtx.state === 'suspended') await state.micCtx.resume();
-            state.micSource = state.micCtx.createMediaStreamSource(stream);
-            const proc = state.micCtx.createScriptProcessor(2048, 1, 1);
-            state.micProc = proc;
+                const AC = window.AudioContext || window.webkitAudioContext;
+                state.micCtx = new AC();
+                if (state.micCtx.state === 'suspended') await state.micCtx.resume();
+                state.micSource = state.micCtx.createMediaStreamSource(stream);
+                const proc = state.micCtx.createScriptProcessor(2048, 1, 1);
+                state.micProc = proc;
+                const silentGain = state.micCtx.createGain();
+                silentGain.gain.value = 0;
+                state.micSource.connect(proc);
+                proc.connect(silentGain);
+                silentGain.connect(state.micCtx.destination);
 
-            const silentGain = state.micCtx.createGain();
-            silentGain.gain.value = 0;
-            state.micSource.connect(proc);
-            proc.connect(silentGain);
-            silentGain.connect(state.micCtx.destination);
+                proc.onaudioprocess = function (ev) {
+                    const pcm16 = downsampleToInt16(ev.inputBuffer.getChannelData(0), state.micCtx.sampleRate, 16000);
+                    // Buffer during Push-to-Talk while initial handshake completes!
+                    if (state.talkMode === 'hold' && state.holding && (!state.setupComplete || !state.ws || state.ws.readyState !== 1)) {
+                        if (state.pendingHoldQueue.length < 40) state.pendingHoldQueue.push(int16ToBase64(pcm16));
+                        return;
+                    }
+                    if (!state.setupComplete || !state.ws || state.ws.readyState !== 1 || state.muted) return;
+                    const input = ev.inputBuffer.getChannelData(0);
+                    let sum = 0;
+                    for (let i = 0; i < input.length; i++) sum += input[i] * input[i];
+                    const rms = Math.sqrt(sum / input.length);
+                    const stage = $('hsStage');
+                    if (stage && state.activeSources.size === 0) {
+                        stage.style.setProperty('--hs-mic-lvl', Math.min(1, rms * 11).toFixed(3));
+                        if (rms > 0.008) {
+                            state.vadSpeechActive = true;
+                            state.vadLastSpeechAt = performance.now();
+                            if (state.charMode !== 'listening') setCharMode('listening', 'گوش می‌دهم — صحبت کن');
+                        } else if (state.vadSpeechActive && state.talkMode === 'tap' && (performance.now() - state.vadLastSpeechAt > 1100)) {
+                            state.vadSpeechActive = false;
+                            if (state.connected && !state.muted && state.activeSources.size === 0) {
+                                setCharMode('thinking', 'سراج در حال تأمل...');
+                            }
+                        }
+                    }
+                    sendRealtimeFrame({ realtimeInput: { audio: { mimeType: 'audio/pcm;rate=16000', data: int16ToBase64(pcm16) } } });
+                };
+            }
 
-            setCharMode('thinking', 'در حال اتصال به هم‌سخن...');
             const liveModel = normalizeLiveModel(state.model);
             const voiceName = state.voice || 'Aoede';
 
@@ -893,22 +1045,22 @@
             ws.onopen = function () {
                 const genCfg = {
                     responseModalities: ['AUDIO'],
-                    speechConfig: {
-                        voiceConfig: {
-                            prebuiltVoiceConfig: { voiceName: voiceName }
-                        }
-                    }
+                    speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voiceName } } }
                 };
                 if (liveModel.indexOf('extended-thinking') >= 0) {
                     genCfg.thinkingConfig = { thinkingLevel: 'low' };
                 }
+                const rtCfg = (state.talkMode === 'hold')
+                    ? { automaticActivityDetection: { disabled: true } }
+                    : { automaticActivityDetection: { disabled: false, prefixPaddingMs: 40, silenceDurationMs: 650 } };
+
                 const setupMsg = {
                     setup: {
                         model: 'models/' + liveModel,
                         generationConfig: genCfg,
-                        systemInstruction: {
-                            parts: [{ text: buildLiveSystemInstruction() }]
-                        },
+                        realtimeInputConfig: rtCfg,
+                        sessionResumption: state.resumeHandle ? { handle: state.resumeHandle } : {},
+                        systemInstruction: { parts: [{ text: buildLiveSystemInstruction() }] },
                         inputAudioTranscription: {},
                         outputAudioTranscription: {}
                     }
@@ -918,50 +1070,16 @@
 
             ws.onmessage = function (ev) { handleServerFrame(ev.data); };
             ws.onerror = function () {
-                setCharMode('error', 'خطا در اتصال به سرور هم‌سخن');
+                if (!state.userStopped) scheduleAutoReconnect('تلاش برای بازیابی اتصال...');
             };
             ws.onclose = function (ev) {
-                const wasActive = state.connected || state.connecting;
-                const abnormal = ev && ev.code && ev.code !== 1000;
-                const reason = (ev && ev.reason) ? ev.reason : '';
-                stopLiveSession(true);
-                if (abnormal && reason) {
-                    setCharMode('error', 'قطع شد: ' + reason.slice(0, 60));
-                    if (window.toast) window.toast('هم‌سخن قطع شد: ' + reason, 'error');
-                } else if (wasActive) {
+                const wasDesired = !state.userStopped;
+                if (wasDesired) {
+                    scheduleAutoReconnect('ارتباط افتاد — در حال اتصال مجدد...');
+                } else {
+                    stopLiveSession(true);
                     setCharMode('idle', 'هم‌صحبتی پایان یافت');
                 }
-            };
-
-            proc.onaudioprocess = function (ev) {
-                if (!state.setupComplete || !state.ws || state.ws.readyState !== 1 || state.muted) return;
-                const input = ev.inputBuffer.getChannelData(0);
-                let sum = 0;
-                for (let i = 0; i < input.length; i++) sum += input[i] * input[i];
-                const rms = Math.sqrt(sum / input.length);
-                const stage = $('hsStage');
-                if (stage && state.activeSources.size === 0) {
-                    stage.style.setProperty('--hs-mic-lvl', Math.min(1, rms * 10).toFixed(3));
-                    if (rms > 0.008) {
-                        state.vadSpeechActive = true;
-                        state.vadLastSpeechAt = performance.now();
-                        if (state.charMode !== 'listening') {
-                            setCharMode('listening', 'گوش می‌دهم — صحبت کن');
-                        }
-                    } else if (state.vadSpeechActive && state.talkMode === 'tap' && (performance.now() - state.vadLastSpeechAt > 1100)) {
-                        state.vadSpeechActive = false;
-                        if (state.connected && !state.muted && state.activeSources.size === 0) {
-                            setCharMode('thinking', 'سراج در حال تأمل...');
-                        }
-                    }
-                }
-                const pcm16 = downsampleToInt16(input, state.micCtx.sampleRate, 16000);
-                const b64 = int16ToBase64(pcm16);
-                try {
-                    state.ws.send(JSON.stringify({
-                        realtimeInput: { audio: { mimeType: 'audio/pcm;rate=16000', data: b64 } }
-                    }));
-                } catch (_) {}
             };
         } catch (err) {
             stopLiveSession(true);
@@ -973,86 +1091,131 @@
     function beginHoldSpeak() {
         ensurePlayCtxUnlocked();
         state.holding = true;
-        if (!state.connected && !state.connecting) {
-            state.muted = false;
-            updateControlsUI();
-            startLiveSession({ startActive: true });
-            return;
-        }
         state.muted = false;
         clearPlaybackQueue();
+        if (!state.connected && !state.connecting && !state.reconnecting) {
+            state.pendingHoldQueue = [];
+            updateControlsUI();
+            startLiveSession({ initialHold: true });
+            return;
+        }
+        if (state.setupComplete) {
+            sendRealtimeFrame({ realtimeInput: { activityStart: {} } });
+            setCharMode('listening', 'گوش می‌دهم — تا پایان صحبت نگه‌دار...');
+        }
         updateControlsUI();
-        setCharMode('listening', 'گوش می‌دهم — صحبت کن');
     }
 
     function endHoldSpeak() {
         if (!state.holding) return;
         state.holding = false;
         state.muted = true;
-        sendAudioStreamEndSignal();
-        updateControlsUI();
-        if (state.connected) {
-            setCharMode('thinking', 'سراج در حال تأمل...');
+        if (state.setupComplete) {
+            sendRealtimeFrame({ realtimeInput: { activityEnd: {} } });
+            setCharMode('thinking', 'سراج در حال تأمل و پاسخ...');
         }
+        updateControlsUI();
     }
 
     function stopLiveSession(silentStatus) {
+        state.userStopped = true;
+        state.reconnecting = false;
+        state.resumeHandle = '';
+        if (state.reconnectTimer) { clearTimeout(state.reconnectTimer); state.reconnectTimer = null; }
         if (state.thinkingTimer) { clearTimeout(state.thinkingTimer); state.thinkingTimer = null; }
-        if (state.vadEndTimer) { clearTimeout(state.vadEndTimer); state.vadEndTimer = null; }
         clearPlaybackQueue();
         if (state.micProc) {
             try { state.micProc.disconnect(); } catch (_) {}
             state.micProc.onaudioprocess = null;
             state.micProc = null;
         }
-        if (state.micSource) {
-            try { state.micSource.disconnect(); } catch (_) {}
-            state.micSource = null;
-        }
-        if (state.micCtx) {
-            try { state.micCtx.close(); } catch (_) {}
-            state.micCtx = null;
-        }
-        if (state.playCtx) {
-            try { state.playCtx.close(); } catch (_) {}
-            state.playCtx = null;
-            state.analyser = null;
-        }
+        if (state.micSource) { try { state.micSource.disconnect(); } catch (_) {} state.micSource = null; }
+        if (state.micCtx) { try { state.micCtx.close(); } catch (_) {} state.micCtx = null; }
         if (state.micStream) {
             try { state.micStream.getTracks().forEach(function (t) { t.stop(); }); } catch (_) {}
             state.micStream = null;
         }
-        if (state.ws) {
-            try {
-                if (state.ws.readyState === 0 || state.ws.readyState === 1) state.ws.close(1000, 'user stop');
-            } catch (_) {}
-            state.ws = null;
-        }
-        state.connected = false;
-        state.connecting = false;
-        state.setupComplete = false;
+        cleanupWsOnly();
         state.muted = false;
         state.holding = false;
         state.vadSpeechActive = false;
-        state.activeUserTurn = null;
-        state.activeBotTurn = null;
+        state.pendingHoldQueue = [];
         updateControlsUI();
         if (!silentStatus) setCharMode('idle', 'آماده هم‌صحبتی زنده با سراج');
     }
 
-    /* ═══ PUBLIC APIS + SETTINGS BIDIRECTIONAL SYNC ═══ */
+    /* ═══ VOICE SAMPLE TEST («تست صدا») ═══ */
+    window.testLiveVoice = async function (voiceIdOverride) {
+        const vid = voiceIdOverride || state.voice || 'Aoede';
+        const vObj = VOICE_OPTIONS.find(v => v.id === vid) || VOICE_OPTIONS[0];
+        if (state.testingVoice) {
+            if (state.testAudioEl) { try { state.testAudioEl.pause(); } catch (_) {} state.testAudioEl = null; }
+            state.testingVoice = false;
+            updateControlsUI();
+            if (!state.connected) setCharMode('idle', 'آماده هم‌صحبتی زنده با سراج');
+            return;
+        }
+        ensurePlayCtxUnlocked();
+        state.testingVoice = true;
+        updateControlsUI();
+        setCharMode('speaking', 'پخش نمونه صدای «' + vObj.name + '»...');
+        try {
+            const res = await fetch(WORKER_BASE + '/tools/tts', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ text: vObj.sample, voiceName: vObj.id })
+            });
+            const data = await res.json();
+            if (!res.ok || !data.audioBase64) throw new Error((data.error && data.error.message) || 'خطای تست صدا');
+            const bin = atob(data.audioBase64);
+            const pcmBytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) pcmBytes[i] = bin.charCodeAt(i);
+            // Wrap raw PCM/WAV safely via helper or Audio
+            let blobUrl = '';
+            if (typeof window._pcm16ToWavBlobUrl === 'function') {
+                const rateM = String(data.mimeType || '').match(/rate=(\d+)/i);
+                blobUrl = window._pcm16ToWavBlobUrl(data.audioBase64, rateM ? parseInt(rateM[1], 10) : 24000);
+            } else {
+                blobUrl = URL.createObjectURL(new Blob([pcmBytes], { type: data.mimeType || 'audio/wav' }));
+            }
+            const audio = new Audio(blobUrl);
+            audio.volume = 1.0;
+            state.testAudioEl = audio;
+            state.testAudioUrl = blobUrl;
+            const cleanup = function () {
+                state.testingVoice = false;
+                if (state.testAudioUrl) { try { URL.revokeObjectURL(state.testAudioUrl); } catch (_) {} state.testAudioUrl = ''; }
+                state.testAudioEl = null;
+                updateControlsUI();
+                if (!state.connected) setCharMode('idle', 'آماده هم‌صحبتی زنده با سراج');
+                else setCharMode(state.muted ? 'muted' : 'listening', 'گوش می‌دهم — صحبت کن');
+            };
+            audio.onended = cleanup;
+            audio.onerror = cleanup;
+            await audio.play();
+        } catch (err) {
+            state.testingVoice = false;
+            updateControlsUI();
+            if (!state.connected) setCharMode('idle', 'آماده هم‌صحبتی زنده با سراج');
+            if (window.toast) window.toast('تست صدا ناموفق بود: ' + (err.message || 'خطا'), 'error');
+        }
+    };
+
+    /* ═══ PUBLIC APIS ═══ */
+    window.__LIVE_VOICE_OPTIONS = VOICE_OPTIONS;
+    window.__LIVE_MODEL_OPTIONS = MODEL_OPTIONS;
     window.renderLivePage = renderLivePage;
     window.openLiveVoiceCall = function () {
         if (typeof window.switchView === 'function') window.switchView('live');
     };
     window.toggleLiveConnection = function () {
         ensurePlayCtxUnlocked();
-        if (state.connected || state.connecting) stopLiveSession(false);
+        if (state.connected || state.connecting || state.reconnecting) stopLiveSession(false);
         else startLiveSession();
     };
     window.__handleSecondaryLiveBtn = function () {
         if (state.talkMode === 'hold') {
-            if (state.connected || state.connecting) stopLiveSession(false);
+            if (state.connected || state.connecting || state.reconnecting) stopLiveSession(false);
         } else {
             window.toggleLiveMute();
         }
@@ -1061,7 +1224,7 @@
         if (!state.connected) return;
         state.muted = !state.muted;
         if (state.muted) {
-            sendAudioStreamEndSignal();
+            sendRealtimeFrame({ realtimeInput: { audioStreamEnd: true } });
             setCharMode('thinking', 'در حال دریافت پاسخ...');
             setTimeout(function () {
                 if (state.connected && state.muted && state.activeSources.size === 0 && state.charMode !== 'speaking') {
@@ -1096,10 +1259,13 @@
         localStorage.setItem('siraj_live_voice', state.voice);
         syncPrefToSettings('liveVoice', state.voice);
         updateControlsUI();
-        if (state.connected) {
-            if (window.toast) window.toast('برای اعمال صدای جدید، هم‌صحبتی دوباره وصل می‌شود...', 'info');
-            stopLiveSession(true);
-            setTimeout(startLiveSession, 250);
+        if (state.connected || state.connecting) {
+            state.reconnecting = true;
+            state.resumeHandle = '';
+            setCharMode('reconnecting', 'در حال تغییر گوینده و اتصال مجدد...');
+            updateControlsUI();
+            cleanupWsOnly();
+            setTimeout(function () { if (!state.userStopped) startLiveSession({ isReconnect: true }); }, 280);
         }
     };
     window.__setLiveModelPref = function (m) {
@@ -1107,36 +1273,40 @@
         localStorage.setItem('siraj_live_model', state.model);
         syncPrefToSettings('liveModel', state.model);
         updateControlsUI();
-        if (state.connected) {
-            if (window.toast) window.toast('برای تغییر هوش مکالمه، هم‌صحبتی دوباره وصل می‌شود...', 'info');
-            stopLiveSession(true);
-            setTimeout(startLiveSession, 250);
+        if (state.connected || state.connecting) {
+            state.reconnecting = true;
+            state.resumeHandle = '';
+            setCharMode('reconnecting', 'در حال تغییر مدل و اتصال مجدد...');
+            updateControlsUI();
+            cleanupWsOnly();
+            setTimeout(function () { if (!state.userStopped) startLiveSession({ isReconnect: true }); }, 280);
         }
     };
     window.__setLiveTalkModePref = function (mode) {
-        state.talkMode = (mode === 'hold') ? 'hold' : 'tap';
+        const nextMode = (mode === 'hold') ? 'hold' : 'tap';
+        const changed = nextMode !== state.talkMode;
+        state.talkMode = nextMode;
         localStorage.setItem('siraj_live_talk_mode', state.talkMode);
         syncPrefToSettings('liveTalkMode', state.talkMode);
         state.holding = false;
-        if (state.connected) {
-            state.muted = (state.talkMode === 'hold');
-            if (state.muted) setCharMode('muted', 'حالت نگهداشتنی فعال شد — دکمه را نگه‌دار');
-            else setCharMode('listening', 'گوش می‌دهم — صحبت کن');
+        if (changed && (state.connected || state.connecting)) {
+            state.reconnecting = true;
+            setCharMode('reconnecting', 'در حال تنظیم حالت صحبت و اتصال مجدد...');
+            updateControlsUI();
+            cleanupWsOnly();
+            setTimeout(function () { if (!state.userStopped) startLiveSession({ isReconnect: true }); }, 280);
+        } else {
+            updateControlsUI();
         }
-        updateControlsUI();
     };
     window.__toggleLiveTalkMode = function () {
         const next = state.talkMode === 'hold' ? 'tap' : 'hold';
         window.__setLiveTalkModePref(next);
-        if (window.toast) window.toast(next === 'hold' ? 'حالت نگهداشتنی (Hold-to-Talk) فعال شد' : 'حالت کلیکی مداوم فعال شد', 'info');
+        if (window.toast) window.toast(next === 'hold' ? 'حالت نگهداشتنی (Push-to-Talk) فعال شد' : 'حالت کلیکی پیوسته فعال شد', 'info');
     };
     window.clearLiveTranscript = function () {
-        const box = $('hsTranscriptBox');
-        state.activeUserTurn = null;
-        state.activeBotTurn = null;
-        if (box) {
-            box.innerHTML = '<div class="hs-transcript-empty">متن گفتگوی جدید اینجا نمایش داده می‌شود.</div>';
-        }
+        state.transcriptTurns = [];
+        renderTranscriptIntoPanel();
     };
     window.sendLiveTextHint = function () {
         ensurePlayCtxUnlocked();
@@ -1144,18 +1314,18 @@
         if (!inp) return;
         const text = inp.value.trim();
         if (!text) return;
-        if (!state.connected || !state.ws || state.ws.readyState !== 1) {
+        if (!state.connected || !state.ws || state.ws.readyState !== 1 || !state.setupComplete) {
             if (window.toast) window.toast('اول هم‌صحبتی را شروع کن', 'info');
             return;
         }
-        state.ws.send(JSON.stringify({
+        sendRealtimeFrame({
             clientContent: {
                 turns: [{ role: 'user', parts: [{ text: text }] }],
                 turnComplete: true
             }
-        }));
+        });
         appendTranscript('user', text);
-        state.activeUserTurn = null;
+        closeTranscriptTurn('user');
         inp.value = '';
         setCharMode('thinking', 'سراج در حال تأمل...');
     };
