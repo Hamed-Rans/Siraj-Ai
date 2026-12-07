@@ -66,6 +66,10 @@
         thinkingTimer: null,
         vadSpeechActive: false,
         vadLastSpeechAt: 0,
+        greetingPlaying: false,
+        greetingSafetyTimer: null,
+        postSpeakEchoGuardUntil: 0,
+        contextUnlocked: false,
         testingVoice: false,
         testAudioEl: null,
         testAudioUrl: '',
@@ -695,7 +699,7 @@
     }
 
     /* High-volume Gain + Dynamics Compressor Playback Chain */
-    function ensurePlayCtxUnlocked() {
+    function ensurePlayCtxUnlocked(fromGesture) {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return null;
         if (!state.playCtx) {
@@ -722,13 +726,16 @@
         if (state.playCtx.state === 'suspended') {
             state.playCtx.resume().catch(function () {});
         }
-        try {
-            const silent = state.playCtx.createBuffer(1, 1, state.playCtx.sampleRate);
-            const sSrc = state.playCtx.createBufferSource();
-            sSrc.buffer = silent;
-            sSrc.connect(state.playCtx.destination);
-            sSrc.start(0);
-        } catch (_) {}
+        if (fromGesture && !state.contextUnlocked) {
+            state.contextUnlocked = true;
+            try {
+                const silent = state.playCtx.createBuffer(1, 1, state.playCtx.sampleRate);
+                const sSrc = state.playCtx.createBufferSource();
+                sSrc.buffer = silent;
+                sSrc.connect(state.playCtx.destination);
+                sSrc.start(0);
+            } catch (_) {}
+        }
         return state.playCtx;
     }
 
@@ -742,7 +749,7 @@
 
     function playPcm24kBase64(b64, mimeType) {
         if (!b64) return;
-        const ctx = ensurePlayCtxUnlocked();
+        const ctx = ensurePlayCtxUnlocked(false);
         if (!ctx) return;
 
         const rateMatch = String(mimeType || '').match(/rate=(\d+)/i);
@@ -764,30 +771,41 @@
         if (state.thinkingTimer) { clearTimeout(state.thinkingTimer); state.thinkingTimer = null; }
         setCharMode('speaking', 'سراج در حال پاسخ‌گویی...');
 
+        // Reserve exact timeline slot synchronously so overlapping chunks never collide
+        const now = ctx.currentTime;
+        if (!Number.isFinite(state.nextPlayTime) || state.nextPlayTime < now + 0.01) {
+            state.nextPlayTime = now + 0.035;
+        }
+        const startAt = state.nextPlayTime;
+        state.nextPlayTime = startAt + audioBuf.duration;
+
         const src = ctx.createBufferSource();
         src.buffer = audioBuf;
         src.connect(state.gainNode);
-        const startBuf = function () {
-            const now = ctx.currentTime;
-            const startAt = Math.max(now + 0.02, state.nextPlayTime);
-            state.nextPlayTime = startAt + audioBuf.duration;
-            state.activeSources.add(src);
-            src.onended = function () {
-                state.activeSources.delete(src);
-                if (state.activeSources.size === 0 && state.connected && !state.reconnecting) {
+        state.activeSources.add(src);
+        src.onended = function () {
+            state.activeSources.delete(src);
+            if (state.activeSources.size === 0) {
+                state.postSpeakEchoGuardUntil = Date.now() + 260;
+                state.greetingPlaying = false;
+                if (state.greetingSafetyTimer) { clearTimeout(state.greetingSafetyTimer); state.greetingSafetyTimer = null; }
+                if (state.connected && !state.reconnecting) {
                     if (state.talkMode === 'hold' && !state.holding) {
                         setCharMode('muted', 'برای صحبت دوباره دکمه را نگه‌دار');
                     } else {
                         setCharMode(state.muted ? 'muted' : 'listening', state.muted ? 'میکروفون بسته است' : 'گوش می‌دهم — صحبت کن');
                     }
                 }
-            };
-            src.start(startAt);
+            }
         };
         if (ctx.state === 'suspended') {
-            ctx.resume().then(startBuf).catch(startBuf);
+            ctx.resume().then(function () {
+                try { src.start(Math.max(ctx.currentTime + 0.015, startAt)); } catch (_) { state.activeSources.delete(src); }
+            }).catch(function () {
+                try { src.start(startAt); } catch (_) { state.activeSources.delete(src); }
+            });
         } else {
-            startBuf();
+            try { src.start(startAt); } catch (_) { state.activeSources.delete(src); }
         }
     }
 
@@ -831,7 +849,7 @@
             state.connecting = false;
             state.reconnecting = false;
             state.reconnectTries = 0;
-            ensurePlayCtxUnlocked();
+            ensurePlayCtxUnlocked(true);
             updateControlsUI();
 
             if (state.talkMode === 'hold') {
@@ -845,8 +863,7 @@
                     setCharMode('listening', 'گوش می‌دهم — تا پایان صحبت نگه‌دار...');
                 } else {
                     state.muted = true;
-                    // Flush captured audio if user released slightly before setupComplete!
-                    if (state.pendingHoldQueue.length > 2) {
+                    if (state.pendingHoldQueue.length >= 2) {
                         sendRealtimeFrame({ realtimeInput: { activityStart: {} } });
                         while (state.pendingHoldQueue.length) {
                             const b64 = state.pendingHoldQueue.shift();
@@ -863,22 +880,30 @@
             } else {
                 state.muted = false;
                 updateControlsUI();
-                setCharMode('listening', wasReconnecting ? 'اتصال بازیابی شد — ادامه بده!' : 'متصل شد! گوش می‌دهم...');
                 if (!wasReconnecting) {
+                    state.greetingPlaying = true;
+                    if (state.greetingSafetyTimer) clearTimeout(state.greetingSafetyTimer);
+                    state.greetingSafetyTimer = setTimeout(function () {
+                        state.greetingPlaying = false;
+                    }, 6000);
+                    setCharMode('thinking', 'متصل شد — سراج در حال خوشامدگویی...');
                     try {
                         sendRealtimeFrame({
                             clientContent: {
-                                turns: [{ role: 'user', parts: [{ text: 'سلام سراج! خیلی کوتاه در یک جمله گرم احوالپرسی کن و بگو گوش می‌دهی.' }] }],
+                                turns: [{ role: 'user', parts: [{ text: 'سلام سراج! خیلی کوتاه در یک جمله گرم به فارسی سلام کن و بگو آماده‌ای گوش بدهی.' }] }],
                                 turnComplete: true
                             }
                         });
-                    } catch (_) {}
+                    } catch (_) { state.greetingPlaying = false; }
+                } else {
+                    setCharMode('listening', 'اتصال بازیابی شد — ادامه بده!');
                 }
             }
             return;
         }
 
         if (msg.error) {
+            state.greetingPlaying = false;
             const errMsg = msg.error.message || 'خطا در مکالمه زنده';
             setCharMode('error', 'خطا: ' + errMsg.slice(0, 60));
             if (window.toast) window.toast('هم‌سخن: ' + errMsg, 'error');
@@ -889,6 +914,7 @@
         if (!sc) return;
 
         if (sc.interrupted) {
+            state.greetingPlaying = false;
             clearPlaybackQueue();
             closeTranscriptTurn('bot');
             setCharMode('listening', 'گوش می‌دهم — ادامه بده');
@@ -921,6 +947,10 @@
         if (sc.turnComplete) {
             if (state.thinkingTimer) { clearTimeout(state.thinkingTimer); state.thinkingTimer = null; }
             closeTranscriptTurn();
+            if (state.activeSources.size === 0) {
+                state.greetingPlaying = false;
+                if (state.greetingSafetyTimer) { clearTimeout(state.greetingSafetyTimer); state.greetingSafetyTimer = null; }
+            }
             if (state.activeSources.size === 0 && state.connected && !state.reconnecting) {
                 if (state.talkMode === 'hold' && !state.holding) {
                     setCharMode('muted', 'برای صحبت دوباره دکمه را نگه‌دار');
@@ -969,7 +999,7 @@
         opts = opts || {};
         if (state.connecting || state.connected) return;
         state.userStopped = false;
-        ensurePlayCtxUnlocked();
+        ensurePlayCtxUnlocked(true);
 
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
             setCharMode('error', 'میکروفون در این مرورگر در دسترس نیست');
@@ -1018,6 +1048,12 @@
                     let sum = 0;
                     for (let i = 0; i < input.length; i++) sum += input[i] * input[i];
                     const rms = Math.sqrt(sum / input.length);
+                    if (state.talkMode === 'tap') {
+                        // Do not allow ambient noise or speaker echo to self-interrupt initial greeting or active bot speech
+                        if (state.greetingPlaying) return;
+                        const guardActive = (state.activeSources.size > 0) || (Date.now() < state.postSpeakEchoGuardUntil);
+                        if (guardActive && rms < 0.045) return;
+                    }
                     const stage = $('hsStage');
                     if (stage && state.activeSources.size === 0) {
                         stage.style.setProperty('--hs-mic-lvl', Math.min(1, rms * 11).toFixed(3));
@@ -1052,7 +1088,7 @@
                 }
                 const rtCfg = (state.talkMode === 'hold')
                     ? { automaticActivityDetection: { disabled: true } }
-                    : { automaticActivityDetection: { disabled: false, prefixPaddingMs: 40, silenceDurationMs: 650 } };
+                    : { automaticActivityDetection: { disabled: false, prefixPaddingMs: 120, silenceDurationMs: 850 } };
 
                 const setupMsg = {
                     setup: {
@@ -1089,9 +1125,10 @@
     }
 
     function beginHoldSpeak() {
-        ensurePlayCtxUnlocked();
+        ensurePlayCtxUnlocked(true);
         state.holding = true;
         state.muted = false;
+        state.greetingPlaying = false;
         clearPlaybackQueue();
         if (!state.connected && !state.connecting && !state.reconnecting) {
             state.pendingHoldQueue = [];
@@ -1109,17 +1146,23 @@
     function endHoldSpeak() {
         if (!state.holding) return;
         state.holding = false;
-        state.muted = true;
-        if (state.setupComplete) {
-            sendRealtimeFrame({ realtimeInput: { activityEnd: {} } });
-            setCharMode('thinking', 'سراج در حال تأمل و پاسخ...');
-        }
         updateControlsUI();
+        setTimeout(function () {
+            if (state.holding) return;
+            state.muted = true;
+            if (state.setupComplete) {
+                sendRealtimeFrame({ realtimeInput: { activityEnd: {} } });
+                setCharMode('thinking', 'سراج در حال تأمل و پاسخ...');
+            }
+            updateControlsUI();
+        }, 160);
     }
 
     function stopLiveSession(silentStatus) {
         state.userStopped = true;
         state.reconnecting = false;
+        state.greetingPlaying = false;
+        if (state.greetingSafetyTimer) { clearTimeout(state.greetingSafetyTimer); state.greetingSafetyTimer = null; }
         state.resumeHandle = '';
         if (state.reconnectTimer) { clearTimeout(state.reconnectTimer); state.reconnectTimer = null; }
         if (state.thinkingTimer) { clearTimeout(state.thinkingTimer); state.thinkingTimer = null; }

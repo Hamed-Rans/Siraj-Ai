@@ -1048,6 +1048,15 @@ function syncGlobalHeader(view, instant) {
     if (subEl && !subEl.textContent) {
         subEl.textContent = 'دستیار هوشمند زبان، پژوهش و یادگیری';
     }
+    // آیکون هدر پنل سمت راست را دقیقاً مطابق آیکون همان صفحه در منو هماهنگ کن
+    const activeView = view || currentView || 'chat';
+    const panelMark = document.querySelector('#sidePanel .panel-header .brand-mark');
+    if (panelMark) {
+        const navSvg = document.querySelector('#bottomNav .bottom-nav-btn[data-view="' + activeView + '"] svg');
+        if (navSvg) {
+            panelMark.innerHTML = navSvg.outerHTML;
+        }
+    }
 }
 
 function switchView(view) {
@@ -1094,7 +1103,8 @@ function renderPanelForChat() {
     document.getElementById('panelTitleText').textContent = 'مشکات';
     document.getElementById('panelSubText').textContent = 'همراه یادگیری روزانه';
     document.getElementById('panelContent').innerHTML =
-        '<div class="panel-tabs">' +
+        '<div class="panel-tabs" id="panelTabsTrack">' +
+            '<span class="panel-tabs-slider" id="panelTabsSlider"></span>' +
             '<button class="panel-tab' + (currentPanelTab === 'history' ? ' active' : '') + '" data-tab="history" onclick="switchPanelTab(\'history\')">' +
                 '<svg class="tab-icon" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>' +
                 '<span class="tab-label">تاریخچه</span>' +
@@ -1104,7 +1114,7 @@ function renderPanelForChat() {
                 '<span class="tab-label">برنامه امروز</span>' +
             '</button>' +
         '</div>' +
-                '<button class="row-btn active" onclick="newChat()" style="flex-direction:row;min-height:44px;width:100%;margin-bottom:12px">' +
+                '<button class="row-btn active panel-new-chat-btn" onclick="newChat()" style="flex-direction:row;min-height:44px;width:100%;margin-bottom:12px">' +
             '<svg class="rb-icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>' +
             '<span class="rb-label">گفتگوی تازه</span>' +
         '</button>' +
@@ -1123,6 +1133,20 @@ function renderPanelForChat() {
             '</div>' +
         '</div>';
     renderHistory();
+    requestAnimationFrame(function () { syncPanelTabsSlider(false); });
+}
+
+function syncPanelTabsSlider(animate) {
+    var track = document.getElementById('panelTabsTrack');
+    var slider = document.getElementById('panelTabsSlider');
+    if (!track || !slider) return;
+    var activeBtn = track.querySelector('.panel-tab.active');
+    if (!activeBtn) return;
+    if (!animate) slider.style.transition = 'none';
+    else slider.style.transition = '';
+    slider.style.width = activeBtn.offsetWidth + 'px';
+    slider.style.transform = 'translate3d(' + activeBtn.offsetLeft + 'px, 0, 0)';
+    if (!animate) { void slider.offsetWidth; slider.style.transition = ''; }
 }
 
 window.filterHistoryList = function (q) {
@@ -1138,7 +1162,8 @@ window.filterHistoryList = function (q) {
 
 function switchPanelTab(tab) {
     currentPanelTab = tab;
-    document.querySelectorAll('.panel-tab').forEach(b => b.classList.toggle('active', (b.getAttribute('onclick') || '').includes("'" + tab + "'")));
+    document.querySelectorAll('.panel-tab').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === tab));
+    syncPanelTabsSlider(true);
     document.querySelectorAll('.panel-pane').forEach(p => p.classList.toggle('active', p.dataset.pane === tab));
     if (tab === 'history') renderHistory();
 }
@@ -1150,13 +1175,13 @@ function renderDailyPanel() {
     const hours = dd.hours || {};
     const hourEntries = Object.entries(hours).filter(([k, v]) => v && v.trim()).sort((a, b) => a[0].localeCompare(b[0]));
     if (hourEntries.length === 0) {
-        return '<div class="panel-card" style="border-color:var(--accent);background:var(--accent-soft)">' +
-            '<div class="card-title" style="border-bottom-color:var(--accent)"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/></svg><span>برنامه امروز</span></div>' +
+        return '<div class="panel-card">' +
+            '<div class="card-title"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>برنامه امروز</span></div>' +
             '<div class="list-item" onclick="switchView(\'planner\')"><div class="li-icon"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div><div class="li-body"><div class="li-title">هنوز برنامه‌ای نداری</div><div class="li-desc">برای امروز برنامه بساز</div></div></div>' +
             '</div>';
     }
-    return '<div class="panel-card" style="border-color:var(--accent);background:var(--accent-soft)">' +
-        '<div class="card-title" style="border-bottom-color:var(--accent)"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/></svg><span>برنامه امروز</span></div>' +
+    return '<div class="panel-card">' +
+        '<div class="card-title"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>برنامه امروز</span></div>' +
         '<div style="font-size:11px;color:var(--text-muted);margin-bottom:8px;text-align:center">' + hourEntries.length + ' کار ثبت شده</div>' +
         hourEntries.slice(0, 6).map(([h, v]) =>
             '<div class="list-item" onclick="switchView(\'planner\')"><div class="li-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div class="li-body"><div class="li-title">' + h + ':۰۰ — ' + escapeHtml(v.slice(0, 40)) + '</div></div></div>'
@@ -1189,18 +1214,18 @@ function renderPanelForBlog() {
     document.getElementById('panelTitleText').textContent = 'مقالات سراج';
     document.getElementById('panelSubText').textContent = 'یادداشت‌ها و مقالات';
     document.getElementById('panelContent').innerHTML =
-        '<div class="panel-card" style="border-color:var(--accent);background:var(--accent-soft)">' +
-            '<div class="card-title" style="border-bottom-color:var(--accent)"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/></svg><span>به‌زودی</span></div>' +
-            '<div class="empty-state" style="padding:16px"><span class="emoji">🚧</span>در حال آماده‌سازی</div>' +
+        '<div class="panel-card">' +
+            '<div class="card-title"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>به‌زودی</span></div>' +
+            '<div class="empty-state" style="padding:16px">در حال آماده‌سازی</div>' +
         '</div>';
 }
 function renderPanelForVideos() {
     document.getElementById('panelTitleText').textContent = 'دیوان سراج';
     document.getElementById('panelSubText').textContent = 'ارتباط با مدرسین و کاربران';
     document.getElementById('panelContent').innerHTML =
-        '<div class="panel-card" style="border-color:var(--accent);background:var(--accent-soft)">' +
-            '<div class="card-title" style="border-bottom-color:var(--accent)"><svg viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h9l5 5v11.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg><span>دیوان</span></div>' +
-            '<div class="empty-state" style="padding:16px"><span class="emoji">🚧</span>به‌زودی</div>' +
+        '<div class="panel-card">' +
+            '<div class="card-title"><svg viewBox="0 0 24 24"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/></svg><span>دیوان</span></div>' +
+            '<div class="empty-state" style="padding:16px">به‌زودی</div>' +
         '</div>';
 }
 function renderPanelForTools() {
@@ -1373,7 +1398,7 @@ function renderHistory() {
         return b.updatedAt - a.updatedAt;
     });
     if (!items.length) {
-        list.innerHTML = '<div class="empty-state" style="padding:14px"><span class="emoji">🕰️</span>هنوز گفتگویی نداری</div>';
+        list.innerHTML = '<div class="empty-state" style="padding:14px">هنوز گفتگویی نداری</div>';
         return;
     }
     list.innerHTML = items.map(c => {
@@ -1961,6 +1986,13 @@ function updateSmartActionBtn() {
 }
 
 function handleInput() {
+    const inp = document.getElementById('q');
+    if (inp && inp.tagName === 'TEXTAREA') {
+        inp.style.height = 'auto';
+        const nextH = Math.min(126, Math.max(24, inp.scrollHeight));
+        inp.style.height = nextH + 'px';
+        inp.style.overflowY = inp.scrollHeight > 126 ? 'auto' : 'hidden';
+    }
     updateSmartActionBtn();
 }
 window.useQuickPrompt = function (text) {
@@ -2992,7 +3024,7 @@ function syncLockTypedRow(val, mode) {
                         e.classList.add('masking');
                         setTimeout(function () {
                             if (e.parentNode) {
-                                e.textContent = '★';
+                                e.textContent = '*';
                                 e.classList.remove('masking');
                                 e.classList.add('masked');
                             }
@@ -3010,9 +3042,11 @@ window.syncLockTypedRow = syncLockTypedRow;
 
 function flyLogoToTarget(sourceEl, targetEl, onArrive) {
     if (!sourceEl || !targetEl) { if (onArrive) onArrive(); return; }
+    var slWrap = sourceEl.closest('.splash-logo');
+    if (slWrap) slWrap.style.animation = 'none';
     var r1 = sourceEl.getBoundingClientRect();
     var r2 = targetEl.getBoundingClientRect();
-    if (!r1.width || !r2.width) { if (onArrive) onArrive(); return; }
+    if (!r1.width || !r2.width || !r1.height || !r2.height) { if (onArrive) onArrive(); return; }
     var ghost = document.createElement('img');
     ghost.src = sourceEl.getAttribute('src') || 'siraj-logo.png';
     ghost.className = 'siraj-fly-logo';
@@ -3020,15 +3054,18 @@ function flyLogoToTarget(sourceEl, targetEl, onArrive) {
     ghost.style.top = r1.top + 'px';
     ghost.style.width = r1.width + 'px';
     ghost.style.height = r1.height + 'px';
+    ghost.style.opacity = '1';
     document.body.appendChild(ghost);
     sourceEl.style.opacity = '0';
     targetEl.style.opacity = '0';
-    var dx = (r2.left + r2.width / 2) - (r1.left + r1.width / 2);
-    var dy = (r2.top + r2.height / 2) - (r1.top + r1.height / 2);
-    var sc = r2.width / r1.width;
     requestAnimationFrame(function () {
+        var settledR2 = targetEl.getBoundingClientRect();
+        var dst = (settledR2 && settledR2.width) ? settledR2 : r2;
         requestAnimationFrame(function () {
-            ghost.style.transform = 'translate3d(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px,0) scale(' + sc.toFixed(3) + ')';
+            ghost.style.left = dst.left + 'px';
+            ghost.style.top = dst.top + 'px';
+            ghost.style.width = dst.width + 'px';
+            ghost.style.height = dst.height + 'px';
         });
     });
     setTimeout(function () {
@@ -3037,9 +3074,10 @@ function flyLogoToTarget(sourceEl, targetEl, onArrive) {
         setTimeout(function () {
             ghost.remove();
             sourceEl.style.opacity = '';
+            if (slWrap) slWrap.style.animation = '';
             if (onArrive) onArrive();
-        }, 200);
-    }, 620);
+        }, 180);
+    }, 580);
 }
 
 function tryUnlock() {
@@ -3071,8 +3109,8 @@ function tryUnlock() {
             if (ls) ls.classList.add('closing');
             const app = document.getElementById('appContainer');
             if (app) {
-                app.classList.add('app-entering');
-                setTimeout(function () { app.classList.remove('app-entering'); }, 900);
+                app.classList.add('app-entering-soft');
+                setTimeout(function () { app.classList.remove('app-entering-soft'); }, 800);
             }
             flyLogoToTarget(lockLogo, hdrLogo, function () {
                 if (ls) { ls.classList.remove('open', 'closing'); }
@@ -3657,7 +3695,7 @@ function renderSettingsControls() {
             return '<button class="settings-submenu-btn' + (subState === sub.id ? ' active' : '') + '" style="--sub-i:' + idx + '" data-sub="' + sub.id + '" onclick="event.stopPropagation();window._settingsSub=\'' + sub.id + '\';renderSettingsControls();">' + sub.label + '</button>';
         }).join('');
         tabsHTML += '</div></div>';
-        tabsHTML += '<button class="settings-tab-btn' + (settingsCat === 'style' ? ' active' : '') + '" data-cat="style" onclick="switchSettingsCat(\'style\')"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/></svg>استایل</button>';
+        tabsHTML += '<button class="settings-tab-btn' + (settingsCat === 'style' ? ' active' : '') + '" data-cat="style" onclick="switchSettingsCat(\'style\')"><svg viewBox="0 0 24 24"><rect x="3" y="14" width="18" height="6" rx="3"/><path d="M6 17h12" opacity=".6"/><rect x="3" y="4" width="18" height="8" rx="2"/></svg>نوار ناوبری</button>';
         tabsHTML += '<button class="settings-tab-btn' + (settingsCat === 'behavior' ? ' active' : '') + '" data-cat="behavior" onclick="switchSettingsCat(\'behavior\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>تنظیم سراج</button>';
         tabsHTML += '<button class="settings-tab-btn' + (settingsCat === 'hamsokhan' ? ' active' : '') + '" data-cat="hamsokhan" onclick="switchSettingsCat(\'hamsokhan\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18"/><path d="M8 7v10"/><path d="M16 7v10"/><path d="M4 10v4"/><path d="M20 10v4"/></svg>هم‌سخن</button>';
         if (admin) {
@@ -3691,11 +3729,6 @@ function renderSettingsControls() {
             '<div class="setting-group"><label>اندازه متن</label>' +
                 '<div class="row-btns">' + ['13px', '15px', '17px', '19px'].map((f, i) =>
                     '<button class="row-btn' + (s.fontSize === f ? ' active' : '') + '" onclick="updateDraft(\'fontSize\',\'' + f + '\')"><span class="rb-label">' + ['کوچیک', 'معمولی', 'درشت', 'بزرگ'][i] + '</span></button>'
-                ).join('') + '</div>' +
-            '</div>' +
-            '<div class="setting-group"><label>سرعت انیمیشن</label>' +
-                '<div class="row-btns">' + APP_CONFIG.animations.map(a =>
-                    '<button class="row-btn' + (s.animation === a.id ? ' active' : '') + '" onclick="updateDraft(\'animation\',\'' + a.id + '\')"><span class="rb-label">' + a.name + '</span></button>'
                 ).join('') + '</div>' +
             '</div>',
         background:
@@ -3751,15 +3784,6 @@ function renderSettingsControls() {
                         return '<div class="pattern-preset' + (isActive ? ' active' : '') + '" title="' + pr.n + '" onclick="updateDraft(\'patternColor1\',\'' + pr.c1 + '\');updateDraft(\'patternColor2\',\'' + pr.c2 + '\')" style="background:linear-gradient(135deg,' + pr.c1 + ' 0%,' + pr.c1 + ' 50%,' + pr.c2 + ' 50%,' + pr.c2 + ' 100%)"></div>';
                     }).join('') +
                 '</div>' +
-            '</div>' +
-            '<div class="setting-group"><label>موقعیت</label>' +
-                '<div class="row-btns">' +
-                    '<button class="row-btn' + (s.patternPosition === 'both' ? ' active' : '') + '" onclick="updateDraft(\'patternPosition\',\'both\')"><span class="rb-label">دو گوشه</span></button>' +
-                    '<button class="row-btn' + (s.patternPosition === 'reverse' ? ' active' : '') + '" onclick="updateDraft(\'patternPosition\',\'reverse\')"><span class="rb-label">برعکس</span></button>' +
-                '</div>' +
-            '</div>' +
-            '<div class="setting-group"><label>تعداد در گوشه</label>' +
-                '<div class="slider-row"><input type="range" min="1" max="8" step="1" value="' + s.patternPerCorner + '" oninput="updateDraft(\'patternPerCorner\',this.value)"><span class="slider-val">' + s.patternPerCorner + '×</span></div>' +
             '</div>' +
             '<div class="setting-group"><label>اندازه</label>' +
                 '<div class="slider-row"><input type="range" min="60" max="350" step="10" value="' + s.patternSize + '" oninput="updateDraft(\'patternSize\',this.value)"><span class="slider-val">' + s.patternSize + 'px</span></div>' +
@@ -3915,10 +3939,10 @@ function renderSettingsControls() {
                 '<label>شدت تفکر پیش‌فرض سراج</label>' +
                 '<div class="row-btns" style="grid-template-columns:repeat(4,1fr)">' +
                     [
-                        { id: 'auto', name: '✨ خودکار' },
-                        { id: 'low', name: '⚡ کم' },
-                        { id: 'medium', name: '🔮 متوسط' },
-                        { id: 'high', name: '🧠 زیاد' }
+                        { id: 'auto', name: 'خودکار' },
+                        { id: 'low', name: 'کم' },
+                        { id: 'medium', name: 'متوسط' },
+                        { id: 'high', name: 'زیاد' }
                     ].map(function(tk){
                         var curTk = s.thinkingLevel || (s.thinking ? 'high' : 'auto');
                         return '<button class="row-btn' + (curTk === tk.id ? ' active' : '') + '" onclick="updateDraft(\'thinkingLevel\',\'' + tk.id + '\');updateDraft(\'thinking\',' + (tk.id==='high') + ');updateDraft(\'quick\',' + (tk.id==='low') + ');renderSettingsControls()"><span class="rb-label">' + tk.name + '</span></button>';
@@ -3944,9 +3968,9 @@ function renderSettingsControls() {
             '<div class="setting-group">' +
                 '<label>ابزارهای هوشمند سراج</label>' +
                 '<div class="row-btns" style="grid-template-columns:1fr">' +
-                    '<button class="row-btn' + ((!(s.aiTools) || s.aiTools.urlContext !== false) ? ' active' : '') + '" onclick="updateDraft(\'aiTools.urlContext\',' + ((s.aiTools && s.aiTools.urlContext === false) ? 'true' : 'false') + ');renderSettingsControls()"><span class="rb-label">🔗 مطالعه خودکار لینک‌ها</span></button>' +
+                    '<button class="row-btn' + ((!(s.aiTools) || s.aiTools.urlContext !== false) ? ' active' : '') + '" onclick="updateDraft(\'aiTools.urlContext\',' + ((s.aiTools && s.aiTools.urlContext === false) ? 'true' : 'false') + ');renderSettingsControls()"><svg class="rb-icon" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span class="rb-label">مطالعه خودکار لینک‌ها</span></button>' +
                 '</div>' +
-                '<div style="font-size:10px;color:var(--text-muted);line-height:1.6;margin-top:4px">اگر آدرس اینترنتی در پیام بفرستی سراج آن صفحه را می‌خواند. (سرچ آنلاین به‌دلیل محدودیت کلیدهای رایگان فعلاً غیرفعال است)</div>' +
+                '<div style="font-size:10px;color:var(--text-muted);line-height:1.6;margin-top:4px">اگر نشانی اینترنتی در پیام بفرستی سراج آن صفحه را می‌خواند. جستجوی وب نیز در اتاق مطالعه فعال است.</div>' +
             '</div>' +
             '<div class="setting-group">' +
                 '<label>پاپ‌آپ هوش مصنوعی در دیگر صفحات</label>' +
@@ -3959,8 +3983,8 @@ function renderSettingsControls() {
             '<div class="setting-group">' +
                 '<label>اعلان‌ها و یادآورها</label>' +
                 '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">' +
-                    '<button class="row-btn' + (s.notifEnabled !== false ? ' active' : '') + '" onclick="updateDraft(\'notifEnabled\',true);renderSettingsControls()"><span class="rb-label">فعال ✓</span></button>' +
-                    '<button class="row-btn' + (s.notifEnabled === false ? ' active' : '') + '" onclick="updateDraft(\'notifEnabled\',false);renderSettingsControls()"><span class="rb-label">خاموش ✗</span></button>' +
+                    '<button class="row-btn' + (s.notifEnabled !== false ? ' active' : '') + '" onclick="updateDraft(\'notifEnabled\',true);renderSettingsControls()"><span class="rb-label">فعال</span></button>' +
+                    '<button class="row-btn' + (s.notifEnabled === false ? ' active' : '') + '" onclick="updateDraft(\'notifEnabled\',false);renderSettingsControls()"><span class="rb-label">خاموش</span></button>' +
                 '</div>' +
             '</div>' +
         '</div>' +
@@ -3976,7 +4000,7 @@ function renderSettingsControls() {
             '<div class="setting-group">' +
                 '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">' +
                     '<label style="margin:0">گوینده صوتی هم‌سخن</label>' +
-                    '<button type="button" class="hs-voice-test-mini" onclick="if(window.testLiveVoice)window.testLiveVoice(\'' + (s.liveVoice || localStorage.getItem('siraj_live_voice') || 'Aoede') + '\')">🔊 تست صدای انتخابی</button>' +
+                    '<button type="button" class="hs-voice-test-mini" onclick="if(window.testLiveVoice)window.testLiveVoice(\'' + (s.liveVoice || localStorage.getItem('siraj_live_voice') || 'Aoede') + '\')">تست صدای انتخابی</button>' +
                 '</div>' +
                 '<div class="row-btns" style="grid-template-columns:repeat(4,1fr)">' +
                     (window.__LIVE_VOICE_OPTIONS || [
@@ -4001,9 +4025,9 @@ function renderSettingsControls() {
                         var curLm = s.liveModel || localStorage.getItem('siraj_live_model') || 'gemini-2.5-flash-native-audio-preview-12-2025';
                         if (curLm === 'gemini-3.8-live') curLm = 'gemini-2.5-flash-native-audio-preview-12-2025';
                         return [
-                            { id: 'gemini-2.5-flash-native-audio-preview-12-2025', lbl: '⚡ پایدار و طبیعی' },
-                            { id: 'gemini-3.1-flash-live-preview', lbl: '💨 سریع و چابک' },
-                            { id: 'gemini-3.8-live-extended-thinking', lbl: '🧠 تأمل عمیق' }
+                            { id: 'gemini-2.5-flash-native-audio-preview-12-2025', lbl: 'پایدار و طبیعی' },
+                            { id: 'gemini-3.1-flash-live-preview', lbl: 'سریع و چابک' },
+                            { id: 'gemini-3.8-live-extended-thinking', lbl: 'تأمل عمیق' }
                         ].map(function (m) {
                             return '<button class="row-btn' + (curLm === m.id ? ' active' : '') + '" onclick="updateDraft(\'liveModel\',\'' + m.id + '\');if(window.__setLiveModelPref)window.__setLiveModelPref(\'' + m.id + '\');renderSettingsControls()"><span class="rb-label">' + m.lbl + '</span></button>';
                         }).join('');
@@ -4011,7 +4035,7 @@ function renderSettingsControls() {
                 '</div>' +
             '</div>' +
             '<div class="setting-group">' +
-                '<button class="btn-primary" style="width:100%;justify-content:center" onclick="closeSettings();if(typeof switchView===\'function\')switchView(\'live\')">🎙️ باز کردن استودیو هم‌سخن</button>' +
+                '<button class="btn-primary" style="width:100%;justify-content:center" onclick="closeSettings();if(typeof switchView===\'function\')switchView(\'live\')">باز کردن استودیو هم‌سخن</button>' +
             '</div>' +
         '</div>' +
         (admin ? '<div class="settings-content' + (settingsCat === 'models' ? ' active' : '') + '" data-cat="models">' + modelsHTML + '</div>' : '') +
@@ -4059,11 +4083,12 @@ function renderSettingsControls() {
                 '<div id="sessionsListInner"></div>' +
             '</div>' +
             '<div class="setting-group">' +
-                '<label>بکاپ‌گیری</label>' +
+                '<label>بکاپ‌گیری و تاریخچه</label>' +
                 '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">' +
                     '<button class="btn-primary" style="justify-content:center" onclick="exportBackup()">دانلود</button>' +
                     '<label class="btn-secondary" style="cursor:pointer;justify-content:center"><input type="file" accept=".json" onchange="importBackup(event)" style="display:none">بازیابی</label>' +
                 '</div>' +
+                '<button class="btn-secondary" style="width:100%;margin-top:8px;justify-content:center;color:#F87171" onclick="if(confirm(\'همه گفتگوهای ذخیره‌شده پاک شوند؟\')){localStorage.removeItem(\'siraj-history\');createNewChat(true);renderHistory();toast(\'همه گفتگوها پاک شد\',\'info\');}">پاک‌کردن همه گفتگوها</button>' +
             '</div>' +
         '</div>' +
 
@@ -4377,18 +4402,19 @@ window.addEventListener('load', () => {
             var sl = document.getElementById('splashLoader');
             var slImg = sl ? sl.querySelector('.splash-logo img') : null;
             var hdrImg = document.querySelector('#ghEmblem img');
+            var lockImg = document.getElementById('lockBrandImg');
             if (needLock) {
                 if (sl) sl.classList.add('zoom-to-lock');
-                setTimeout(function () {
+                flyLogoToTarget(slImg, lockImg, function () {
                     if (sl) { sl.classList.add('hidden'); sl.classList.remove('zoom-to-lock'); }
                     var inp = document.getElementById('lockInput');
                     if (inp) inp.focus();
-                }, 580);
+                });
             } else {
                 var app = document.getElementById('appContainer');
                 if (app) {
-                    app.classList.add('app-entering');
-                    setTimeout(function () { app.classList.remove('app-entering'); }, 950);
+                    app.classList.add('app-entering-soft');
+                    setTimeout(function () { app.classList.remove('app-entering-soft'); }, 800);
                 }
                 if (sl) sl.classList.add('fading-out');
                 flyLogoToTarget(slImg, hdrImg, function () {

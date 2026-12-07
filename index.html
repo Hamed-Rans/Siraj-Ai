@@ -20,7 +20,7 @@
 <link rel="preload" href="fonts/DastkhatBarDots-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css?v=2.6.8">
 <link rel="stylesheet" href="style-v2.css?v=2.6.8">
-<link rel="stylesheet" href="dahept-unified.css?v=3.3.0">
+<link rel="stylesheet" href="dahept-unified.css?v=3.4.0">
 </head>
 <body>
    
@@ -168,8 +168,8 @@
 
               <div class="input-bar-shell">
                 <div class="input-bar">
-                  <form style="flex:1;display:flex;min-width:0" onsubmit="event.preventDefault();send()">
-                    <input type="text" class="bar-input" id="q" placeholder="با سراج حرف بزن..." autocomplete="off" onkeydown="handleKeydown(event)" oninput="handleInput()">
+                  <form style="flex:1;display:flex;align-items:center;min-width:0" onsubmit="event.preventDefault();send()">
+                    <textarea class="bar-input" id="q" rows="1" placeholder="با سراج حرف بزن..." autocomplete="off" onkeydown="handleKeydown(event)" oninput="handleInput()"></textarea>
                   </form>
                   <div class="thinking-selector click-only" id="thinkingSelector">
                     <div class="mode-pill-toggle thinking-4-wrap" id="modePill" data-mode="auto" role="group" aria-label="شدت تفکر پاسخ">
@@ -202,7 +202,7 @@
                   <span class="morph-icon-slot">
                     <svg class="morph-mic-svg" id="voiceSttIcon" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/><path d="M8 22h8"/></svg>
                     <svg class="morph-send-svg" id="sendIcon" viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2 15 22 11 13 2 9 22 2Z"/></svg>
-                    <svg class="morph-pause-svg" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+                    <svg class="morph-pause-svg" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor" stroke="none"/></svg>
                   </span>
                 </button>
                 <label class="bar-btn composer-upload-btn" for="fileInput" title="بارگذاری فایل یا تصویر">
@@ -324,8 +324,8 @@
   </div>
 </div>
 
-<script src="script.js?v=3.5.0"></script>
-<script src="live-voice.js?v=2.3.0"></script>
-<script src="planner-v2.js?v=3.0.0"></script>
+<script src="script.js?v=3.6.0"></script>
+<script src="live-voice.js?v=2.4.0"></script>
+<script src="planner-v2.js?v=3.1.0"></script>
 </body>
 </html>
