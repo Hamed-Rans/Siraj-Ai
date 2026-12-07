@@ -63,7 +63,8 @@ const APP_CONFIG = {
         navShadowLevel: 40, bgImage: '', bgImageOpacity: 100, bgPreset: 'none',
         fontFamily: 'dastkhat', fontVersion: 2, thinkingLevel: 'auto', uiLang: 'fa',
         aiTools: { webSearch: false, urlContext: true },
-        liveVoice: 'Aoede', liveModel: 'gemini-2.5-flash-native-audio-preview-12-2025', liveTalkMode: 'tap',
+        googleCseCx: '',
+        liveVoice: 'Aoede', liveModel: 'gemini-3.8-live', liveTalkMode: 'tap',
         password: '', passwordEnabled: false,
         autoLockMinutes: 0, autoCloseLockMinutes: 0, lockOnTabSwitch: false,
         profileImage: '',
@@ -872,19 +873,20 @@ function renderModelsDropdown() {
     if (!el) return;
     var cur = getCurrentModelConfig();
     el.innerHTML =
-        '<div class="dd-trigger model-dd-trigger" onclick="toggleDropdown(\'modelDD\', event)" title="' + escapeHtml(cur.desc) + '" style="border-color:' + cur.color + '55;color:' + cur.color + '">' +
+        '<div class="dd-trigger model-dd-trigger" onclick="toggleDropdown(\'modelDD\', event)" title="' + escapeHtml(cur.desc) + '" style="color:' + cur.color + '">' +
             (MODEL_ICONS[cur.id] || '') +
             '<span>' + escapeHtml(cur.name) + '</span>' +
             '<span class="dd-arrow"></span>' +
         '</div>' +
         '<div class="dd-panel model-dd-panel">' +
             APP_CONFIG.models.map(function (m) {
-                return '<div class="dd-item model-dd-item' + (m.id === cur.id ? ' active' : '') + '" data-model="' + m.id + '" onclick="selectModel(\'' + m.id + '\', event)" style="flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border-radius:12px">' +
-                    '<div style="display:flex;align-items:center;gap:8px;font-weight:800;color:' + m.color + '">' +
-                        (MODEL_ICONS[m.id] || '') +
-                        '<span>' + escapeHtml(m.name) + '</span>' +
+                return '<div class="dd-item model-dd-item' + (m.id === cur.id ? ' active' : '') + '" data-model="' + m.id + '" onclick="selectModel(\'' + m.id + '\', event)">' +
+                    '<div class="mdd-head">' +
+                        '<span class="mdd-dot" style="background:' + m.color + '"></span>' +
+                        '<span class="mdd-ico" style="color:' + m.color + '">' + (MODEL_ICONS[m.id] || '') + '</span>' +
+                        '<span class="mdd-name">' + escapeHtml(m.name) + '</span>' +
                     '</div>' +
-                    '<div style="font-size:10px;color:var(--text-muted);margin-right:22px">' + escapeHtml(m.desc) + '</div>' +
+                    '<div class="mdd-desc">' + escapeHtml(m.desc) + '</div>' +
                 '</div>';
             }).join('') +
         '</div>';
@@ -1788,8 +1790,8 @@ function getSystemPrompt() {
     }
 
     var creatorInfo = '\n\n✨ **درباره سازنده و هویت توسعه:**\n' +
-        '• اگر کاربر پرسید «سازنده‌ات کیه؟»، «کی تو رو ساخته؟» یا مشابه، **خیلی کوتاه و بی‌اطاله (حداکثر ۲ جمله)** بگو: «من در **استودیو داهپَت** — یک استودیوی توسعه نرم‌افزار — توسعه داده شدم و پایه‌گذار آن **حامد انصاری‌فر** است.»\n' +
-        '• اگر کاربر درباره «حامد» یا «بنیان‌گذار / مؤسس» اطلاعات بیشتری پرسید، ابتدا در یک جمله کوتاه کارکرد خودت (سراج، دستیار هوشمند زبان و یادگیری) را بگو و بعد با یک طنز محترمانه و غیرلوس اضافه کن: «درباره حامد هم باید بگویم حامد شخص خیلی مهمی است؛ من مجاز نیستم اطلاعاتی راجع بهش لو بدهم!»';
+        '• اگر کاربر پرسید «توسط کی ساخته شدی؟»، «سازنده‌ات کیه؟»، «کی تو رو ساخته؟» یا مشابه، روشن و صمیمی (حدود ۲ تا ۴ جمله) توضیح بده: «من توسط **استودیو داهپت** — که یک استودیوی توسعه نرم‌افزار است — توسعه پیدا کرده‌ام. این استودیو با تمرکز بر ساخت نرم‌افزارهای هوشمند، ابزارهای یادگیری مدرن و فناوری‌های زبان فارسی و عربی فعالیت می‌کند و پایه‌گذار آن **حامد انصاری‌فر** است.»\n' +
+        '• اگر کاربر درباره «حامد انصاری‌فر» یا «بنیان‌گذار» پرسید که کیست، محترمانه، دقیق و بدون شوخی معرفی‌اش کن: «**حامد انصاری‌فر** پایه‌گذار **استودیو داهپت (Studio Dahpat)** و طراح و سازنده اصلی هوشواره سراج است؛ دانشجوی زبان و ادبیات عربی و توسعه‌دهنده نرم‌افزار و هوش مصنوعی از اراک (مقیم قم) که سراج را با هدف ساده‌تر و دسترس‌پذیرتر کردن یادگیری برای فارسی‌زبانان بنیان‌گذاری کرده است.»';
 
     if (settings.aiLevel) {
         if (settings.aiLevel === 'beginner') extra += '\n🗣️ لحن پاسخ: ساده و خودی.';
@@ -1933,7 +1935,7 @@ function startTypewriter(el) {
     (async () => {
         while (true) {
             if (streamQueue.length > 0) {
-                const take = streamQueue.length > 140 ? 8 : (streamQueue.length > 60 ? 4 : (streamQueue.length > 18 ? 2 : 1));
+                const take = streamQueue.length > 120 ? 14 : (streamQueue.length > 45 ? 7 : (streamQueue.length > 12 ? 3 : 2));
                 const piece = streamQueue.slice(0, take);
                 streamQueue = streamQueue.slice(take);
                 streamResultFull += piece;
@@ -1946,9 +1948,9 @@ function startTypewriter(el) {
                     const box = document.getElementById('box');
                     if (box) box.scrollTop = box.scrollHeight;
                 }
-                await new Promise(r => setTimeout(r, 18));
+                await new Promise(r => setTimeout(r, 10));
             } else if (streamFinished) { break; }
-            else await new Promise(r => setTimeout(r, 18));
+            else await new Promise(r => setTimeout(r, 14));
         }
         streamWriting = false;
     })();
@@ -2246,6 +2248,7 @@ function _pcm16ToWavBlobUrl(b64, sampleRate) {
     v.setUint16(34, 16, true); ws(36, 'data'); v.setUint32(40, bytes.length, true);
     return URL.createObjectURL(new Blob([hdr, bytes], { type: 'audio/wav' }));
 }
+window._pcm16ToWavBlobUrl = _pcm16ToWavBlobUrl;
 function stopCurrentTTS() {
     if (_sirajAudioState.audio) { try { _sirajAudioState.audio.pause(); } catch (_) {} }
     if (_sirajAudioState.url) { try { URL.revokeObjectURL(_sirajAudioState.url); } catch (_) {} }
@@ -2546,10 +2549,8 @@ async function send(sendOpts) {
         try { controller.abort('timeout'); } catch (e) {}
     }, 120000);
 
-    await new Promise(r => setTimeout(r, 500));
-
-    /* ★ typing indicator — فقط اگه روی همون chat هستیم */
-        if (chatId === currentChatId && !controller.signal.aborted) {
+    /* ★ typing indicator بلافاصله بدون مکث ۵۰۰ms — فقط اگه روی همون chat هستیم */
+    if (chatId === currentChatId && !controller.signal.aborted) {
         const w = document.createElement('div');
         w.className = 'msg-wrap bot siraj-thinking-wrap';
         w.id = 'typing-indicator';
@@ -3973,6 +3974,11 @@ function renderSettingsControls() {
                 '<div style="font-size:10px;color:var(--text-muted);line-height:1.6;margin-top:4px">اگر نشانی اینترنتی در پیام بفرستی سراج آن صفحه را می‌خواند. جستجوی وب نیز در اتاق مطالعه فعال است.</div>' +
             '</div>' +
             '<div class="setting-group">' +
+                '<label>موتور جستجوی گوگل (Programmable Search CX ID)</label>' +
+                '<input type="text" class="password-input" dir="ltr" style="text-align:left;font-size:12px" placeholder="اختیاری — شناسه CX از programmablesearchengine.google.com" value="' + escapeHtml(s.googleCseCx || '') + '" oninput="updateDraft(\'googleCseCx\', this.value.trim())">' +
+                '<div style="font-size:10px;color:var(--text-muted);line-height:1.65;margin-top:5px">با ثبت شناسه رایگان گوگل، تب «جستجوی گوگل» در حالت مطالعه مستقیماً نتایج رسمی گوگل را بدون محدودیت با تم سراج نمایش می‌دهد.</div>' +
+            '</div>' +
+            '<div class="setting-group">' +
                 '<label>پاپ‌آپ هوش مصنوعی در دیگر صفحات</label>' +
                 '<div class="row-btns" style="grid-template-columns:1fr 1fr 1fr">' +
                     '<button class="row-btn' + ((s.aiPopup||'off')==='off'?' active':'') + '" onclick="updateDraft(\'aiPopup\',\'off\');renderSettingsControls()"><span class="rb-label">خاموش</span></button>' +
@@ -4022,12 +4028,12 @@ function renderSettingsControls() {
                 '<label>هوش مکالمه زنده</label>' +
                 '<div class="row-btns" style="grid-template-columns:repeat(3,1fr)">' +
                     (function () {
-                        var curLm = s.liveModel || localStorage.getItem('siraj_live_model') || 'gemini-2.5-flash-native-audio-preview-12-2025';
-                        if (curLm === 'gemini-3.8-live') curLm = 'gemini-2.5-flash-native-audio-preview-12-2025';
+                        var curLm = s.liveModel || localStorage.getItem('siraj_live_model') || 'gemini-3.8-live';
+                        if (curLm === 'gemini-3.1-flash-live-preview') curLm = 'gemini-3.8-live';
                         return [
-                            { id: 'gemini-2.5-flash-native-audio-preview-12-2025', lbl: 'پایدار و طبیعی' },
-                            { id: 'gemini-3.1-flash-live-preview', lbl: 'سریع و چابک' },
-                            { id: 'gemini-3.8-live-extended-thinking', lbl: 'تأمل عمیق' }
+                            { id: 'gemini-3.8-live', lbl: 'پایدار و طبیعی' },
+                            { id: 'gemini-3.8-live-extended-thinking', lbl: 'تأمل عمیق' },
+                            { id: 'gemini-2.5-flash-native-audio-preview-12-2025', lbl: 'نسخه کلاسیک ۲.۵' }
                         ].map(function (m) {
                             return '<button class="row-btn' + (curLm === m.id ? ' active' : '') + '" onclick="updateDraft(\'liveModel\',\'' + m.id + '\');if(window.__setLiveModelPref)window.__setLiveModelPref(\'' + m.id + '\');renderSettingsControls()"><span class="rb-label">' + m.lbl + '</span></button>';
                         }).join('');

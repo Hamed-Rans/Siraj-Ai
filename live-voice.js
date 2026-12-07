@@ -23,13 +23,13 @@
     ];
 
     const MODEL_OPTIONS = [
-        { id: 'gemini-2.5-flash-native-audio-preview-12-2025', name: 'پایدار و طبیعی', vibe: 'گفتگوی مطمئن و بدون سکوت' },
-        { id: 'gemini-3.1-flash-live-preview', name: 'چابک و سریع', vibe: 'پاسخ‌گویی فوق‌سریع' },
-        { id: 'gemini-3.8-live-extended-thinking', name: 'تأمل عمیق', vibe: 'تحلیل چندلایه قبل از پاسخ' }
+        { id: 'gemini-3.8-live', name: 'پایدار و طبیعی', vibe: 'گفتگوی روان و کم‌تأخیر' },
+        { id: 'gemini-3.8-live-extended-thinking', name: 'تأمل عمیق', vibe: 'تحلیل چندلایه قبل از پاسخ' },
+        { id: 'gemini-2.5-flash-native-audio-preview-12-2025', name: 'نسخه کلاسیک ۲.۵', vibe: 'مدل جایگزین پایدار' }
     ];
 
     function normalizeLiveModel(m) {
-        if (!m || m === 'gemini-3.8-live') return 'gemini-2.5-flash-native-audio-preview-12-2025';
+        if (!m || m === 'gemini-3.1-flash-live-preview') return 'gemini-3.8-live';
         return m;
     }
 
@@ -43,6 +43,7 @@
         muted: false,
         talkMode: localStorage.getItem('siraj_live_talk_mode') || 'tap', // 'tap' | 'hold'
         holding: false,
+        pendingHoldFlush: false,
         voice: localStorage.getItem('siraj_live_voice') || 'Aoede',
         model: normalizeLiveModel(localStorage.getItem('siraj_live_model')),
         charMode: 'idle', // 'idle' | 'listening' | 'thinking' | 'speaking' | 'reconnecting' | 'muted' | 'error'
@@ -54,6 +55,7 @@
         micCtx: null,
         micSource: null,
         micProc: null,
+        micSilentGain: null,
         playCtx: null,
         gainNode: null,
         compressorNode: null,
@@ -818,9 +820,14 @@
 
     function buildLiveSystemInstruction() {
         const base = (typeof window.getSystemPrompt === 'function') ? window.getSystemPrompt() : '';
-        const cleanBase = base.length > 1600 ? base.slice(0, 1600) : base;
+        const cleaned = base.replace(/📅 برنامه درسی:[^\n]*/g, '').trim();
+        let cleanBase = cleaned;
+        if (cleaned.length > 1500) {
+            const cut = cleaned.lastIndexOf('\n', 1500);
+            cleanBase = cleaned.slice(0, cut > 900 ? cut : 1500);
+        }
         return (cleanBase ? cleanBase + '\n\n' : '') +
-            'حالت فعلی: «هم‌سخن» (گفتگوی صوتی زنده فارسی و عربی). پاسخ‌ها را صمیمی، روشن و گفتاری بیان کن.';
+            'حالت فعلی: «هم‌سخن» (گفتگوی صوتی زنده فارسی و عربی). پاسخ‌ها را صمیمی، روشن، کوتاه و گفتاری بیان کن.';
     }
 
     async function handleServerFrame(raw) {
@@ -863,7 +870,8 @@
                     setCharMode('listening', 'گوش می‌دهم — تا پایان صحبت نگه‌دار...');
                 } else {
                     state.muted = true;
-                    if (state.pendingHoldQueue.length >= 2) {
+                    if (state.pendingHoldFlush && state.pendingHoldQueue.length >= 1) {
+                        state.pendingHoldFlush = false;
                         sendRealtimeFrame({ realtimeInput: { activityStart: {} } });
                         while (state.pendingHoldQueue.length) {
                             const b64 = state.pendingHoldQueue.shift();
@@ -872,6 +880,7 @@
                         sendRealtimeFrame({ realtimeInput: { activityEnd: {} } });
                         setCharMode('thinking', 'سراج در حال تأمل و پاسخ...');
                     } else {
+                        state.pendingHoldFlush = false;
                         state.pendingHoldQueue = [];
                         setCharMode('muted', wasReconnecting ? 'اتصال بازیابی شد — دکمه را نگه‌دار' : 'آماده است! برای صحبت دکمه را نگه‌دار');
                     }
@@ -885,13 +894,12 @@
                     if (state.greetingSafetyTimer) clearTimeout(state.greetingSafetyTimer);
                     state.greetingSafetyTimer = setTimeout(function () {
                         state.greetingPlaying = false;
-                    }, 6000);
+                    }, 2600);
                     setCharMode('thinking', 'متصل شد — سراج در حال خوشامدگویی...');
                     try {
                         sendRealtimeFrame({
-                            clientContent: {
-                                turns: [{ role: 'user', parts: [{ text: 'سلام سراج! خیلی کوتاه در یک جمله گرم به فارسی سلام کن و بگو آماده‌ای گوش بدهی.' }] }],
-                                turnComplete: true
+                            realtimeInput: {
+                                text: 'سلام سراج! خیلی کوتاه در یک جمله گرم به فارسی سلام کن و بگو آماده‌ای گوش بدهی.'
                             }
                         });
                     } catch (_) { state.greetingPlaying = false; }
@@ -944,14 +952,18 @@
                 }
             }
         }
-        if (sc.turnComplete) {
+        const iStatus = msg.interactionStatus || (msg.serverContent && msg.serverContent.interactionStatus);
+        if (iStatus === 'IN_PROGRESS' && state.activeSources.size === 0 && state.charMode !== 'speaking') {
+            setCharMode('thinking', 'سراج در حال اندیشیدن...');
+        }
+        if ((sc && sc.turnComplete) || iStatus === 'IDLE') {
             if (state.thinkingTimer) { clearTimeout(state.thinkingTimer); state.thinkingTimer = null; }
             closeTranscriptTurn();
             if (state.activeSources.size === 0) {
                 state.greetingPlaying = false;
                 if (state.greetingSafetyTimer) { clearTimeout(state.greetingSafetyTimer); state.greetingSafetyTimer = null; }
             }
-            if (state.activeSources.size === 0 && state.connected && !state.reconnecting) {
+            if (iStatus !== 'IN_PROGRESS' && state.activeSources.size === 0 && state.connected && !state.reconnecting) {
                 if (state.talkMode === 'hold' && !state.holding) {
                     setCharMode('muted', 'برای صحبت دوباره دکمه را نگه‌دار');
                 } else {
@@ -1032,6 +1044,7 @@
                 state.micProc = proc;
                 const silentGain = state.micCtx.createGain();
                 silentGain.gain.value = 0;
+                state.micSilentGain = silentGain;
                 state.micSource.connect(proc);
                 proc.connect(silentGain);
                 silentGain.connect(state.micCtx.destination);
@@ -1039,8 +1052,8 @@
                 proc.onaudioprocess = function (ev) {
                     const pcm16 = downsampleToInt16(ev.inputBuffer.getChannelData(0), state.micCtx.sampleRate, 16000);
                     // Buffer during Push-to-Talk while initial handshake completes!
-                    if (state.talkMode === 'hold' && state.holding && (!state.setupComplete || !state.ws || state.ws.readyState !== 1)) {
-                        if (state.pendingHoldQueue.length < 40) state.pendingHoldQueue.push(int16ToBase64(pcm16));
+                    if (state.talkMode === 'hold' && (state.holding || state.pendingHoldFlush) && (!state.setupComplete || !state.ws || state.ws.readyState !== 1)) {
+                        if (state.pendingHoldQueue.length < 60) state.pendingHoldQueue.push(int16ToBase64(pcm16));
                         return;
                     }
                     if (!state.setupComplete || !state.ws || state.ws.readyState !== 1 || state.muted) return;
@@ -1049,10 +1062,10 @@
                     for (let i = 0; i < input.length; i++) sum += input[i] * input[i];
                     const rms = Math.sqrt(sum / input.length);
                     if (state.talkMode === 'tap') {
-                        // Do not allow ambient noise or speaker echo to self-interrupt initial greeting or active bot speech
-                        if (state.greetingPlaying) return;
-                        const guardActive = (state.activeSources.size > 0) || (Date.now() < state.postSpeakEchoGuardUntil);
-                        if (guardActive && rms < 0.045) return;
+                        // Gentle echo gate: skip low speaker bleed during active playback, never block loud user speech
+                        const guardActive = state.greetingPlaying || (state.activeSources.size > 0) || (Date.now() < state.postSpeakEchoGuardUntil);
+                        if (guardActive && rms < 0.042) return;
+                        if (state.greetingPlaying && rms >= 0.055) state.greetingPlaying = false;
                     }
                     const stage = $('hsStage');
                     if (stage && state.activeSources.size === 0) {
@@ -1075,7 +1088,7 @@
             const liveModel = normalizeLiveModel(state.model);
             const voiceName = state.voice || 'Aoede';
 
-            const ws = new WebSocket(LIVE_WS_BASE + '?model=' + encodeURIComponent(liveModel));
+            const ws = new WebSocket(LIVE_WS_BASE + '?model=' + encodeURIComponent(liveModel) + '&retry=' + encodeURIComponent(String(state.reconnectTries || 0)));
             state.ws = ws;
 
             ws.onopen = function () {
@@ -1088,20 +1101,20 @@
                 }
                 const rtCfg = (state.talkMode === 'hold')
                     ? { automaticActivityDetection: { disabled: true } }
-                    : { automaticActivityDetection: { disabled: false, prefixPaddingMs: 120, silenceDurationMs: 850 } };
+                    : { automaticActivityDetection: { disabled: false, prefixPaddingMs: 100, silenceDurationMs: 700 } };
 
-                const setupMsg = {
-                    setup: {
-                        model: 'models/' + liveModel,
-                        generationConfig: genCfg,
-                        realtimeInputConfig: rtCfg,
-                        sessionResumption: state.resumeHandle ? { handle: state.resumeHandle } : {},
-                        systemInstruction: { parts: [{ text: buildLiveSystemInstruction() }] },
-                        inputAudioTranscription: {},
-                        outputAudioTranscription: {}
-                    }
+                const setupInner = {
+                    model: 'models/' + liveModel,
+                    generationConfig: genCfg,
+                    realtimeInputConfig: rtCfg,
+                    systemInstruction: { parts: [{ text: buildLiveSystemInstruction() }] },
+                    inputAudioTranscription: {},
+                    outputAudioTranscription: {}
                 };
-                ws.send(JSON.stringify(setupMsg));
+                if (state.resumeHandle) {
+                    setupInner.sessionResumption = { handle: state.resumeHandle };
+                }
+                ws.send(JSON.stringify({ setup: setupInner }));
             };
 
             ws.onmessage = function (ev) { handleServerFrame(ev.data); };
@@ -1127,9 +1140,13 @@
     function beginHoldSpeak() {
         ensurePlayCtxUnlocked(true);
         state.holding = true;
+        state.pendingHoldFlush = false;
         state.muted = false;
         state.greetingPlaying = false;
         clearPlaybackQueue();
+        if (state.micCtx && state.micCtx.state === 'suspended') {
+            state.micCtx.resume().catch(function () {});
+        }
         if (!state.connected && !state.connecting && !state.reconnecting) {
             state.pendingHoldQueue = [];
             updateControlsUI();
@@ -1146,6 +1163,12 @@
     function endHoldSpeak() {
         if (!state.holding) return;
         state.holding = false;
+        if (!state.setupComplete) {
+            state.pendingHoldFlush = true;
+            setCharMode('thinking', 'در حال ارسال صدا به سراج...');
+            updateControlsUI();
+            return;
+        }
         updateControlsUI();
         setTimeout(function () {
             if (state.holding) return;
@@ -1162,6 +1185,7 @@
         state.userStopped = true;
         state.reconnecting = false;
         state.greetingPlaying = false;
+        state.pendingHoldFlush = false;
         if (state.greetingSafetyTimer) { clearTimeout(state.greetingSafetyTimer); state.greetingSafetyTimer = null; }
         state.resumeHandle = '';
         if (state.reconnectTimer) { clearTimeout(state.reconnectTimer); state.reconnectTimer = null; }
@@ -1172,6 +1196,7 @@
             state.micProc.onaudioprocess = null;
             state.micProc = null;
         }
+        if (state.micSilentGain) { try { state.micSilentGain.disconnect(); } catch (_) {} state.micSilentGain = null; }
         if (state.micSource) { try { state.micSource.disconnect(); } catch (_) {} state.micSource = null; }
         if (state.micCtx) { try { state.micCtx.close(); } catch (_) {} state.micCtx = null; }
         if (state.micStream) {
@@ -1188,6 +1213,85 @@
     }
 
     /* ═══ VOICE SAMPLE TEST («تست صدا») ═══ */
+    async function synthesizeSampleViaLiveWs(vObj) {
+        return new Promise((resolve, reject) => {
+            let done = false;
+            const chunks = [];
+            const wsUrl = (WORKER_BASE.replace(/^https:/i, 'wss:').replace(/^http:/i, 'ws:')) + '/live/ws?retry=tts';
+            let sock;
+            try { sock = new WebSocket(wsUrl); } catch (e) { reject(e); return; }
+            const timer = setTimeout(() => {
+                if (done) return;
+                done = true;
+                try { sock.close(); } catch (_) {}
+                if (chunks.length) finishAudio(); else reject(new Error('Live sample timeout'));
+            }, 9500);
+            function finishAudio() {
+                let total = 0;
+                chunks.forEach(c => { total += c.length; });
+                const pcm = new Uint8Array(total);
+                let off = 0;
+                chunks.forEach(c => { pcm.set(c, off); off += c.length; });
+                let bin = '';
+                for (let i = 0; i < pcm.length; i++) bin += String.fromCharCode(pcm[i]);
+                resolve({ audioBase64: btoa(bin), mimeType: 'audio/pcm;rate=24000' });
+            }
+            sock.onopen = function () {
+                sock.send(JSON.stringify({
+                    setup: {
+                        model: 'models/gemini-3.8-live',
+                        generationConfig: {
+                            responseModalities: ['AUDIO'],
+                            speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: vObj.id } } }
+                        },
+                        systemInstruction: { parts: [{ text: 'فقط همین یک جمله کوتاه فارسی را بدون توضیح اضافه با لحن گرم بخوان.' }] }
+                    }
+                }));
+            };
+            sock.onmessage = async function (ev) {
+                let txt = '';
+                if (typeof ev.data === 'string') txt = ev.data;
+                else if (ev.data instanceof Blob) txt = await ev.data.text();
+                let obj = null;
+                try { obj = JSON.parse(txt); } catch (_) { return; }
+                if (obj.setupComplete) {
+                    sock.send(JSON.stringify({
+                        realtimeInput: { text: vObj.sample }
+                    }));
+                    return;
+                }
+                if (obj.serverContent && obj.serverContent.modelTurn && Array.isArray(obj.serverContent.modelTurn.parts)) {
+                    for (const p of obj.serverContent.modelTurn.parts) {
+                        if (p.inlineData && p.inlineData.data) {
+                            const b = atob(p.inlineData.data);
+                            const arr = new Uint8Array(b.length);
+                            for (let i = 0; i < b.length; i++) arr[i] = b.charCodeAt(i);
+                            chunks.push(arr);
+                        }
+                    }
+                }
+                if (obj.serverContent && obj.serverContent.turnComplete && !done) {
+                    done = true;
+                    clearTimeout(timer);
+                    try { sock.close(); } catch (_) {}
+                    if (chunks.length) finishAudio(); else reject(new Error('Empty Live audio'));
+                }
+            };
+            sock.onerror = function () {
+                if (done) return;
+                done = true;
+                clearTimeout(timer);
+                reject(new Error('Live sample socket error'));
+            };
+            sock.onclose = function () {
+                if (done) return;
+                done = true;
+                clearTimeout(timer);
+                if (chunks.length) finishAudio(); else reject(new Error('Live sample closed early'));
+            };
+        });
+    }
+
     window.testLiveVoice = async function (voiceIdOverride) {
         const vid = voiceIdOverride || state.voice || 'Aoede';
         const vObj = VOICE_OPTIONS.find(v => v.id === vid) || VOICE_OPTIONS[0];
@@ -1203,23 +1307,43 @@
         updateControlsUI();
         setCharMode('speaking', 'پخش نمونه صدای «' + vObj.name + '»...');
         try {
-            const res = await fetch(WORKER_BASE + '/tools/tts', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ text: vObj.sample, voiceName: vObj.id })
-            });
-            const data = await res.json();
-            if (!res.ok || !data.audioBase64) throw new Error((data.error && data.error.message) || 'خطای تست صدا');
+            let data = null;
+            try {
+                const res = await fetch(WORKER_BASE + '/tools/tts', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: vObj.sample, voiceName: vObj.id })
+                });
+                const parsed = await res.json();
+                if (res.ok && parsed && parsed.audioBase64) data = parsed;
+            } catch (_) {}
+            if (!data || !data.audioBase64) {
+                data = await synthesizeSampleViaLiveWs(vObj);
+            }
+            if (!data || !data.audioBase64) throw new Error('خطای تست صدا');
             const bin = atob(data.audioBase64);
             const pcmBytes = new Uint8Array(bin.length);
             for (let i = 0; i < bin.length; i++) pcmBytes[i] = bin.charCodeAt(i);
             // Wrap raw PCM/WAV safely via helper or Audio
             let blobUrl = '';
+            const rateM = String(data.mimeType || '').match(/rate=(\d+)/i);
+            const sampleRate = rateM ? parseInt(rateM[1], 10) : 24000;
             if (typeof window._pcm16ToWavBlobUrl === 'function') {
-                const rateM = String(data.mimeType || '').match(/rate=(\d+)/i);
-                blobUrl = window._pcm16ToWavBlobUrl(data.audioBase64, rateM ? parseInt(rateM[1], 10) : 24000);
+                blobUrl = window._pcm16ToWavBlobUrl(data.audioBase64, sampleRate);
             } else {
-                blobUrl = URL.createObjectURL(new Blob([pcmBytes], { type: data.mimeType || 'audio/wav' }));
+                const isRiff = pcmBytes.length > 4 && pcmBytes[0] === 0x52 && pcmBytes[1] === 0x49 && pcmBytes[2] === 0x46 && pcmBytes[3] === 0x46;
+                if (isRiff) {
+                    blobUrl = URL.createObjectURL(new Blob([pcmBytes], { type: 'audio/wav' }));
+                } else {
+                    const hdr = new ArrayBuffer(44);
+                    const dv = new DataView(hdr);
+                    const ws = (o, s) => { for (let idx = 0; idx < s.length; idx++) dv.setUint8(o + idx, s.charCodeAt(idx)); };
+                    ws(0, 'RIFF'); dv.setUint32(4, 36 + pcmBytes.length, true); ws(8, 'WAVE'); ws(12, 'fmt ');
+                    dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+                    dv.setUint32(24, sampleRate, true); dv.setUint32(28, sampleRate * 2, true); dv.setUint16(32, 2, true);
+                    dv.setUint16(34, 16, true); ws(36, 'data'); dv.setUint32(40, pcmBytes.length, true);
+                    blobUrl = URL.createObjectURL(new Blob([hdr, pcmBytes], { type: 'audio/wav' }));
+                }
             }
             const audio = new Audio(blobUrl);
             audio.volume = 1.0;

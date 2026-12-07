@@ -2313,15 +2313,166 @@
         +'<div class="guide-item"><span class="guide-icon">'+SI_ICONS.graduation+'</span>کتابخانه یادگیری رو ببین</div>'
         +'</div></div>';
     };
+    var currentAudio = null;
+    var masterVolume = 0.4;
+    var _studyAmbient = { ctx: null, master: null, nodes: [], timers: [], soundType: '' };
+
+    function _createNoiseBuffer(ctx, durationSec, brown) {
+      var len = Math.floor(ctx.sampleRate * durationSec);
+      var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      var data = buf.getChannelData(0);
+      var lastOut = 0;
+      for (var i = 0; i < len; i++) {
+        var w = Math.random() * 2 - 1;
+        if (brown) {
+          lastOut = (lastOut + 0.025 * w) / 1.025;
+          data[i] = lastOut * 3.1;
+        } else {
+          data[i] = w * 0.42;
+        }
+      }
+      // Seamless crossfade loop ends
+      var fade = Math.min(2400, Math.floor(len * 0.08));
+      for (var k = 0; k < fade; k++) {
+        var g = k / fade;
+        data[k] = data[k] * g + data[len - fade + k] * (1 - g);
+      }
+      return buf;
+    }
+
+    function stopAudio(){
+      if(currentAudio){
+        try{ currentAudio.pause(); currentAudio.currentTime = 0; }catch(e){}
+        currentAudio = null;
+      }
+      if(_studyAmbient.timers.length){
+        _studyAmbient.timers.forEach(function(id){ try{ clearInterval(id); }catch(e){} });
+        _studyAmbient.timers = [];
+      }
+      if(_studyAmbient.nodes.length){
+        _studyAmbient.nodes.forEach(function(n){
+          try{ if(typeof n.stop==='function') n.stop(); }catch(e){}
+          try{ if(typeof n.disconnect==='function') n.disconnect(); }catch(e){}
+        });
+        _studyAmbient.nodes = [];
+      }
+      if(_studyAmbient.master && _studyAmbient.ctx){
+        try{ _studyAmbient.master.disconnect(); }catch(e){}
+        _studyAmbient.master = null;
+      }
+      _studyAmbient.soundType = '';
+    }
+
     function playSound(t){
       stopAudio();
-      var u=SOUND_FILES[t];if(!u) return;
-      var a=new Audio(u);
-      a.loop=true;a.volume=masterVolume;a.preload='auto';
-      a.play().catch(function(err){console.warn('[Sound]',err.message);});
-      currentAudio=a;
+      if(!t) return;
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC){
+        var u = SOUND_FILES[t]; if(!u) return;
+        var a = new Audio(u); a.loop=true; a.volume=masterVolume;
+        a.play().catch(function(err){console.warn('[Sound]',err.message);});
+        currentAudio = a;
+        return;
+      }
+      try{
+        var ctx = _studyAmbient.ctx;
+        if(!ctx || ctx.state === 'closed'){
+          ctx = new AC();
+          _studyAmbient.ctx = ctx;
+        }
+        if(ctx.state === 'suspended') ctx.resume().catch(function(){});
+        var master = ctx.createGain();
+        master.gain.setValueAtTime(0.001, ctx.currentTime);
+        master.gain.exponentialRampToValueAtTime(Math.max(0.015, masterVolume * 0.65), ctx.currentTime + 0.45);
+        master.connect(ctx.destination);
+        _studyAmbient.master = master;
+        _studyAmbient.soundType = t;
+
+        var startLoopNoise = function(bufSec, brown){
+          var src = ctx.createBufferSource();
+          src.buffer = _createNoiseBuffer(ctx, bufSec, brown);
+          src.loop = true;
+          _studyAmbient.nodes.push(src);
+          return src;
+        };
+
+        if(t === 'nature'){
+          var ocean = startLoopNoise(5, true);
+          var lp = ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=420; lp.Q.value=0.7;
+          var swellGain = ctx.createGain(); swellGain.gain.value = 0.55;
+          var lfo = ctx.createOscillator(); lfo.type='sine'; lfo.frequency.value=0.11;
+          var lfoDepth = ctx.createGain(); lfoDepth.gain.value = 260;
+          var lfoAmp = ctx.createGain(); lfoAmp.gain.value = 0.28;
+          lfo.connect(lfoDepth); lfoDepth.connect(lp.frequency);
+          lfo.connect(lfoAmp); lfoAmp.connect(swellGain.gain);
+          ocean.connect(lp); lp.connect(swellGain); swellGain.connect(master);
+          ocean.start(); lfo.start();
+          _studyAmbient.nodes.push(lp, swellGain, lfo, lfoDepth, lfoAmp);
+        } else if(t === 'forest'){
+          var breeze = startLoopNoise(4, true);
+          var bp = ctx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=620; bp.Q.value=1.1;
+          var bg = ctx.createGain(); bg.gain.value=0.38;
+          breeze.connect(bp); bp.connect(bg); bg.connect(master);
+          breeze.start();
+          _studyAmbient.nodes.push(bp, bg);
+          var notes = [523.25, 587.33, 659.25, 783.99, 880];
+          var timerId = setInterval(function(){
+            if(_studyAmbient.soundType !== 'forest' || !_studyAmbient.master) return;
+            try{
+              var o = ctx.createOscillator(), g = ctx.createGain();
+              o.type='sine';
+              o.frequency.value = notes[Math.floor(Math.random()*notes.length)];
+              var now = ctx.currentTime;
+              g.gain.setValueAtTime(0.0001, now);
+              g.gain.linearRampToValueAtTime(0.055, now + 0.12);
+              g.gain.exponentialRampToValueAtTime(0.0001, now + 1.4);
+              o.connect(g); g.connect(_studyAmbient.master);
+              o.start(now); o.stop(now + 1.45);
+            }catch(_){}
+          }, 3400);
+          _studyAmbient.timers.push(timerId);
+        } else if(t === 'hall'){
+          var room = startLoopNoise(5, true);
+          var rlp = ctx.createBiquadFilter(); rlp.type='lowpass'; rlp.frequency.value=230;
+          var rg = ctx.createGain(); rg.gain.value=0.22;
+          room.connect(rlp); rlp.connect(rg); rg.connect(master);
+          room.start();
+          _studyAmbient.nodes.push(rlp, rg);
+          [110, 164.81, 220].forEach(function(freq, idx){
+            var osc = ctx.createOscillator(), og = ctx.createGain();
+            osc.type='sine'; osc.frequency.value = freq;
+            og.gain.value = idx === 0 ? 0.08 : 0.045;
+            osc.connect(og); og.connect(master); osc.start();
+            _studyAmbient.nodes.push(osc, og);
+          });
+        } else if(t === 'rain'){
+          var shower = startLoopNoise(4, false);
+          var hp = ctx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=380;
+          var lpR = ctx.createBiquadFilter(); lpR.type='lowpass'; lpR.frequency.value=1950;
+          var rg2 = ctx.createGain(); rg2.gain.value=0.45;
+          shower.connect(hp); hp.connect(lpR); lpR.connect(rg2); rg2.connect(master);
+          shower.start();
+          _studyAmbient.nodes.push(hp, lpR, rg2);
+        }
+      }catch(err){ console.warn('[StudySound]', err); }
     }
-    function setMasterVolume(v){masterVolume=Math.max(0,Math.min(1,v));if(currentAudio) currentAudio.volume=masterVolume;}
+
+    function setMasterVolume(v){
+      masterVolume = Math.max(0, Math.min(1, v));
+      if(currentAudio) currentAudio.volume = masterVolume;
+      if(_studyAmbient.master && _studyAmbient.ctx && !studyPaused){
+        try{ _studyAmbient.master.gain.setTargetAtTime(Math.max(0.0001, masterVolume * 0.65), _studyAmbient.ctx.currentTime, 0.04); }catch(e){}
+      }
+    }
+    window.__playStudySound = playSound;
+    window.__stopStudySound = stopAudio;
+    window.__getStudyAudioState = function(){
+      return {
+        soundType: _studyAmbient.soundType,
+        ctxState: _studyAmbient.ctx ? _studyAmbient.ctx.state : 'idle',
+        nodeCount: _studyAmbient.nodes.length
+      };
+    };
 
     function loadStudyChat(){try{return JSON.parse(sessionStorage.getItem(STUDY_CHAT_KEY)||'[]');}catch(e){return[];}}
     function saveStudyChat(){try{sessionStorage.setItem(STUDY_CHAT_KEY,JSON.stringify(studyChatHistory));}catch(e){}}
@@ -2345,25 +2496,35 @@
       var el=document.createElement('div');
       el.id='studyOverlay';el.className='study-overlay';
       el.innerHTML=
-        '<div id="studySetup" class="study-setup">'
-        +'<div class="study-icon"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-4 12.7V17a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-2.3A7 7 0 0 0 12 2z"/><path d="M9 22h6"/></svg></div>'
-        +'<div class="study-title">حالت مطالعه</div>'
+        '<div id="studySetup" class="study-setup study-setup-card">'
+        +'<div class="study-setup-head">'
+          +'<div class="study-icon"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-4 12.7V17a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-2.3A7 7 0 0 0 12 2z"/><path d="M9 22h6"/></svg></div>'
+          +'<div class="study-title">اتاق مطالعه سراج</div>'
+          +'<div class="study-setup-sub">فضای متمرکز برای مطالعه بدون حواس‌پرتی</div>'
+        +'</div>'
         +tf
         +'<div class="stp-wrap" id="studyTimePicker"><div class="stp-hint">↑ بکش بالا / ↓ پایین</div><span class="stp-num" id="studyTimeNum">۰۰:۲۵</span></div>'
-        +'<div class="study-music-section"><div class="study-music-title"><svg viewBox="0 0 24 24" class="study-h-ico"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>صدای محیطی</span></div>'
+        +'<div class="study-time-presets" id="studyTimePresets">'
+          +'<button type="button" class="stp-preset" data-min="15">۱۵ دقیقه</button>'
+          +'<button type="button" class="stp-preset active" data-min="25">۲۵ دقیقه</button>'
+          +'<button type="button" class="stp-preset" data-min="45">۴۵ دقیقه</button>'
+          +'<button type="button" class="stp-preset" data-min="60">۶۰ دقیقه</button>'
+        +'</div>'
+        +'<div class="study-music-section"><div class="study-music-title"><svg viewBox="0 0 24 24" class="study-h-ico"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>صدای محیطی آرامش‌بخش</span></div>'
         +'<div class="study-sound-grid">'
-        +'<button class="study-sound-btn" data-sound="nature"><span class="ss-icon"><svg viewBox="0 0 24 24"><path d="M2 12c2.5-2.5 5-2.5 7.5 0s5 2.5 7.5 0 5-2.5 5 0"/><path d="M2 17c2.5-2.5 5-2.5 7.5 0s5 2.5 7.5 0 5-2.5 5 0"/></svg></span><span>موج دریا</span></button>'
-        +'<button class="study-sound-btn" data-sound="forest"><span class="ss-icon"><svg viewBox="0 0 24 24"><path d="M12 3 5 12h4l-3 6h12l-3-6h4z"/><path d="M12 18v3"/></svg></span><span>جنگل</span></button>'
-        +'<button class="study-sound-btn" data-sound="hall"><span class="ss-icon"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span><span>سکوت گرم</span></button>'
-        +'<button class="study-sound-btn" data-sound="rain"><span class="ss-icon"><svg viewBox="0 0 24 24"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M8 19v2m4-4v2m4-2v2"/></svg></span><span>بارش</span></button>'
-        +'<button class="study-sound-btn off-btn on" data-sound=""><span class="ss-icon"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg></span><span>خاموش</span></button>'
+        +'<button type="button" class="study-sound-btn" data-sound="nature"><span class="ss-icon"><svg viewBox="0 0 24 24"><path d="M2 12c2.5-2.5 5-2.5 7.5 0s5 2.5 7.5 0 5-2.5 5 0"/><path d="M2 17c2.5-2.5 5-2.5 7.5 0s5 2.5 7.5 0 5-2.5 5 0"/></svg></span><span>موج دریا</span></button>'
+        +'<button type="button" class="study-sound-btn" data-sound="forest"><span class="ss-icon"><svg viewBox="0 0 24 24"><path d="M12 3 5 12h4l-3 6h12l-3-6h4z"/><path d="M12 18v3"/></svg></span><span>جنگل</span></button>'
+        +'<button type="button" class="study-sound-btn" data-sound="hall"><span class="ss-icon"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span><span>سکوت گرم</span></button>'
+        +'<button type="button" class="study-sound-btn" data-sound="rain"><span class="ss-icon"><svg viewBox="0 0 24 24"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M8 19v2m4-4v2m4-2v2"/></svg></span><span>بارش</span></button>'
+        +'<button type="button" class="study-sound-btn off-btn on" data-sound=""><span class="ss-icon"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg></span><span>خاموش</span></button>'
         +'</div>'
         +'<div class="study-volume-row"><input type="range" min="0" max="100" value="40" id="studyVolume" style="--vp:40%"></div>'
         +'</div>'
         +'<div class="study-actions">'
-        +'<button class="study-btn" id="studyStartBtn">شروع مطالعه</button>'
-        +'<button class="study-btn secondary" id="studyCancelBtn">لغو</button>'
-        +'</div></div>'
+        +'<div class="study-actions-row bottom">'
+        +'<button type="button" class="study-btn" id="studyStartBtn">شروع مطالعه</button>'
+        +'<button type="button" class="study-btn secondary" id="studyCancelBtn">انصراف</button>'
+        +'</div></div></div>'
         +'<div id="studyRunning" class="study-setup" style="display:none">'
         +'<div class="study-icon"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-4 12.7V17a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-2.3A7 7 0 0 0 12 2z"/><path d="M9 22h6"/></svg></div>'
         +'<div class="study-mode-badge"><svg viewBox="0 0 24 24" class="study-h-ico"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></svg><span>در حال تمرکز</span></div>'
@@ -2388,8 +2549,17 @@
       var numEl=el.querySelector('#studyTimeNum');
       var pv=25,dSY=0,dSV=25,dg=false;
       try{if(typeof settings!=='undefined' && settings.studyDefaultMinutes){pv = parseInt(settings.studyDefaultMinutes) || 25;}}catch(e){}
-      function setPV(v){pv=Math.max(1,Math.min(180,Math.round(v)));numEl.textContent=formatTimer(pv);}
+      function setPV(v){
+        pv=Math.max(1,Math.min(180,Math.round(v)));
+        numEl.textContent=formatTimer(pv);
+        el.querySelectorAll('#studyTimePresets .stp-preset').forEach(function(pb){
+          pb.classList.toggle('active', parseInt(pb.getAttribute('data-min'),10)===pv);
+        });
+      }
       setPV(pv);
+      el.querySelectorAll('#studyTimePresets .stp-preset').forEach(function(pb){
+        pb.onclick=function(){ setPV(parseInt(pb.getAttribute('data-min'),10)||25); };
+      });
       function pd(e){dg=true;dSY=(e.touches?e.touches[0].clientY:e.clientY);dSV=pv;picker.classList.add('dragging');e.preventDefault();}
       function pm(e){if(!dg) return;var y=(e.touches?e.touches[0].clientY:e.clientY);setPV(dSV+Math.round((dSY-y)/6));}
       function pu(){if(!dg) return;dg=false;picker.classList.remove('dragging');}
@@ -2535,6 +2705,7 @@
           if(b){b.classList.remove('pause-mode');b.classList.add('resume-mode');}
           if(l) l.textContent='ادامه';
           if(currentAudio) currentAudio.volume=0;
+          if(_studyAmbient.master && _studyAmbient.ctx){ try{ _studyAmbient.master.gain.setTargetAtTime(0.0001,_studyAmbient.ctx.currentTime,0.04); }catch(e){} }
           if(s) s.textContent='متوقف شده';
         } else {
           o.classList.remove('paused');
@@ -2543,6 +2714,7 @@
           var vol=o.querySelector('#studyVolume');
           var v=vol?(parseInt(vol.value)/100):0.4;
           if(currentAudio) currentAudio.volume=v;
+          if(_studyAmbient.master && _studyAmbient.ctx){ try{ _studyAmbient.master.gain.setTargetAtTime(Math.max(0.0001,v*0.65),_studyAmbient.ctx.currentTime,0.04); }catch(e){} }
           if(s) s.textContent='تا اتمام تایمر متمرکز بمان';
         }
         setTimeout(function(){if(b) b.classList.remove('switching');},240);
@@ -3889,6 +4061,28 @@ window.__injectStudySearchResult = function(idx){
   }, 80);
 };
 
+window.__getGoogleCseCx = function(){
+  try {
+    if (typeof settings !== 'undefined' && settings && settings.googleCseCx && String(settings.googleCseCx).trim()) {
+      return String(settings.googleCseCx).trim();
+    }
+    var ls = localStorage.getItem('siraj_google_cse_cx');
+    if (ls && ls.trim()) return ls.trim();
+  } catch(_) {}
+  return '';
+};
+window.__saveGoogleCseCx = function(val){
+  var v = String(val || '').trim();
+  try {
+    localStorage.setItem('siraj_google_cse_cx', v);
+    if (typeof settings !== 'undefined' && settings) {
+      settings.googleCseCx = v;
+      if (typeof saveSettings === 'function') saveSettings();
+    }
+  } catch(_) {}
+  return v;
+};
+
 window.__runStudyGoogleSearch = async function(qOverride){
   var inp = document.getElementById('studySearchInput');
   var sugBox = document.getElementById('studySearchSuggest');
@@ -3901,6 +4095,38 @@ window.__runStudyGoogleSearch = async function(qOverride){
   }
   if (inp && qOverride !== undefined) inp.value = q;
   if (!listEl) return;
+
+  var cseCx = window.__getGoogleCseCx();
+  if (cseCx) {
+    listEl.innerHTML = '<div class="siraj-gcse-shell"><div class="gcse-searchresults-only" data-gname="sirajCse" data-linkTarget="_blank"></div></div>';
+    var execCse = function(){
+      try {
+        var el = window.google && window.google.search && window.google.search.cse && window.google.search.cse.element && window.google.search.cse.element.getElement('sirajCse');
+        if (el) { el.execute(q); return true; }
+      } catch(_) {}
+      return false;
+    };
+    if (!execCse()) {
+      var prevScript = document.getElementById('sirajGoogleCseScript');
+      if (prevScript && prevScript.getAttribute('data-cx') !== cseCx) {
+        prevScript.remove();
+        prevScript = null;
+      }
+      if (!prevScript) {
+        var sc = document.createElement('script');
+        sc.id = 'sirajGoogleCseScript';
+        sc.setAttribute('data-cx', cseCx);
+        sc.async = true;
+        sc.src = 'https://cse.google.com/cse.js?cx=' + encodeURIComponent(cseCx);
+        sc.onload = function(){ setTimeout(function(){ execCse(); }, 180); };
+        document.head.appendChild(sc);
+      } else {
+        setTimeout(function(){ execCse(); }, 350);
+      }
+    }
+    return;
+  }
+
   listEl.innerHTML = '<div class="study-gsearch-loading"><span></span><span></span><span></span><div>در حال جستجو در وب...</div></div>';
   try {
     var fetcher = (typeof window.__fetchSirajWebSearch === 'function')
@@ -3940,6 +4166,7 @@ window.__runStudyGoogleSearch = async function(qOverride){
         return '<a class="study-g-ext-chip" href="' + _escStudyHtml(l.url || '#') + '" target="_blank" rel="noopener noreferrer">' + _escStudyHtml(l.label || 'جستجو') + ' ↗</a>';
       }).join('') + '</div>';
     }
+    html += '<div class="study-cse-tip">برای نتایج مستقیم Google Programmable Search، شناسه رایگان CX را در «تنظیمات ← رفتار دستیار» ثبت کن.</div>';
     listEl.innerHTML = html;
   } catch (e) {
     listEl.innerHTML = '<div class="study-gsearch-empty">اتصال جستجو برقرار نشد. از دکمه «گوگل ↗» استفاده کن یا دوباره امتحان کن.</div>';
