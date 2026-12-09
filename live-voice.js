@@ -33,8 +33,17 @@
         return m;
     }
 
+    const SKILL_OPTIONS = [
+        { id: 'speaking', name: 'مکالمه', sub: 'گفتگوی زنده هم‌سخن', icon: '<path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/>' },
+        { id: 'listening', name: 'شنیدن', sub: 'تقویت درک شنیداری عربی', icon: '<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>' },
+        { id: 'reading', name: 'خواندن', sub: 'روان‌خوانی و درک متون', icon: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>' },
+        { id: 'writing', name: 'نوشتن', sub: 'نگارش، املاء و جمله‌سازی', icon: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>' },
+        { id: 'vocabulary', name: 'واژگان', sub: 'گنجینه واژگان و مرور هوشمند', icon: '<rect x="3" y="4" width="18" height="14" rx="3"/><path d="M7 9h10M7 13h6M8 21h8"/>' }
+    ];
+
     const state = {
         rendered: false,
+        activeSkill: 'speaking',
         connected: false,
         connecting: false,
         reconnecting: false,
@@ -44,6 +53,14 @@
         talkMode: localStorage.getItem('siraj_live_talk_mode') || 'tap', // 'tap' | 'hold'
         holding: false,
         pendingHoldFlush: false,
+        pttActivityOpen: false,
+        pttAudioFrames: 0,
+        pttMaxRms: 0,
+        pttHoldStartAt: 0,
+        pttHoldTicker: null,
+        endHoldTimer: null,
+        thinkingWatchdog: null,
+        pointerActiveId: null,
         voice: localStorage.getItem('siraj_live_voice') || 'Aoede',
         model: normalizeLiveModel(localStorage.getItem('siraj_live_model')),
         charMode: 'idle', // 'idle' | 'listening' | 'thinking' | 'speaking' | 'reconnecting' | 'muted' | 'error'
@@ -76,12 +93,16 @@
         testAudioEl: null,
         testAudioUrl: '',
         mouthOpenSmooth: 0,
+        hoverX: 0,
+        hoverY: 0,
+        happyBurstUntil: 0,
         rafId: 0,
         rig: {
             headX: 0, headY: 0, headRot: 0, headScale: 1,
             gazeX: 0, gazeY: 0,
-            rHandX: 204, rHandY: 186, rHandRot: 12,
-            lHandX: 76, lHandY: 186, lHandRot: -12
+            rHandX: 206, rHandY: 186, rHandRot: 12,
+            lHandX: 74, lHandY: 186, lHandRot: -12,
+            browShiftL: 0, browShiftR: 0
         }
     };
 
@@ -148,8 +169,17 @@
 
             if (state.talkMode === 'hold') {
                 if (state.reconnecting) primaryLbl.textContent = 'در حال اتصال مجدد...';
-                else if (state.holding) primaryLbl.textContent = state.connecting ? 'در حال وصل — نگه دار...' : 'در حال صحبت... (رها کن)';
-                else primaryLbl.textContent = 'نگه‌دار و صحبت کن';
+                else if (state.holding) {
+                    if (state.connecting || !state.setupComplete) {
+                        primaryLbl.textContent = 'در حال وصل — همین‌طور نگه دار...';
+                    } else {
+                        const secs = Math.max(0, Math.floor((Date.now() - (state.pttHoldStartAt || Date.now())) / 1000));
+                        const faSec = String(secs).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+                        primaryLbl.textContent = 'در حال ضبط (' + faSec + ' ثانیه) — برای ارسال رها کن';
+                    }
+                } else {
+                    primaryLbl.textContent = state.connected ? 'نگه دار و صحبت کن (یا Space)' : 'اتصال و شروع صحبت (نگه دار)';
+                }
             } else {
                 if (state.reconnecting) primaryLbl.textContent = 'در حال اتصال مجدد...';
                 else if (state.connecting) primaryLbl.textContent = 'در حال برقراری...';
@@ -283,8 +313,33 @@
             '</button>'
         ).join('');
 
+        const skillTabsHtml = SKILL_OPTIONS.map(sk =>
+            '<button type="button" class="hs-skill-tab' + (state.activeSkill === sk.id ? ' active' : '') + '" data-skill="' + sk.id + '" onclick="window.__switchLiveSkill(\'' + sk.id + '\')">' +
+                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + sk.icon + '</svg>' +
+                '<span>' + sk.name + '</span>' +
+            '</button>'
+        ).join('');
+
+        const placeholdersHtml = SKILL_OPTIONS.filter(sk => sk.id !== 'speaking').map(sk =>
+            '<div class="hs-skill-pane' + (state.activeSkill === sk.id ? ' active' : '') + '" id="hsSkillPane-' + sk.id + '" data-skill="' + sk.id + '">' +
+                '<div class="hs-skill-scaffold">' +
+                    '<div class="hs-scaffold-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + sk.icon + '</svg></div>' +
+                    '<h3 class="hs-scaffold-title">مهارت ' + sk.name + '</h3>' +
+                    '<p class="hs-scaffold-sub">' + sk.sub + '</p>' +
+                    '<div class="hs-scaffold-badge">جایگاه طراحی اولیه — آماده افزودن تمرین‌ها</div>' +
+                    '<button type="button" class="hs-scaffold-back" onclick="window.__switchLiveSkill(\'speaking\')">بازگشت به مکالمه (هم‌سخن)</button>' +
+                '</div>' +
+            '</div>'
+        ).join('');
+
         container.innerHTML =
-            '<div class="hamsokhan-page hamsokhan-solo">' +
+            '<div class="hamsokhan-page hamsokhan-solo hs-hub-wrap">' +
+                '<div class="hs-skills-bar" id="hsSkillBar" role="tablist" aria-label="پنج رکن مهارت یادگیری زبان">' +
+                    '<div class="hs-skill-slider" id="hsSkillSlider"></div>' +
+                    skillTabsHtml +
+                '</div>' +
+                '<div class="hs-skills-viewport">' +
+                    '<div class="hs-skill-pane hs-skill-speaking' + (state.activeSkill === 'speaking' ? ' active' : '') + '" id="hsSkillPane-speaking" data-skill="speaking">' +
                 '<div class="hs-stage" id="hsStage" data-state="idle">' +
                     '<div class="hs-stage-aura" aria-hidden="true"></div>' +
                     '<div class="hs-top-bar">' +
@@ -298,94 +353,108 @@
                         '</button>' +
                     '</div>' +
 
-                    '<div class="hs-avatar-wrap">' +
+                    '<div class="hs-avatar-wrap" id="hsAvatarWrap" title="روی ربات هم‌سخن بزن!">' +
                         '<svg class="hs-avatar-svg" id="hsAvatarSvg" data-state="idle" viewBox="0 0 280 280" fill="none" aria-label="ربات هم‌سخن سراج">' +
                             '<defs>' +
-                                '<radialGradient id="hsCeramicHead" cx="38%" cy="24%" r="76%">' +
+                                '<radialGradient id="hsCeramicHead" cx="38%" cy="22%" r="76%">' +
                                     '<stop offset="0%" stop-color="#FFFFFF"/>' +
-                                    '<stop offset="48%" stop-color="#EAEFF8"/>' +
-                                    '<stop offset="85%" stop-color="#C8D5EA"/>' +
-                                    '<stop offset="100%" stop-color="#9CB0D0"/>' +
+                                    '<stop offset="45%" stop-color="#EEF3FC"/>' +
+                                    '<stop offset="82%" stop-color="#CBD8EE"/>' +
+                                    '<stop offset="100%" stop-color="#96ACCF"/>' +
                                 '</radialGradient>' +
-                                '<radialGradient id="hsCeramicBody" cx="40%" cy="22%" r="78%">' +
+                                '<radialGradient id="hsCeramicBody" cx="38%" cy="22%" r="78%">' +
                                     '<stop offset="0%" stop-color="#FFFFFF"/>' +
-                                    '<stop offset="52%" stop-color="#E2EBF7"/>' +
-                                    '<stop offset="100%" stop-color="#9EB2D1"/>' +
+                                    '<stop offset="50%" stop-color="#E5EEF9"/>' +
+                                    '<stop offset="100%" stop-color="#9CB1D2"/>' +
                                 '</radialGradient>' +
-                                '<linearGradient id="hsVisorGlass" x1="0.15" y1="0" x2="0.85" y2="1">' +
-                                    '<stop offset="0%" stop-color="#0B1325"/>' +
-                                    '<stop offset="55%" stop-color="#132140"/>' +
-                                    '<stop offset="100%" stop-color="#1C2E56"/>' +
+                                '<linearGradient id="hsVisorGlass" x1="0.12" y1="0" x2="0.88" y2="1">' +
+                                    '<stop offset="0%" stop-color="#080F20"/>' +
+                                    '<stop offset="52%" stop-color="#111E3B"/>' +
+                                    '<stop offset="100%" stop-color="#1B2E58"/>' +
                                 '</linearGradient>' +
-                                '<radialGradient id="hsEyeBlue" cx="45%" cy="40%" r="58%">' +
-                                    '<stop offset="0%" stop-color="#F0F9FF"/>' +
-                                    '<stop offset="55%" stop-color="#60A5FA"/>' +
+                                '<radialGradient id="hsEyeBlue" cx="44%" cy="38%" r="60%">' +
+                                    '<stop offset="0%" stop-color="#F8FCFF"/>' +
+                                    '<stop offset="52%" stop-color="#60A5FA"/>' +
                                     '<stop offset="100%" stop-color="#2563EB"/>' +
                                 '</radialGradient>' +
                                 '<radialGradient id="hsHand3d" cx="35%" cy="25%" r="76%">' +
                                     '<stop offset="0%" stop-color="#FFFFFF"/>' +
-                                    '<stop offset="60%" stop-color="#E4ECF8"/>' +
-                                    '<stop offset="100%" stop-color="#A6BAD9"/>' +
+                                    '<stop offset="58%" stop-color="#E6EEF9"/>' +
+                                    '<stop offset="100%" stop-color="#A4B8D8"/>' +
                                 '</radialGradient>' +
                                 '<filter id="hsSoft3dShadow" x="-25%" y="-25%" width="150%" height="165%">' +
-                                    '<feDropShadow dx="0" dy="9" stdDeviation="8" flood-color="#020617" flood-opacity="0.24"/>' +
+                                    '<feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#020617" flood-opacity="0.28"/>' +
                                 '</filter>' +
                             '</defs>' +
 
-                            '<!-- Ground Ambient Shadow Only (No Rotating Ring!) -->' +
-                            '<ellipse id="hsBotShadow" cx="140" cy="250" rx="44" ry="7" fill="#020617" opacity="0.24"/>' +
+                            '<!-- Soft Ambient Ground Shadow -->' +
+                            '<ellipse id="hsBotShadow" cx="140" cy="252" rx="48" ry="8" fill="#020617" opacity="0.26"/>' +
 
-                            '<!-- Minimal 3D Pebble Torso -->' +
+                            '<!-- Acoustic Wave Arcs Beside Right Ear (Visible When Listening) -->' +
+                            '<g id="hsEarWaves" opacity="0">' +
+                                '<path d="M222 102 Q232 118 222 134" stroke="#34D399" stroke-width="2.6" stroke-linecap="round" fill="none"/>' +
+                                '<path d="M231 94 Q245 118 231 142" stroke="#10B981" stroke-width="2.2" stroke-linecap="round" opacity="0.65" fill="none"/>' +
+                            '</g>' +
+
+                            '<!-- Torso with Soft Neck Collar & Heartbeat Core LED -->' +
                             '<g id="hsBotBodyGroup" filter="url(#hsSoft3dShadow)">' +
-                                '<ellipse cx="140" cy="204" rx="34" ry="28" fill="url(#hsCeramicBody)"/>' +
-                                '<path d="M122 188 Q140 182 158 188" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" opacity="0.58" fill="none"/>' +
-                                '<circle id="hsChestLed" cx="140" cy="204" r="4.5" fill="#60A5FA"/>' +
-                                '<circle cx="139" cy="203" r="1.6" fill="#FFFFFF" opacity="0.9"/>' +
+                                '<rect x="122" y="164" width="36" height="18" rx="9" fill="#B6C6E0"/>' +
+                                '<ellipse cx="140" cy="206" rx="38" ry="31" fill="url(#hsCeramicBody)"/>' +
+                                '<path d="M118 188 Q140 181 162 188" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" opacity="0.65" fill="none"/>' +
+                                '<circle cx="140" cy="206" r="9.5" fill="#0F172A" opacity="0.12"/>' +
+                                '<circle id="hsChestLed" cx="140" cy="206" r="5.2" fill="#60A5FA"/>' +
+                                '<circle cx="138.6" cy="204.6" r="1.8" fill="#FFFFFF" opacity="0.92"/>' +
                             '</g>' +
 
-                            '<!-- Left Minimal 3D Capsule Hand -->' +
-                            '<g id="hsLeftHand" transform="translate(76,186) rotate(-12)" filter="url(#hsSoft3dShadow)">' +
-                                '<rect x="-10" y="-13" width="20" height="26" rx="10" fill="url(#hsHand3d)"/>' +
-                                '<ellipse cx="-2.5" cy="-5" rx="3" ry="5.5" fill="#FFFFFF" opacity="0.7"/>' +
+                            '<!-- Left 3D Capsule Hand -->' +
+                            '<g id="hsLeftHand" transform="translate(74,186) rotate(-12)" filter="url(#hsSoft3dShadow)">' +
+                                '<rect x="-11" y="-14" width="22" height="28" rx="11" fill="url(#hsHand3d)"/>' +
+                                '<ellipse cx="-2.8" cy="-5.5" rx="3.4" ry="6" fill="#FFFFFF" opacity="0.72"/>' +
                             '</g>' +
 
-                            '<!-- Right Minimal 3D Ear-Cup (Shown when listening with hand behind ear) -->' +
+                            '<!-- Expressive 3D Head & Glass Visor -->' +
                             '<g id="hsBotHeadGroup" filter="url(#hsSoft3dShadow)">' +
-                                '<!-- Reconnect Status Dot on Crown (Calm Subtle Node) -->' +
-                                '<circle id="hsCrownDot" cx="140" cy="58" r="4.2" fill="#60A5FA" opacity="0.85"/>' +
-                                '<!-- Calm Sculpted 3D Head Shell -->' +
-                                '<rect x="76" y="66" width="128" height="102" rx="51" fill="url(#hsCeramicHead)"/>' +
-                                '<path d="M104 79 Q140 70 176 79" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.7" fill="none"/>' +
-                                '<!-- Subtle Acoustic Ear Curves -->' +
-                                '<rect x="69" y="109" width="10" height="24" rx="5" fill="#C4D3EA"/>' +
-                                '<rect x="201" y="109" width="10" height="24" rx="5" fill="#C4D3EA"/>' +
-                                '<!-- Embedded Sleek Dark Glass Visor -->' +
-                                '<rect x="92" y="88" width="96" height="64" rx="32" fill="url(#hsVisorGlass)"/>' +
-                                '<path d="M108 95 Q140 90 172 95" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.16" fill="none"/>' +
+                                '<line x1="140" y1="67" x2="140" y2="55" stroke="#B8C8E2" stroke-width="3.4" stroke-linecap="round"/>' +
+                                '<circle id="hsCrownDot" cx="140" cy="51" r="5" fill="#60A5FA" opacity="0.9"/>' +
+                                '<circle cx="138.6" cy="49.6" r="1.6" fill="#FFFFFF" opacity="0.9"/>' +
+                                '<rect x="70" y="65" width="140" height="108" rx="54" fill="url(#hsCeramicHead)"/>' +
+                                '<path d="M100 78 Q140 69 180 78" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" opacity="0.74" fill="none"/>' +
+                                '<rect x="61" y="106" width="12" height="28" rx="6" fill="#BFCFE8"/>' +
+                                '<rect x="207" y="106" width="12" height="28" rx="6" fill="#BFCFE8"/>' +
+                                '<rect x="86" y="85" width="108" height="69" rx="34.5" fill="url(#hsVisorGlass)"/>' +
+                                '<path d="M104 93 Q140 88 176 93" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" opacity="0.2" fill="none"/>' +
 
-                                '<!-- Gaze Group + Organic Blink Eyes -->' +
+                                '<!-- Subtle Rosy Cheeks Inside Visor -->' +
+                                '<ellipse id="hsCheekL" cx="101" cy="133" rx="6.5" ry="3.5" fill="#F472B6" opacity="0.22"/>' +
+                                '<ellipse id="hsCheekR" cx="179" cy="133" rx="6.5" ry="3.5" fill="#F472B6" opacity="0.22"/>' +
+
+                                '<!-- Gaze Group: Expressive Brows + Organic Blinking Glossy Eyes -->' +
                                 '<g id="hsEyeGazeGroup">' +
-                                    '<g id="hsEyeLeftWrap" transform="translate(117,117)">' +
-                                        '<ellipse id="hsEyeLeft" cx="0" cy="0" rx="8.5" ry="10.2" fill="url(#hsEyeBlue)"/>' +
-                                        '<circle cx="-2.2" cy="-3.2" r="2.6" fill="#FFFFFF" opacity="0.95"/>' +
+                                    '<path id="hsBrowL" d="M106 102 Q116 98 126 102" stroke="#93C5FD" stroke-width="2.4" stroke-linecap="round" opacity="0.72" fill="none"/>' +
+                                    '<path id="hsBrowR" d="M154 102 Q164 98 174 102" stroke="#93C5FD" stroke-width="2.4" stroke-linecap="round" opacity="0.72" fill="none"/>' +
+                                    '<g id="hsEyeLeftWrap" transform="translate(116,118)">' +
+                                        '<ellipse id="hsEyeLeft" cx="0" cy="0" rx="9.5" ry="11.4" fill="url(#hsEyeBlue)"/>' +
+                                        '<circle cx="-2.6" cy="-3.8" r="3" fill="#FFFFFF" opacity="0.96"/>' +
+                                        '<circle cx="2.6" cy="3.4" r="1.4" fill="#FFFFFF" opacity="0.62"/>' +
                                     '</g>' +
-                                    '<g id="hsEyeRightWrap" transform="translate(163,117)">' +
-                                        '<ellipse id="hsEyeRight" cx="0" cy="0" rx="8.5" ry="10.2" fill="url(#hsEyeBlue)"/>' +
-                                        '<circle cx="-2.2" cy="-3.2" r="2.6" fill="#FFFFFF" opacity="0.95"/>' +
+                                    '<g id="hsEyeRightWrap" transform="translate(164,118)">' +
+                                        '<ellipse id="hsEyeRight" cx="0" cy="0" rx="9.5" ry="11.4" fill="url(#hsEyeBlue)"/>' +
+                                        '<circle cx="-2.6" cy="-3.8" r="3" fill="#FFFFFF" opacity="0.96"/>' +
+                                        '<circle cx="2.6" cy="3.4" r="1.4" fill="#FFFFFF" opacity="0.62"/>' +
                                     '</g>' +
                                 '</g>' +
 
-                                '<!-- Minimal Soft Visor Mouth -->' +
+                                '<!-- Animated Visor Mouth -->' +
                                 '<g id="hsBotMouthGroup">' +
-                                    '<rect id="hsMouthPill" x="132" y="137" width="16" height="3" rx="1.5" fill="#93C5FD" opacity="0"/>' +
-                                    '<path id="hsMouthCurve" d="M130 138 Q140 144 150 138" stroke="#93C5FD" stroke-width="2.6" stroke-linecap="round" fill="none"/>' +
+                                    '<rect id="hsMouthPill" x="132" y="139" width="16" height="3" rx="1.5" fill="#93C5FD" opacity="0"/>' +
+                                    '<path id="hsMouthCurve" d="M129 140 Q140 147 151 140" stroke="#93C5FD" stroke-width="2.8" stroke-linecap="round" fill="none"/>' +
                                 '</g>' +
                             '</g>' +
 
-                            '<!-- Right Minimal 3D Capsule Hand (Ear-listening / Chin-thinking / Gesture-speaking) -->' +
-                            '<g id="hsRightHand" transform="translate(204,186) rotate(12)" filter="url(#hsSoft3dShadow)">' +
-                                '<rect x="-10" y="-13" width="20" height="26" rx="10" fill="url(#hsHand3d)"/>' +
-                                '<ellipse cx="-2.5" cy="-5" rx="3" ry="5.5" fill="#FFFFFF" opacity="0.7"/>' +
+                            '<!-- Right 3D Capsule Hand (Ear-listening / Chin-thinking / Wave / Speaking) -->' +
+                            '<g id="hsRightHand" transform="translate(206,186) rotate(12)" filter="url(#hsSoft3dShadow)">' +
+                                '<rect x="-11" y="-14" width="22" height="28" rx="11" fill="url(#hsHand3d)"/>' +
+                                '<ellipse cx="-2.8" cy="-5.5" rx="3.4" ry="6" fill="#FFFFFF" opacity="0.72"/>' +
                             '</g>' +
                         '</svg>' +
                     '</div>' +
@@ -428,11 +497,65 @@
                         '</div>' +
                     '</div>' +
                 '</div>' +
+                    '</div>' +
+                    placeholdersHtml +
+                '</div>' +
             '</div>';
 
         bindTalkButtonEvents();
+        bindRobotInteractions();
         updateControlsUI();
+        syncSkillSlider();
         startRigLoop();
+    }
+
+    function syncSkillSlider() {
+        const bar = $('hsSkillBar');
+        const slider = $('hsSkillSlider');
+        if (!bar || !slider) return;
+        const activeBtn = bar.querySelector('.hs-skill-tab.active');
+        if (!activeBtn) return;
+        slider.style.width = activeBtn.offsetWidth + 'px';
+        slider.style.transform = 'translateX(' + activeBtn.offsetLeft + 'px)';
+        slider.style.opacity = '1';
+    }
+
+    window.__switchLiveSkill = function (skillId) {
+        if (!SKILL_OPTIONS.some(s => s.id === skillId)) return;
+        state.activeSkill = skillId;
+        const bar = $('hsSkillBar');
+        if (bar) {
+            bar.querySelectorAll('.hs-skill-tab').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.skill === skillId);
+            });
+        }
+        document.querySelectorAll('.hs-skill-pane').forEach(p => {
+            p.classList.toggle('active', p.dataset.skill === skillId);
+        });
+        syncSkillSlider();
+    };
+
+    function bindRobotInteractions() {
+        const wrap = $('hsAvatarWrap');
+        const stage = $('hsStage');
+        if (!wrap || wrap.dataset.boundInteractive === '1') return;
+        wrap.dataset.boundInteractive = '1';
+        if (stage) {
+            stage.addEventListener('pointermove', function (e) {
+                const r = stage.getBoundingClientRect();
+                if (!r.width || !r.height) return;
+                state.hoverX = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
+                state.hoverY = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
+            });
+            stage.addEventListener('pointerleave', function () {
+                state.hoverX = 0;
+                state.hoverY = 0;
+            });
+        }
+        wrap.addEventListener('click', function () {
+            state.happyBurstUntil = performance.now() + 950;
+            ensurePlayCtxUnlocked(true);
+        });
     }
 
     function bindTalkButtonEvents() {
@@ -440,20 +563,41 @@
         if (!btn || btn.dataset.boundTalk === '1') return;
         btn.dataset.boundTalk = '1';
 
+        btn.addEventListener('contextmenu', function (e) {
+            if (state.talkMode === 'hold') e.preventDefault();
+        });
         btn.addEventListener('pointerdown', function (e) {
             if (state.talkMode !== 'hold') return;
+            if (e.button && e.button !== 0) return;
             e.preventDefault();
+            state.pointerActiveId = e.pointerId;
             try { btn.setPointerCapture(e.pointerId); } catch (_) {}
             beginHoldSpeak();
         });
-        const onRel = function () {
+        const onRel = function (e) {
             if (state.talkMode !== 'hold') return;
+            if (e.type === 'pointercancel' && state.connecting && !state.micStream) {
+                // Keep session startup alive if permission prompt stole focus on initial mic prompt!
+                return;
+            }
+            if (e && e.pointerId !== undefined && state.pointerActiveId !== null && e.pointerId !== state.pointerActiveId) return;
+            state.pointerActiveId = null;
             endHoldSpeak();
         };
         btn.addEventListener('pointerup', onRel);
         btn.addEventListener('pointercancel', onRel);
-        btn.addEventListener('click', function () {
+        btn.addEventListener('lostpointercapture', function () {
+            if (state.talkMode === 'hold' && state.holding && !(state.connecting && !state.micStream)) {
+                state.pointerActiveId = null;
+                endHoldSpeak();
+            }
+        });
+        window.addEventListener('blur', function () {
+            if (state.holding && !(state.connecting && !state.micStream)) endHoldSpeak();
+        });
+        btn.addEventListener('click', function (e) {
             if (state.talkMode === 'tap') window.toggleLiveConnection();
+            else e.preventDefault();
         });
     }
 
@@ -502,11 +646,17 @@
             const gazeG = $('hsEyeGazeGroup');
             const eyeL = $('hsEyeLeftWrap');
             const eyeR = $('hsEyeRightWrap');
+            const browL = $('hsBrowL');
+            const browR = $('hsBrowR');
+            const cheekL = $('hsCheekL');
+            const cheekR = $('hsCheekR');
+            const earWaves = $('hsEarWaves');
             const mCurve = $('hsMouthCurve');
             const mPill = $('hsMouthPill');
             const shadow = $('hsBotShadow');
             const led = $('hsChestLed');
             const crown = $('hsCrownDot');
+            const happyActive = now < (state.happyBurstUntil || 0);
 
             // 1. Live output volume envelope
             let rawAmp = 0;
@@ -541,74 +691,92 @@
                 }
             }
             let eyeScaleY = Math.max(0.11, 1 - blinkFactor * 0.89);
+            let leftEyeScaleY = eyeScaleY;
             if (state.charMode === 'reconnecting') {
                 eyeScaleY = Math.min(eyeScaleY, 0.56);
+                leftEyeScaleY = eyeScaleY;
             }
-            if (eyeL) eyeL.setAttribute('transform', 'translate(117,117) scale(1,' + eyeScaleY.toFixed(3) + ')');
-            if (eyeR) eyeR.setAttribute('transform', 'translate(163,117) scale(1,' + eyeScaleY.toFixed(3) + ')');
+            if (happyActive) {
+                leftEyeScaleY = 0.22; // Friendly playful wink on tap!
+            }
+            if (eyeL) eyeL.setAttribute('transform', 'translate(116,118) scale(1,' + leftEyeScaleY.toFixed(3) + ')');
+            if (eyeR) eyeR.setAttribute('transform', 'translate(164,118) scale(1,' + eyeScaleY.toFixed(3) + ')');
 
-            // 3. Calm, purposeful poses per state
-            const floatY = Math.sin(t * 1.8) * 2.8;
-            let tHeadX = 0, tHeadY = floatY, tHeadRot = Math.sin(t * 0.9) * 1.0, tHeadScale = 1;
-            let tGazeX = 0, tGazeY = 0;
-            // Rest pose: R=(204,186), L=(76,186)
-            let tRHX = 204, tRHY = 186 + floatY * 0.8, tRHRot = 12 + Math.sin(t * 1.5) * 2;
-            let tLHX = 76, tLHY = 186 + floatY * 0.8, tLHRot = -12 - Math.sin(t * 1.5) * 2;
+            // 3. Calm, purposeful poses per state + subtle interactive cursor follow & playful wave
+            const floatY = Math.sin(t * 1.8) * 3.1;
+            let tHeadX = state.hoverX * 3.5, tHeadY = floatY + state.hoverY * 2.2;
+            let tHeadRot = state.hoverX * 2.4 + Math.sin(t * 0.9) * 1.1, tHeadScale = 1;
+            let tGazeX = state.hoverX * 4.4, tGazeY = state.hoverY * 3.2;
+            let tBrowL = 0, tBrowR = 0;
+            // Rest pose: R=(206,186), L=(74,186)
+            let tRHX = 206, tRHY = 186 + floatY * 0.8, tRHRot = 12 + Math.sin(t * 1.5) * 2.4;
+            let tLHX = 74, tLHY = 186 + floatY * 0.8, tLHRot = -12 - Math.sin(t * 1.5) * 2.4;
 
-            if (state.charMode === 'listening') {
-                // Lean forward subtly + cup hand cleanly BEHIND right ear!
-                tHeadX = -4;
+            if (happyActive) {
+                tHeadY = floatY - 6;
+                tHeadScale = 1.07;
+                tHeadRot = -6;
+                tBrowL = -3.5;
+                tBrowR = -4.5;
+                tRHX = 216;
+                tRHY = 128 + Math.sin(t * 15) * 11;
+                tRHRot = 36 + Math.sin(t * 15) * 22;
+            } else if (state.charMode === 'listening') {
+                tHeadX = -5;
                 tHeadY = floatY + 6.5;
-                tHeadScale = 1.06;
-                tHeadRot = -5.5 + Math.sin(t * 1.4) * 1.1;
-                tGazeX = -1.6;
-                tGazeY = 0.8;
-                tRHX = 208;
-                tRHY = 113 + Math.sin(t * 2) * 1.2;
-                tRHRot = -30;
-                tLHX = 75;
+                tHeadScale = 1.07;
+                tHeadRot = -6.2 + Math.sin(t * 1.4) * 1.2;
+                tGazeX = -2.2 + state.hoverX * 2.2;
+                tGazeY = 0.6 + state.hoverY * 1.6;
+                tBrowL = -2.8;
+                tBrowR = -2.8;
+                tRHX = 212;
+                tRHY = 113 + Math.sin(t * 2.2) * 1.5;
+                tRHRot = -32;
+                tLHX = 72;
                 tLHY = 190 + floatY * 0.6;
-                tLHRot = -14;
+                tLHRot = -15;
             } else if (state.charMode === 'thinking') {
-                // Slight tilt back + eyes roll CLEARLY UPWARD + hand gently under chin!
-                tHeadY = floatY - 4.5;
+                tHeadY = floatY - 4.8;
                 tHeadScale = 0.98;
-                tHeadRot = 5.8 + Math.sin(t * 0.8) * 1.0;
-                tGazeX = 3.5;
-                tGazeY = -7.6;
+                tHeadRot = 6.2 + Math.sin(t * 0.8) * 1.0;
+                tGazeX = 3.8;
+                tGazeY = -7.8;
+                tBrowL = -1.2;
+                tBrowR = -4.6;
                 tRHX = 152;
-                tRHY = 166 + floatY * 0.3;
-                tRHRot = 36;
-                tLHX = 78;
+                tRHY = 166 + floatY * 0.35;
+                tRHRot = 38;
+                tLHX = 76;
                 tLHY = 190 + floatY * 0.5;
-                tLHRot = -8;
+                tLHRot = -9;
             } else if (state.charMode === 'speaking') {
-                // Smooth mouth sync + both hands gesture naturally while talking!
                 const amp = state.mouthOpenSmooth;
-                tHeadY = floatY - amp * 3.2;
-                tHeadRot = Math.sin(t * 2.8) * (1.4 + amp * 2.6);
-                tHeadScale = 1 + amp * 0.025;
-                tRHX = 206 + Math.sin(t * 4.2) * (4 + amp * 9);
-                tRHY = 176 - amp * 16 + Math.cos(t * 3.5) * 4;
-                tRHRot = 22 + Math.sin(t * 4.6) * (6 + amp * 12);
-                tLHX = 74 - Math.sin(t * 4.2) * (3 + amp * 7);
-                tLHY = 178 - amp * 12 - Math.cos(t * 3.5) * 4;
-                tLHRot = -20 - Math.sin(t * 4.6) * (5 + amp * 10);
+                tHeadY = floatY - amp * 3.8;
+                tHeadRot = Math.sin(t * 2.9) * (1.8 + amp * 3.2);
+                tHeadScale = 1.01 + amp * 0.035;
+                tBrowL = -amp * 3.2;
+                tBrowR = -amp * 3.2;
+                tRHX = 208 + Math.sin(t * 4.4) * (5 + amp * 10);
+                tRHY = 174 - amp * 18 + Math.cos(t * 3.6) * 5;
+                tRHRot = 24 + Math.sin(t * 4.8) * (7 + amp * 13);
+                tLHX = 72 - Math.sin(t * 4.4) * (4 + amp * 8);
+                tLHY = 176 - amp * 14 - Math.cos(t * 3.6) * 5;
+                tLHRot = -22 - Math.sin(t * 4.8) * (6 + amp * 11);
             } else if (state.charMode === 'reconnecting') {
-                // Calibration / Switching Model / Auto-Resume Pose!
                 tHeadY = floatY - 2;
                 tHeadRot = Math.sin(t * 3.4) * 5.2;
                 tGazeX = Math.sin(t * 3.2) * 5.8;
                 tGazeY = -1.5;
-                tRHX = 188;
+                tRHX = 190;
                 tRHY = 174 + Math.sin(t * 3) * 3;
                 tRHRot = 18;
-                tLHX = 92;
+                tLHX = 90;
                 tLHY = 174 - Math.sin(t * 3) * 3;
                 tLHRot = -18;
             }
 
-            const sp = 0.13;
+            const sp = 0.14;
             state.rig.headX = lerp(state.rig.headX, tHeadX, sp);
             state.rig.headY = lerp(state.rig.headY, tHeadY, sp);
             state.rig.headRot = lerp(state.rig.headRot, tHeadRot, sp);
@@ -621,6 +789,8 @@
             state.rig.lHandX = lerp(state.rig.lHandX, tLHX, sp);
             state.rig.lHandY = lerp(state.rig.lHandY, tLHY, sp);
             state.rig.lHandRot = lerp(state.rig.lHandRot, tLHRot, sp);
+            state.rig.browShiftL = lerp(state.rig.browShiftL, tBrowL, sp);
+            state.rig.browShiftR = lerp(state.rig.browShiftR, tBrowR, sp);
 
             if (bodyG) bodyG.setAttribute('transform', 'translate(' + (state.rig.headX * 0.45).toFixed(2) + ',' + (state.rig.headY * 0.7).toFixed(2) + ')');
             if (headG) {
@@ -629,9 +799,19 @@
                     'translate(' + (140 + state.rig.headX).toFixed(2) + ',' + (120 + state.rig.headY).toFixed(2) + ') rotate(' + state.rig.headRot.toFixed(2) + ') scale(' + sc + ') translate(-140,-120)');
             }
             if (gazeG) gazeG.setAttribute('transform', 'translate(' + state.rig.gazeX.toFixed(2) + ',' + state.rig.gazeY.toFixed(2) + ')');
+            if (browL) browL.setAttribute('transform', 'translate(0,' + state.rig.browShiftL.toFixed(2) + ')');
+            if (browR) browR.setAttribute('transform', 'translate(0,' + state.rig.browShiftR.toFixed(2) + ')');
+            if (cheekL && cheekR) {
+                const chOp = happyActive ? '0.52' : (state.charMode === 'speaking' ? '0.38' : '0.2');
+                cheekL.setAttribute('opacity', chOp);
+                cheekR.setAttribute('opacity', chOp);
+            }
+            if (earWaves) {
+                earWaves.setAttribute('opacity', state.charMode === 'listening' ? (0.45 + Math.abs(Math.sin(t * 6)) * 0.55).toFixed(2) : '0');
+            }
             if (rHand) rHand.setAttribute('transform', 'translate(' + state.rig.rHandX.toFixed(2) + ',' + state.rig.rHandY.toFixed(2) + ') rotate(' + state.rig.rHandRot.toFixed(2) + ')');
             if (lHand) lHand.setAttribute('transform', 'translate(' + state.rig.lHandX.toFixed(2) + ',' + state.rig.lHandY.toFixed(2) + ') rotate(' + state.rig.lHandRot.toFixed(2) + ')');
-            if (shadow) shadow.setAttribute('rx', (44 - state.rig.headY * 0.6).toFixed(1));
+            if (shadow) shadow.setAttribute('rx', (48 - state.rig.headY * 0.65).toFixed(1));
 
             const accentCol = state.charMode === 'listening' ? '#10B981'
                 : (state.charMode === 'thinking' ? '#A78BFA'
@@ -771,6 +951,7 @@
         }
 
         if (state.thinkingTimer) { clearTimeout(state.thinkingTimer); state.thinkingTimer = null; }
+        if (state.thinkingWatchdog) { clearTimeout(state.thinkingWatchdog); state.thinkingWatchdog = null; }
         setCharMode('speaking', 'سراج در حال پاسخ‌گویی...');
 
         // Reserve exact timeline slot synchronously so overlapping chunks never collide
@@ -862,16 +1043,19 @@
             if (state.talkMode === 'hold') {
                 if (state.holding) {
                     state.muted = false;
+                    state.pttActivityOpen = true;
+                    state.pttAudioFrames = state.pendingHoldQueue.length;
                     sendRealtimeFrame({ realtimeInput: { activityStart: {} } });
                     while (state.pendingHoldQueue.length) {
                         const b64 = state.pendingHoldQueue.shift();
                         sendRealtimeFrame({ realtimeInput: { audio: { mimeType: 'audio/pcm;rate=16000', data: b64 } } });
                     }
-                    setCharMode('listening', 'گوش می‌دهم — تا پایان صحبت نگه‌دار...');
+                    setCharMode('listening', 'میکروفون باز شد — صحبت کن و تا پایان نگه دار...');
                 } else {
                     state.muted = true;
-                    if (state.pendingHoldFlush && state.pendingHoldQueue.length >= 1) {
+                    if (state.pendingHoldFlush && state.pendingHoldQueue.length >= 2) {
                         state.pendingHoldFlush = false;
+                        state.pttActivityOpen = false;
                         sendRealtimeFrame({ realtimeInput: { activityStart: {} } });
                         while (state.pendingHoldQueue.length) {
                             const b64 = state.pendingHoldQueue.shift();
@@ -879,10 +1063,11 @@
                         }
                         sendRealtimeFrame({ realtimeInput: { activityEnd: {} } });
                         setCharMode('thinking', 'سراج در حال تأمل و پاسخ...');
+                        scheduleHoldThinkingWatchdog();
                     } else {
                         state.pendingHoldFlush = false;
                         state.pendingHoldQueue = [];
-                        setCharMode('muted', wasReconnecting ? 'اتصال بازیابی شد — دکمه را نگه‌دار' : 'آماده است! برای صحبت دکمه را نگه‌دار');
+                        setCharMode('muted', wasReconnecting ? 'اتصال بازیابی شد — دکمه را نگه دار' : 'متصل شد! حالا دکمه را نگه دار و صحبت کن');
                     }
                 }
                 updateControlsUI();
@@ -1051,21 +1236,26 @@
 
                 proc.onaudioprocess = function (ev) {
                     const pcm16 = downsampleToInt16(ev.inputBuffer.getChannelData(0), state.micCtx.sampleRate, 16000);
-                    // Buffer during Push-to-Talk while initial handshake completes!
-                    if (state.talkMode === 'hold' && (state.holding || state.pendingHoldFlush) && (!state.setupComplete || !state.ws || state.ws.readyState !== 1)) {
-                        if (state.pendingHoldQueue.length < 60) state.pendingHoldQueue.push(int16ToBase64(pcm16));
-                        return;
-                    }
-                    if (!state.setupComplete || !state.ws || state.ws.readyState !== 1 || state.muted) return;
                     const input = ev.inputBuffer.getChannelData(0);
                     let sum = 0;
                     for (let i = 0; i < input.length; i++) sum += input[i] * input[i];
                     const rms = Math.sqrt(sum / input.length);
+                    // Buffer during Push-to-Talk while initial handshake completes!
+                    if (state.talkMode === 'hold' && (state.holding || state.pendingHoldFlush) && (!state.setupComplete || !state.ws || state.ws.readyState !== 1)) {
+                        if (state.pendingHoldQueue.length < 75) state.pendingHoldQueue.push(int16ToBase64(pcm16));
+                        if (rms > (state.pttMaxRms || 0)) state.pttMaxRms = rms;
+                        return;
+                    }
+                    if (!state.setupComplete || !state.ws || state.ws.readyState !== 1 || state.muted) return;
                     if (state.talkMode === 'tap') {
                         // Gentle echo gate: skip low speaker bleed during active playback, never block loud user speech
                         const guardActive = state.greetingPlaying || (state.activeSources.size > 0) || (Date.now() < state.postSpeakEchoGuardUntil);
                         if (guardActive && rms < 0.042) return;
                         if (state.greetingPlaying && rms >= 0.055) state.greetingPlaying = false;
+                    }
+                    if (state.talkMode === 'hold' && state.holding) {
+                        state.pttAudioFrames = (state.pttAudioFrames || 0) + 1;
+                        if (rms > (state.pttMaxRms || 0)) state.pttMaxRms = rms;
                     }
                     const stage = $('hsStage');
                     if (stage && state.activeSources.size === 0) {
@@ -1137,13 +1327,34 @@
         }
     }
 
+    function scheduleHoldThinkingWatchdog() {
+        if (state.thinkingWatchdog) clearTimeout(state.thinkingWatchdog);
+        state.thinkingWatchdog = setTimeout(function () {
+            state.thinkingWatchdog = null;
+            if (state.talkMode === 'hold' && state.connected && !state.holding && state.activeSources.size === 0 && state.charMode === 'thinking') {
+                setCharMode('muted', 'صدایی دریافت نشد — دکمه را نگه دار و واضح‌تر صحبت کن');
+                updateControlsUI();
+            }
+        }, 7000);
+    }
+
     function beginHoldSpeak() {
         ensurePlayCtxUnlocked(true);
+        if (state.endHoldTimer) { clearTimeout(state.endHoldTimer); state.endHoldTimer = null; }
+        if (state.thinkingWatchdog) { clearTimeout(state.thinkingWatchdog); state.thinkingWatchdog = null; }
         state.holding = true;
         state.pendingHoldFlush = false;
+        state.pttHoldStartAt = Date.now();
+        state.pttAudioFrames = 0;
+        state.pttMaxRms = 0;
         state.muted = false;
         state.greetingPlaying = false;
         clearPlaybackQueue();
+        if (state.pttHoldTicker) clearInterval(state.pttHoldTicker);
+        state.pttHoldTicker = setInterval(function () {
+            if (!state.holding) { clearInterval(state.pttHoldTicker); state.pttHoldTicker = null; return; }
+            updateControlsUI();
+        }, 350);
         if (state.micCtx && state.micCtx.state === 'suspended') {
             state.micCtx.resume().catch(function () {});
         }
@@ -1154,8 +1365,11 @@
             return;
         }
         if (state.setupComplete) {
-            sendRealtimeFrame({ realtimeInput: { activityStart: {} } });
-            setCharMode('listening', 'گوش می‌دهم — تا پایان صحبت نگه‌دار...');
+            if (!state.pttActivityOpen) {
+                state.pttActivityOpen = true;
+                sendRealtimeFrame({ realtimeInput: { activityStart: {} } });
+            }
+            setCharMode('listening', 'گوش می‌دهم — تا پایان صحبت نگه دار...');
         }
         updateControlsUI();
     }
@@ -1163,22 +1377,41 @@
     function endHoldSpeak() {
         if (!state.holding) return;
         state.holding = false;
+        if (state.pttHoldTicker) { clearInterval(state.pttHoldTicker); state.pttHoldTicker = null; }
+        const holdDurationMs = Date.now() - (state.pttHoldStartAt || Date.now());
         if (!state.setupComplete) {
-            state.pendingHoldFlush = true;
-            setCharMode('thinking', 'در حال ارسال صدا به سراج...');
+            // If user just clicked briefly before connection completed, connect cleanly & stay ready instead of throwing away empty turn
+            if (holdDurationMs < 480 && state.pendingHoldQueue.length < 3) {
+                state.pendingHoldFlush = false;
+                state.pendingHoldQueue = [];
+                setCharMode('reconnecting', 'در حال اتصال — پس از اتصال دکمه را نگه دار...');
+            } else {
+                state.pendingHoldFlush = true;
+                setCharMode('thinking', 'در حال ارسال صدا به سراج...');
+            }
             updateControlsUI();
             return;
         }
         updateControlsUI();
-        setTimeout(function () {
+        if (state.endHoldTimer) clearTimeout(state.endHoldTimer);
+        state.endHoldTimer = setTimeout(function () {
+            state.endHoldTimer = null;
             if (state.holding) return;
             state.muted = true;
-            if (state.setupComplete) {
+            if (state.setupComplete && state.pttActivityOpen) {
+                state.pttActivityOpen = false;
                 sendRealtimeFrame({ realtimeInput: { activityEnd: {} } });
-                setCharMode('thinking', 'سراج در حال تأمل و پاسخ...');
+                if (holdDurationMs < 260 && state.pttMaxRms < 0.005) {
+                    setCharMode('muted', 'خیلی کوتاه بود — هنگام صحبت دکمه را نگه دار');
+                } else {
+                    setCharMode('thinking', 'سراج در حال تأمل و پاسخ...');
+                    scheduleHoldThinkingWatchdog();
+                }
+            } else {
+                setCharMode('muted', 'برای صحبت دوباره دکمه را نگه دار');
             }
             updateControlsUI();
-        }, 160);
+        }, 220);
     }
 
     function stopLiveSession(silentStatus) {
@@ -1186,6 +1419,10 @@
         state.reconnecting = false;
         state.greetingPlaying = false;
         state.pendingHoldFlush = false;
+        state.pttActivityOpen = false;
+        if (state.pttHoldTicker) { clearInterval(state.pttHoldTicker); state.pttHoldTicker = null; }
+        if (state.endHoldTimer) { clearTimeout(state.endHoldTimer); state.endHoldTimer = null; }
+        if (state.thinkingWatchdog) { clearTimeout(state.thinkingWatchdog); state.thinkingWatchdog = null; }
         if (state.greetingSafetyTimer) { clearTimeout(state.greetingSafetyTimer); state.greetingSafetyTimer = null; }
         state.resumeHandle = '';
         if (state.reconnectTimer) { clearTimeout(state.reconnectTimer); state.reconnectTimer = null; }
@@ -1371,6 +1608,8 @@
     /* ═══ PUBLIC APIS ═══ */
     window.__LIVE_VOICE_OPTIONS = VOICE_OPTIONS;
     window.__LIVE_MODEL_OPTIONS = MODEL_OPTIONS;
+    window.__LIVE_SKILL_OPTIONS = SKILL_OPTIONS;
+    window.__getLiveSkillState = function () { return { activeSkill: state.activeSkill, talkMode: state.talkMode }; };
     window.renderLivePage = renderLivePage;
     window.openLiveVoiceCall = function () {
         if (typeof window.switchView === 'function') window.switchView('live');
