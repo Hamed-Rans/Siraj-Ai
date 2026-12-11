@@ -326,7 +326,7 @@
                     '<div class="hs-scaffold-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + sk.icon + '</svg></div>' +
                     '<h3 class="hs-scaffold-title">مهارت ' + sk.name + '</h3>' +
                     '<p class="hs-scaffold-sub">' + sk.sub + '</p>' +
-                    '<div class="hs-scaffold-badge">بخش تَوان — آماده افزودن تمرین‌ها</div>' +
+                    '<div class="hs-scaffold-badge">بخش توان — آماده افزودن تمرین‌ها</div>' +
                     '<button type="button" class="hs-scaffold-back" onclick="window.__switchLiveSkill(\'speaking\')">بازگشت به مکالمه (هم‌سخن)</button>' +
                 '</div>' +
             '</div>'
@@ -334,7 +334,7 @@
 
         container.innerHTML =
             '<div class="hamsokhan-page hamsokhan-solo hs-hub-wrap">' +
-                '<div class="hs-skills-bar" id="hsSkillBar" role="tablist" aria-label="پنج رکن مهارت یادگیری زبان در تَوان">' +
+                '<div class="hs-skills-bar" id="hsSkillBar" role="tablist" aria-label="پنج رکن مهارت یادگیری زبان در توان">' +
                     '<div class="hs-skill-slider" id="hsSkillSlider"></div>' +
                     skillTabsHtml +
                 '</div>' +

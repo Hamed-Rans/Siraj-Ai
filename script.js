@@ -51,14 +51,14 @@ const APP_CONFIG = {
         { c1: '#F8FAFC', c2: '#CBD5E1', n: 'مونو' }
     ],
     defaultSettings: {
-        themeMode: 'dark', themeColor: 'navy', bubbleShape: 'modern', fontSize: '15px',
+        themeMode: 'dark', themeColor: 'navy', bubbleShape: 'modern', bubbleRadius: 20, fontSize: '15px',
         animation: 'normal', model: 'gemini-4-hydrogen', dialect: 'fusha',
         selectedModel: 'hakim', apiModelVersion: 4,
         thinking: false, quick: true, inputStyle: 'solid', headerStyle: 'glass',
         elementStyle: 'solid',
         pattern: 'boteh', patternPosition: 'both',
         patternSize: 180, patternOpacity: 45, patternPerCorner: 2,
-        patternColor1: '#2AA5B8', patternColor2: '#F5A623',
+        patternColor1: '#E27D42', patternColor2: '#0B173D',
         navStartCollapsed: false, navPosition: 'bottom', navStyle: 'default',
         navShadowLevel: 40, bgImage: '', bgImageOpacity: 100, bgPreset: 'none',
         fontFamily: 'dastkhat', fontVersion: 2, thinkingLevel: 'auto', uiLang: 'fa',
@@ -77,15 +77,33 @@ const APP_CONFIG = {
         aiPopup: 'off',
         appVersion: '1.0'
     },
-    themeColors: ['navy', 'crimson', 'gold', 'purple', 'emerald', 'indigo'],
-    colorNames: { navy: 'نیلگون', crimson: 'ارغوان', gold: 'زرین', purple: 'بنفشه', emerald: 'زمرد', indigo: 'نیلی' },
+    themes4: [
+        {
+            id: 'dahpat-night', mode: 'dark', color: 'navy',
+            name: 'داهپَت شب', sub: 'سرمه‌ای و مس',
+            swatches: ['#0B173D', '#E27D42', '#E2DDD5'], hasMidnightSwitch: true
+        },
+        {
+            id: 'dahpat-day', mode: 'light', color: 'navy',
+            name: 'داهپَت روز', sub: 'استخونی و مس',
+            swatches: ['#F3EDE2', '#B34E22', '#0B173D'], hasMidnightSwitch: false
+        },
+        {
+            id: 'siraj-night', mode: 'dark', color: 'siraj',
+            name: 'سراج شب', sub: 'محراب و فیروزه',
+            swatches: ['#071630', '#06C6D4', '#FBBF24'], hasMidnightSwitch: true
+        },
+        {
+            id: 'siraj-day', mode: 'light', color: 'siraj',
+            name: 'سراج روز', sub: 'مرواریدی و فیروزه',
+            swatches: ['#EFF7FA', '#0891B2', '#071630'], hasMidnightSwitch: false
+        }
+    ],
+    themeColors: ['navy', 'siraj'],
+    colorNames: { navy: 'داهپَت', siraj: 'سراج' },
     colorIcons: {
         navy: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
-        crimson: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
-        gold: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3"/>',
-        purple: '<path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3z"/>',
-        emerald: '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/>',
-        indigo: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/><circle cx="19" cy="5" r="1" fill="currentColor"/>'
+        siraj: '<path d="M12 3 19 10l-7 11L5 10 12 3z"/>'
     },
     patterns: [
         { id: 'boteh', name: 'بته جقه' },
@@ -111,10 +129,8 @@ const APP_CONFIG = {
         { id: 'glass', name: 'شیشه‌ای', icon: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 3v18M17 3v18" opacity=".4"/>' }
     ],
     navPositions: [
-        { id: 'right', name: 'راست', icon: '<rect x="17" y="3" width="4" height="18" rx="2" fill="currentColor" opacity=".7"/><rect x="3" y="3" width="12" height="18" rx="2"/>' },
         { id: 'bottom', name: 'پایین', icon: '<rect x="3" y="17" width="18" height="4" rx="2" fill="currentColor" opacity=".7"/><rect x="3" y="3" width="18" height="12" rx="2"/>' },
-        { id: 'top', name: 'بالا', icon: '<rect x="3" y="3" width="18" height="4" rx="2" fill="currentColor" opacity=".7"/><rect x="3" y="9" width="18" height="12" rx="2"/>' },
-        { id: 'left', name: 'چپ', icon: '<rect x="3" y="3" width="4" height="18" rx="2" fill="currentColor" opacity=".7"/><rect x="9" y="3" width="12" height="18" rx="2"/>' }
+        { id: 'right', name: 'راست', icon: '<rect x="17" y="3" width="4" height="18" rx="2" fill="currentColor" opacity=".7"/><rect x="3" y="3" width="12" height="18" rx="2"/>' }
     ],
     navStyles: [
         { id: 'default', name: 'ساده', icon: '<rect x="3" y="8" width="18" height="8" rx="4"/>' },
@@ -149,11 +165,7 @@ const APP_CONFIG = {
     languages: [{ id: 'fa', name: 'فارسی' }, { id: 'ar', name: 'العربیة' }, { id: 'en', name: 'English' }],
     animations: [{ id: 'smooth', name: 'روان' }, { id: 'normal', name: 'معمولی' }, { id: 'fast', name: 'سریع' }, { id: 'off', name: 'خاموش' }],
     bubbleShapes: [
-        { id: 'modern', name: 'مدرن', icon: '<rect x="3" y="5" width="18" height="14" rx="6"/>' },
-        { id: 'cloud', name: 'ابری', icon: '<path d="M17 18H7a4 4 0 0 1 0-8 6 6 0 0 1 11.5 1.5A3.5 3.5 0 0 1 17 18z"/>' },
-        { id: 'leaf', name: 'برگی', icon: '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/>' },
-        { id: 'diamond', name: 'الماس', icon: '<path d="M12 2l10 10-10 10L2 12z"/>' },
-        { id: 'speech', name: 'گفتار', icon: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>' }
+        { id: 'modern', name: 'مدرن', icon: '<rect x="3" y="5" width="18" height="14" rx="6"/>' }
     ],
     dialects: [
         { id: 'fusha', name: 'فصیح', icon: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h8M9 11h5"/>' },
@@ -203,7 +215,7 @@ const DEFAULT_VIEW_KEY = 'siraj-default-view';
 const PROFILE_KEY = 'siraj-profile';
 
 const LEVEL_LABELS = { beginner: 'مبتدی', intermediate: 'متوسط', advanced: 'پیشرفته' };
-const VIEW_LABELS = { chat: 'نِگاه', live: 'تَوان', planner: 'بَرنامه', blog: 'مقالات', videos: 'دیوان', tools: 'اَبزارَک' };
+const VIEW_LABELS = { chat: 'نگاه', live: 'توان', planner: 'برنامه', blog: 'مقالات', videos: 'دیوان', tools: 'ابزارک' };
 
 function getUserLevel() { try { return localStorage.getItem(LEVEL_KEY) || 'beginner'; } catch (e) { return 'beginner'; } }
 function setUserLevel(l) { try { localStorage.setItem(LEVEL_KEY, l); } catch (e) {} }
@@ -777,8 +789,13 @@ function applySettingsToUI(s) {
         if (savedImg) t.profileImage = savedImg;
     } catch (e) {}
     loadFontIfNeeded(t.fontFamily || 'dastkhat');
-    document.documentElement.setAttribute('data-theme', t.themeMode + '-' + t.themeColor);
-    document.documentElement.setAttribute('data-bubble-shape', t.bubbleShape);
+    const safeColor = (t.themeColor === 'siraj') ? 'siraj' : 'navy';
+    const safeMode = ['dark', 'light', 'midnight'].includes(t.themeMode) ? t.themeMode : 'dark';
+    const safeNavPos = (t.navPosition === 'right') ? 'right' : 'bottom';
+    const safeRadius = Math.max(8, Math.min(26, parseInt(t.bubbleRadius, 10) || 20));
+    document.documentElement.setAttribute('data-theme', safeMode + '-' + safeColor);
+    document.documentElement.setAttribute('data-bubble-shape', 'modern');
+    document.documentElement.style.setProperty('--bubble-radius', safeRadius + 'px');
     document.documentElement.setAttribute('data-anim', t.animation || 'normal');
     document.documentElement.setAttribute('data-pattern', t.pattern || 'boteh');
     document.documentElement.setAttribute('data-input-style', t.inputStyle || 'solid');
@@ -786,7 +803,7 @@ function applySettingsToUI(s) {
     document.documentElement.setAttribute('data-element-style', t.elementStyle || 'solid');
     document.documentElement.setAttribute('data-font', t.fontFamily || 'dastkhat');
     document.documentElement.setAttribute('data-lang', t.uiLang || 'fa');
-    document.documentElement.setAttribute('data-nav-position', t.navPosition || 'bottom');
+    document.documentElement.setAttribute('data-nav-position', safeNavPos);
     document.documentElement.setAttribute('data-nav-style', t.navStyle || 'default');
     document.documentElement.style.setProperty('--font-size-base', t.fontSize);
     document.documentElement.style.setProperty('--nav-shadow', computeNavShadow(t.navShadowLevel || 0));
@@ -1005,16 +1022,16 @@ function updateNavSlider(animate) {
 const GLOBAL_HEADER_META = {
     chat: {
         title: '<span class="small-word">هوشواره</span> <span class="accent-word">سراج</span>',
-        sub: 'نِگاه · صفحه خانه و دستیار هوشمند زبان عربی',
+        sub: 'نگاه · صفحه خانه و داشبورد یادگیری',
         icon: '<img src="siraj-logo.png" alt="سراج" onerror="this.style.opacity=0.15">'
     },
     live: {
-        title: 'تَوان',
+        title: 'توان',
         sub: 'پنج مهارت اصلی یادگیری زبان عربی و هم‌سخن',
         icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18"/><path d="M8 7v10"/><path d="M16 7v10"/><path d="M4 10v4"/><path d="M20 10v4"/></svg>'
     },
     planner: {
-        title: 'بَرنامه سراج',
+        title: 'برنامه سراج',
         sub: 'برنامه هوشمند تطبیقی و کارنامه یادگیری',
         icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M9 16l2 2 4-4"/></svg>'
     },
@@ -1029,7 +1046,7 @@ const GLOBAL_HEADER_META = {
         icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5V5a2 2 0 0 1 2-2h9l5 5v11.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 3v5h5"/><path d="M8 12h8"/><path d="M8 16h6"/></svg>'
     },
     tools: {
-        title: 'اَبزارَک سراج',
+        title: 'ابزارک سراج',
         sub: 'ابزارهای سریع و تخصصی زبان عربی',
         icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.21 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72Z"/><path d="m14 7 3 3"/></svg>'
     }
@@ -1065,6 +1082,9 @@ function switchView(view) {
     refreshAllAvatars();     setTimeout(refreshAllAvatars, 50);
     var prevView = currentView;
     currentView = view;
+    if (document.body) {
+        document.body.classList.toggle('negah-view-active', view === 'chat');
+    }
     syncGlobalHeader(view, false);
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     const target = document.getElementById('view-' + view);
@@ -1073,8 +1093,8 @@ function switchView(view) {
     const btn = document.querySelector('.bottom-nav-btn[data-view="' + view + '"]');
     if (btn) { btn.classList.add('pop'); setTimeout(() => btn.classList.remove('pop'), 450); }
     if (view === 'chat') {
-        if (prevView === 'chat' && typeof window.getNegahMode === 'function' && window.getNegahMode() === 'chat') {
-            setNegahMode('home');
+        if (prevView === 'chat' && getAiStage() !== 'island') {
+            setAiStage('island');
         }
         renderPanelForChat();
     }
@@ -1091,7 +1111,6 @@ function switchView(view) {
     if (view === 'chat') {
         const box = document.getElementById('box');
         if (box) box.scrollTop = box.scrollHeight;
-        toggleWelcome();
         if (typeof renderNegahBento === 'function') renderNegahBento();
     }
     requestAnimationFrame(() => setTimeout(() => {
@@ -1099,54 +1118,129 @@ function switchView(view) {
     }, 10));
 }
 
-function getNegahMode() {
-    const vc = document.getElementById('view-chat');
-    return (vc && vc.getAttribute('data-negah-mode')) || 'home';
+function getAiStage() {
+    const app = document.getElementById('appContainer');
+    return (app && app.getAttribute('data-ai-stage')) || 'island';
 }
-window.getNegahMode = getNegahMode;
+window.getAiStage = getAiStage;
 
-function setNegahMode(mode) {
-    const m = (mode === 'chat') ? 'chat' : 'home';
-    const vc = document.getElementById('view-chat');
-    if (vc) vc.setAttribute('data-negah-mode', m);
-    const mt = document.getElementById('negahModeText');
-    const lbl = document.getElementById('negahExpandLabel');
-    if (mt) mt.textContent = m === 'chat' ? 'گفتگو با سراج · نمای تمام‌صفحه' : 'نِگاه · صفحه خانه و دستیار سراج';
-    if (lbl) lbl.textContent = m === 'chat' ? 'بازگشت به نِگاه' : 'تمام‌صفحه گفتگو';
-    if (m === 'chat') {
+function setAiStage(stage) {
+    const valid = ['island', 'docked', 'fullscreen'].includes(stage) ? stage : 'island';
+    const app = document.getElementById('appContainer');
+    const ws = document.getElementById('aiWorkspace');
+    const prev = getAiStage();
+    if (app) app.setAttribute('data-ai-stage', valid);
+    document.documentElement.setAttribute('data-ai-stage', valid);
+    if (ws) ws.setAttribute('data-stage', valid);
+    if (prev !== valid && ws) {
+        ws.classList.remove('genie-in', 'genie-to-island', 'genie-fs-in');
+        void ws.offsetWidth;
+        if (valid === 'docked') ws.classList.add('genie-in');
+        else if (valid === 'fullscreen') ws.classList.add('genie-fs-in');
+        else if (prev !== 'island') ws.classList.add('genie-to-island');
+        clearTimeout(window.__aiWsAnimT);
+        window.__aiWsAnimT = setTimeout(() => {
+            ws.classList.remove('genie-in', 'genie-to-island', 'genie-fs-in');
+        }, 560);
+    }
+    if (valid !== 'island') {
+        renderHistory();
         const box = document.getElementById('box');
-        if (box) setTimeout(() => { box.scrollTop = box.scrollHeight; }, 120);
+        if (box) setTimeout(() => { box.scrollTop = box.scrollHeight; }, 140);
         const qEl = document.getElementById('q');
         if (qEl && document.activeElement !== qEl) {
-            setTimeout(() => { try { qEl.focus(); } catch (_) {} }, 180);
+            setTimeout(() => { try { qEl.focus(); } catch (_) {} }, 220);
         }
-    } else if (typeof renderNegahBento === 'function') {
-        renderNegahBento();
     }
 }
-window.setNegahMode = setNegahMode;
+window.setAiStage = setAiStage;
 
-window.toggleNegahExpand = function () {
-    const cur = getNegahMode();
-    setNegahMode(cur === 'home' ? 'chat' : 'home');
+window.toggleAiFullscreen = function () {
+    setAiStage(getAiStage() === 'fullscreen' ? 'docked' : 'fullscreen');
 };
 
-function toggleWelcome() {
-    const box = document.getElementById('box');
-    const hasMessages = !!(box && box.querySelector('.msg-wrap'));
-    // If user explicitly stays in home mode with empty chat, show Home Bento; when messages arrive stay in chat!
-    if (hasMessages && getNegahMode() === 'home' && !window.__negahManualHomeLock) {
-        setNegahMode('chat');
-    } else if (!hasMessages && !window.__negahManualChatLock) {
-        setNegahMode('home');
+window.minimizeAiToIsland = function () {
+    setAiStage('island');
+};
+
+window.handleDynamicIslandClick = function (ev) {
+    if (ev) ev.stopPropagation();
+    const di = document.getElementById('aiDynamicIsland');
+    if (!di) return;
+    if (!di.classList.contains('expanded')) {
+        di.classList.add('expanded');
+        setTimeout(() => {
+            const inp = document.getElementById('aiIslandInput');
+            if (inp) { try { inp.focus(); } catch (_) {} }
+        }, 120);
     }
+};
+
+window.collapseDynamicIsland = function () {
+    const di = document.getElementById('aiDynamicIsland');
+    if (di) di.classList.remove('expanded');
+};
+
+window.handleDynamicIslandKeydown = function (ev) {
+    if (!ev) return;
+    if (ev.key === 'Enter' && !ev.shiftKey) {
+        ev.preventDefault();
+        window.sendFromDynamicIsland(ev);
+    } else if (ev.key === 'Escape') {
+        ev.preventDefault();
+        window.collapseDynamicIsland();
+    }
+};
+
+window.openAiDockedFromIsland = function (ev) {
+    if (ev) ev.stopPropagation();
+    window.collapseDynamicIsland();
+    setAiStage('docked');
+};
+
+window.sendFromDynamicIsland = function (ev) {
+    if (ev) ev.stopPropagation();
+    const inp = document.getElementById('aiIslandInput');
+    const txt = inp ? inp.value.trim() : '';
+    if (!txt) {
+        window.openAiDockedFromIsland(ev);
+        return;
+    }
+    if (inp) { inp.value = ''; inp.style.height = 'auto'; }
+    window.collapseDynamicIsland();
+    if (getAiStage() === 'island') setAiStage('docked');
+    const qEl = document.getElementById('q');
+    if (qEl) {
+        qEl.value = txt;
+        handleInput();
+    }
+    send({ text: txt });
+};
+
+document.addEventListener('click', function (ev) {
+    const di = document.getElementById('aiDynamicIsland');
+    if (di && di.classList.contains('expanded') && !di.contains(ev.target)) {
+        di.classList.remove('expanded');
+    }
+});
+
+function getNegahMode() { return 'home'; }
+window.getNegahMode = getNegahMode;
+function setNegahMode(mode) {
+    if (mode === 'chat') setAiStage(getAiStage() === 'fullscreen' ? 'fullscreen' : 'docked');
+    else setAiStage('island');
 }
+window.setNegahMode = setNegahMode;
+window.toggleNegahExpand = function () {
+    window.toggleAiFullscreen();
+};
+function toggleWelcome() {}
 /* ═══════════════════════════════════════════════════════════════
    PANELS FOR EACH VIEW
    ═══════════════════════════════════════════════════════════════ */
 function renderPanelForChat() {
-    document.getElementById('panelTitleText').textContent = 'نِگاه و دستیار';
-    document.getElementById('panelSubText').textContent = 'گفتگوها و بَرنامه امروز';
+    document.getElementById('panelTitleText').textContent = 'نگاه و دستیار';
+    document.getElementById('panelSubText').textContent = 'گفتگوها و برنامه امروز';
     document.getElementById('panelContent').innerHTML =
         '<div class="panel-tabs" id="panelTabsTrack">' +
             '<span class="panel-tabs-slider" id="panelTabsSlider"></span>' +
@@ -1156,7 +1250,7 @@ function renderPanelForChat() {
             '</button>' +
             '<button class="panel-tab' + (currentPanelTab === 'daily' ? ' active' : '') + '" data-tab="daily" onclick="switchPanelTab(\'daily\')">' +
                 '<svg class="tab-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></svg>' +
-                '<span class="tab-label">بَرنامه امروز</span>' +
+                '<span class="tab-label">برنامه امروز</span>' +
             '</button>' +
         '</div>' +
                 '<button class="row-btn active panel-new-chat-btn" onclick="newChat()" style="flex-direction:row;min-height:44px;width:100%;margin-bottom:12px">' +
@@ -1236,12 +1330,12 @@ function renderDailyPanel() {
 }
 
 function renderPanelForPlanner() {
-    document.getElementById('panelTitleText').textContent = 'بَرنامه';
+    document.getElementById('panelTitleText').textContent = 'برنامه';
     document.getElementById('panelSubText').textContent = 'برنامه‌ریزی و کارنامه';
     document.getElementById('panelContent').innerHTML = '';
 }
 function renderPanelForLive() {
-    document.getElementById('panelTitleText').textContent = 'تَوان · هم‌سخن';
+    document.getElementById('panelTitleText').textContent = 'توان · هم‌سخن';
     document.getElementById('panelSubText').textContent = '۵ مهارت اصلی و گفتگوی زنده';
     var pc = document.getElementById('panelContent');
     if (typeof window.__mountLiveRightPanel === 'function') {
@@ -1274,11 +1368,11 @@ function renderPanelForVideos() {
         '</div>';
 }
 function renderPanelForTools() {
-    document.getElementById('panelTitleText').textContent = 'اَبزارَک';
+    document.getElementById('panelTitleText').textContent = 'ابزارک';
     document.getElementById('panelSubText').textContent = 'ابزارهای سریع سراج';
     document.getElementById('panelContent').innerHTML =
         '<div class="panel-card">' +
-            '<div class="card-title"><svg viewBox="0 0 24 24"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72Z"/><path d="m14 7 3 3"/></svg><span>همه اَبزارَک‌ها</span></div>' +
+            '<div class="card-title"><svg viewBox="0 0 24 24"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72Z"/><path d="m14 7 3 3"/></svg><span>همه ابزارک‌ها</span></div>' +
             '<div class="list-item" onclick="switchView(\'tools\')"><div class="li-icon"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></div><div class="li-body"><div class="li-title">مشاهده همه</div></div></div>' +
         '</div>';
 }
@@ -1385,7 +1479,7 @@ function renderTools() {
                 '<svg viewBox="0 0 24 24"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72Z"/><path d="m14 7 3 3"/></svg>' +
             '</div>' +
             '<div class="planner-hero-text">' +
-                '<div class="planner-hero-title" style="background:linear-gradient(135deg,#a78bfa,#8b5cf6,#6d28d9);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent">اَبزارَک سراج</div>' +
+                '<div class="planner-hero-title" style="background:linear-gradient(135deg,#a78bfa,#8b5cf6,#6d28d9);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent">ابزارک سراج</div>' +
                 '<div class="planner-hero-sub">ابزارهای سریع برای زبان و ادبیات عربی</div>' +
             '</div>' +
         '</div>' +
@@ -1402,9 +1496,7 @@ function renderTools() {
 }
 function runTool(i) {
     const t = window._tools ? window._tools[i] : null; if (!t) return;
-    window.__negahManualChatLock = true;
-    switchView('chat');
-    setNegahMode('chat');
+    setAiStage(getAiStage() === 'fullscreen' ? 'fullscreen' : 'docked');
     const q = document.getElementById('q');
     if (q) { q.value = t.prompt; q.focus(); }
     handleInput();
@@ -1421,9 +1513,8 @@ function createNewChat(silent) {
     if (!silent) {
         const box = document.getElementById('box');
         if (box) box.innerHTML = '';
-        setNegahMode('home');
+        if (getAiStage() === 'island') setAiStage('docked');
     }
-    toggleWelcome();
     if (typeof renderNegahBento === 'function') renderNegahBento();
 }
 
@@ -1438,34 +1529,42 @@ function addMsgToHistory(chatId, role, content, fileData, fileType, thinkText) {
 }
 
 function renderHistory() {
-    const list = document.getElementById('historyList'); if (!list) return;
     const all = loadHistory();
     const items = Object.values(all).filter(c => c.messages && c.messages.length > 0).sort((a, b) => {
         if (a.pinned && !b.pinned) return -1;
         if (!a.pinned && b.pinned) return 1;
         return b.updatedAt - a.updatedAt;
     });
-    if (!items.length) {
-        list.innerHTML = '<div class="empty-state" style="padding:14px">هنوز گفتگویی نداری</div>';
-        return;
+    const buildHtml = function (listItems) {
+        if (!listItems.length) {
+            return '<div class="empty-state" style="padding:14px">هنوز گفتگویی نداری</div>';
+        }
+        return listItems.map(c => {
+            const last = c.messages[c.messages.length - 1];
+            const preview = last ? (last.role === 'user' ? 'تو: ' : 'سراج: ') + String(last.content || '').substring(0, 50) : '';
+            var pinIcon = c.pinned
+                ? '<svg viewBox="0 0 24 24"><path d="M12 17v5M9 10.76V6h6v4.76a2 2 0 0 0 1.11 1.79l1.78.9A2 2 0 0 1 19 15.24V16H5v-.76a2 2 0 0 1 1.11-1.79l1.78-.9A2 2 0 0 0 9 10.76z"/></svg>'
+                : '<svg viewBox="0 0 24 24"><path d="M12 17v5M9 10.76V6h6v4.76a2 2 0 0 0 1.11 1.79l1.78.9A2 2 0 0 1 19 15.24V16H5v-.76a2 2 0 0 1 1.11-1.79l1.78-.9A2 2 0 0 0 9 10.76z" opacity=".4"/></svg>';
+            return '<div class="history-item' + (c.id === currentChatId ? ' active' : '') + (c.pinned ? ' pinned' : '') + '" onclick="loadChat(\'' + c.id + '\')">' +
+                '<div class="h-info">' +
+                    '<div class="h-title" id="htitle-' + c.id + '">' + escapeHtml(c.title) + '</div>' +
+                    '<div class="h-preview">' + escapeHtml(preview) + '</div>' +
+                    '<div class="h-time">' + formatTime(c.updatedAt) + ' · ' + c.messages.length + ' پیام</div>' +
+                '</div>' +
+                '<button class="h-pin" onclick="event.stopPropagation();window.__togglePinChat(\'' + c.id + '\')" title="' + (c.pinned ? 'برداشتن پین' : 'پین') + '">' + pinIcon + '</button>' +
+                '<button class="h-edit" onclick="event.stopPropagation();renameChat(\'' + c.id + '\')" title="تغییر نام"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>' +
+                '<button class="h-del" onclick="event.stopPropagation();deleteChat(\'' + c.id + '\')"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button>' +
+            '</div>';
+        }).join('');
+    };
+    const list = document.getElementById('historyList');
+    if (list) list.innerHTML = buildHtml(items);
+    const fsList = document.getElementById('aiFsHistoryList');
+    if (fsList) {
+        const q = (document.getElementById('aiFsSearch')?.value || '').trim().toLowerCase();
+        const filtered = q ? items.filter(c => (c.title || '').toLowerCase().includes(q) || (c.messages || []).some(m => String(m.content || '').toLowerCase().includes(q))) : items;
+        fsList.innerHTML = buildHtml(filtered);
     }
-    list.innerHTML = items.map(c => {
-        const last = c.messages[c.messages.length - 1];
-        const preview = last ? (last.role === 'user' ? 'تو: ' : 'سراج: ') + String(last.content || '').substring(0, 50) : '';
-        var pinIcon = c.pinned
-            ? '<svg viewBox="0 0 24 24"><path d="M12 17v5M9 10.76V6h6v4.76a2 2 0 0 0 1.11 1.79l1.78.9A2 2 0 0 1 19 15.24V16H5v-.76a2 2 0 0 1 1.11-1.79l1.78-.9A2 2 0 0 0 9 10.76z"/></svg>'
-            : '<svg viewBox="0 0 24 24"><path d="M12 17v5M9 10.76V6h6v4.76a2 2 0 0 0 1.11 1.79l1.78.9A2 2 0 0 1 19 15.24V16H5v-.76a2 2 0 0 1 1.11-1.79l1.78-.9A2 2 0 0 0 9 10.76z" opacity=".4"/></svg>';
-        return '<div class="history-item' + (c.id === currentChatId ? ' active' : '') + (c.pinned ? ' pinned' : '') + '" onclick="loadChat(\'' + c.id + '\')">' +
-            '<div class="h-info">' +
-                '<div class="h-title" id="htitle-' + c.id + '">' + escapeHtml(c.title) + '</div>' +
-                '<div class="h-preview">' + escapeHtml(preview) + '</div>' +
-                '<div class="h-time">' + formatTime(c.updatedAt) + ' · ' + c.messages.length + ' پیام</div>' +
-            '</div>' +
-            '<button class="h-pin" onclick="event.stopPropagation();window.__togglePinChat(\'' + c.id + '\')" title="' + (c.pinned ? 'برداشتن پین' : 'پین') + '">' + pinIcon + '</button>' +
-            '<button class="h-edit" onclick="event.stopPropagation();renameChat(\'' + c.id + '\')" title="تغییر نام"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>' +
-            '<button class="h-del" onclick="event.stopPropagation();deleteChat(\'' + c.id + '\')"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button>' +
-        '</div>';
-    }).join('');
 }
 
 window.__togglePinChat = function (id) {
@@ -1547,10 +1646,7 @@ function loadChat(id) {
         }, 500);
     }, 200);
     renderHistory();
-    window.__negahManualHomeLock = false;
-    window.__negahManualChatLock = true;
-    switchView('chat');
-    setNegahMode('chat');
+    setAiStage(getAiStage() === 'fullscreen' ? 'fullscreen' : 'docked');
 }
 
 function deleteChat(id) {
@@ -2104,6 +2200,10 @@ function setSirajAiBusy(flag) {
     if (document && document.body) {
         document.body.classList.toggle('siraj-ai-busy', !!flag);
     }
+    const di = document.getElementById('aiDynamicIsland');
+    const lbl = document.getElementById('adiPillLabel');
+    if (di) di.classList.toggle('ai-busy', !!flag);
+    if (lbl) lbl.textContent = flag ? 'سراج در حال نگارش پاسخ...' : 'از هوشواره سراج بپرس...';
 }
 let _thinkingStageTimer = null;
 function stopThinkingStageCycler() {
@@ -2587,10 +2687,7 @@ async function send(sendOpts) {
     currentFileType = null;
     renderFilePreview();
     handleInput();
-    window.__negahManualHomeLock = false;
-    window.__negahManualChatLock = true;
-    setNegahMode('chat');
-    toggleWelcome();
+    if (getAiStage() === 'island') setAiStage('docked');
     chatInFlight = true;
 
     const box = document.getElementById('box');
@@ -3402,9 +3499,18 @@ function updatePvNavPreview() {
     if (collapsed) { pv.classList.add('collapsed'); pv.classList.add('collapsed-' + pos); }
 }
 
+function selectPresetTheme(mode, color) {
+    if (!settingsDraft) return;
+    settingsDraft.themeMode = mode;
+    settingsDraft.themeColor = color;
+    renderSettingsControls();
+    updatePreview();
+}
+window.selectPresetTheme = selectPresetTheme;
+
 function updateDraft(key, value) {
     if (!settingsDraft) return;
-    if (['patternSize', 'patternOpacity', 'patternPerCorner', 'navShadowLevel', 'bgImageOpacity', 'autoLockMinutes', 'autoCloseLockMinutes', 'notifPreMinutes', 'studyDefaultMinutes'].includes(key)) value = parseInt(value, 10);
+    if (['patternSize', 'patternOpacity', 'patternPerCorner', 'navShadowLevel', 'bgImageOpacity', 'autoLockMinutes', 'autoCloseLockMinutes', 'notifPreMinutes', 'studyDefaultMinutes', 'bubbleRadius'].includes(key)) value = parseInt(value, 10);
     if (key === 'bgPreset') { settingsDraft.bgImage = ''; settingsDraft.bgPreset = value; }
     else if (key && key.indexOf('aiTools.') === 0) {
         const subK = key.split('.')[1];
@@ -3413,7 +3519,7 @@ function updateDraft(key, value) {
     }
     else settingsDraft[key] = value;
         /* ★ رفع باگ: تشخیص state دکمه‌ها با parse کردن onclick */
-    var allBtns = document.querySelectorAll('#settingsContentWrap .row-btn, #settingsContentWrap .color-opt, #settingsContentWrap .pattern-opt, #settingsContentWrap .bg-opt, #settingsContentWrap .pattern-preset');
+    var allBtns = document.querySelectorAll('#settingsContentWrap .row-btn, #settingsContentWrap .color-opt, #settingsContentWrap .pattern-opt, #settingsContentWrap .bg-opt, #settingsContentWrap .pattern-preset, #settingsContentWrap .theme-preset-card');
     allBtns.forEach(function(b) {
         var oc = (b.getAttribute('onclick') || '') + ' ' + (b.getAttribute('oninput') || '');
         var m = oc.match(/updateDraft\(\s*['"]([^'"]+)['"]\s*,\s*['"]([^'"]+)['"]\s*\)/);
@@ -3421,7 +3527,7 @@ function updateDraft(key, value) {
         if (m[1] !== key) return;
         b.classList.toggle('active', String(m[2]) === String(value));
     });
-    if (['patternSize', 'patternOpacity', 'patternPerCorner', 'navShadowLevel', 'bgImageOpacity', 'autoLockMinutes', 'notifPreMinutes', 'studyDefaultMinutes'].includes(key)) {
+    if (['patternSize', 'patternOpacity', 'patternPerCorner', 'navShadowLevel', 'bgImageOpacity', 'autoLockMinutes', 'notifPreMinutes', 'studyDefaultMinutes', 'bubbleRadius'].includes(key)) {
         document.querySelectorAll('#settingsContentWrap input[type=range]').forEach(inp => {
             if ((inp.getAttribute('oninput') || '').includes("'" + key + "'")) {
                 const pct = ((inp.value - inp.min) / (inp.max - inp.min)) * 100;
@@ -3429,6 +3535,7 @@ function updateDraft(key, value) {
                 const valEl = inp.parentElement.querySelector('.slider-val');
                 if (valEl) {
                     if (key === 'autoLockMinutes') valEl.textContent = value === 0 ? 'خاموش' : (value + ' دقیقه');
+                    else if (key === 'bubbleRadius') valEl.textContent = value + 'px';
                     else valEl.textContent = value + '%';
                 }
             }
@@ -3452,7 +3559,9 @@ function updatePreview() {
     const pl = document.getElementById('previewPatternLayer');
     const bgImg = document.getElementById('pvBgImg');
     if (!pz || !settingsDraft) return;
-    const themeKey = settingsDraft.themeMode + '-' + settingsDraft.themeColor;
+    const safeColor = (settingsDraft.themeColor === 'siraj') ? 'siraj' : 'navy';
+    const safeMode = ['dark', 'light', 'midnight'].includes(settingsDraft.themeMode) ? settingsDraft.themeMode : 'dark';
+    const themeKey = safeMode + '-' + safeColor;
     pz.setAttribute('data-theme', themeKey);
     const bgVal = getBgValue(settingsDraft);
     if (bgImg) {
@@ -3489,12 +3598,9 @@ function updatePreview() {
     pz.setAttribute('data-header-style', settingsDraft.headerStyle || 'glass');
     pz.setAttribute('data-input-style', settingsDraft.inputStyle || 'solid');
     pz.setAttribute('data-element-style', settingsDraft.elementStyle || 'solid');
-    const shape = settingsDraft.bubbleShape;
-    let rU = '20px 20px 10px 20px', rB = '20px 20px 20px 10px';
-    if (shape === 'cloud') { rU = rB = '26px'; }
-    else if (shape === 'leaf') { rU = '26px 8px 26px 26px'; rB = '8px 26px 26px 26px'; }
-    else if (shape === 'diamond') { rU = '8px 24px 8px 24px'; rB = '24px 8px 24px 8px'; }
-    else if (shape === 'speech') { rU = '20px 20px 6px 20px'; rB = '20px 20px 20px 6px'; }
+    const br = Math.max(8, Math.min(26, parseInt(settingsDraft.bubbleRadius, 10) || 20));
+    const rU = br + 'px ' + br + 'px 6px ' + br + 'px';
+    const rB = br + 'px ' + br + 'px ' + br + 'px 6px';
     pz.querySelectorAll('.pv-msg.user').forEach(el => { el.style.borderRadius = rU; });
     pz.querySelectorAll('.pv-msg.bot').forEach(el => { el.style.borderRadius = rB; });
     updatePvNavPreview();
@@ -3704,6 +3810,11 @@ function renderSettingsControls() {
     const wrap = document.getElementById('settingsContentWrap');
     if (!tabs || !wrap) return;
 
+    var modalEl = document.getElementById('settingsModal');
+    if (modalEl) {
+        modalEl.classList.toggle('settings-with-preview', settingsCat === 'appearance' || settingsCat === 'style');
+    }
+
     var admin = (typeof isAdmin === 'function') ? isAdmin() : false;
     var modelsDraft = settingsDraft.models || JSON.parse(JSON.stringify(APP_CONFIG.models));
 
@@ -3750,34 +3861,46 @@ function renderSettingsControls() {
         tabsHTML += '</div></div>';
         tabsHTML += '<button class="settings-tab-btn' + (settingsCat === 'style' ? ' active' : '') + '" data-cat="style" onclick="switchSettingsCat(\'style\')"><svg viewBox="0 0 24 24"><rect x="3" y="14" width="18" height="6" rx="3"/><path d="M6 17h12" opacity=".6"/><rect x="3" y="4" width="18" height="8" rx="2"/></svg>نوار ناوبری</button>';
         tabsHTML += '<button class="settings-tab-btn' + (settingsCat === 'behavior' ? ' active' : '') + '" data-cat="behavior" onclick="switchSettingsCat(\'behavior\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>تنظیم سراج</button>';
-        tabsHTML += '<button class="settings-tab-btn' + (settingsCat === 'hamsokhan' ? ' active' : '') + '" data-cat="hamsokhan" onclick="switchSettingsCat(\'hamsokhan\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18"/><path d="M8 7v10"/><path d="M16 7v10"/><path d="M4 10v4"/><path d="M20 10v4"/></svg>تَوان و هم‌سخن</button>';
+        tabsHTML += '<button class="settings-tab-btn' + (settingsCat === 'hamsokhan' ? ' active' : '') + '" data-cat="hamsokhan" onclick="switchSettingsCat(\'hamsokhan\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18"/><path d="M8 7v10"/><path d="M16 7v10"/><path d="M4 10v4"/><path d="M20 10v4"/></svg>توان و هم‌سخن</button>';
         if (admin) {
             tabsHTML += '<button class="settings-tab-btn' + (settingsCat === 'models' ? ' active' : '') + '" data-cat="models" onclick="switchSettingsCat(\'models\')"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-4 12.7V17a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-2.3A7 7 0 0 0 12 2z"/></svg>مدل‌ها</button>';
         }
-        tabsHTML += '<button class="settings-tab-btn' + (settingsCat === 'profile' ? ' active' : '') + '" data-cat="profile" onclick="switchSettingsCat(\'profile\')"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a6 6 0 0 1 12 0v2"/></svg>شِناسَه من</button>';
+        tabsHTML += '<button class="settings-tab-btn' + (settingsCat === 'profile' ? ' active' : '') + '" data-cat="profile" onclick="switchSettingsCat(\'profile\')"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a6 6 0 0 1 12 0v2"/></svg>شناسه من</button>';
         tabsHTML += '<button class="settings-tab-btn' + (settingsCat === 'privacy' ? ' active' : '') + '" data-cat="privacy" onclick="switchSettingsCat(\'privacy\')"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>حریم خصوصی</button>';
         tabsHTML += '<button class="settings-tab-btn' + (settingsCat === 'about' ? ' active' : '') + '" data-cat="about" onclick="switchSettingsCat(\'about\')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M12 12v5"/></svg>درباره ما</button>';
         tabs.innerHTML = tabsHTML;
     }
 
+    var curColor = (s.themeColor === 'siraj') ? 'siraj' : 'navy';
+    var curMode = ['dark', 'light', 'midnight'].includes(s.themeMode) ? s.themeMode : 'dark';
+    var brVal = Math.max(8, Math.min(26, parseInt(s.bubbleRadius, 10) || 20));
+    var nightVariantHTML = curMode !== 'light'
+        ? '<div class="setting-group"><label>حالت پس‌زمینه شب</label>' +
+            '<div class="row-btns" style="grid-template-columns:1fr 1fr">' +
+                '<button class="row-btn' + (curMode === 'dark' ? ' active' : '') + '" onclick="selectPresetTheme(\'dark\',\'' + curColor + '\')"><span class="rb-label">سرمه‌ای لوگو</span></button>' +
+                '<button class="row-btn' + (curMode === 'midnight' ? ' active' : '') + '" onclick="selectPresetTheme(\'midnight\',\'' + curColor + '\')"><span class="rb-label">نیمه‌شب (سیاه)</span></button>' +
+            '</div>' +
+          '</div>'
+        : '';
+
     var appearanceContent = {
         general:
-            '<div class="setting-group"><label>حالت نمایش</label>' +
-                '<div class="row-btns">' +
-                    '<button class="row-btn' + (s.themeMode === 'dark' ? ' active' : '') + '" onclick="updateDraft(\'themeMode\',\'dark\')"><svg class="rb-icon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span class="rb-label">شب</span></button>' +
-                    '<button class="row-btn' + (s.themeMode === 'light' ? ' active' : '') + '" onclick="updateDraft(\'themeMode\',\'light\')"><svg class="rb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span class="rb-label">روز</span></button>' +
-                    '<button class="row-btn' + (s.themeMode === 'midnight' ? ' active' : '') + '" onclick="updateDraft(\'themeMode\',\'midnight\')"><svg class="rb-icon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z" fill="currentColor" fill-opacity=".35"/><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg><span class="rb-label">نیمه‌شب</span></button>' +
+            '<div class="setting-group"><label>تم‌های رسمی داهپَت و سراج (۴ تم)</label>' +
+                '<div class="themes4-grid">' + APP_CONFIG.themes4.map(function (th) {
+                    var isMatch = (curColor === th.color) && (th.mode === 'light' ? curMode === 'light' : curMode !== 'light');
+                    var clickMode = th.mode === 'light' ? 'light' : (curMode === 'midnight' ? 'midnight' : 'dark');
+                    return '<button type="button" class="theme-preset-card' + (isMatch ? ' active' : '') + '" onclick="selectPresetTheme(\'' + clickMode + '\',\'' + th.color + '\')">' +
+                        '<div class="tpc-swatches">' + th.swatches.map(function (hx) { return '<span style="background:' + hx + '"></span>'; }).join('') + '</div>' +
+                        '<div class="tpc-meta"><b>' + th.name + '</b><span>' + th.sub + '</span></div>' +
+                    '</button>';
+                }).join('') + '</div>' +
+            '</div>' +
+            nightVariantHTML +
+            '<div class="setting-group"><label>گردی گوشه پیام‌ها (سبک پیام‌رسان)</label>' +
+                '<div class="slider-row">' +
+                    '<input type="range" min="8" max="26" step="2" value="' + brVal + '" oninput="updateDraft(\'bubbleRadius\', this.value)">' +
+                    '<span class="slider-val">' + brVal + 'px</span>' +
                 '</div>' +
-            '</div>' +
-            '<div class="setting-group"><label>رنگ اصلی</label>' +
-                '<div class="color-row">' + APP_CONFIG.themeColors.map(c =>
-                    '<div class="color-opt' + (s.themeColor === c ? ' active' : '') + '" onclick="updateDraft(\'themeColor\',\'' + c + '\')"><div class="color-orb" data-color="' + c + '"><svg viewBox="0 0 24 24">' + APP_CONFIG.colorIcons[c] + '</svg></div><div class="color-label">' + APP_CONFIG.colorNames[c] + '</div></div>'
-                ).join('') + '</div>' +
-            '</div>' +
-            '<div class="setting-group"><label>شکل حباب</label>' +
-                '<div class="row-btns">' + APP_CONFIG.bubbleShapes.map(b =>
-                    '<button class="row-btn' + (s.bubbleShape === b.id ? ' active' : '') + '" onclick="updateDraft(\'bubbleShape\',\'' + b.id + '\')"><svg class="rb-icon" viewBox="0 0 24 24">' + b.icon + '</svg><span class="rb-label">' + b.name + '</span></button>'
-                ).join('') + '</div>' +
             '</div>' +
             '<div class="setting-group"><label>اندازه متن</label>' +
                 '<div class="row-btns">' + ['13px', '15px', '17px', '19px'].map((f, i) =>
@@ -3930,7 +4053,7 @@ function renderSettingsControls() {
     } catch (e) {}
     var profileHTML =
         '<div class="setting-group profile-section">' +
-            '<label style="font-size:13px;font-weight:800;color:var(--accent)">👤 شِناسَه و مشخصات من</label>' +
+            '<label style="font-size:13px;font-weight:800;color:var(--accent)">👤 شناسه و مشخصات من</label>' +
         '<div style="position:relative;width:fit-content;margin:14px auto">' +
                 '<div class="about-avatar" id="profileAvatarPreview" style="margin:0;cursor:pointer"><img src="' + src + '" alt=""></div>' +
                 '<label class="profile-upload-badge" for="profileUploadInput" title="تغییر عکس پروفایل">' +
@@ -4151,16 +4274,17 @@ function renderSettingsControls() {
         '</div>' +
 
         '<div class="settings-content' + (settingsCat === 'about' ? ' active' : '') + '" data-cat="about">' +
-            '<div class="about-dahpat-split">' +
-                '<div class="about-dahpat-brand-col">' +
-                    '<div class="about-dahpat-logo-wrap" aria-label="لوگوی رسمی استودیو داهپَت">' +
-                        '<img src="assets/dahpat-full-dark.svg" alt="Studio Dahpat" class="dahpat-logo-img dahpat-logo-dark">' +
-                        '<img src="assets/dahpat-full-light.svg" alt="Studio Dahpat" class="dahpat-logo-img dahpat-logo-light">' +
-                    '</div>' +
+            '<div class="about-dahpat-top-band">' +
+                '<div class="about-dahpat-logo-wrap" aria-label="لوگوی رسمی استودیو داهپَت">' +
+                    '<img src="assets/dahpat-full-dark.svg" alt="Studio Dahpat" class="dahpat-logo-img dahpat-logo-dark">' +
+                    '<img src="assets/dahpat-full-light.svg" alt="Studio Dahpat" class="dahpat-logo-img dahpat-logo-light">' +
+                '</div>' +
+                '<div class="about-dahpat-brand-text">' +
                     '<div class="about-dahpat-tag">استودیو داهپَت · Studio Dahpat</div>' +
                     '<div class="about-dahpat-subtag">اکوسیستم آموزش هوشمند، نرم‌افزار و هوش مصنوعی</div>' +
                 '</div>' +
-                '<div class="about-story-card about-story-split">' +
+            '</div>' +
+            '<div class="about-story-flat">' +
                     '<div class="about-greeting">هر مسیر بزرگی در یادگیری، با یک چراغ روشن آغاز می‌شود؛ چراغی که نه فقط راه را نشان دهد، بلکه شوقِ رفتن را هم در دل زنده کند. به دنیای «سراج» خوش آمدید. 🌱</div>' +
                     '<p class="about-para">' +
                         'هوشواره‌ی «سراج» در استودیو داهپَت طراحی و توسعه یافته است؛ استودیویی که توسط حامد انصاری‌فر و محمد مهدی راهزانی بنیان‌گذاری شده است. ایده‌ی سراج از یک دغدغه‌ی واقعی و ملموس در فضای دانشگاهی شکل گرفت: اینکه چرا یادگیری زبان و ادبیات عربی باید همچنان در قالب‌های خشک و حفظ‌محور بماند، در حالی که فناوری‌های نوین می‌توانند آن را به تجربه‌ای زنده، عمیق و کاربردی تبدیل کنند؟' +
@@ -4174,51 +4298,43 @@ function renderSettingsControls() {
                     '<p class="about-para">' +
                         'استودیو داهپَت در آغاز این مسیر روشن ایستاده است؛ مسیری که با پژوهش، خلاقیت و دغدغه‌ی تحول در شیوه‌های یادگیری پیش می‌رود و با همراهی و بازخورد شما روزبه‌روز پخته‌تر و کامل‌تر خواهد شد.' +
                     '</p>' +
-                    '<div class="about-closing">خوشحالیم که در این مسیر هم‌سفر ما هستید. ✨</div>' +
-                '</div>' +
+                '<div class="about-closing">خوشحالیم که در این مسیر هم‌سفر ما هستید. ✨</div>' +
             '</div>' +
-            '<div class="about-section-title" style="margin-top:6px">' +
+            '<div class="about-section-title" style="margin-top:10px">' +
                 '<svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>' +
-                'هم‌بنیان‌گذاران و نقش‌ها در استودیو داهپَت' +
+                'بنیان‌گذاران استودیو داهپَت' +
             '</div>' +
-            '<div class="about-founders-grid">' +
-                '<div class="about-founder-card">' +
-                    '<div class="afc-header">' +
-                        '<div class="afc-avatar hamed">' +
-                            '<img src="assets/hamed-avatar.jpg" alt="حامد انصاری‌فر" onerror="this.onerror=null;this.src=\'creator.png\';this.onerror=function(){this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';}">' +
-                            '<span class="afc-monogram" style="display:none">ح ا</span>' +
-                        '</div>' +
-                        '<div class="afc-ident">' +
-                            '<div class="afc-name">حامد انصاری‌فر</div>' +
-                            '<div class="afc-role">هم‌بنیان‌گذار، معمار محصول و طراح تجربه</div>' +
-                        '</div>' +
+            '<div class="about-founders-horizontal">' +
+                '<div class="about-founder-hbar">' +
+                    '<div class="afc-avatar hamed">' +
+                        '<img src="assets/hamed-avatar.jpg" alt="حامد انصاری‌فر" onerror="this.onerror=null;this.src=\'creator.png\';this.onerror=function(){this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';}">' +
+                        '<span class="afc-monogram" style="display:none">ح ا</span>' +
                     '</div>' +
-                    '<div class="afc-hats">' +
-                        '<div class="afc-hat"><b>هم‌بنیان‌گذار و معمار محصول:</b><span>طراحی استخوان‌بندی کلان اکوسیستم داهپَت، تعریف جریان حرکت کاربر (User Flow) و تعیین نقش دقیق هر اپلیکیشن.</span></div>' +
-                        '<div class="afc-hat"><b>طراح رابط و تجربه کاربری (UI/UX):</b><span>وایرفریم‌سازی، چیدمان مدرن و واکنش‌گرا برای دسکتاپ و موبایل و طراحی تعامل‌های نرم در فیگما و کد.</span></div>' +
-                        '<div class="afc-hat"><b>طراح هویت بصری و گرافیک:</b><span>خلق هویت بصری استودیو داهپَت، طراحی لوگوهای برداری (SVG)، پالت‌های اختصاصی (نیلگون و شیشه‌ای) و تایپوگرافی.</span></div>' +
-                        '<div class="afc-hat"><b>توسعه‌دهنده فرانت‌اند و طراح وب:</b><span>پیاده‌سازی رابط زنده با HTML، CSS و JavaScript، تجربه طراحی سایت‌های وردپرسی و هدایت ایجنت‌های هوش مصنوعی.</span></div>' +
-                        '<div class="afc-hat"><b>متخصص محتوا و طراح آموزشی (EdTech):</b><span>تلفیق دانش تخصصی زبان و ادبیات عربی (دانشگاه قم) با فناوری برای ساخت مدل‌های آموزشی مهارت‌محور.</span></div>' +
-                        '<div class="afc-hat"><b>رهبر محصول و هماهنگ‌کننده تیم:</b><span>تبدیل ایده‌های خام به نقشه راه اجرایی و هماهنگی بخش‌های فنی، هوش مصنوعی و زبان‌شناسی تیم.</span></div>' +
+                    '<div class="afh-main">' +
+                        '<div class="afh-name-row"><span class="afc-name">حامد انصاری‌فر</span><span class="afh-badge">هم‌بنیان‌گذار</span></div>' +
+                        '<div class="afh-role-pills">' +
+                            '<span class="afh-role-pill">معمار محصول</span>' +
+                            '<span class="afh-role-pill">طراح UI/UX</span>' +
+                            '<span class="afh-role-pill">طراح هویت بصری و گرافیک</span>' +
+                            '<span class="afh-role-pill">توسعه‌دهنده فرانت‌اند و وب</span>' +
+                            '<span class="afh-role-pill">طراح آموزشی (EdTech)</span>' +
+                            '<span class="afh-role-pill">رهبر محصول</span>' +
+                        '</div>' +
                     '</div>' +
                 '</div>' +
-                '<div class="about-founder-card">' +
-                    '<div class="afc-header">' +
-                        '<div class="afc-avatar mehdi">' +
-                            '<img src="assets/mehdi-avatar.jpg" alt="محمد مهدی راهزانی" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';">' +
-                            '<span class="afc-monogram">م ر</span>' +
-                        '</div>' +
-                        '<div class="afc-ident">' +
-                            '<div class="afc-name">محمد مهدی راهزانی</div>' +
-                            '<div class="afc-role">هم‌بنیان‌گذار، بک‌اند و معمار زیرساخت فنی</div>' +
-                        '</div>' +
+                '<div class="about-founder-hbar">' +
+                    '<div class="afc-avatar mehdi">' +
+                        '<img src="assets/mehdi-avatar.jpg" alt="محمد مهدی راهزانی" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';">' +
+                        '<span class="afc-monogram">م ر</span>' +
                     '</div>' +
-                    '<div class="afc-hats">' +
-                        '<div class="afc-hat"><b>هم‌بنیان‌گذار استودیو داهپَت:</b><span>شریک اصلی از روز نخست شکل‌گیری ایده استودیو برای ساخت اپلیکیشن، وب و پروژه‌های بازی‌سازی آینده.</span></div>' +
-                        '<div class="afc-hat"><b>توسعه‌دهنده بک‌اند و پایتون‌کار:</b><span>تمرکز اصلی روی کدنویسی سمت سرور، یادگیری عمیق پایتون، پردازش داده‌ها و مدیریت منطق پشت‌صحنه در هماهنگی با فرانت‌اند.</span></div>' +
-                        '<div class="afc-hat"><b>ایده‌پرداز و طراح منطق محصول:</b><span>طراحی ایده اولیه و منطق کاربردی سامانه‌های مدیریت فروشگاه و نرم‌افزارهای آفلاین استودیو.</span></div>' +
-                        '<div class="afc-hat"><b>معمار داده و زیرساخت آفلاین:</b><span>طراحی ساختار ذخیره‌سازی اطلاعات، پردازش‌های محلی و تضمین پایداری عملکرد نرم‌افزارها در شرایط مختلف.</span></div>' +
-                        '<div class="afc-hat"><b>متخصص فنی و حل چالش‌های مهندسی:</b><span>نگاه عملی و مهندسی با پیش‌زمینه فنی و مهندسی برق به زیرساخت، عملکرد سیستم و عیب‌یابی فنی پروژه‌ها.</span></div>' +
+                    '<div class="afh-main">' +
+                        '<div class="afh-name-row"><span class="afc-name">محمد مهدی راهزانی</span><span class="afh-badge">هم‌بنیان‌گذار</span></div>' +
+                        '<div class="afh-role-pills">' +
+                            '<span class="afh-role-pill">توسعه‌دهنده بک‌اند و پایتون</span>' +
+                            '<span class="afh-role-pill">طراح منطق محصول</span>' +
+                            '<span class="afh-role-pill">معمار داده و زیرساخت آفلاین</span>' +
+                            '<span class="afh-role-pill">متخصص فنی و مهندسی</span>' +
+                        '</div>' +
                     '</div>' +
                 '</div>' +
             '</div>' +
@@ -4286,9 +4402,8 @@ function renderSettingsControls() {
             var dlvl = profilePaneEl.querySelector('#determineLevelBtn');
             if (dlvl) {
                 dlvl.onclick = function () {
-                    var m = document.getElementById('settingsModal');
-                    if (m) m.classList.remove('open');
-                    if (typeof window.switchView === 'function') window.switchView('chat');
+                    closeSettings();
+                    if (typeof window.setAiStage === 'function') window.setAiStage('docked');
                     setTimeout(function () {
                         var q = document.getElementById('q');
                         if (q) {
@@ -4296,7 +4411,7 @@ function renderSettingsControls() {
                             if (typeof window.handleInput === 'function') window.handleInput();
                             q.focus();
                         }
-                    }, 500);
+                    }, 350);
                 };
             }
             var sp = profilePaneEl.querySelector('#profileSaveBtn');
@@ -4881,7 +4996,7 @@ window.__fetchSirajWebSearch = async function (query, lang) {
 };
 
 /* ═══════════════════════════════════════════════════════════════
-   NEGAH (نِگاه) BENTO HOME + ADAPTIVE DAILY LEARNING ENGINE
+   NEGAH (نگاه) BENTO HOME + ADAPTIVE DAILY LEARNING ENGINE
    ═══════════════════════════════════════════════════════════════ */
 (function initNegahAndAdaptive() {
     const ADAPTIVE_KEY = 'siraj-adaptive-today';
@@ -5004,11 +5119,11 @@ window.__fetchSirajWebSearch = async function (query, lang) {
 
         if (st.focus === 'tavan') {
             rec = {
-                badge: 'تمرکز انتخابی · بخش تَوان',
-                title: effCap === 'light' ? 'گفتگوی زنده کوتاه درباره معرفی و احوالپرسی' : 'تمرین مکالمه روان در هم‌سخن (تَوان)',
+                badge: 'تمرکز انتخابی · بخش توان',
+                title: effCap === 'light' ? 'گفتگوی زنده کوتاه درباره معرفی و احوالپرسی' : 'تمرین مکالمه روان در هم‌سخن (توان)',
                 duration: effCap === 'light' ? '۳ دقیقه' : '۱۰ دقیقه',
-                desc: 'آماده صحبت مستقیم به عربی فصیح با راهنمای هوشمند سراج در بخش تَوان.',
-                ctaLabel: 'ورود به تَوان',
+                desc: 'آماده صحبت مستقیم به عربی فصیح با راهنمای هوشمند سراج در بخش توان.',
+                ctaLabel: 'ورود به توان',
                 actionType: 'live',
                 skillKey: 'speaking',
                 prompt: ''
@@ -5075,13 +5190,13 @@ window.__fetchSirajWebSearch = async function (query, lang) {
         if (st.capacity === 'intense') {
             return [
                 { id: 'adp_' + Date.now() + '_1', title: info.rec.title, time: '', priority: 'high', done: false, autoAdaptive: true },
-                { id: 'adp_' + Date.now() + '_2', title: '۱۰ دقیقه مکالمه زنده یا درک شنیداری در تَوان', time: '', priority: 'med', done: false, autoAdaptive: true },
+                { id: 'adp_' + Date.now() + '_2', title: '۱۰ دقیقه مکالمه زنده یا درک شنیداری در توان', time: '', priority: 'med', done: false, autoAdaptive: true },
                 { id: 'adp_' + Date.now() + '_3', title: 'تمرین نگارش و جمله‌سازی عربی (' + (LEVEL_LABELS[lvl] || 'متوسط') + ')', time: '', priority: 'med', done: false, autoAdaptive: true }
             ];
         }
         return [
             { id: 'adp_' + Date.now() + '_1', title: info.rec.title, time: '', priority: 'high', done: false, autoAdaptive: true },
-            { id: 'adp_' + Date.now() + '_2', title: '۵ دقیقه تمرین در بخش تَوان (مکالمه یا واژگان)', time: '', priority: 'med', done: false, autoAdaptive: true }
+            { id: 'adp_' + Date.now() + '_2', title: '۵ دقیقه تمرین در بخش توان (مکالمه یا واژگان)', time: '', priority: 'med', done: false, autoAdaptive: true }
         ];
     }
 
@@ -5211,9 +5326,9 @@ window.__fetchSirajWebSearch = async function (query, lang) {
         return {
             kind: 'fresh',
             id: '',
-            badge: 'شروع سریع با دستیار سراج',
-            title: 'هنوز گفتگوی نیمه‌تمامی نداری',
-            preview: 'همین پایین بنویس یا وارد تَوان شو تا یادگیری ادامه پیدا کند'
+            badge: 'شروع سریع با هوشواره سراج',
+            title: 'آماده شروع گفتگوی تازه',
+            preview: 'از داینامیک آیلند بالای صفحه بپرس یا مستقیم وارد بخش توان شو'
         };
     }
 
@@ -5251,8 +5366,19 @@ window.__fetchSirajWebSearch = async function (query, lang) {
                     '<span class="nhc-badge">' + escapeHtml(rec.badge) + '</span>' +
                     '<span class="nhc-duration">' + escapeHtml(rec.duration) + '</span>' +
                 '</div>' +
-                '<h2 class="nhc-title">گامِ بعدیِ تو: ' + escapeHtml(rec.title) + '</h2>' +
-                '<p class="nhc-desc">' + escapeHtml(rec.desc) + ' · <span class="nhc-yest">' + escapeHtml(yest.summary) + '</span></p>' +
+                '<div class="nhc-main-split">' +
+                    '<div class="nhc-copy">' +
+                        '<h2 class="nhc-title">گامِ بعدیِ تو: ' + escapeHtml(rec.title) + '</h2>' +
+                        '<p class="nhc-desc">' + escapeHtml(rec.desc) + ' · <span class="nhc-yest">' + escapeHtml(yest.summary) + '</span></p>' +
+                    '</div>' +
+                    '<div class="nhc-actions">' +
+                        '<button type="button" class="nhc-cta-btn" onclick="window.__negahStartHeroPractice()">' +
+                            '<span>' + escapeHtml(rec.ctaLabel) + '</span>' +
+                            '<svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>' +
+                        '</button>' +
+                        '<button type="button" class="nhc-sec-btn" onclick="switchView(\'planner\')">تنظیم در برنامه</button>' +
+                    '</div>' +
+                '</div>' +
                 '<div class="nhc-adapt-row">' +
                     '<div class="nhc-adapt-grp">' +
                         '<span class="nhc-adapt-lbl">ظرفیت امروز:</span>' +
@@ -5264,20 +5390,13 @@ window.__fetchSirajWebSearch = async function (query, lang) {
                         '<span class="nhc-adapt-lbl">تمرکز:</span>' +
                         '<button type="button" class="nhc-pill' + (st.focus === 'auto' ? ' active' : '') + '" onclick="window.__negahSetFocus(\'auto\')">خودکار</button>' +
                         '<button type="button" class="nhc-pill' + (st.focus === 'literature' ? ' active' : '') + '" onclick="window.__negahSetFocus(\'literature\')">ادبیات</button>' +
-                        '<button type="button" class="nhc-pill' + (st.focus === 'tavan' ? ' active' : '') + '" onclick="window.__negahSetFocus(\'tavan\')">تَوان</button>' +
+                        '<button type="button" class="nhc-pill' + (st.focus === 'tavan' ? ' active' : '') + '" onclick="window.__negahSetFocus(\'tavan\')">توان</button>' +
                         '<button type="button" class="nhc-pill' + (st.focus === 'vocab' ? ' active' : '') + '" onclick="window.__negahSetFocus(\'vocab\')">واژگان</button>' +
                     '</div>' +
                 '</div>' +
-                '<div class="nhc-actions">' +
-                    '<button type="button" class="nhc-cta-btn" onclick="window.__negahStartHeroPractice()">' +
-                        '<span>' + escapeHtml(rec.ctaLabel) + '</span>' +
-                        '<svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>' +
-                    '</button>' +
-                    '<button type="button" class="nhc-sec-btn" onclick="switchView(\'planner\')">تنظیم در بَرنامه</button>' +
-                '</div>' +
             '</section>' +
 
-            '<div class="negah-mid-row">' +
+            '<div class="negah-bento-cards-row">' +
                 '<section class="negah-card negah-pulse-card" id="negahPulseCard">' +
                     '<div class="nc-head">' +
                         '<div class="nc-title"><svg viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg><span>نبضِ مسیر</span></div>' +
@@ -5285,7 +5404,7 @@ window.__fetchSirajWebSearch = async function (query, lang) {
                     '</div>' +
                     '<div class="np-streak-row">' +
                         '<div class="np-streak-val">' + toFaNum(streak) + '</div>' +
-                        '<div class="np-streak-txt"><b>روز پیوسته</b><span>پیشرفت ۵ مهارت تَوان</span></div>' +
+                        '<div class="np-streak-txt"><b>روز پیوسته</b><span>پیشرفت ۵ مهارت توان</span></div>' +
                     '</div>' +
                     '<div class="np-bars-wrap">' + barsHtml + '</div>' +
                 '</section>' +
@@ -5302,26 +5421,29 @@ window.__fetchSirajWebSearch = async function (query, lang) {
                     '<div class="ndc-meta"><b>' + escapeHtml(daily.by) + ':</b> ' + escapeHtml(daily.meaning) + '</div>' +
                     '<div class="ndc-actions">' +
                         '<button type="button" class="ndc-act-btn' + (alreadyLearned ? ' done' : '') + '" onclick="window.__negahMarkDailyLearned()">' + (alreadyLearned ? '✓ ثبت شد' : 'یاد گرفتم ✓') + '</button>' +
-                        '<button type="button" class="ndc-act-btn tavan" onclick="switchView(\'live\')">تمرین در تَوان ←</button>' +
+                        '<button type="button" class="ndc-act-btn tavan" onclick="switchView(\'live\')">تمرین در توان ←</button>' +
                     '</div>' +
                 '</section>' +
-            '</div>' +
 
-            '<section class="negah-card negah-continue-card" id="negahContinueCard" onclick="window.__negahResumeChat(\'' + escapeHtml(resume.id) + '\')">' +
-                '<div class="ncc-icon"><svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg></div>' +
-                '<div class="ncc-body">' +
-                    '<div class="ncc-sub">' + escapeHtml(resume.badge) + '</div>' +
-                    '<div class="ncc-title">' + escapeHtml(resume.title) + '</div>' +
-                    '<div class="ncc-preview">' + escapeHtml(resume.preview) + '</div>' +
-                '</div>' +
-                '<span class="ncc-go">ادامه‌ی مسیر ←</span>' +
-            '</section>';
+                '<section class="negah-card negah-continue-card" id="negahContinueCard" onclick="window.__negahResumeChat(\'' + escapeHtml(resume.id) + '\')">' +
+                    '<div class="nc-head">' +
+                        '<div class="nc-title"><svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg><span>ادامه‌ی مسیر</span></div>' +
+                        '<span class="ncc-go">بازگشایی ←</span>' +
+                    '</div>' +
+                    '<div class="ncc-body">' +
+                        '<div class="ncc-sub">' + escapeHtml(resume.badge) + '</div>' +
+                        '<div class="ncc-title">' + escapeHtml(resume.title) + '</div>' +
+                        '<div class="ncc-preview">' + escapeHtml(resume.preview) + '</div>' +
+                    '</div>' +
+                '</section>' +
+            '</div>';
     };
 
     document.addEventListener('DOMContentLoaded', function () {
         setTimeout(function () {
+            if (document.body) document.body.classList.toggle('negah-view-active', currentView === 'chat');
             if (typeof window.renderNegahBento === 'function') window.renderNegahBento();
-            setNegahMode(document.querySelector('#box .msg-wrap') ? 'chat' : 'home');
+            setAiStage('island');
         }, 60);
     });
 })();

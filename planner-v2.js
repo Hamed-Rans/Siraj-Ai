@@ -33,7 +33,7 @@
     };
 
     var LEVEL_LABELS = {beginner:'مبتدی', intermediate:'متوسط', advanced:'پیشرفته'};
-    var VIEW_LABELS  = {chat:'نِگاه', live:'تَوان', planner:'بَرنامه', blog:'مقالات', videos:'دیوان', tools:'اَبزارَک'};
+    var VIEW_LABELS  = {chat:'نگاه', live:'توان', planner:'برنامه', blog:'مقالات', videos:'دیوان', tools:'ابزارک'};
 
     if(typeof window._plannerNavState === 'undefined'){
       window._plannerNavState = { daily:false, weekly:false, monthly:false, yearly:false };
@@ -1432,7 +1432,7 @@
       var focList = [
         { k:'auto', label:'تطبیقی' },
         { k:'literature', label:'ادبیات و اعراب' },
-        { k:'tavan', label:'تَوان (مکالمه)' },
+        { k:'tavan', label:'توان (مکالمه)' },
         { k:'vocab', label:'واژگان' }
       ];
       return '<div class="planner-adaptive-box" id="plannerAdaptiveBox">'
@@ -1982,7 +1982,7 @@
           { k:'vocabulary', name:'واژگان' }
         ];
         karnamehHTML = '<div class="karnameh-card">'
-          +'<div class="karnameh-head"><span>کارنامه ۵ مهارت تَوان</span><span class="karnameh-sub">گزارش پیشرفت فردی</span></div>'
+          +'<div class="karnameh-head"><span>کارنامه ۵ مهارت توان</span><span class="karnameh-sub">گزارش پیشرفت فردی</span></div>'
           +'<div class="karnameh-bars">'
           +sItems.map(function(it){
             var val = Math.max(4, Math.min(100, sp[it.k]||10));
@@ -2373,7 +2373,7 @@
       var p=getProfile();
       var te=document.getElementById('panelTitleText');
       var se=document.getElementById('panelSubText');
-      if(te) te.textContent='بَرنامه';
+      if(te) te.textContent='برنامه';
       if(se) se.textContent=p.name?('سلام '+p.name+'، خوشومدی'):'سلام، خوشومدی';
       var tab=getTab();
       var tabs=[
@@ -2629,7 +2629,7 @@
         +'<div class="study-sub" id="studyRunningSub">تا اتمام تایمر متمرکز بمان</div>'
         +'<div class="study-actions">'
         +'<div class="study-actions-row top">'
-        +'<button class="study-btn" id="studyToolsBtn"><svg viewBox="0 0 24 24" class="study-btn-ico"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>اَبزارَک</span></button>'
+        +'<button class="study-btn" id="studyToolsBtn"><svg viewBox="0 0 24 24" class="study-btn-ico"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>ابزارک</span></button>'
         +'<button class="study-btn" id="studyChatBtn"><svg viewBox="0 0 24 24" class="study-btn-ico"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg><span>هوشواره سراج</span></button>'
         +'<button class="study-btn" id="studySearchBtn"><svg viewBox="0 0 24 24" class="study-btn-ico"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>جستجوی گوگل</span></button>'
         +'<button class="study-btn" id="studyLibraryBtn"><svg viewBox="0 0 24 24" class="study-btn-ico"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>کتابخانه</span></button>'
@@ -3539,7 +3539,7 @@
       var p=getProfile();
       var s=p.avatar||USER_AVATAR_URL;
       document.querySelectorAll('.main-top-avatar').forEach(function(a){
-        a.title=p.name?p.name:'شِناسَه من';
+        a.title=p.name?p.name:'شناسه من';
         a.innerHTML='<img src="'+s+'" alt="" draggable="false">';
       });
     }
@@ -3558,7 +3558,7 @@
       btn.className='settings-tab-btn';
       btn.setAttribute('data-cat','profile');
       btn.setAttribute('onclick',"switchSettingsCat('profile')");
-      btn.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a6 6 0 0 1 12 0v2"/></svg>شِناسَه من';
+      btn.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a6 6 0 0 1 12 0v2"/></svg>شناسه من';
       var aboutBtn=tw.querySelector('[data-cat="about"]');
       tw.insertBefore(btn,aboutBtn||null);
 
@@ -3583,7 +3583,7 @@
       var vh=vo.map(function(k){return '<button class="default-view-opt'+(k===dv?' active':'')+'" data-view="'+k+'">'+VIEW_LABELS[k]+'</button>';}).join('');
       pane.innerHTML=
         '<div class="setting-group profile-section">'
-        +'<label style="font-size:13px;font-weight:800;color:var(--accent)">👤 شِناسَه و مشخصات من</label>'
+        +'<label style="font-size:13px;font-weight:800;color:var(--accent)">👤 شناسه و مشخصات من</label>'
         +'<div class="about-avatar" style="margin:14px auto"><img src="'+src+'" alt=""></div>'
         +'<div class="profile-access-note">ℹ️ دستیار هوشمند سراج به این اطلاعات و سطح انتخابی دسترسی داره.</div>'
         +'<input type="text" id="profileName" placeholder="اسمت چیه؟" value="'+(p.name?esc(p.name):'')+'" style="width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--border);background:var(--primary);color:var(--text-main);font-family:var(--font-text);font-size:12.5px;outline:none;margin-bottom:8px;margin-top:8px">'
@@ -4441,7 +4441,7 @@ window.openStudyRightDrawer = function(tab){
     '<div class="study-drawer-header study-left-header">' +
       '<div class="study-left-switcher" id="studyRightSwitcher">' +
         '<span class="study-sw-slider"></span>' +
-        '<button type="button" class="study-sw-btn' + (_tab==='tools'?' active':'') + '" data-tab="tools" onclick="window.__switchStudyRightTab(\'tools\')"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>اَبزارَک</span></button>' +
+        '<button type="button" class="study-sw-btn' + (_tab==='tools'?' active':'') + '" data-tab="tools" onclick="window.__switchStudyRightTab(\'tools\')"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>ابزارک</span></button>' +
         '<button type="button" class="study-sw-btn' + (_tab==='library'?' active':'') + '" data-tab="library" onclick="window.__switchStudyRightTab(\'library\')"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>کتابخانه</span></button>' +
       '</div>' +
       '<button class="study-drawer-close" onclick="window.__closeStudyDrawer(\'right\')">✕</button>' +
