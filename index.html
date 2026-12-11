@@ -20,7 +20,7 @@
 <link rel="preload" href="fonts/DastkhatBarDots-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css?v=2.6.8">
 <link rel="stylesheet" href="style-v2.css?v=2.6.8">
-<link rel="stylesheet" href="dahept-unified.css?v=3.6.0">
+<link rel="stylesheet" href="dahept-unified.css?v=3.7.0">
 </head>
 <body>
    
@@ -94,11 +94,11 @@
             <div class="profile-menu-panel" id="profileMenuPanel" onclick="event.stopPropagation()">
               <button type="button" class="pm-item" onclick="closeProfileMenu();openSettings('profile')">
                 <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a6 6 0 0 1 12 0v2"/></svg>
-                <span>مشخصات من</span>
+                <span>شِناسَه من</span>
               </button>
               <button type="button" class="pm-item" onclick="closeProfileMenu();openSettings()">
                 <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                <span>تنظیمات</span>
+                <span>سامان</span>
               </button>
               <div class="pm-divider"></div>
               <button type="button" class="pm-item pm-sub-btn" onclick="handleSubscriptionClick()">
@@ -112,8 +112,8 @@
         </div>
       </header>
 
-      <div class="view active" id="view-chat">
-        <div class="chat-view-inner">
+      <div class="view active" id="view-chat" data-negah-mode="home">
+        <div class="chat-view-inner" id="negahChatInner">
           <div class="chat-header">
             <div class="header-brand">
               <div class="brand-logo-wrap"><img src="siraj-logo.png" alt="سراج" onerror="this.style.opacity=0.15"></div>
@@ -126,34 +126,24 @@
               <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
             </button>
           </div>
-          <div id="box"></div>
-          <div class="welcome-screen" id="welcomeScreen">
-            <div class="welcome-halo"></div>
-            <div class="welcome-card">
-              <div class="welcome-logo"><img src="siraj-logo.png" alt="سراج" onerror="this.style.opacity=0.15"></div>
-              <h2 class="welcome-title">سلام <span class="welcome-wave">👋</span> من سراج هستم</h2>
-              <p class="welcome-tagline">دستیار هوشمندت در زبان و ادبیات عربی</p>
-              <p class="welcome-sub">هر کاری داری، همین حالا شروع کن — با هم انجامش می‌دیم</p>
-              <div class="dahept-quick-chips">
-                <button type="button" class="dq-chip" onclick="useQuickPrompt('این عبارت عربی را اعراب‌گذاری، تحلیل صرفی و نحوی (ترکیب) و ترجمه دقیق کن:\n')">
-                  <span class="dq-chip-title">اعراب و تحلیل صرف و نحو</span>
-                  <span class="dq-chip-sub">تشکیل کامل، نقش کلمات و ریشه‌یابی</span>
-                </button>
-                <button type="button" class="dq-chip" onclick="useQuickPrompt('این متن عربی را با حفظ زیبایی ادبی، معانی دقیق و لحن فصیح به فارسی روان ترجمه کن:\n')">
-                  <span class="dq-chip-title">ترجمه ادبی و فصیح</span>
-                  <span class="dq-chip-sub">برگردان دقیق متون کلاسیک و معاصر</span>
-                </button>
-                <button type="button" class="dq-chip" onclick="useQuickPrompt('این متن یا تصویر تمرین عربی را بررسی کن، اشکالات قواعدی را توضیح بده و پاسخ تشریحی بنویس:\n')">
-                  <span class="dq-chip-title">حل و تحلیل تمرین قواعد</span>
-                  <span class="dq-chip-sub">آموزش گام‌به‌گام قواعد متوسطه و دانشگاه</span>
-                </button>
-                <button type="button" class="dq-chip" onclick="useQuickPrompt('درباره این واژه یا ساختار عربی، هم‌خانواده‌ها، وزن، باب و کاربرد قرآنی و ادبی‌اش را شرح بده:\n')">
-                  <span class="dq-chip-title">لغت‌شناسی و بلاغت</span>
-                  <span class="dq-chip-sub">آرایه‌های بلاغی، مشتقات و شواهد ادبی</span>
-                </button>
-              </div>
+          <div class="negah-mode-bar" id="negahModeBar">
+            <div class="negah-mode-pill" id="negahModePill">
+              <span class="nmp-dot"></span>
+              <span id="negahModeText">نِگاه · صفحه خانه و دستیار سراج</span>
+            </div>
+            <div class="negah-mode-actions">
+              <button type="button" class="negah-expand-btn" id="negahExpandBtn" onclick="toggleNegahExpand()">
+                <svg class="neb-expand-ico" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+                <svg class="neb-collapse-ico" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+                <span id="negahExpandLabel">تمام‌صفحه گفتگو</span>
+              </button>
             </div>
           </div>
+          <div class="negah-bento-scroll" id="negahBentoWrap">
+            <div class="negah-bento-grid" id="negahBentoGrid"></div>
+          </div>
+          <div id="box"></div>
+          <div class="welcome-screen hidden" id="welcomeScreen" aria-hidden="true" style="display:none"></div>
           <div class="input-wrapper">
             <div class="image-preview-wrap" id="imagePreviewWrap"></div>
             <div class="composer-islands-row">
@@ -230,11 +220,11 @@
       </button>
       <div class="nav-slider" id="navSlider"></div>
 
-      <button class="bottom-nav-btn" data-view="planner" onclick="switchView('planner')" title="برنامه‌ریز">
+      <button class="bottom-nav-btn" data-view="planner" onclick="switchView('planner')" title="بَرنامه">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></svg>
       </button>
 
-      <button class="bottom-nav-btn" data-view="tools" onclick="switchView('tools')" title="دستیار">
+      <button class="bottom-nav-btn" data-view="tools" onclick="switchView('tools')" title="اَبزارَک">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">
           <path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72Z"/>
           <path d="m14 7 3 3"/>
@@ -246,15 +236,16 @@
         </svg>
       </button>
 
-      <button class="bottom-nav-btn nav-btn-chat active" data-view="chat" onclick="switchView('chat')" title="گفتگو">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">
-        <path d="M11 3.5l1.4 4.1a2 2 0 0 0 1.2 1.2l4.1 1.4-4.1 1.4a2 2 0 0 0-1.2 1.2L11 17l-1.4-4.1a2 2 0 0 0-1.2-1.2L4.3 10.3l4.1-1.4a2 2 0 0 0 1.2-1.2L11 3.5z"/>
-        <path d="M18.5 4v3M17 5.5h3" opacity="0.85"/>
-        <path d="M6 16.5v2M5 17.5h2" opacity="0.85"/>
+      <button class="bottom-nav-btn nav-btn-chat active" data-view="chat" onclick="switchView('chat')" title="نِگاه">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85">
+          <path d="M12 3v3M5.6 6.8l2 2M18.4 6.8l-2 2"/>
+          <path d="M7 15a5 5 0 0 1 10 0"/>
+          <path d="M3 15h18"/>
+          <path d="M6 19h12" opacity="0.72"/>
         </svg>
       </button>
 
-      <button class="bottom-nav-btn nav-btn-live" data-view="live" onclick="switchView('live')" title="هم‌سخن">
+      <button class="bottom-nav-btn nav-btn-live" data-view="live" onclick="switchView('live')" title="تَوان">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85">
           <path d="M12 3v18"/>
           <path d="M8 7v10"/>
@@ -279,13 +270,18 @@
   </div>
 </div>
 
-<div class="site-credit"><img src="siraj-logo.png" alt=""><span>created by Studio Dahpat</span><span class="site-version" id="versionBadge">v1.0</span></div>
+<div class="site-credit">
+  <img src="assets/dahpat-mark-dark.svg" alt="Studio Dahpat" class="sc-logo-dark">
+  <img src="assets/dahpat-mark-light.svg" alt="Studio Dahpat" class="sc-logo-light">
+  <span>created by Studio Dahpat</span>
+  <span class="site-version" id="versionBadge">v1.0</span>
+</div>
 <div class="toast-container" id="toastContainer"></div>
 
 <div class="modal-overlay" id="settingsModal">
   <div class="settings-modal">
     <div class="modal-header">
-      <h3>تنظیمات سراج</h3>
+      <h3>سامان — تنظیمات سراج</h3>
       <button class="close-modal" onclick="closeSettings()">✕</button>
     </div>
     <div class="settings-body">
@@ -324,8 +320,8 @@
   </div>
 </div>
 
-<script src="script.js?v=3.8.0"></script>
-<script src="live-voice.js?v=2.6.0"></script>
-<script src="planner-v2.js?v=3.3.0"></script>
+<script src="script.js?v=3.9.0"></script>
+<script src="live-voice.js?v=2.7.0"></script>
+<script src="planner-v2.js?v=3.4.0"></script>
 </body>
 </html>

@@ -33,7 +33,7 @@
     };
 
     var LEVEL_LABELS = {beginner:'مبتدی', intermediate:'متوسط', advanced:'پیشرفته'};
-    var VIEW_LABELS  = {chat:'گفتگو', live:'هم‌سخن', planner:'برنامه‌ریز', blog:'مقالات', videos:'دیوان', tools:'دستیار'};
+    var VIEW_LABELS  = {chat:'نِگاه', live:'تَوان', planner:'بَرنامه', blog:'مقالات', videos:'دیوان', tools:'اَبزارَک'};
 
     if(typeof window._plannerNavState === 'undefined'){
       window._plannerNavState = { daily:false, weekly:false, monthly:false, yearly:false };
@@ -1418,6 +1418,83 @@
     setInterval(checkTaskNotifications, 30000);
     setInterval(updateNotifBadge, 15000);
 
+    function adaptivePlannerHTML(){
+      if(!window.__SirajAdaptive || typeof window.__SirajAdaptive.computeDailyRecommendation !== 'function') return '';
+      var info = window.__SirajAdaptive.computeDailyRecommendation();
+      var st = info.st || { capacity:'balanced', focus:'auto' };
+      var yest = info.yest || { summary:'عملکرد دیروز ثبت نشده' };
+      var rec = info.rec || { title:'' };
+      var caps = [
+        { k:'light', label:'کمتر (محدودیت دارم)' },
+        { k:'balanced', label:'متعادل' },
+        { k:'intense', label:'تمرکز عمیق' }
+      ];
+      var focList = [
+        { k:'auto', label:'تطبیقی' },
+        { k:'literature', label:'ادبیات و اعراب' },
+        { k:'tavan', label:'تَوان (مکالمه)' },
+        { k:'vocab', label:'واژگان' }
+      ];
+      return '<div class="planner-adaptive-box" id="plannerAdaptiveBox">'
+        +'<div class="pa-top">'
+          +'<div class="pa-title-wrap">'
+            +'<span class="pa-badge">برنامه هوشمند امروز</span>'
+            +'<div class="pa-yest">بر اساس عملکرد دیروز: '+esc(yest.summary)+'</div>'
+          +'</div>'
+          +'<button type="button" class="pa-apply-btn" onclick="window.__plannerApplyAdaptive()">چیدمان خودکار امروز</button>'
+        +'</div>'
+        +'<div class="pa-rec-line">پیشنهاد مسیر: <strong>'+esc(rec.title)+'</strong></div>'
+        +'<div class="pa-row">'
+          +'<span class="pa-row-lbl">ظرفیت امروز:</span>'
+          +'<div class="pa-pills">'
+            +caps.map(function(c){
+              return '<button type="button" class="pa-pill'+(st.capacity===c.k?' active':'')+'" onclick="window.__plannerSetCap(\''+c.k+'\')">'+c.label+'</button>';
+            }).join('')
+          +'</div>'
+        +'</div>'
+        +'<div class="pa-row">'
+          +'<span class="pa-row-lbl">تمرکز دلخواه:</span>'
+          +'<div class="pa-pills">'
+            +focList.map(function(f){
+              return '<button type="button" class="pa-pill'+(st.focus===f.k?' active':'')+'" onclick="window.__plannerSetFocus(\''+f.k+'\')">'+f.label+'</button>';
+            }).join('')
+          +'</div>'
+        +'</div>'
+      +'</div>';
+    }
+
+    window.__plannerSetCap = function(cap){
+      if(!window.__SirajAdaptive) return;
+      var st = window.__SirajAdaptive.getAdaptiveState();
+      window.__SirajAdaptive.setTodayOptions(cap, st.focus);
+      window.__plannerApplyAdaptive(true);
+    };
+    window.__plannerSetFocus = function(focus){
+      if(!window.__SirajAdaptive) return;
+      var st = window.__SirajAdaptive.getAdaptiveState();
+      window.__SirajAdaptive.setTodayOptions(st.capacity, focus);
+      window.__plannerApplyAdaptive(true);
+    };
+    window.__plannerApplyAdaptive = function(silent){
+      if(!window.__SirajAdaptive) return;
+      var pl = window.loadPlannerNew();
+      var tk = window.dateKey(new Date());
+      var dd = window.getDayData(pl, tk);
+      var manual = (dd.tasks||[]).filter(function(x){ return !x.autoAdaptive || x.done; });
+      var gen = window.__SirajAdaptive.buildDailyAdaptiveTasks();
+      dd.tasks = gen.concat(manual);
+      window.savePlanner(pl);
+      refreshBody('left');
+      if(typeof window.renderNegahBento==='function') window.renderNegahBento();
+      if(!silent && window.toast) window.toast('برنامه امروز بر اساس عملکرد دیروز و انتخابت چیده شد ✓','success');
+    };
+    window.__refreshPlannerAdaptive = function(){
+      var b = document.getElementById('plannerAdaptiveBox');
+      if(b && document.getElementById('view-planner') && document.getElementById('view-planner').classList.contains('active')){
+        refreshBody('left');
+      }
+    };
+
     /* ═══ DAILY CONTENT ═══ */
     function dailyContentHTML(){
       var pl=window.loadPlannerNew();
@@ -1441,7 +1518,7 @@
         : '<div class="tasks-list">'+active.map(function(tk){
             var idx=allTasks.indexOf(tk);
             var pm={high:'بالا',med:'متوسط',low:'پایین'};
-            var punishBadge = tk.isPunishment ? '<span class="punishment-badge">تنبیه</span>' : '';
+            var punishBadge = tk.isPunishment ? '<span class="punishment-badge">تنبیه</span>' : (tk.autoAdaptive ? '<span class="pa-task-tag">هوشمند</span>' : '');
             return '<div class="task-item pri-'+(tk.priority||'med')+'" data-idx="'+idx+'">'
               +'<button class="task-check" onclick="event.stopPropagation();window.__dToggleTask('+idx+')"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></button>'
               +'<div class="task-info"><div class="task-title" ondblclick="event.stopPropagation();window.__dEditTask('+idx+')" title="دابل کلیک برای ویرایش">'+punishBadge+esc(tk.title)+'</div>'
@@ -1474,7 +1551,7 @@
       var po=[{value:'high',label:'بالا',dot:'red'},{value:'med',label:'متوسط',dot:'yellow'},{value:'low',label:'پایین',dot:'green'}];
       window.__pendingTime='';window.__pendingPri='med';
 
-      return streakHTML()+punishmentHTML+dailyWordHTML()+weekStatsHTML()
+      return streakHTML()+punishmentHTML+dailyWordHTML()+weekStatsHTML()+adaptivePlannerHTML()
         +'<div class="task-add-form">'
         +'<input type="text" id="pNewTitle" placeholder="عنوان کار جدید..." onkeydown="if(event.key===\'Enter\')window.__dAddTask()">'
         +'<div class="task-form-selects">'+makeSelect('pNewTime','',ho)+makeSelect('pNewPri','med',po,'اولویت‌بندی')+'</div>'
@@ -1894,7 +1971,26 @@
         +'<div class="ws-box" data-stat="done"><div class="ws-num">'+toFa(dc)+'</div><div class="ws-lbl">انجام شده</div></div>'
         +'<div class="ws-box" data-stat="progress"><div class="ws-num">'+toFa(pct)+'%</div><div class="ws-lbl">پیشرفت</div></div>'
         +'</div>';
-      return '<div class="week-grid-wrap"><table class="week-table"><thead>'+hr+'</thead><tbody>'+br+'</tbody></table></div>'+sh;
+      var karnamehHTML = '';
+      if(window.__SirajAdaptive && typeof window.__SirajAdaptive.getSkillProgress === 'function'){
+        var sp = window.__SirajAdaptive.getSkillProgress();
+        var sItems = [
+          { k:'speaking', name:'مکالمه' },
+          { k:'listening', name:'شنیدن' },
+          { k:'reading', name:'خواندن' },
+          { k:'writing', name:'نوشتن' },
+          { k:'vocabulary', name:'واژگان' }
+        ];
+        karnamehHTML = '<div class="karnameh-card">'
+          +'<div class="karnameh-head"><span>کارنامه ۵ مهارت تَوان</span><span class="karnameh-sub">گزارش پیشرفت فردی</span></div>'
+          +'<div class="karnameh-bars">'
+          +sItems.map(function(it){
+            var val = Math.max(4, Math.min(100, sp[it.k]||10));
+            return '<div class="kbar-item"><div class="kbar-top"><span>'+it.name+'</span><span>'+toFa(val)+'٪</span></div><div class="kbar-track"><div class="kbar-fill" style="width:'+val+'%"></div></div></div>';
+          }).join('')
+          +'</div></div>';
+      }
+      return '<div class="week-grid-wrap"><table class="week-table"><thead>'+hr+'</thead><tbody>'+br+'</tbody></table></div>'+sh+karnamehHTML;
     }
     function viewWeekly(){return heroWeekly()+'<div class="planner-body-content">'+weeklyContentHTML()+'</div>';}
 
@@ -2277,7 +2373,7 @@
       var p=getProfile();
       var te=document.getElementById('panelTitleText');
       var se=document.getElementById('panelSubText');
-      if(te) te.textContent='برنامه‌ریزی';
+      if(te) te.textContent='بَرنامه';
       if(se) se.textContent=p.name?('سلام '+p.name+'، خوشومدی'):'سلام، خوشومدی';
       var tab=getTab();
       var tabs=[
@@ -2533,8 +2629,8 @@
         +'<div class="study-sub" id="studyRunningSub">تا اتمام تایمر متمرکز بمان</div>'
         +'<div class="study-actions">'
         +'<div class="study-actions-row top">'
-        +'<button class="study-btn" id="studyToolsBtn"><svg viewBox="0 0 24 24" class="study-btn-ico"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>دستیار</span></button>'
-        +'<button class="study-btn" id="studyChatBtn"><svg viewBox="0 0 24 24" class="study-btn-ico"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg><span>هوش مصنوعی</span></button>'
+        +'<button class="study-btn" id="studyToolsBtn"><svg viewBox="0 0 24 24" class="study-btn-ico"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>اَبزارَک</span></button>'
+        +'<button class="study-btn" id="studyChatBtn"><svg viewBox="0 0 24 24" class="study-btn-ico"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg><span>هوشواره سراج</span></button>'
         +'<button class="study-btn" id="studySearchBtn"><svg viewBox="0 0 24 24" class="study-btn-ico"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>جستجوی گوگل</span></button>'
         +'<button class="study-btn" id="studyLibraryBtn"><svg viewBox="0 0 24 24" class="study-btn-ico"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>کتابخانه</span></button>'
         +'</div>'
@@ -3443,7 +3539,7 @@
       var p=getProfile();
       var s=p.avatar||USER_AVATAR_URL;
       document.querySelectorAll('.main-top-avatar').forEach(function(a){
-        a.title=p.name?p.name:'مشخصات من';
+        a.title=p.name?p.name:'شِناسَه من';
         a.innerHTML='<img src="'+s+'" alt="" draggable="false">';
       });
     }
@@ -3462,7 +3558,7 @@
       btn.className='settings-tab-btn';
       btn.setAttribute('data-cat','profile');
       btn.setAttribute('onclick',"switchSettingsCat('profile')");
-      btn.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a6 6 0 0 1 12 0v2"/></svg>مشخصات من';
+      btn.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a6 6 0 0 1 12 0v2"/></svg>شِناسَه من';
       var aboutBtn=tw.querySelector('[data-cat="about"]');
       tw.insertBefore(btn,aboutBtn||null);
 
@@ -3483,11 +3579,11 @@
       var dv=getDefaultView();
       var lo=['beginner','intermediate','advanced'];
       var lh=lo.map(function(k){return '<button class="level-opt'+(k===lvl?' active':'')+'" data-level="'+k+'">'+LEVEL_LABELS[k]+'</button>';}).join('');
-      var vo=['chat','planner','blog','videos','tools'];
+      var vo=['chat','live','planner','blog','videos','tools'];
       var vh=vo.map(function(k){return '<button class="default-view-opt'+(k===dv?' active':'')+'" data-view="'+k+'">'+VIEW_LABELS[k]+'</button>';}).join('');
       pane.innerHTML=
         '<div class="setting-group profile-section">'
-        +'<label style="font-size:13px;font-weight:800;color:var(--accent)">👤 مشخصات شخصی</label>'
+        +'<label style="font-size:13px;font-weight:800;color:var(--accent)">👤 شِناسَه و مشخصات من</label>'
         +'<div class="about-avatar" style="margin:14px auto"><img src="'+src+'" alt=""></div>'
         +'<div class="profile-access-note">ℹ️ دستیار هوشمند سراج به این اطلاعات و سطح انتخابی دسترسی داره.</div>'
         +'<input type="text" id="profileName" placeholder="اسمت چیه؟" value="'+(p.name?esc(p.name):'')+'" style="width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--border);background:var(--primary);color:var(--text-main);font-family:var(--font-text);font-size:12.5px;outline:none;margin-bottom:8px;margin-top:8px">'
@@ -4237,7 +4333,7 @@ window.toggleStudyChat = function(initialTab){
         '<span class="study-sw-slider"></span>' +
         '<button type="button" class="study-sw-btn active" data-smode="ai" onclick="window.__switchStudyLeftTab(\'ai\')">' +
           '<svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>' +
-          '<span>دستیار سراج</span>' +
+          '<span>هوشواره سراج</span>' +
         '</button>' +
         '<button type="button" class="study-sw-btn" data-smode="search" onclick="window.__switchStudyLeftTab(\'search\')">' +
           '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>' +
@@ -4345,7 +4441,7 @@ window.openStudyRightDrawer = function(tab){
     '<div class="study-drawer-header study-left-header">' +
       '<div class="study-left-switcher" id="studyRightSwitcher">' +
         '<span class="study-sw-slider"></span>' +
-        '<button type="button" class="study-sw-btn' + (_tab==='tools'?' active':'') + '" data-tab="tools" onclick="window.__switchStudyRightTab(\'tools\')"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>دستیار</span></button>' +
+        '<button type="button" class="study-sw-btn' + (_tab==='tools'?' active':'') + '" data-tab="tools" onclick="window.__switchStudyRightTab(\'tools\')"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>اَبزارَک</span></button>' +
         '<button type="button" class="study-sw-btn' + (_tab==='library'?' active':'') + '" data-tab="library" onclick="window.__switchStudyRightTab(\'library\')"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>کتابخانه</span></button>' +
       '</div>' +
       '<button class="study-drawer-close" onclick="window.__closeStudyDrawer(\'right\')">✕</button>' +
