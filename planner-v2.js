@@ -3579,7 +3579,7 @@
       var dv=getDefaultView();
       var lo=['beginner','intermediate','advanced'];
       var lh=lo.map(function(k){return '<button class="level-opt'+(k===lvl?' active':'')+'" data-level="'+k+'">'+LEVEL_LABELS[k]+'</button>';}).join('');
-      var vo=['chat','live','planner','blog','videos','tools'];
+      var vo=['chat','live','planner','blog','videos'];
       var vh=vo.map(function(k){return '<button class="default-view-opt'+(k===dv?' active':'')+'" data-view="'+k+'">'+VIEW_LABELS[k]+'</button>';}).join('');
       pane.innerHTML=
         '<div class="setting-group profile-section">'

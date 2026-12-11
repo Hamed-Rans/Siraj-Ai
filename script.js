@@ -1116,6 +1116,9 @@ function switchView(view) {
     requestAnimationFrame(() => setTimeout(() => {
         if (typeof window.updateNavSlider === 'function') window.updateNavSlider(true);
     }, 10));
+    setTimeout(() => {
+        if (typeof window.updateNavSlider === 'function') window.updateNavSlider(true);
+    }, 220);
 }
 
 function getAiStage() {
@@ -1192,6 +1195,82 @@ window.handleDynamicIslandKeydown = function (ev) {
     }
 };
 
+window.toggleComposerPlusMenu = function (ev) {
+    if (ev) ev.stopPropagation();
+    const wrap = document.getElementById('composerPlusWrap');
+    if (wrap) wrap.classList.toggle('open');
+};
+window.closeComposerPlusMenu = function () {
+    const wrap = document.getElementById('composerPlusWrap');
+    if (wrap) wrap.classList.remove('open');
+};
+
+window.cycleDynamicIslandModel = function (ev) {
+    if (ev) ev.stopPropagation();
+    const list = (APP_CONFIG && APP_CONFIG.models) || [];
+    if (!list.length) return;
+    const curId = settings.selectedModel || list[0].id;
+    const idx = list.findIndex(m => m.id === curId);
+    const next = list[(idx + 1) % list.length];
+    if (typeof selectModel === 'function') selectModel(next.id);
+    else { settings.selectedModel = next.id; saveSettings(); }
+    const lbl = document.getElementById('adiModelLabel');
+    if (lbl) lbl.textContent = next.name;
+    if (typeof toast === 'function') toast('مدل روی «' + next.name + '» تنظیم شد', 'info');
+};
+
+let _adiSpeechRec = null;
+window.toggleDynamicIslandVoice = function (ev) {
+    if (ev) ev.stopPropagation();
+    const btn = document.getElementById('adiVoiceBtn');
+    const inp = document.getElementById('aiIslandInput');
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+        if (typeof toast === 'function') toast('مرورگر از تبدیل مستقیم گفتار پشتیبانی نمی‌کند', 'info');
+        return;
+    }
+    if (_adiSpeechRec) {
+        try { _adiSpeechRec.stop(); } catch (_) {}
+        _adiSpeechRec = null;
+        if (btn) btn.classList.remove('recording');
+        return;
+    }
+    try {
+        _adiSpeechRec = new SR();
+        _adiSpeechRec.lang = 'fa-IR';
+        _adiSpeechRec.interimResults = true;
+        if (btn) btn.classList.add('recording');
+        _adiSpeechRec.onresult = function (e) {
+            let txt = '';
+            for (let i = 0; i < e.results.length; i++) txt += e.results[i][0].transcript;
+            if (inp) {
+                inp.value = txt;
+                inp.style.height = 'auto';
+                inp.style.height = Math.min(112, inp.scrollHeight) + 'px';
+            }
+        };
+        _adiSpeechRec.onend = function () {
+            _adiSpeechRec = null;
+            if (btn) btn.classList.remove('recording');
+        };
+        _adiSpeechRec.onerror = function () {
+            _adiSpeechRec = null;
+            if (btn) btn.classList.remove('recording');
+        };
+        _adiSpeechRec.start();
+    } catch (_) {
+        if (btn) btn.classList.remove('recording');
+    }
+};
+
+window.revealAiFromIslandIfPending = function () {
+    const di = document.getElementById('aiDynamicIsland');
+    if (di) di.classList.remove('ai-waiting');
+    if (!window.__pendingIslandReveal) return;
+    window.__pendingIslandReveal = false;
+    if (getAiStage() === 'island') setAiStage('docked');
+};
+
 window.openAiDockedFromIsland = function (ev) {
     if (ev) ev.stopPropagation();
     window.collapseDynamicIsland();
@@ -1208,19 +1287,24 @@ window.sendFromDynamicIsland = function (ev) {
     }
     if (inp) { inp.value = ''; inp.style.height = 'auto'; }
     window.collapseDynamicIsland();
-    if (getAiStage() === 'island') setAiStage('docked');
+    const di = document.getElementById('aiDynamicIsland');
+    if (di && getAiStage() === 'island') di.classList.add('ai-waiting');
     const qEl = document.getElementById('q');
     if (qEl) {
         qEl.value = txt;
         handleInput();
     }
-    send({ text: txt });
+    send({ text: txt, fromIsland: true });
 };
 
 document.addEventListener('click', function (ev) {
     const di = document.getElementById('aiDynamicIsland');
     if (di && di.classList.contains('expanded') && !di.contains(ev.target)) {
         di.classList.remove('expanded');
+    }
+    const plusWrap = document.getElementById('composerPlusWrap');
+    if (plusWrap && plusWrap.classList.contains('open') && !plusWrap.contains(ev.target)) {
+        plusWrap.classList.remove('open');
     }
 });
 
@@ -2687,7 +2771,11 @@ async function send(sendOpts) {
     currentFileType = null;
     renderFilePreview();
     handleInput();
-    if (getAiStage() === 'island') setAiStage('docked');
+    if (opts && opts.fromIsland && getAiStage() === 'island') {
+        window.__pendingIslandReveal = true;
+    } else if (getAiStage() === 'island') {
+        setAiStage('docked');
+    }
     chatInFlight = true;
 
     const box = document.getElementById('box');
@@ -2795,6 +2883,7 @@ async function send(sendOpts) {
             }
             if (cleanHint) msg += '\n\nراهنما: ' + cleanHint;
 
+            if (typeof window.revealAiFromIslandIfPending === 'function') window.revealAiFromIslandIfPending();
             if (chatId === currentChatId) renderBotMsg(msg);
             addMsgToHistory(chatId, 'assistant', msg);
             delete pendingRequests[chatId];
@@ -2867,7 +2956,10 @@ async function send(sendOpts) {
             try {
                 const j = JSON.parse(d);
                 const delta = extractDeltaFromJSON(j);
-                if (delta) { streamQueue += delta; gotAnyData = true; }
+                if (delta) {
+                    if (typeof window.revealAiFromIslandIfPending === 'function') window.revealAiFromIslandIfPending();
+                    streamQueue += delta; gotAnyData = true;
+                }
             } catch (e) {}
         }
 
@@ -2900,9 +2992,13 @@ async function send(sendOpts) {
                 try {
                     const j = JSON.parse(rawBody);
                     const content = extractDeltaFromJSON(j);
-                    if (content) { streamQueue += content; gotAnyData = true; }
+                    if (content) {
+                        if (typeof window.revealAiFromIslandIfPending === 'function') window.revealAiFromIslandIfPending();
+                        streamQueue += content; gotAnyData = true;
+                    }
                 } catch (e) {
                     if (rawBody.indexOf('<') !== 0 && rawBody.indexOf('{') !== 0) {
+                        if (typeof window.revealAiFromIslandIfPending === 'function') window.revealAiFromIslandIfPending();
                         streamQueue += rawBody;
                         gotAnyData = true;
                     }
@@ -2943,6 +3039,7 @@ async function send(sendOpts) {
         if (t) t.remove();
         delete pendingRequests[chatId];
         console.error('[Siraj] Caught error:', err);
+        if (typeof window.revealAiFromIslandIfPending === 'function') window.revealAiFromIslandIfPending();
         if (err.name === 'AbortError') {
             if (controller.signal.reason === 'timeout') {
                 if (chatId === currentChatId) {
@@ -4042,7 +4139,7 @@ function renderSettingsControls() {
     var dv = getDefaultView();
     var lo = ['beginner', 'intermediate', 'advanced'];
     var lh = lo.map(function (k) { return '<button class="level-opt' + (k === lvl ? ' active' : '') + '" data-level="' + k + '">' + LEVEL_LABELS[k] + '</button>'; }).join('');
-    var vo = ['chat', 'live', 'planner', 'blog', 'videos', 'tools'];
+    var vo = ['chat', 'live', 'planner', 'blog', 'videos'];
     var vh = vo.map(function (k) { return '<button class="default-view-opt' + (k === dv ? ' active' : '') + '" data-view="' + k + '">' + VIEW_LABELS[k] + '</button>'; }).join('');
         try {
         var savedProfImg2 = localStorage.getItem(PROFILE_IMG_KEY);
@@ -4287,7 +4384,7 @@ function renderSettingsControls() {
             '<div class="about-story-flat">' +
                     '<div class="about-greeting">هر مسیر بزرگی در یادگیری، با یک چراغ روشن آغاز می‌شود؛ چراغی که نه فقط راه را نشان دهد، بلکه شوقِ رفتن را هم در دل زنده کند. به دنیای «سراج» خوش آمدید. 🌱</div>' +
                     '<p class="about-para">' +
-                        'هوشواره‌ی «سراج» در استودیو داهپَت طراحی و توسعه یافته است؛ استودیویی که توسط حامد انصاری‌فر و محمد مهدی راهزانی بنیان‌گذاری شده است. ایده‌ی سراج از یک دغدغه‌ی واقعی و ملموس در فضای دانشگاهی شکل گرفت: اینکه چرا یادگیری زبان و ادبیات عربی باید همچنان در قالب‌های خشک و حفظ‌محور بماند، در حالی که فناوری‌های نوین می‌توانند آن را به تجربه‌ای زنده، عمیق و کاربردی تبدیل کنند؟' +
+                        'هوشواره‌ی «سراج» در استودیو داهپَت طراحی و توسعه یافته است؛ استودیویی که حامد انصاری‌فر و محمدمهدی راهزانی آن را پایه‌گذاری کرده‌اند. ایده‌ی سراج از یک دغدغه‌ی واقعی و ملموس در فضای دانشگاهی شکل گرفت: اینکه چرا یادگیری زبان و ادبیات عربی باید همچنان در قالب‌های خشک و حفظ‌محور بماند، در حالی که فناوری‌های نوین می‌توانند آن را به تجربه‌ای زنده، عمیق و کاربردی تبدیل کنند؟' +
                     '</p>' +
                     '<div class="about-callout">' +
                         '<div class="about-callout-title">سراج چیست؟</div>' +
@@ -4313,12 +4410,12 @@ function renderSettingsControls() {
                     '<div class="afh-main">' +
                         '<div class="afh-name-row"><span class="afc-name">حامد انصاری‌فر</span><span class="afh-badge">هم‌بنیان‌گذار</span></div>' +
                         '<div class="afh-role-pills">' +
-                            '<span class="afh-role-pill">معمار محصول</span>' +
+                            '<span class="afh-role-pill">معمار و مدیر محصول</span>' +
                             '<span class="afh-role-pill">طراح UI/UX</span>' +
                             '<span class="afh-role-pill">طراح هویت بصری و گرافیک</span>' +
                             '<span class="afh-role-pill">توسعه‌دهنده فرانت‌اند و وب</span>' +
                             '<span class="afh-role-pill">طراح آموزشی (EdTech)</span>' +
-                            '<span class="afh-role-pill">رهبر محصول</span>' +
+                            '<span class="afh-role-pill">مهندسی پرامپت و تغذیه مدل (RAG)</span>' +
                         '</div>' +
                     '</div>' +
                 '</div>' +
@@ -5332,6 +5429,29 @@ window.__fetchSirajWebSearch = async function (query, lang) {
         };
     }
 
+    window.__negahToggleTodayTask = function (taskIdx) {
+        try {
+            if (typeof window.loadPlannerNew !== 'function' || typeof window.dateKey !== 'function') return;
+            const pl = window.loadPlannerNew();
+            const tk = window.dateKey(new Date());
+            const dd = window.getDayData(pl, tk);
+            if (!dd || !dd.tasks || !dd.tasks[taskIdx]) return;
+            dd.tasks[taskIdx].done = !dd.tasks[taskIdx].done;
+            window.savePlanner(pl);
+            renderNegahBento();
+            if (typeof window.__refreshPlannerAdaptive === 'function') window.__refreshPlannerAdaptive();
+        } catch (_) {}
+    };
+
+    window.__negahAskAiPlan = function () {
+        const info = computeDailyRecommendation();
+        const prompt = 'با توجه به عملکرد دیروزم (' + info.yest.summary + ') و سطح ' + (LEVEL_LABELS[info.lvl] || 'مبتدی') + ' و ظرفیت «' + (info.st.capacity === 'light' ? 'سبک' : (info.st.capacity === 'intense' ? 'عمیق' : 'متعادل')) + '»، یک برنامه ۵ تا ۱۰ دقیقه‌ای دقیق و انگیزشی برای یادگیری عربی امروز پیشنهاد بده.';
+        setAiStage(getAiStage() === 'fullscreen' ? 'fullscreen' : 'docked');
+        const qEl = document.getElementById('q');
+        if (qEl) { qEl.value = prompt; handleInput(); }
+        send({ text: prompt });
+    };
+
     window.renderNegahBento = function renderNegahBento() {
         const grid = document.getElementById('negahBentoGrid');
         if (!grid) return;
@@ -5352,6 +5472,9 @@ window.__fetchSirajWebSearch = async function (query, lang) {
             { k: 'vocabulary', name: 'واژگان' }
         ];
 
+        let weakest = skillMeta[0];
+        skillMeta.forEach(sm => { if ((skills[sm.k] || 0) < (skills[weakest.k] || 0)) weakest = sm; });
+
         const barsHtml = skillMeta.map(sm => {
             const val = Math.round(skills[sm.k] || 20);
             return '<div class="np-bar-col">' +
@@ -5359,6 +5482,23 @@ window.__fetchSirajWebSearch = async function (query, lang) {
                 '<div class="np-bar-lbl">' + sm.name + '</div>' +
             '</div>';
         }).join('');
+
+        let todayTasks = [];
+        try {
+            if (typeof window.loadPlannerNew === 'function' && typeof window.dateKey === 'function') {
+                const pl = window.loadPlannerNew();
+                const dd = window.getDayData(pl, window.dateKey(new Date()));
+                todayTasks = (dd && dd.tasks) || [];
+            }
+        } catch (_) {}
+        const todayHtml = todayTasks.length
+            ? todayTasks.slice(0, 3).map((t, i) =>
+                '<button type="button" class="ntc-task-row' + (t.done ? ' done' : '') + '" onclick="window.__negahToggleTodayTask(' + i + ')">' +
+                    '<span class="ntc-chk">' + (t.done ? '✓' : '') + '</span>' +
+                    '<span class="ntc-ttl">' + escapeHtml(t.title || 'کار امروز') + '</span>' +
+                '</button>'
+            ).join('')
+            : '<div class="ntc-empty">امروز هنوز برنامه‌ای ثبت نشده — با یک کلیک بساز!</div>';
 
         grid.innerHTML =
             '<section class="negah-card negah-hero-card" id="negahHeroCard">' +
@@ -5376,7 +5516,7 @@ window.__fetchSirajWebSearch = async function (query, lang) {
                             '<span>' + escapeHtml(rec.ctaLabel) + '</span>' +
                             '<svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>' +
                         '</button>' +
-                        '<button type="button" class="nhc-sec-btn" onclick="switchView(\'planner\')">تنظیم در برنامه</button>' +
+                        '<button type="button" class="nhc-sec-btn" onclick="window.__negahAskAiPlan()">چیدمان هوشمند با مدل ✨</button>' +
                     '</div>' +
                 '</div>' +
                 '<div class="nhc-adapt-row">' +
@@ -5423,6 +5563,26 @@ window.__fetchSirajWebSearch = async function (query, lang) {
                         '<button type="button" class="ndc-act-btn' + (alreadyLearned ? ' done' : '') + '" onclick="window.__negahMarkDailyLearned()">' + (alreadyLearned ? '✓ ثبت شد' : 'یاد گرفتم ✓') + '</button>' +
                         '<button type="button" class="ndc-act-btn tavan" onclick="switchView(\'live\')">تمرین در توان ←</button>' +
                     '</div>' +
+                '</section>' +
+
+                '<section class="negah-card negah-today-card" id="negahPlannerCard">' +
+                    '<div class="nc-head">' +
+                        '<div class="nc-title"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></svg><span>برنامه امروز</span></div>' +
+                        '<button type="button" class="ndc-mini-btn" onclick="switchView(\'planner\')">همه ←</button>' +
+                    '</div>' +
+                    '<div class="ntc-list">' + todayHtml + '</div>' +
+                    '<button type="button" class="ndc-act-btn tavan" style="margin-top:auto" onclick="if(window.__plannerApplyAdaptive)window.__plannerApplyAdaptive();else switchView(\'planner\')">به‌روزرسانی هوشمند برنامه</button>' +
+                '</section>' +
+            '</div>' +
+
+            '<div class="negah-bottom-row">' +
+                '<section class="negah-card negah-coach-card" id="negahCoachCard">' +
+                    '<div class="nc-head">' +
+                        '<div class="nc-title"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m12 7 1.4 3.6 3.6 1.4-3.6 1.4L12 17l-1.4-3.6L7 12l3.6-1.4Z"/></svg><span>پیشنهاد مربی سراج</span></div>' +
+                        '<span class="nc-level-pill">تمرکز روی ' + escapeHtml(weakest.name) + '</span>' +
+                    '</div>' +
+                    '<p class="ncc-preview">کمترین امتیاز فعلی شما در مهارت «' + escapeHtml(weakest.name) + '» (' + toFaNum(Math.round(skills[weakest.k] || 20)) + '٪) است؛ یک نشست کوتاه اختصاصی پیشرفت این رکن را سریع‌تر بالا می‌برد.</p>' +
+                    '<button type="button" class="ndc-act-btn tavan" onclick="window.__negahAskAiPlan()">دریافت تمرین اختصاصی از مدل ←</button>' +
                 '</section>' +
 
                 '<section class="negah-card negah-continue-card" id="negahContinueCard" onclick="window.__negahResumeChat(\'' + escapeHtml(resume.id) + '\')">' +

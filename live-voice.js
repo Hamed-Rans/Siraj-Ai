@@ -515,8 +515,16 @@
         if (!bar || !slider) return;
         const activeBtn = bar.querySelector('.hs-skill-tab.active');
         if (!activeBtn) return;
-        slider.style.width = activeBtn.offsetWidth + 'px';
-        slider.style.transform = 'translateX(' + activeBtn.offsetLeft + 'px)';
+        const isVert = getComputedStyle(bar).flexDirection === 'column';
+        if (isVert) {
+            slider.style.width = Math.max(40, bar.clientWidth - 10) + 'px';
+            slider.style.height = activeBtn.offsetHeight + 'px';
+            slider.style.transform = 'translateY(' + activeBtn.offsetTop + 'px)';
+        } else {
+            slider.style.height = '';
+            slider.style.width = activeBtn.offsetWidth + 'px';
+            slider.style.transform = 'translateX(' + activeBtn.offsetLeft + 'px)';
+        }
         slider.style.opacity = '1';
     }
 
