@@ -5972,3 +5972,206 @@ html body .site-credit {
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24) !important;
   opacity: 0.92 !important;
 }
+
+/* ==========================================================================
+   SECTION 25: NOTCHED FLOATING NAV PILL + ALL-5 SLIDER + OVAL TOP BACKDROP +
+               COMPACT 2-COL SAMAN SIDEBAR & EQUAL-WIDTH ACTION STACK
+   ========================================================================== */
+
+/* 1. True Oval Frosted Glass Backdrop Under Top Header (No Curtain Below) */
+.siraj-global-header::before {
+  display: block !important;
+  content: '' !important;
+  position: absolute !important;
+  top: 6px !important;
+  bottom: 4px !important;
+  left: 12px !important;
+  right: 12px !important;
+  height: auto !important;
+  border-radius: 999px !important;
+  background: color-mix(in srgb, var(--panel-bg) 42%, transparent) !important;
+  backdrop-filter: blur(22px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(185%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 10px 26px -12px rgba(0, 0, 0, 0.28) !important;
+  z-index: -1 !important;
+  pointer-events: none !important;
+}
+html[data-theme^="light"] .siraj-global-header::before {
+  background: color-mix(in srgb, var(--panel-bg) 52%, rgba(255, 255, 255, 0.25)) !important;
+  border-color: rgba(11, 23, 61, 0.08) !important;
+}
+.siraj-global-header::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* 2. Exact Notched U-Cradle Nav Pill (Fixed 392x64px Geometry + Real Blur Tint) */
+html:is([data-nav-position="bottom"], :not([data-nav-position])) body #bottomNav {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr 78px 1fr 1fr !important;
+  align-items: center !important;
+  justify-items: center !important;
+  width: 392px !important;
+  min-width: 392px !important;
+  max-width: 392px !important;
+  height: 64px !important;
+  padding: 0 12px !important;
+  gap: 0 !important;
+  border-radius: 32px !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.44)) !important;
+  overflow: visible !important;
+}
+@media (max-width: 420px) {
+  html:is([data-nav-position="bottom"], :not([data-nav-position])) body #bottomNav {
+    transform: scale(0.88) !important;
+    transform-origin: bottom center !important;
+  }
+}
+html:is([data-nav-position="bottom"], :not([data-nav-position])) .nav-glass-union {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 392px !important;
+  height: 64px !important;
+  pointer-events: none !important;
+  z-index: 0 !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  clip-path: path('M 32 0.5 L 148.5 0.5 A 14 14 0 0 1 162.1 11 A 35 35 0 0 0 229.9 11 A 14 14 0 0 1 243.5 0.5 L 360 0.5 A 31.5 31.5 0 0 1 360 63.5 L 32 63.5 A 31.5 31.5 0 0 1 32 0.5 Z') !important;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--panel-bg) 80%, rgba(255, 255, 255, 0.07)) 0%, color-mix(in srgb, var(--panel-bg) 72%, transparent) 100%) !important;
+  backdrop-filter: blur(24px) saturate(210%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(210%) !important;
+}
+html[data-theme^="light"]:is([data-nav-position="bottom"], :not([data-nav-position])) .nav-glass-union {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--panel-bg) 84%, rgba(255, 255, 255, 0.25)) 0%, color-mix(in srgb, var(--panel-bg) 76%, rgba(255, 255, 255, 0.14)) 100%) !important;
+}
+.nav-glass-rim {
+  position: absolute;
+  inset: 0;
+  width: 392px;
+  height: 64px;
+  pointer-events: none;
+  z-index: 2;
+}
+html[data-theme^="light"] .nav-glass-rim path {
+  stroke: rgba(11, 23, 61, 0.14);
+}
+html[data-nav-position="right"] .nav-glass-rim,
+html[data-nav-position="right"] .nav-chat-resting-bg {
+  display: none !important;
+}
+
+/* Raised Resting Circle Base in Cradle + Higher "سَرا" Button */
+.nav-chat-resting-bg {
+  position: absolute;
+  top: -27px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--panel-bg) 90%, rgba(255, 255, 255, 0.08));
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  pointer-events: none;
+  z-index: 1;
+}
+html[data-theme^="light"] .nav-chat-resting-bg {
+  background: color-mix(in srgb, var(--panel-bg) 92%, #FFFFFF);
+  border-color: rgba(11, 23, 61, 0.14);
+  box-shadow: 0 10px 22px rgba(11, 23, 61, 0.16);
+}
+
+html:is([data-nav-position="bottom"], :not([data-nav-position])) body #bottomNav .bottom-nav-btn {
+  z-index: 5 !important;
+}
+html:is([data-nav-position="bottom"], :not([data-nav-position])) body #bottomNav .bottom-nav-btn:not(.nav-btn-chat) {
+  width: 66px !important;
+  min-width: 66px !important;
+  max-width: 66px !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  max-height: 48px !important;
+}
+html:is([data-nav-position="bottom"], :not([data-nav-position])) body #bottomNav .bottom-nav-btn.nav-btn-chat,
+html:is([data-nav-position="bottom"], :not([data-nav-position])) body #bottomNav .bottom-nav-btn.nav-btn-chat.active {
+  margin-top: -27px !important;
+  width: 58px !important;
+  min-width: 58px !important;
+  max-width: 58px !important;
+  height: 58px !important;
+  min-height: 58px !important;
+  max-height: 58px !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html body #bottomNav .nav-slider {
+  z-index: 3 !important;
+}
+html body #bottomNav .nav-slider-fill {
+  border-radius: 16px !important;
+  transition: border-radius 0.3s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+html body #bottomNav .nav-slider-fill.is-circle {
+  border-radius: 50% !important;
+}
+
+/* 3. Settings ("سامان"): Compact Vertical Card, 2-Column Sub-Pills & Equal-Width Buttons */
+html body #settingsModal.settings-fullpage-overlay .settings-tabs-col {
+  width: 372px !important;
+  min-width: 362px !important;
+  height: auto !important;
+  max-height: calc(100vh - 56px) !important;
+  align-self: center !important;
+  margin: auto 0 !important;
+}
+html body #settingsModal.settings-fullpage-overlay .settings-tabs {
+  height: auto !important;
+  max-height: calc(100vh - 118px) !important;
+  border-radius: 26px !important;
+  padding: 14px 12px !important;
+  gap: 7px !important;
+}
+html body #settingsTabs .settings-tab-btn {
+  padding: 11px 14px !important;
+  border-radius: 16px !important;
+  gap: 11px !important;
+  font-size: 13px !important;
+}
+html body #settingsAppearanceSub .settings-submenu-inner {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+  padding: 6px 2px 2px !important;
+}
+html body #settingsAppearanceSub .settings-submenu-btn {
+  justify-content: center !important;
+  text-align: center !important;
+  padding: 9px 8px !important;
+  border-radius: 13px !important;
+  font-size: 12px !important;
+}
+html body #settingsModal.settings-fullpage-overlay .preview-zone {
+  height: 410px !important;
+  min-height: 390px !important;
+}
+html body #settingsModal .settings-preview .sfp-sidebar-actions {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  margin-top: 14px !important;
+  width: 100% !important;
+}
+html body #settingsModal .settings-preview .sfp-sidebar-actions > button {
+  width: 100% !important;
+  height: 42px !important;
+  border-radius: 15px !important;
+  margin: 0 !important;
+}

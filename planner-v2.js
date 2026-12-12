@@ -3671,16 +3671,6 @@
     };
   }
 
-  var prevChat = null;
-  var tgOutTimer = null;
-
-  function triggerTgAnim(el, cls){
-    if(!el) return;
-    el.classList.remove('tg-depth-in','tg-depth-out');
-    void el.offsetWidth;
-    el.classList.add(cls);
-  }
-
   function loop(){
     rafId = 0;
     if(!nav || !slider) return;
@@ -3693,39 +3683,11 @@
     var tgt = readTarget(btn);
     if(!tgt) return;
 
-    var chatBtn = nav.querySelector('.nav-btn-chat');
-
     if(!smooth){
       smooth = {x: tgt.x, y: tgt.y, w: tgt.w, h: tgt.h};
-      prevChat = tgt.chat;
-    } else if(prevChat !== null && prevChat !== tgt.chat){
-      prevChat = tgt.chat;
-      if(tgOutTimer){ clearTimeout(tgOutTimer); tgOutTimer = null; }
-      if(tgt.chat){
-        /* Telegram-style depth switch TO سَرا: side slider recedes into background cleanly before hiding */
-        triggerTgAnim(fill, 'tg-depth-out');
-        triggerTgAnim(chatBtn, 'tg-depth-in');
-        tgOutTimer = setTimeout(function(){
-          if(prevChat === true && slider){
-            slider.dataset.op = '0';
-            imp(slider, 'opacity', '0');
-          }
-          tgOutTimer = null;
-        }, 250);
-        rafId = 0;
-        return;
-      } else {
-        /* Telegram-style depth switch FROM سَرا: snap slider cleanly on target side tab & emerge forward */
-        smooth = {x: tgt.x, y: tgt.y, w: tgt.w, h: tgt.h};
-        if(chatBtn){
-          chatBtn.classList.add('tg-chat-receding');
-          setTimeout(function(){ chatBtn.classList.remove('tg-chat-receding'); }, 270);
-        }
-        triggerTgAnim(fill, 'tg-depth-in');
-      }
-    } else {
-      if(tgOutTimer && !tgt.chat){ clearTimeout(tgOutTimer); tgOutTimer = null; }
-      prevChat = tgt.chat;
+    }
+    if(fill){
+      fill.classList.toggle('is-circle', !!tgt.chat);
     }
 
     var dist = Math.sqrt(
@@ -3746,15 +3708,7 @@
     if (Math.abs(tgt.w - smooth.w) < 0.25) smooth.w = tgt.w;
     if (Math.abs(tgt.h - smooth.h) < 0.25) smooth.h = tgt.h;
 
-    var targetOp = tgt.chat ? 0 : 1;
-    var curOp = targetOp ? 1 : parseFloat(slider.dataset.op || '0');
-    if (!targetOp) {
-      curOp += (0 - curOp) * 0.28;
-      if (curOp < 0.02) curOp = 0;
-    } else {
-      curOp = 1;
-    }
-    slider.dataset.op = String(curOp);
+    slider.dataset.op = '1';
 
     imp(slider, 'transition', 'none');
     imp(slider, 'top', '0px');
@@ -3762,10 +3716,10 @@
     imp(slider, 'transform', 'translate3d(' + smooth.x.toFixed(2) + 'px,' + smooth.y.toFixed(2) + 'px,0)');
     imp(slider, 'width',  smooth.w.toFixed(2) + 'px');
     imp(slider, 'height', smooth.h.toFixed(2) + 'px');
-    imp(slider, 'opacity', curOp.toFixed(3));
+    imp(slider, 'opacity', '1');
 
     /* idle چک: اگه ۲۵۰۰ میلی‌ثانیه بعد از رسیدن، idle حساب کن */
-    var settled = dist < 0.4 && Math.abs(curOp - targetOp) < 0.005;
+    var settled = dist < 0.4;
     if(settled){
       idleCount++;
       if(idleCount > 150){   /* ~2.5s */

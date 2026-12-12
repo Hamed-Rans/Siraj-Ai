@@ -20,7 +20,7 @@
 <link rel="preload" href="fonts/DastkhatBarDots-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css?v=2.6.8">
 <link rel="stylesheet" href="style-v2.css?v=2.6.8">
-<link rel="stylesheet" href="dahept-unified.css?v=4.3.0">
+<link rel="stylesheet" href="dahept-unified.css?v=4.4.0">
 </head>
 <body>
    
@@ -283,6 +283,10 @@
   <div class="nav-row" id="navRow">
     <div class="bottom-nav" id="bottomNav">
       <div class="nav-glass-union" aria-hidden="true"></div>
+      <svg class="nav-glass-rim" viewBox="0 0 392 64" fill="none" aria-hidden="true">
+        <path d="M 32 0.8 L 148.5 0.8 A 14 14 0 0 1 162.1 11.2 A 35 35 0 0 0 229.9 11.2 A 14 14 0 0 1 243.5 0.8 L 360 0.8 A 31.2 31.2 0 0 1 360 63.2 L 32 63.2 A 31.2 31.2 0 0 1 32 0.8 Z" stroke="rgba(255,255,255,0.16)" stroke-width="1.15"/>
+      </svg>
+      <div class="nav-chat-resting-bg" aria-hidden="true"></div>
       <div class="nav-slider" id="navSlider"></div>
 
       <button class="bottom-nav-btn" data-view="videos" onclick="switchView('videos')" title="دیوان">
@@ -298,7 +302,6 @@
       </button>
 
       <button class="bottom-nav-btn nav-btn-chat active" data-view="chat" onclick="switchView('chat')" title="سَرا">
-        <span class="nav-chat-bg" aria-hidden="true"></span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85">
           <path d="M3.5 20.5h17"/>
           <path d="M5.5 20.5V11.2c0-3.7 2.8-6.6 6.5-7.7 3.7 1.1 6.5 4 6.5 7.7v9.3"/>
@@ -366,8 +369,8 @@
           </div>
         </div>
         <div class="sfp-sidebar-actions">
+          <button class="pv-apply-btn" onclick="applySettings()"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>ذخیره تغییرات</button>
           <button class="pv-cancel-btn" onclick="closeSettings()"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>انصراف</button>
-          <button class="pv-apply-btn" onclick="applySettings()"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>ذخیره و تایید</button>
         </div>
       </div>
     </div>
@@ -376,6 +379,6 @@
 
 <script src="script.js?v=4.4.0"></script>
 <script src="live-voice.js?v=2.9.0"></script>
-<script src="planner-v2.js?v=4.0.0"></script>
+<script src="planner-v2.js?v=4.1.0"></script>
 </body>
 </html>
