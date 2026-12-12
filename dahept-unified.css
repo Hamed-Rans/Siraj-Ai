@@ -6470,3 +6470,103 @@ html body #settingsModal.settings-fullpage-overlay .settings-preview {
     text-align: center !important;
   }
 }
+
+/* ==========================================================================
+   SECTION 28: LOCK BOTTOM NAV & OPTICAL CANVAS CENTERING, ROUNDER SIDEPANEL,
+               FULL-PAGE SAMAN TRANSITION, WORKING WHEEL SCROLL & FADE MASK
+   ========================================================================== */
+
+/* 1. Rounder corners on main right panel (#sidePanel) */
+html:is([data-nav-position="bottom"], :not([data-nav-position])) body #sidePanel {
+  border-radius: 32px !important;
+}
+
+/* 2. Optically center Bottom Nav within the visible canvas when right panel is open */
+@media (min-width: 981px) {
+  html body:not(.negah-view-active):not(:has(#sidePanel.minimized)) .nav-row {
+    padding-right: 354px !important;
+    transition: padding-right 0.36s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+  html body:has(#appContainer[data-ai-stage="docked"]) .nav-row {
+    padding-right: 452px !important;
+  }
+}
+@media (max-width: 980px) {
+  html body .nav-row {
+    padding-right: 0 !important;
+  }
+}
+
+/* 3. Full-page native slide/reveal animation for Settings ("سامان") — NO box shrink */
+#settingsModal.settings-fullpage-overlay {
+  opacity: 0;
+  transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+#settingsModal.settings-fullpage-overlay.open {
+  opacity: 1 !important;
+}
+#settingsModal.settings-fullpage-overlay.closing {
+  opacity: 0 !important;
+}
+#settingsModal.settings-fullpage-overlay .settings-fullpage {
+  transform: translateY(28px) scale(1) !important;
+  opacity: 0 !important;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease !important;
+}
+#settingsModal.settings-fullpage-overlay.open .settings-fullpage {
+  transform: translateY(0) scale(1) !important;
+  opacity: 1 !important;
+}
+#settingsModal.settings-fullpage-overlay.closing .settings-fullpage {
+  transform: translateY(22px) scale(1) !important;
+  opacity: 0 !important;
+}
+
+/* 4. Lowered Settings Alignment + Smooth Wheel Scroll + Soft Top/Bottom Scroll Fade Mask */
+html body #settingsModal.settings-fullpage-overlay .settings-body {
+  padding: 38px 24px 16px !important;
+  align-items: flex-start !important;
+}
+html body #settingsModal.settings-fullpage-overlay .settings-tabs-col {
+  margin-top: 4px !important;
+  max-height: calc(100vh - 58px) !important;
+}
+html body #settingsModal.settings-fullpage-overlay .settings-tabs {
+  max-height: calc(100vh - 122px) !important;
+}
+html body #settingsModal.settings-fullpage-overlay .settings-left {
+  margin-top: 52px !important;
+  height: calc(100vh - 114px) !important;
+  max-height: calc(100vh - 114px) !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 28px, #000 calc(100% - 34px), transparent 100%) !important;
+  mask-image: linear-gradient(180deg, transparent 0%, #000 28px, #000 calc(100% - 34px), transparent 100%) !important;
+}
+/* Defeat style.css position:absolute on .settings-content so .settings-left scrolls freely with wheel */
+html body #settingsModal.settings-fullpage-overlay .settings-content-wrap {
+  position: relative !important;
+  flex: none !important;
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+  padding: 18px 14px 56px 10px !important;
+}
+html body #settingsModal.settings-fullpage-overlay .settings-content {
+  position: relative !important;
+  inset: auto !important;
+  overflow: visible !important;
+  height: auto !important;
+  overscroll-behavior: auto !important;
+}
+html body #settingsModal.settings-fullpage-overlay .settings-content:not(.active) {
+  display: none !important;
+}
+html body #settingsModal.settings-fullpage-overlay .settings-preview {
+  padding-top: 54px !important;
+  height: calc(100vh - 58px) !important;
+}
+html body #settingsModal.settings-fullpage-overlay .preview-zone {
+  height: 405px !important;
+  min-height: 385px !important;
+}

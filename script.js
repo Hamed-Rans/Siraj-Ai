@@ -791,7 +791,7 @@ function applySettingsToUI(s) {
     loadFontIfNeeded(t.fontFamily || 'dastkhat');
     const safeColor = (t.themeColor === 'siraj') ? 'siraj' : 'navy';
     const safeMode = ['dark', 'light', 'midnight'].includes(t.themeMode) ? t.themeMode : 'dark';
-    const safeNavPos = (t.navPosition === 'right') ? 'right' : 'bottom';
+    const safeNavPos = 'bottom';
     const safeRadius = Math.max(8, Math.min(26, parseInt(t.bubbleRadius, 10) || 20));
     document.documentElement.setAttribute('data-theme', safeMode + '-' + safeColor);
     document.documentElement.setAttribute('data-bubble-shape', 'modern');
@@ -3647,7 +3647,7 @@ function updatePvNavPreview() {
     const pv = document.getElementById('pvNavPreview');
     const pz = document.getElementById('previewZone');
     if (!pv || !pz || !settingsDraft) return;
-    const pos = settingsDraft.navPosition || 'bottom';
+    const pos = 'bottom';
     const collapsed = !!settingsDraft.navStartCollapsed;
     pz.setAttribute('data-nav-position', pos);
     pz.setAttribute('data-nav-style', settingsDraft.navStyle || 'default');
@@ -4094,11 +4094,6 @@ function renderSettingsControls() {
                     '<button class="row-btn' + (!s.navStartCollapsed ? ' active' : '') + '" onclick="updateDraft(\'navStartCollapsed\',false)"><span class="rb-label">پین شده (ثابت)</span></button>' +
                     '<button class="row-btn' + (s.navStartCollapsed ? ' active' : '') + '" onclick="updateDraft(\'navStartCollapsed\',true)"><span class="rb-label">جمع‌شونده خودکار</span></button>' +
                 '</div>' +
-            '</div>' +
-            '<div class="setting-group"><label>موقعیت نوار ناوبری</label>' +
-                '<div class="row-btns">' + APP_CONFIG.navPositions.map(pos =>
-                    '<button class="row-btn' + (s.navPosition === pos.id ? ' active' : '') + '" onclick="updateDraft(\'navPosition\',\'' + pos.id + '\')"><svg class="rb-icon" viewBox="0 0 24 24">' + pos.icon + '</svg><span class="rb-label">' + pos.name + '</span></button>'
-                ).join('') + '</div>' +
             '</div>' +
             '<div class="setting-group"><label>جنس و پس‌زمینه نوار</label>' +
                 '<div class="row-btns">' + APP_CONFIG.navStyles.map(st =>
