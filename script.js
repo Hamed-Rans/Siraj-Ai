@@ -215,7 +215,7 @@ const DEFAULT_VIEW_KEY = 'siraj-default-view';
 const PROFILE_KEY = 'siraj-profile';
 
 const LEVEL_LABELS = { beginner: 'مبتدی', intermediate: 'متوسط', advanced: 'پیشرفته' };
-const VIEW_LABELS = { chat: 'نگاه', live: 'توان', planner: 'برنامه', blog: 'مقالات', videos: 'دیوان', tools: 'ابزارک' };
+const VIEW_LABELS = { chat: 'سَرا', live: 'توان', planner: 'برنامه', blog: 'مقالات', videos: 'دیوان', tools: 'ابزارک' };
 
 function getUserLevel() { try { return localStorage.getItem(LEVEL_KEY) || 'beginner'; } catch (e) { return 'beginner'; } }
 function setUserLevel(l) { try { localStorage.setItem(LEVEL_KEY, l); } catch (e) {} }
@@ -1035,7 +1035,7 @@ function updateNavSlider(animate) {
 const GLOBAL_HEADER_META = {
     chat: {
         title: '<span class="small-word">هوشواره</span> <span class="accent-word">سراج</span>',
-        sub: 'نگاه · صفحه خانه و داشبورد یادگیری',
+        sub: 'سَرا · خانه و داشبورد یادگیری',
         icon: '<img src="siraj-logo.png" alt="سراج" onerror="this.style.opacity=0.15">'
     },
     live: {
@@ -1382,7 +1382,7 @@ function toggleWelcome() {}
    PANELS FOR EACH VIEW
    ═══════════════════════════════════════════════════════════════ */
 function renderPanelForChat() {
-    document.getElementById('panelTitleText').textContent = 'نگاه و دستیار';
+    document.getElementById('panelTitleText').textContent = 'سَرا و دستیار';
     document.getElementById('panelSubText').textContent = 'گفتگوها و برنامه امروز';
     document.getElementById('panelContent').innerHTML =
         '<div class="panel-tabs" id="panelTabsTrack">' +

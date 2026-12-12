@@ -33,7 +33,7 @@
     };
 
     var LEVEL_LABELS = {beginner:'مبتدی', intermediate:'متوسط', advanced:'پیشرفته'};
-    var VIEW_LABELS  = {chat:'نگاه', live:'توان', planner:'برنامه', blog:'مقالات', videos:'دیوان', tools:'ابزارک'};
+    var VIEW_LABELS  = {chat:'سَرا', live:'توان', planner:'برنامه', blog:'مقالات', videos:'دیوان', tools:'ابزارک'};
 
     if(typeof window._plannerNavState === 'undefined'){
       window._plannerNavState = { daily:false, weekly:false, monthly:false, yearly:false };
@@ -3671,6 +3671,15 @@
     };
   }
 
+  var prevChat = null;
+
+  function triggerTgAnim(el, cls){
+    if(!el) return;
+    el.classList.remove('tg-depth-in','tg-depth-out');
+    void el.offsetWidth;
+    el.classList.add(cls);
+  }
+
   function loop(){
     rafId = 0;
     if(!nav || !slider) return;
@@ -3683,11 +3692,30 @@
     var tgt = readTarget(btn);
     if(!tgt) return;
 
+    var chatBtn = nav.querySelector('.nav-btn-chat');
+
     if(!smooth){
-      var chatBtn = nav.querySelector('.nav-btn-chat');
-      var originTgt = (!tgt.chat && chatBtn) ? readTarget(chatBtn) : tgt;
-      smooth = {x: originTgt.x, y: originTgt.y, w: originTgt.w, h: originTgt.h};
+      smooth = {x: tgt.x, y: tgt.y, w: tgt.w, h: tgt.h};
+      prevChat = tgt.chat;
+    } else if(prevChat !== null && prevChat !== tgt.chat){
+      prevChat = tgt.chat;
+      if(tgt.chat){
+        /* Telegram-style depth switch TO سَرا: old side slider recedes into back; سَرا rises from behind */
+        triggerTgAnim(fill, 'tg-depth-out');
+        triggerTgAnim(chatBtn, 'tg-depth-in');
+        slider.dataset.op = '0';
+        imp(slider, 'transition', 'opacity 0.22s ease');
+        imp(slider, 'opacity', '0');
+        rafId = 0;
+        return;
+      } else {
+        /* Telegram-style depth switch FROM سَرا: snap slider immediately & pop forward from behind */
+        smooth = {x: tgt.x, y: tgt.y, w: tgt.w, h: tgt.h};
+        triggerTgAnim(chatBtn, 'tg-depth-out');
+        triggerTgAnim(fill, 'tg-depth-in');
+      }
     }
+    prevChat = tgt.chat;
 
     var dist = Math.sqrt(
       Math.pow(tgt.x - smooth.x, 2) +
@@ -3695,7 +3723,7 @@
       Math.pow(tgt.w - smooth.w, 2) +
       Math.pow(tgt.h - smooth.h, 2)
     );
-    var lerp = dist > 200 ? 0.15 : (dist > 60 ? 0.18 : 0.24);
+    var lerp = dist > 200 ? 0.16 : (dist > 60 ? 0.20 : 0.26);
 
     smooth.x += (tgt.x - smooth.x) * lerp;
     smooth.y += (tgt.y - smooth.y) * lerp;
