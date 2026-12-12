@@ -4001,8 +4001,7 @@ function renderSettingsControls() {
         var subs = [
             { id: 'general', label: 'تم و رنگ' },
             { id: 'background', label: 'پس‌زمینه' },
-            { id: 'header', label: 'هدر و المان' },
-            { id: 'navbar', label: 'نوار ناوبری' },
+            { id: 'header', label: 'نوارها و المان‌ها' },
             { id: 'pattern', label: 'طرح' },
             { id: 'font', label: 'فونت' }
         ];
@@ -4088,19 +4087,18 @@ function renderSettingsControls() {
             (s.bgImage ? '<div class="setting-group"><label>شفافیت تصویر</label>' +
                 '<div class="slider-row"><input type="range" min="20" max="100" step="5" value="'+(s.bgImageOpacity||100)+'" oninput="updateDraft(\'bgImageOpacity\',this.value)"><span class="slider-val">'+(s.bgImageOpacity||100)+'%</span></div>' +
             '</div>' : ''),
-        navbar:
-            '<div class="setting-group"><label>پین و نمایش نوار ناوبری</label>' +
+        header:
+            '<div class="setting-group"><label>پین و نمایش نوار منو</label>' +
                 '<div class="row-btns" style="grid-template-columns:1fr 1fr">' +
                     '<button class="row-btn' + (!s.navStartCollapsed ? ' active' : '') + '" onclick="updateDraft(\'navStartCollapsed\',false)"><span class="rb-label">پین شده (ثابت)</span></button>' +
                     '<button class="row-btn' + (s.navStartCollapsed ? ' active' : '') + '" onclick="updateDraft(\'navStartCollapsed\',true)"><span class="rb-label">جمع‌شونده خودکار</span></button>' +
                 '</div>' +
             '</div>' +
-            '<div class="setting-group"><label>جنس و پس‌زمینه نوار</label>' +
+            '<div class="setting-group"><label>جنس و پس‌زمینه نوار منو</label>' +
                 '<div class="row-btns">' + APP_CONFIG.navStyles.map(st =>
                     '<button class="row-btn' + (s.navStyle === st.id ? ' active' : '') + '" onclick="updateDraft(\'navStyle\',\'' + st.id + '\')"><svg class="rb-icon" viewBox="0 0 24 24">' + st.icon + '</svg><span class="rb-label">' + st.name + '</span></button>'
                 ).join('') + '</div>' +
-            '</div>',
-        header:
+            '</div>' +
             '<div class="setting-group"><label>پس‌زمینه هدر</label>' +
                 '<div class="row-btns">' + APP_CONFIG.headerStyles.map(h =>
                     '<button class="row-btn' + (s.headerStyle === h.id ? ' active' : '') + '" onclick="updateDraft(\'headerStyle\',\'' + h.id + '\')"><svg class="rb-icon" viewBox="0 0 24 24">' + h.icon + '</svg><span class="rb-label">' + h.name + '</span></button>'

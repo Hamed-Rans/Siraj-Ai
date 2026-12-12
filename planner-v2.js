@@ -3476,7 +3476,8 @@
       _injectingHeaderActions=true;
       try{
         var p=getProfile();
-        var src=p.avatar||USER_AVATAR_URL;
+        var savedProfImg=''; try{ savedProfImg = localStorage.getItem('siraj-profile-img') || ''; }catch(_){}
+        var src=savedProfImg || (window.settings && window.settings.profileImage) || p.avatar || USER_AVATAR_URL;
         var name=p.name?p.name:'حساب کاربری';
         var utilsMount = document.getElementById('ghUtilsIsland');
         var profMount = document.getElementById('ghProfileMount');
@@ -3509,6 +3510,15 @@
           }
         }
         if(profMount){
+          var profIsland = document.getElementById('ghProfileIsland');
+          if(profIsland && !profIsland.dataset.boundProfClick){
+            profIsland.dataset.boundProfClick = '1';
+            profIsland.onclick = function(e){
+              e.stopPropagation();
+              if(typeof window.toggleProfileMenu==='function') window.toggleProfileMenu(e);
+              else if(typeof window.openSettings==='function') window.openSettings('profile');
+            };
+          }
           var avExisting = profMount.querySelector('.main-top-avatar');
           if(avExisting){
             var avImg = avExisting.querySelector('img');
@@ -3516,11 +3526,6 @@
             avExisting.title = name;
           } else {
             profMount.innerHTML = '<div class="main-top-avatar" title="'+esc(name)+'"><img src="'+src+'" alt="" draggable="false"></div>';
-            profMount.querySelector('.main-top-avatar').onclick=function(e){
-              e.stopPropagation();
-              if(typeof window.toggleProfileMenu==='function') window.toggleProfileMenu(e);
-              else if(typeof window.openSettings==='function') window.openSettings('profile');
-            };
           }
         }
       }finally{_injectingHeaderActions=false;}
@@ -3537,7 +3542,8 @@
 
     function updateMainTopAvatar(){
       var p=getProfile();
-      var s=p.avatar||USER_AVATAR_URL;
+      var savedProfImg=''; try{ savedProfImg = localStorage.getItem('siraj-profile-img') || ''; }catch(_){}
+      var s=savedProfImg || (window.settings && window.settings.profileImage) || p.avatar || USER_AVATAR_URL;
       document.querySelectorAll('.main-top-avatar').forEach(function(a){
         a.title=p.name?p.name:'شناسه من';
         a.innerHTML='<img src="'+s+'" alt="" draggable="false">';
