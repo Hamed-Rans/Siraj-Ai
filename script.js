@@ -80,27 +80,27 @@ const APP_CONFIG = {
     themes4: [
         {
             id: 'dahpat-night', mode: 'dark', color: 'navy',
-            name: 'داهپَت شب', sub: 'سرمه‌ای و مس',
-            swatches: ['#0B173D', '#E27D42', '#E2DDD5'], hasMidnightSwitch: true
-        },
-        {
-            id: 'dahpat-day', mode: 'light', color: 'navy',
-            name: 'داهپَت روز', sub: 'استخونی و مس',
-            swatches: ['#F3EDE2', '#B34E22', '#0B173D'], hasMidnightSwitch: false
+            name: 'نیلگون شب', sub: 'آبی نیلی و آسمانِ آرام',
+            swatches: ['#0B173D', '#60A5FA', '#E2DDD5'], hasMidnightSwitch: true
         },
         {
             id: 'siraj-night', mode: 'dark', color: 'siraj',
-            name: 'سراج شب', sub: 'محراب و فیروزه',
-            swatches: ['#071630', '#06C6D4', '#FBBF24'], hasMidnightSwitch: true
+            name: 'آرامشِ شب', sub: 'خزه‌ای تیره و فیروزه نرم',
+            swatches: ['#0C1A1E', '#2DD4BF', '#E6F1F0'], hasMidnightSwitch: true
+        },
+        {
+            id: 'dahpat-day', mode: 'light', color: 'navy',
+            name: 'کاغذِ استخونی', sub: 'کرمِ مطالعه و لاجورد',
+            swatches: ['#F3EDE2', '#1D5B79', '#0B173D'], hasMidnightSwitch: false
         },
         {
             id: 'siraj-day', mode: 'light', color: 'siraj',
-            name: 'سراج روز', sub: 'مرواریدی و فیروزه',
-            swatches: ['#EFF7FA', '#0891B2', '#071630'], hasMidnightSwitch: false
+            name: 'باغِ بامداد', sub: 'عاجِ روشن و سبزِ ملایم',
+            swatches: ['#F4F7F4', '#2F855A', '#162B24'], hasMidnightSwitch: false
         }
     ],
     themeColors: ['navy', 'siraj'],
-    colorNames: { navy: 'داهپَت', siraj: 'سراج' },
+    colorNames: { navy: 'نیلگون و استخونی', siraj: 'سراج مطالعه' },
     colorIcons: {
         navy: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
         siraj: '<path d="M12 3 19 10l-7 11L5 10 12 3z"/>'
@@ -805,12 +805,24 @@ function applySettingsToUI(s) {
     document.documentElement.setAttribute('data-lang', t.uiLang || 'fa');
     document.documentElement.setAttribute('data-nav-position', safeNavPos);
     document.documentElement.setAttribute('data-nav-style', t.navStyle || 'default');
+    const navRowEl = document.getElementById('navRow');
+    if (navRowEl) {
+        const wantCollapsed = !!t.navStartCollapsed;
+        navRowEl.classList.toggle('collapsed', wantCollapsed);
+        navRowEl.classList.toggle('pinned', !wantCollapsed);
+        isNavPinned = !wantCollapsed;
+        try {
+            localStorage.setItem(NAV_KEY, wantCollapsed ? '1' : '0');
+            localStorage.setItem(PIN_KEY, wantCollapsed ? '0' : '1');
+        } catch (_) {}
+    }
     document.documentElement.style.setProperty('--font-size-base', t.fontSize);
     document.documentElement.style.setProperty('--nav-shadow', computeNavShadow(t.navShadowLevel || 0));
     applyBodyBackground(t);
     renderDropdown('dialectDD', APP_CONFIG.dialects, t.dialect, 'dialect');
     renderModelsDropdown();
     syncThinkingPillUI(t);
+    if (typeof renderPlusTrayPills === 'function') renderPlusTrayPills();
     if (typeof syncAiToolsUI === 'function') syncAiToolsUI(t);
     if (typeof syncGlobalHeader === 'function') syncGlobalHeader(currentView, true);
     applyPattern(document.getElementById('patternLayer'), t.pattern, t.patternColor1, t.patternColor2, t.patternPerCorner, t.patternSize, t.patternPosition, t.patternOpacity);
@@ -826,6 +838,7 @@ function applySettingsToUI(s) {
     if (vb) vb.textContent = 'v' + (t.appVersion || '1.0');
     resetInactivityTimer();
     setTimeout(() => { if (typeof window.updateNavSlider === 'function') window.updateNavSlider(false); }, 100);
+    setTimeout(() => { if (typeof window.updateNavSlider === 'function') window.updateNavSlider(true); }, 340);
     }
 /* ═══════════════════════════════════════════════════════════════
    DROPDOWNS
@@ -1198,29 +1211,72 @@ window.handleDynamicIslandKeydown = function (ev) {
     }
 };
 
-window.toggleComposerPlusMenu = function (ev) {
-    if (ev) ev.stopPropagation();
-    const wrap = document.getElementById('composerPlusWrap');
-    if (wrap) wrap.classList.toggle('open');
-};
-window.closeComposerPlusMenu = function () {
-    const wrap = document.getElementById('composerPlusWrap');
-    if (wrap) wrap.classList.remove('open');
+window.renderPlusTrayPills = function () {
+    const models = (APP_CONFIG && APP_CONFIG.models) || [];
+    const dialects = (APP_CONFIG && APP_CONFIG.dialects) || [];
+    const thinks = [
+        { id: 'auto', name: 'خودکار' },
+        { id: 'low', name: 'کم' },
+        { id: 'medium', name: 'متوسط' },
+        { id: 'high', name: 'زیاد' }
+    ];
+    const curM = settings.selectedModel || (models[0] && models[0].id) || 'hakim';
+    const curD = settings.dialect || (dialects[0] && dialects[0].id) || 'fusHa';
+    const curT = settings.thinkingLevel || (settings.thinking ? 'high' : 'auto');
+
+    const mHtml = models.map(m => '<button type="button" class="cpt-pill' + (m.id === curM ? ' active' : '') + '" onclick="window.selectModel(\'' + m.id + '\', event);window.renderPlusTrayPills();">' + escapeHtml(m.name) + '</button>').join('');
+    const tHtml = thinks.map(t => '<button type="button" class="cpt-pill' + (t.id === curT ? ' active' : '') + '" onclick="window.setThinkingLevel(\'' + t.id + '\', event);window.renderPlusTrayPills();">' + t.name + '</button>').join('');
+    const dHtml = dialects.map(d => '<button type="button" class="cpt-pill' + (d.id === curD ? ' active' : '') + '" onclick="window.selectDialectQuick(\'' + d.id + '\', event)">' + escapeHtml(d.name) + '</button>').join('');
+
+    ['cptModelsRow', 'adiModelsRow'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = mHtml; });
+    ['cptThinkingRow', 'adiThinkingRow'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = tHtml; });
+    ['cptDialectsRow', 'adiDialectsRow'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = dHtml; });
 };
 
-window.cycleDynamicIslandModel = function (ev) {
+window.selectDialectQuick = function (dId, ev) {
     if (ev) ev.stopPropagation();
-    const list = (APP_CONFIG && APP_CONFIG.models) || [];
-    if (!list.length) return;
-    const curId = settings.selectedModel || list[0].id;
-    const idx = list.findIndex(m => m.id === curId);
-    const next = list[(idx + 1) % list.length];
-    if (typeof selectModel === 'function') selectModel(next.id);
-    else { settings.selectedModel = next.id; saveSettings(); }
-    const lbl = document.getElementById('adiModelLabel');
-    if (lbl) lbl.textContent = next.name;
-    if (typeof toast === 'function') toast('مدل روی «' + next.name + '» تنظیم شد', 'info');
+    settings.dialect = dId;
+    saveSettings();
+    applySettingsToUI();
+    window.renderPlusTrayPills();
 };
+
+window.closeAllPlusMenus = function () {
+    const w1 = document.getElementById('composerPlusWrap');
+    const w2 = document.getElementById('adiPlusWrap');
+    if (w1) w1.classList.remove('open');
+    if (w2) w2.classList.remove('open');
+};
+
+window.toggleComposerPlusMenu = function (ev) {
+    if (ev) ev.stopPropagation();
+    if (typeof window.renderPlusTrayPills === 'function') window.renderPlusTrayPills();
+    const wrap = document.getElementById('composerPlusWrap');
+    const adiWrap = document.getElementById('adiPlusWrap');
+    if (adiWrap) adiWrap.classList.remove('open');
+    if (wrap) wrap.classList.toggle('open');
+};
+window.closeComposerPlusMenu = window.closeAllPlusMenus;
+
+window.toggleDynamicIslandPlus = function (ev) {
+    if (ev) ev.stopPropagation();
+    if (typeof window.renderPlusTrayPills === 'function') window.renderPlusTrayPills();
+    const wrap = document.getElementById('adiPlusWrap');
+    const cWrap = document.getElementById('composerPlusWrap');
+    if (cWrap) cWrap.classList.remove('open');
+    if (wrap) wrap.classList.toggle('open');
+};
+
+window.toggleComposerVoiceInput = function (ev) {
+    if (ev) ev.stopPropagation();
+    if (typeof toggleVoiceSTT === 'function') toggleVoiceSTT();
+    const btn = document.getElementById('composerVoiceTopBtn');
+    if (btn) btn.classList.toggle('recording', !!_sttListening);
+};
+
+document.addEventListener('click', function () {
+    if (typeof window.closeAllPlusMenus === 'function') window.closeAllPlusMenus();
+});
 
 let _adiSpeechRec = null;
 window.toggleDynamicIslandVoice = function (ev) {
@@ -2223,9 +2279,9 @@ function handleInput() {
     const inp = document.getElementById('q');
     if (inp && inp.tagName === 'TEXTAREA') {
         inp.style.height = 'auto';
-        const nextH = Math.min(126, Math.max(24, inp.scrollHeight));
+        const nextH = Math.min(96, Math.max(40, inp.scrollHeight));
         inp.style.height = nextH + 'px';
-        inp.style.overflowY = inp.scrollHeight > 126 ? 'auto' : 'hidden';
+        inp.style.overflowY = inp.scrollHeight > 96 ? 'auto' : 'hidden';
     }
     updateSmartActionBtn();
 }
@@ -3610,8 +3666,9 @@ window.selectPresetTheme = selectPresetTheme;
 
 function updateDraft(key, value) {
     if (!settingsDraft) return;
-    if (['patternSize', 'patternOpacity', 'patternPerCorner', 'navShadowLevel', 'bgImageOpacity', 'autoLockMinutes', 'autoCloseLockMinutes', 'notifPreMinutes', 'studyDefaultMinutes', 'bubbleRadius'].includes(key)) value = parseInt(value, 10);
+    if (['patternSize', 'patternOpacity', 'patternPerCorner', 'navShadowLevel', 'bgImageOpacity', 'autoLockMinutes', 'autoCloseLockMinutes', 'notifPreMinutes', 'studyDefaultMinutes', 'bubbleRadius', 'fontSizePx'].includes(key)) value = parseInt(value, 10);
     if (key === 'bgPreset') { settingsDraft.bgImage = ''; settingsDraft.bgPreset = value; }
+    else if (key === 'fontSizePx') { settingsDraft.fontSize = value + 'px'; }
     else if (key && key.indexOf('aiTools.') === 0) {
         const subK = key.split('.')[1];
         if (!settingsDraft.aiTools || typeof settingsDraft.aiTools !== 'object') settingsDraft.aiTools = { webSearch: false, urlContext: true, codeExec: false };
@@ -3622,12 +3679,13 @@ function updateDraft(key, value) {
     var allBtns = document.querySelectorAll('#settingsContentWrap .row-btn, #settingsContentWrap .color-opt, #settingsContentWrap .pattern-opt, #settingsContentWrap .bg-opt, #settingsContentWrap .pattern-preset, #settingsContentWrap .theme-preset-card');
     allBtns.forEach(function(b) {
         var oc = (b.getAttribute('onclick') || '') + ' ' + (b.getAttribute('oninput') || '');
-        var m = oc.match(/updateDraft\(\s*['"]([^'"]+)['"]\s*,\s*['"]([^'"]+)['"]\s*\)/);
+        var m = oc.match(/updateDraft\(\s*['"]([^'"]+)['"]\s*,\s*([^)]+)\s*\)/);
         if (!m) return;
         if (m[1] !== key) return;
-        b.classList.toggle('active', String(m[2]) === String(value));
+        var cleanArg = String(m[2]).replace(/^['"]|['"]$/g, '').trim();
+        b.classList.toggle('active', cleanArg === String(value));
     });
-    if (['patternSize', 'patternOpacity', 'patternPerCorner', 'navShadowLevel', 'bgImageOpacity', 'autoLockMinutes', 'notifPreMinutes', 'studyDefaultMinutes', 'bubbleRadius'].includes(key)) {
+    if (['patternSize', 'patternOpacity', 'patternPerCorner', 'navShadowLevel', 'bgImageOpacity', 'autoLockMinutes', 'notifPreMinutes', 'studyDefaultMinutes', 'bubbleRadius', 'fontSizePx'].includes(key)) {
         document.querySelectorAll('#settingsContentWrap input[type=range]').forEach(inp => {
             if ((inp.getAttribute('oninput') || '').includes("'" + key + "'")) {
                 const pct = ((inp.value - inp.min) / (inp.max - inp.min)) * 100;
@@ -3635,7 +3693,7 @@ function updateDraft(key, value) {
                 const valEl = inp.parentElement.querySelector('.slider-val');
                 if (valEl) {
                     if (key === 'autoLockMinutes') valEl.textContent = value === 0 ? 'خاموش' : (value + ' دقیقه');
-                    else if (key === 'bubbleRadius') valEl.textContent = value + 'px';
+                    else if (key === 'bubbleRadius' || key === 'fontSizePx') valEl.textContent = value + 'px';
                     else valEl.textContent = value + '%';
                 }
             }
@@ -3912,7 +3970,7 @@ function renderSettingsControls() {
 
     var modalEl = document.getElementById('settingsModal');
     if (modalEl) {
-        modalEl.classList.toggle('settings-with-preview', settingsCat === 'appearance' || settingsCat === 'style');
+        modalEl.classList.toggle('settings-with-preview', settingsCat === 'appearance');
     }
 
     var admin = (typeof isAdmin === 'function') ? isAdmin() : false;
@@ -3944,6 +4002,7 @@ function renderSettingsControls() {
             { id: 'general', label: 'تم و رنگ' },
             { id: 'background', label: 'پس‌زمینه' },
             { id: 'header', label: 'هدر و المان' },
+            { id: 'navbar', label: 'نوار ناوبری' },
             { id: 'pattern', label: 'طرح' },
             { id: 'font', label: 'فونت' }
         ];
@@ -3951,7 +4010,7 @@ function renderSettingsControls() {
         tabsHTML +=
             '<button class="settings-tab-btn' + (isAppearanceOpen ? ' active' : '') + (subOpen ? ' sub-open' : '') + ' settings-tab-parent' + (isAppearanceOpen ? ' has-sub' : '') + '" data-cat="appearance" onclick="switchSettingsCat(\'appearance\')">' +
                 '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3 L14 9 L12 12 L10 9 Z"/></svg>' +
-                '<span style="flex:1;text-align:right">ظاهر</span>' +
+                '<span style="flex:1;text-align:right">سیما و چیدمان</span>' +
                 '<svg class="settings-tab-arrow" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>' +
             '</button>';
         tabsHTML += '<div class="settings-submenu' + (subOpen ? ' open' : '') + '" id="settingsAppearanceSub"><div class="settings-submenu-inner">';
@@ -3959,7 +4018,6 @@ function renderSettingsControls() {
             return '<button class="settings-submenu-btn' + (subState === sub.id ? ' active' : '') + '" style="--sub-i:' + idx + '" data-sub="' + sub.id + '" onclick="event.stopPropagation();window._settingsSub=\'' + sub.id + '\';renderSettingsControls();">' + sub.label + '</button>';
         }).join('');
         tabsHTML += '</div></div>';
-        tabsHTML += '<button class="settings-tab-btn' + (settingsCat === 'style' ? ' active' : '') + '" data-cat="style" onclick="switchSettingsCat(\'style\')"><svg viewBox="0 0 24 24"><rect x="3" y="14" width="18" height="6" rx="3"/><path d="M6 17h12" opacity=".6"/><rect x="3" y="4" width="18" height="8" rx="2"/></svg>نوار ناوبری</button>';
         tabsHTML += '<button class="settings-tab-btn' + (settingsCat === 'behavior' ? ' active' : '') + '" data-cat="behavior" onclick="switchSettingsCat(\'behavior\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>تنظیم سراج</button>';
         tabsHTML += '<button class="settings-tab-btn' + (settingsCat === 'hamsokhan' ? ' active' : '') + '" data-cat="hamsokhan" onclick="switchSettingsCat(\'hamsokhan\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18"/><path d="M8 7v10"/><path d="M16 7v10"/><path d="M4 10v4"/><path d="M20 10v4"/></svg>توان و هم‌سخن</button>';
         if (admin) {
@@ -3974,10 +4032,11 @@ function renderSettingsControls() {
     var curColor = (s.themeColor === 'siraj') ? 'siraj' : 'navy';
     var curMode = ['dark', 'light', 'midnight'].includes(s.themeMode) ? s.themeMode : 'dark';
     var brVal = Math.max(8, Math.min(26, parseInt(s.bubbleRadius, 10) || 20));
+    var fsVal = Math.max(12, Math.min(22, parseInt(s.fontSize, 10) || 15));
     var nightVariantHTML = curMode !== 'light'
         ? '<div class="setting-group"><label>حالت پس‌زمینه شب</label>' +
             '<div class="row-btns" style="grid-template-columns:1fr 1fr">' +
-                '<button class="row-btn' + (curMode === 'dark' ? ' active' : '') + '" onclick="selectPresetTheme(\'dark\',\'' + curColor + '\')"><span class="rb-label">سرمه‌ای لوگو</span></button>' +
+                '<button class="row-btn' + (curMode === 'dark' ? ' active' : '') + '" onclick="selectPresetTheme(\'dark\',\'' + curColor + '\')"><span class="rb-label">رنگ اصلی تم</span></button>' +
                 '<button class="row-btn' + (curMode === 'midnight' ? ' active' : '') + '" onclick="selectPresetTheme(\'midnight\',\'' + curColor + '\')"><span class="rb-label">نیمه‌شب (سیاه)</span></button>' +
             '</div>' +
           '</div>'
@@ -3985,7 +4044,7 @@ function renderSettingsControls() {
 
     var appearanceContent = {
         general:
-            '<div class="setting-group"><label>تم‌های رسمی داهپَت و سراج (۴ تم)</label>' +
+            '<div class="setting-group"><label>تم‌های برگزیده مطالعه و سراج (۴ تم)</label>' +
                 '<div class="themes4-grid">' + APP_CONFIG.themes4.map(function (th) {
                     var isMatch = (curColor === th.color) && (th.mode === 'light' ? curMode === 'light' : curMode !== 'light');
                     var clickMode = th.mode === 'light' ? 'light' : (curMode === 'midnight' ? 'midnight' : 'dark');
@@ -3998,14 +4057,15 @@ function renderSettingsControls() {
             nightVariantHTML +
             '<div class="setting-group"><label>گردی گوشه پیام‌ها (سبک پیام‌رسان)</label>' +
                 '<div class="slider-row">' +
-                    '<input type="range" min="8" max="26" step="2" value="' + brVal + '" oninput="updateDraft(\'bubbleRadius\', this.value)">' +
+                    '<input type="range" min="8" max="26" step="1" value="' + brVal + '" oninput="updateDraft(\'bubbleRadius\', this.value)">' +
                     '<span class="slider-val">' + brVal + 'px</span>' +
                 '</div>' +
             '</div>' +
             '<div class="setting-group"><label>اندازه متن</label>' +
-                '<div class="row-btns">' + ['13px', '15px', '17px', '19px'].map((f, i) =>
-                    '<button class="row-btn' + (s.fontSize === f ? ' active' : '') + '" onclick="updateDraft(\'fontSize\',\'' + f + '\')"><span class="rb-label">' + ['کوچیک', 'معمولی', 'درشت', 'بزرگ'][i] + '</span></button>'
-                ).join('') + '</div>' +
+                '<div class="slider-row">' +
+                    '<input type="range" min="12" max="22" step="1" value="' + fsVal + '" oninput="updateDraft(\'fontSizePx\', this.value)">' +
+                    '<span class="slider-val">' + fsVal + 'px</span>' +
+                '</div>' +
             '</div>',
         background:
             '<div class="setting-group"><label>پیش‌فرض‌های آماده</label>' +
@@ -4028,6 +4088,23 @@ function renderSettingsControls() {
             (s.bgImage ? '<div class="setting-group"><label>شفافیت تصویر</label>' +
                 '<div class="slider-row"><input type="range" min="20" max="100" step="5" value="'+(s.bgImageOpacity||100)+'" oninput="updateDraft(\'bgImageOpacity\',this.value)"><span class="slider-val">'+(s.bgImageOpacity||100)+'%</span></div>' +
             '</div>' : ''),
+        navbar:
+            '<div class="setting-group"><label>پین و نمایش نوار ناوبری</label>' +
+                '<div class="row-btns" style="grid-template-columns:1fr 1fr">' +
+                    '<button class="row-btn' + (!s.navStartCollapsed ? ' active' : '') + '" onclick="updateDraft(\'navStartCollapsed\',false)"><span class="rb-label">پین شده (ثابت)</span></button>' +
+                    '<button class="row-btn' + (s.navStartCollapsed ? ' active' : '') + '" onclick="updateDraft(\'navStartCollapsed\',true)"><span class="rb-label">جمع‌شونده خودکار</span></button>' +
+                '</div>' +
+            '</div>' +
+            '<div class="setting-group"><label>موقعیت نوار ناوبری</label>' +
+                '<div class="row-btns">' + APP_CONFIG.navPositions.map(pos =>
+                    '<button class="row-btn' + (s.navPosition === pos.id ? ' active' : '') + '" onclick="updateDraft(\'navPosition\',\'' + pos.id + '\')"><svg class="rb-icon" viewBox="0 0 24 24">' + pos.icon + '</svg><span class="rb-label">' + pos.name + '</span></button>'
+                ).join('') + '</div>' +
+            '</div>' +
+            '<div class="setting-group"><label>جنس و پس‌زمینه نوار</label>' +
+                '<div class="row-btns">' + APP_CONFIG.navStyles.map(st =>
+                    '<button class="row-btn' + (s.navStyle === st.id ? ' active' : '') + '" onclick="updateDraft(\'navStyle\',\'' + st.id + '\')"><svg class="rb-icon" viewBox="0 0 24 24">' + st.icon + '</svg><span class="rb-label">' + st.name + '</span></button>'
+                ).join('') + '</div>' +
+            '</div>',
         header:
             '<div class="setting-group"><label>پس‌زمینه هدر</label>' +
                 '<div class="row-btns">' + APP_CONFIG.headerStyles.map(h =>
@@ -4177,25 +4254,6 @@ function renderSettingsControls() {
     wrap.innerHTML =
         '<div class="settings-content' + (settingsCat === 'appearance' ? ' active' : '') + '" data-cat="appearance">' +
             (appearanceContent[subState] || appearanceContent.general) +
-        '</div>' +
-
-        '<div class="settings-content' + (settingsCat === 'style' ? ' active' : '') + '" data-cat="style">' +
-            '<div class="setting-group"><label>حالت باز/بسته نوار</label>' +
-                '<div class="row-btns">' +
-                    '<button class="row-btn' + (!s.navStartCollapsed ? ' active' : '') + '" onclick="updateDraft(\'navStartCollapsed\',false)"><span class="rb-label">باز</span></button>' +
-                    '<button class="row-btn' + (s.navStartCollapsed ? ' active' : '') + '" onclick="updateDraft(\'navStartCollapsed\',true)"><span class="rb-label">جمع‌شده</span></button>' +
-                '</div>' +
-            '</div>' +
-            '<div class="setting-group"><label>موقعیت نوار</label>' +
-                '<div class="row-btns">' + APP_CONFIG.navPositions.map(pos =>
-                    '<button class="row-btn' + (s.navPosition === pos.id ? ' active' : '') + '" onclick="updateDraft(\'navPosition\',\'' + pos.id + '\')"><svg class="rb-icon" viewBox="0 0 24 24">' + pos.icon + '</svg><span class="rb-label">' + pos.name + '</span></button>'
-                ).join('') + '</div>' +
-            '</div>' +
-            '<div class="setting-group"><label>استایل پس‌زمینه نوار</label>' +
-                '<div class="row-btns">' + APP_CONFIG.navStyles.map(st =>
-                    '<button class="row-btn' + (s.navStyle === st.id ? ' active' : '') + '" onclick="updateDraft(\'navStyle\',\'' + st.id + '\')"><svg class="rb-icon" viewBox="0 0 24 24">' + st.icon + '</svg><span class="rb-label">' + st.name + '</span></button>'
-                ).join('') + '</div>' +
-            '</div>' +
         '</div>' +
 
         '<div class="settings-content' + (settingsCat === 'behavior' ? ' active' : '') + '" data-cat="behavior">' +

@@ -3695,22 +3695,22 @@
       Math.pow(tgt.w - smooth.w, 2) +
       Math.pow(tgt.h - smooth.h, 2)
     );
-    var lerp = dist > 200 ? 0.085 : (dist > 60 ? 0.095 : 0.11);
+    var lerp = dist > 200 ? 0.24 : (dist > 60 ? 0.28 : 0.34);
 
     smooth.x += (tgt.x - smooth.x) * lerp;
     smooth.y += (tgt.y - smooth.y) * lerp;
     smooth.w += (tgt.w - smooth.w) * lerp;
     smooth.h += (tgt.h - smooth.h) * lerp;
 
-    if (Math.abs(tgt.x - smooth.x) < 0.35) smooth.x = tgt.x;
-    if (Math.abs(tgt.y - smooth.y) < 0.35) smooth.y = tgt.y;
-    if (Math.abs(tgt.w - smooth.w) < 0.35) smooth.w = tgt.w;
-    if (Math.abs(tgt.h - smooth.h) < 0.35) smooth.h = tgt.h;
+    if (Math.abs(tgt.x - smooth.x) < 0.25) smooth.x = tgt.x;
+    if (Math.abs(tgt.y - smooth.y) < 0.25) smooth.y = tgt.y;
+    if (Math.abs(tgt.w - smooth.w) < 0.25) smooth.w = tgt.w;
+    if (Math.abs(tgt.h - smooth.h) < 0.25) smooth.h = tgt.h;
 
     var targetOp = tgt.chat ? 0 : 1;
     var curOp = targetOp ? 1 : parseFloat(slider.dataset.op || '0');
     if (!targetOp) {
-      curOp += (0 - curOp) * 0.18;
+      curOp += (0 - curOp) * 0.28;
       if (curOp < 0.02) curOp = 0;
     } else {
       curOp = 1;
@@ -3718,6 +3718,8 @@
     slider.dataset.op = String(curOp);
 
     imp(slider, 'transition', 'none');
+    imp(slider, 'top', '0px');
+    imp(slider, 'left', '0px');
     imp(slider, 'transform', 'translate3d(' + smooth.x.toFixed(2) + 'px,' + smooth.y.toFixed(2) + 'px,0)');
     imp(slider, 'width',  smooth.w.toFixed(2) + 'px');
     imp(slider, 'height', smooth.h.toFixed(2) + 'px');
