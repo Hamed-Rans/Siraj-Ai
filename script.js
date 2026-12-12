@@ -3970,7 +3970,7 @@ function renderSettingsControls() {
 
     var modalEl = document.getElementById('settingsModal');
     if (modalEl) {
-        modalEl.classList.toggle('settings-with-preview', settingsCat === 'appearance');
+        modalEl.classList.add('settings-with-preview');
     }
 
     var admin = (typeof isAdmin === 'function') ? isAdmin() : false;

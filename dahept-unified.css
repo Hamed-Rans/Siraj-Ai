@@ -5349,3 +5349,208 @@ html[data-theme^="light"] .cpt-upload-row {
   padding: 8px 6px !important;
   line-height: 1.65 !important;
 }
+
+/* ==========================================================================
+   SECTION 22: DOME NEGAH, SLIDE-THEN-REVEAL NAV, TRANSLUCENT GLASS, HEADER
+               GRADIENT MASK, LEFT SCROLLBAR & REBALANCED SAMAN SETTINGS
+   ========================================================================== */
+
+/* 1. Left-edge flush container & credit badge harmony */
+html:is([data-nav-position="bottom"], [data-nav-position="top"], :not([data-nav-position])) body .app-container {
+  max-width: 100% !important;
+  padding: 0 !important;
+  gap: 0 !important;
+}
+html body .main-chat {
+  border-radius: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+html .site-credit {
+  bottom: 8px !important;
+  left: 16px !important;
+  z-index: 60 !important;
+  pointer-events: none !important;
+  opacity: 0.72 !important;
+  transition: opacity 0.2s ease !important;
+}
+body:has(#settingsModal.open) .site-credit {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+/* Slim scrollbar glued to the far-left edge */
+.view::-webkit-scrollbar,
+.negah-bento-scroll::-webkit-scrollbar,
+.planner-pane::-webkit-scrollbar,
+.settings-left::-webkit-scrollbar {
+  width: 5px;
+}
+
+/* 2. Top Header: Rounded Oval Frost Curtain + Soft Bottom Fade Gradient */
+.siraj-global-header {
+  padding: 12px 18px 10px !important;
+  overflow: visible !important;
+}
+.siraj-global-header::before {
+  content: '' !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: 10px !important;
+  right: 10px !important;
+  bottom: -24px !important;
+  z-index: -1 !important;
+  border-radius: 0 0 38px 38px !important;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--primary) 76%, transparent) 0%,
+    color-mix(in srgb, var(--primary) 46%, transparent) 58%,
+    transparent 100%
+  ) !important;
+  backdrop-filter: blur(22px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(165%) !important;
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.9) 56%, transparent 100%) !important;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.9) 56%, transparent 100%) !important;
+  pointer-events: none !important;
+}
+
+/* 3. Bottom Nav: True Frosted Glass + Slide-First-Then-Open + Raised Center Dome */
+html[data-nav-style] body #bottomNav,
+html body #bottomNav {
+  background: color-mix(in srgb, var(--panel-bg) 32%, transparent) !important;
+  backdrop-filter: blur(24px) saturate(235%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(235%) !important;
+  box-shadow: 0 14px 36px -10px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+  padding: 7px 14px !important;
+  gap: 6px !important;
+}
+html[data-theme^="light"][data-nav-style] body #bottomNav,
+html[data-theme^="light"] body #bottomNav {
+  background: color-mix(in srgb, var(--panel-bg) 40%, rgba(255, 255, 255, 0.16)) !important;
+  box-shadow: 0 14px 34px -10px rgba(11, 23, 61, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+}
+
+html:is([data-nav-position="bottom"], [data-nav-position="top"], :not([data-nav-position])) body #bottomNav .bottom-nav-btn:not(.nav-btn-chat) {
+  width: 42px !important;
+  min-width: 42px !important;
+  max-width: 42px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  border-radius: 14px !important;
+  transition: max-width 0.26s cubic-bezier(0.22, 1, 0.36, 1) 0s, padding 0.24s ease 0s, gap 0.22s ease 0s, color 0.18s ease !important;
+}
+html:is([data-nav-position="bottom"], [data-nav-position="top"], :not([data-nav-position])) body #bottomNav .bottom-nav-btn:not(.nav-btn-chat) svg {
+  width: 19px !important;
+  height: 19px !important;
+  transform: translateY(-0.5px) !important;
+}
+html:is([data-nav-position="bottom"], [data-nav-position="top"], :not([data-nav-position])) body #bottomNav .bottom-nav-btn:not(.nav-btn-chat)::after {
+  font-size: 12px !important;
+  line-height: 1.45 !important;
+  padding-top: 1px !important;
+  transition: max-width 0.24s cubic-bezier(0.22, 1, 0.36, 1) 0s, opacity 0.16s ease 0s !important;
+}
+/* Delay label open by 140ms so slider lands smoothly before text unfolds */
+html:is([data-nav-position="bottom"], [data-nav-position="top"], :not([data-nav-position])) body #bottomNav .bottom-nav-btn:not(.nav-btn-chat).active {
+  width: auto !important;
+  max-width: 155px !important;
+  padding: 0 14px !important;
+  gap: 7px !important;
+  transition: max-width 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.13s, padding 0.26s ease 0.13s, gap 0.24s ease 0.13s, color 0.18s ease !important;
+}
+html:is([data-nav-position="bottom"], [data-nav-position="top"], :not([data-nav-position])) body #bottomNav .bottom-nav-btn:not(.nav-btn-chat).active::after {
+  max-width: 90px !important;
+  opacity: 1 !important;
+  transition: max-width 0.26s cubic-bezier(0.22, 1, 0.36, 1) 0.14s, opacity 0.22s ease 0.16s !important;
+}
+html body #bottomNav .nav-slider-fill {
+  border-radius: 14px !important;
+}
+
+/* Center Raised Semicircle Pedestal for "نگاه" (larger & taller so icon stays 21px!) */
+html:is([data-nav-position="bottom"], :not([data-nav-position])) body #bottomNav .bottom-nav-btn.nav-btn-chat {
+  margin-top: -16px !important;
+  width: 50px !important;
+  min-width: 50px !important;
+  max-width: 50px !important;
+  height: 50px !important;
+  min-height: 50px !important;
+  max-height: 50px !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  border-radius: 21px !important;
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--panel-bg) 42%, transparent), 0 10px 26px -4px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
+  transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+html[data-theme^="light"]:is([data-nav-position="bottom"], :not([data-nav-position])) body #bottomNav .bottom-nav-btn.nav-btn-chat {
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--panel-bg) 62%, rgba(255,255,255,0.45)), 0 10px 24px -6px rgba(11, 23, 61, 0.2), inset 0 1px 0 #FFFFFF !important;
+}
+html:is([data-nav-position="bottom"], :not([data-nav-position])) body #bottomNav .bottom-nav-btn.nav-btn-chat.active {
+  width: 58px !important;
+  min-width: 58px !important;
+  max-width: 60px !important;
+  height: 56px !important;
+  min-height: 56px !important;
+  max-height: 56px !important;
+  padding: 5px 4px !important;
+  gap: 2px !important;
+  border-radius: 22px !important;
+}
+html body #bottomNav .bottom-nav-btn.nav-btn-chat svg,
+html body #bottomNav .bottom-nav-btn.nav-btn-chat.active svg {
+  width: 21px !important;
+  height: 21px !important;
+  flex-shrink: 0 !important;
+}
+html body #bottomNav .bottom-nav-btn.nav-btn-chat.active .nav-chat-lbl {
+  transition: max-height 0.24s ease 0.12s, opacity 0.22s ease 0.14s !important;
+}
+
+/* 4. Rebalanced Settings ("سامان"): Wider Sidebar, Borderless Top/Bottom, Top-Left X, Compact Preview */
+html body #settingsModal .settings-tabs-col {
+  width: 345px !important;
+  min-width: 345px !important;
+}
+.sfp-sidebar-head {
+  border-bottom: none !important;
+  padding: 16px 14px 8px !important;
+}
+.sfp-sidebar-actions {
+  border-top: none !important;
+  padding-top: 6px !important;
+}
+.sfp-floating-close {
+  position: fixed !important;
+  top: 18px !important;
+  left: 20px !important;
+  z-index: 80 !important;
+  width: 38px !important;
+  height: 38px !important;
+}
+#settingsModal.settings-fullpage-overlay .settings-body {
+  padding: 18px 22px 18px 6px !important;
+  gap: 20px !important;
+}
+#settingsModal.settings-fullpage-overlay .settings-left {
+  flex: 1.4 1 0 !important;
+  padding: 10px 6px 10px 2px !important;
+}
+#settingsModal.settings-fullpage-overlay .settings-content-wrap {
+  max-width: none !important;
+  padding: 10px 14px 44px 10px !important;
+}
+html body #settingsModal .settings-preview {
+  flex: 0 0 336px !important;
+  min-width: 318px !important;
+  max-width: 350px !important;
+  width: 336px !important;
+  padding-left: 14px !important;
+  justify-content: center !important;
+}
+html body #settingsModal .preview-zone {
+  flex: 0 0 auto !important;
+  min-height: 380px !important;
+  height: 395px !important;
+}

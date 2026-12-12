@@ -3695,7 +3695,7 @@
       Math.pow(tgt.w - smooth.w, 2) +
       Math.pow(tgt.h - smooth.h, 2)
     );
-    var lerp = dist > 200 ? 0.24 : (dist > 60 ? 0.28 : 0.34);
+    var lerp = dist > 200 ? 0.15 : (dist > 60 ? 0.18 : 0.24);
 
     smooth.x += (tgt.x - smooth.x) * lerp;
     smooth.y += (tgt.y - smooth.y) * lerp;

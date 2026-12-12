@@ -20,7 +20,7 @@
 <link rel="preload" href="fonts/DastkhatBarDots-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css?v=2.6.8">
 <link rel="stylesheet" href="style-v2.css?v=2.6.8">
-<link rel="stylesheet" href="dahept-unified.css?v=4.0.0">
+<link rel="stylesheet" href="dahept-unified.css?v=4.1.0">
 </head>
 <body>
    
@@ -297,10 +297,10 @@
       </button>
 
       <button class="bottom-nav-btn nav-btn-chat active" data-view="chat" onclick="switchView('chat')" title="نگاه">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85">
-          <path d="M4 17h16"/>
-          <path d="M6.5 13a5.5 5.5 0 0 1 11 0"/>
-          <path d="M12 4.5V7M6.3 7.3l1.7 1.7M17.7 7.3l-1.7 1.7"/>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9">
+          <rect x="3.5" y="4" width="17" height="16" rx="4.5"/>
+          <path d="M3.5 10.5h17"/>
+          <path d="M10.5 10.5V20"/>
         </svg>
         <span class="nav-chat-lbl">نگاه</span>
       </button>
@@ -330,13 +330,13 @@
 
 <div class="modal-overlay settings-fullpage-overlay" id="settingsModal">
   <div class="settings-modal settings-fullpage">
+    <button type="button" class="sfp-close-mini sfp-floating-close" onclick="closeSettings()" title="بستن">
+      <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
     <div class="settings-body">
       <div class="settings-tabs-col">
         <div class="sfp-sidebar-head">
           <h3>سامان · تنظیمات سراج</h3>
-          <button type="button" class="sfp-close-mini" onclick="closeSettings()" title="بستن">
-            <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
-          </button>
         </div>
         <div class="settings-tabs" id="settingsTabs"></div>
         <div class="sfp-sidebar-actions">
@@ -372,8 +372,8 @@
   </div>
 </div>
 
-<script src="script.js?v=4.2.0"></script>
+<script src="script.js?v=4.3.0"></script>
 <script src="live-voice.js?v=2.9.0"></script>
-<script src="planner-v2.js?v=3.7.0"></script>
+<script src="planner-v2.js?v=3.8.0"></script>
 </body>
 </html>
