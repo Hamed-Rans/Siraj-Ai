@@ -4041,33 +4041,39 @@ html[data-element-style="glass"] .ai-dynamic-island {
   -webkit-backdrop-filter: blur(30px) saturate(200%) !important;
 }
 
-/* Pin button as a balanced top-center micro-handle so only 5 buttons sit inside #bottomNav */
+/* Pin button as a sleek embedded top-rim grabber inside #bottomNav for perfect 5-button symmetry */
 html:is([data-nav-position="bottom"], :not([data-nav-position])) #bottomNav {
   position: relative !important;
+  padding-top: 11px !important;
 }
 html:is([data-nav-position="bottom"], :not([data-nav-position])) #bottomNav .nav-collapse-tab {
   position: absolute !important;
-  top: -11px !important;
+  top: 4px !important;
   left: 50% !important;
   transform: translateX(-50%) !important;
   width: 34px !important;
-  height: 16px !important;
+  height: 4px !important;
   min-width: 34px !important;
-  min-height: 16px !important;
+  min-height: 4px !important;
   padding: 0 !important;
   border-radius: 999px !important;
-  background: color-mix(in srgb, var(--panel-bg) 78%, transparent) !important;
-  backdrop-filter: blur(18px) !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22) !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
+  background: rgba(255, 255, 255, 0.28) !important;
+  border: none !important;
+  box-shadow: none !important;
+  display: block !important;
+  cursor: pointer !important;
   z-index: 5 !important;
+  transition: width 0.25s ease, background 0.25s ease !important;
+}
+html[data-theme^="light"]:is([data-nav-position="bottom"], :not([data-nav-position])) #bottomNav .nav-collapse-tab {
+  background: rgba(11, 23, 61, 0.22) !important;
+}
+html:is([data-nav-position="bottom"], :not([data-nav-position])) #bottomNav .nav-collapse-tab:hover {
+  width: 48px !important;
+  background: var(--accent-light) !important;
 }
 html:is([data-nav-position="bottom"], :not([data-nav-position])) #bottomNav .nav-collapse-tab svg {
-  width: 10px !important;
-  height: 10px !important;
+  display: none !important;
 }
 
 /* Prevent nav text/icon collision & align icon + label inside active slider */
@@ -4085,7 +4091,7 @@ html body #bottomNav .bottom-nav-btn:not(.nav-btn-chat) {
   border-radius: 16px !important;
   overflow: hidden !important;
   white-space: nowrap !important;
-  transition: max-width 0.44s cubic-bezier(0.22, 1, 0.36, 1), padding 0.42s ease, gap 0.36s ease, color 0.25s ease, background 0.25s ease !important;
+  transition: max-width 0.26s cubic-bezier(0.22, 1, 0.36, 1), padding 0.24s ease, gap 0.22s ease, color 0.2s ease, background 0.2s ease !important;
 }
 html body #bottomNav .bottom-nav-btn:not(.nav-btn-chat) svg {
   width: 20px !important;
@@ -4093,7 +4099,7 @@ html body #bottomNav .bottom-nav-btn:not(.nav-btn-chat) svg {
   flex-shrink: 0 !important;
   display: block !important;
   margin: 0 !important;
-  transform: translateY(1.5px) !important;
+  transform: translateY(2px) !important;
 }
 html body #bottomNav .bottom-nav-btn:not(.nav-btn-chat)::after {
   position: static !important;
@@ -4107,10 +4113,10 @@ html body #bottomNav .bottom-nav-btn:not(.nav-btn-chat)::after {
   font-weight: 800 !important;
   line-height: 1.5 !important;
   transform: none !important;
-  transition: max-width 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease !important;
+  transition: max-width 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease !important;
 }
 html body #bottomNav .bottom-nav-btn:not(.nav-btn-chat).active {
-  max-width: 168px !important;
+  max-width: 175px !important;
   padding: 0 18px !important;
   gap: 8px !important;
 }
@@ -4133,9 +4139,9 @@ html:is([data-nav-position="left"], [data-nav-position="right"]) #bottomNav .bot
 }
 
 .nav-slider {
-  top: 7px !important;
-  height: 44px !important;
-  transition: transform 0.54s cubic-bezier(0.22, 1, 0.36, 1), width 0.54s cubic-bezier(0.22, 1, 0.36, 1), height 0.44s ease, opacity 0.28s ease !important;
+  top: 0 !important;
+  left: 0 !important;
+  transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1), width 0.36s cubic-bezier(0.22, 1, 0.36, 1), height 0.36s ease, opacity 0.24s ease !important;
 }
 
 /* "نگاه" Center Button: rounded square when inactive, compact pill with label ONLY when active */

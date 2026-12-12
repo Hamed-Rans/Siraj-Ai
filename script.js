@@ -1118,7 +1118,10 @@ function switchView(view) {
     }, 10));
     setTimeout(() => {
         if (typeof window.updateNavSlider === 'function') window.updateNavSlider(true);
-    }, 220);
+    }, 180);
+    setTimeout(() => {
+        if (typeof window.updateNavSlider === 'function') window.updateNavSlider(true);
+    }, 300);
 }
 
 function getAiStage() {
