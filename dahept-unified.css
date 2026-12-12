@@ -6175,3 +6175,147 @@ html body #settingsModal .settings-preview .sfp-sidebar-actions > button {
   border-radius: 15px !important;
   margin: 0 !important;
 }
+
+/* ==========================================================================
+   SECTION 26: CONCENTRIC SARA CIRCLE, SNAPPY LABELS, STRICT HEADER OVALS,
+               COMPACT SAMAN SIDEBAR + SAMAN PILL HEADER & CLEAN ACTION BTNS
+   ========================================================================== */
+
+/* 1. Concentric alignment of "سَرا" button over .nav-chat-resting-bg (exact top=-27px) */
+html:is([data-nav-position="bottom"], :not([data-nav-position])) body #bottomNav .bottom-nav-btn.nav-btn-chat,
+html:is([data-nav-position="bottom"], :not([data-nav-position])) body #bottomNav .bottom-nav-btn.nav-btn-chat.active {
+  align-self: start !important;
+  margin-top: -27px !important;
+}
+
+/* Faster label reveal on nav buttons right as slider arrives (30ms delay) */
+html:is([data-nav-position="bottom"], [data-nav-position="top"], :not([data-nav-position])) body #bottomNav .bottom-nav-btn:not(.nav-btn-chat).active::after {
+  transition: max-height 0.2s cubic-bezier(0.22, 1, 0.36, 1) 0.03s, opacity 0.16s ease 0.04s, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1) 0.03s !important;
+}
+html body #bottomNav .bottom-nav-btn.nav-btn-chat.active .nav-chat-lbl {
+  transition: max-height 0.2s cubic-bezier(0.22, 1, 0.36, 1) 0.03s, opacity 0.16s ease 0.04s, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1) 0.03s !important;
+}
+
+/* 2. Remove wide backdrop behind whole header; tightly wrap Title (R) & Tools+Profile (L) in ovals */
+.siraj-global-header::before,
+.siraj-global-header::after {
+  display: none !important;
+  content: none !important;
+}
+html body .gh-left-islands {
+  padding: 5px 8px !important;
+  gap: 6px !important;
+  border-radius: 999px !important;
+  background: color-mix(in srgb, var(--panel-bg) 76%, rgba(16, 24, 44, 0.14) 24%) !important;
+  backdrop-filter: blur(28px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 10px 26px -12px rgba(2, 6, 23, 0.52) !important;
+}
+html[data-theme^="light"] body .gh-left-islands {
+  background: rgba(255, 255, 255, 0.78) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 10px 24px -12px rgba(15, 23, 42, 0.14) !important;
+}
+html body .gh-left-islands .gh-utils-island,
+html body .gh-left-islands .gh-profile-island,
+html body .gh-left-islands .gh-profile-island::before {
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 0 !important;
+}
+html body .gh-utils-island .main-top-icon-btn,
+html body .gh-profile-island .main-top-avatar {
+  border-radius: 50% !important;
+}
+
+/* 3. Settings ("سامان"): Oval Title Pill, Shorter Compact Sidebar & Clean Action Buttons */
+.sfp-sidebar-head {
+  display: flex !important;
+  justify-content: center !important;
+  padding: 4px 0 8px !important;
+}
+.sfp-title-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 22px;
+  border-radius: 999px;
+  background: rgba(var(--accent-rgb), 0.14);
+  border: 1px solid rgba(var(--accent-rgb), 0.28);
+  color: var(--text-main);
+  font-size: 14.5px;
+  font-weight: 900;
+}
+.sfp-title-pill svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: var(--accent-light);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+html[data-theme^="light"] .sfp-title-pill svg {
+  stroke: var(--accent-dark);
+}
+#settingsModal.settings-fullpage-overlay .settings-body {
+  padding: 26px 24px !important;
+  align-items: center !important;
+}
+html body #settingsModal.settings-fullpage-overlay .settings-tabs-col {
+  width: 368px !important;
+  min-width: 358px !important;
+  max-height: calc(100vh - 76px) !important;
+  align-self: center !important;
+}
+html body #settingsModal.settings-fullpage-overlay .settings-tabs {
+  max-height: calc(100vh - 140px) !important;
+  padding: 12px 11px !important;
+  gap: 5px !important;
+}
+html body #settingsTabs .settings-tab-btn {
+  padding: 9px 13px !important;
+}
+
+html body #settingsModal .settings-preview .sfp-sidebar-actions {
+  margin-top: 22px !important;
+  gap: 9px !important;
+}
+html body #settingsModal .settings-preview .sfp-sidebar-actions button.pv-apply-btn,
+html body #settingsModal .settings-preview .sfp-sidebar-actions button.pv-cancel-btn {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  width: 100% !important;
+  min-width: 100% !important;
+  max-width: 100% !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  max-height: 44px !important;
+  padding: 0 18px !important;
+  border-radius: 14px !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  border: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+  transform: none !important;
+  transition: opacity 0.2s ease, background-color 0.2s ease !important;
+}
+html body #settingsModal .settings-preview .sfp-sidebar-actions button.pv-apply-btn:hover,
+html body #settingsModal .settings-preview .sfp-sidebar-actions button.pv-cancel-btn:hover {
+  transform: none !important;
+  filter: none !important;
+  box-shadow: none !important;
+  opacity: 0.9 !important;
+}
+html body #settingsModal .settings-preview .sfp-sidebar-actions button.pv-cancel-btn {
+  background: rgba(255, 255, 255, 0.09) !important;
+  color: var(--text-main) !important;
+}
+html[data-theme^="light"] body #settingsModal .settings-preview .sfp-sidebar-actions button.pv-cancel-btn {
+  background: rgba(11, 23, 61, 0.08) !important;
+}
