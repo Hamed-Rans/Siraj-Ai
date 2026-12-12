@@ -20,7 +20,7 @@
 <link rel="preload" href="fonts/DastkhatBarDots-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css?v=2.6.8">
 <link rel="stylesheet" href="style-v2.css?v=2.6.8">
-<link rel="stylesheet" href="dahept-unified.css?v=4.2.0">
+<link rel="stylesheet" href="dahept-unified.css?v=4.3.0">
 </head>
 <body>
    
@@ -282,8 +282,8 @@
 
   <div class="nav-row" id="navRow">
     <div class="bottom-nav" id="bottomNav">
+      <div class="nav-glass-union" aria-hidden="true"></div>
       <div class="nav-slider" id="navSlider"></div>
-      <div class="nav-center-dome" aria-hidden="true"></div>
 
       <button class="bottom-nav-btn" data-view="videos" onclick="switchView('videos')" title="دیوان">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">
@@ -298,6 +298,7 @@
       </button>
 
       <button class="bottom-nav-btn nav-btn-chat active" data-view="chat" onclick="switchView('chat')" title="سَرا">
+        <span class="nav-chat-bg" aria-hidden="true"></span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85">
           <path d="M3.5 20.5h17"/>
           <path d="M5.5 20.5V11.2c0-3.7 2.8-6.6 6.5-7.7 3.7 1.1 6.5 4 6.5 7.7v9.3"/>
@@ -375,6 +376,6 @@
 
 <script src="script.js?v=4.4.0"></script>
 <script src="live-voice.js?v=2.9.0"></script>
-<script src="planner-v2.js?v=3.9.0"></script>
+<script src="planner-v2.js?v=4.0.0"></script>
 </body>
 </html>

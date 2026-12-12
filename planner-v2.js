@@ -3672,6 +3672,7 @@
   }
 
   var prevChat = null;
+  var tgOutTimer = null;
 
   function triggerTgAnim(el, cls){
     if(!el) return;
@@ -3699,23 +3700,33 @@
       prevChat = tgt.chat;
     } else if(prevChat !== null && prevChat !== tgt.chat){
       prevChat = tgt.chat;
+      if(tgOutTimer){ clearTimeout(tgOutTimer); tgOutTimer = null; }
       if(tgt.chat){
-        /* Telegram-style depth switch TO سَرا: old side slider recedes into back; سَرا rises from behind */
+        /* Telegram-style depth switch TO سَرا: side slider recedes into background cleanly before hiding */
         triggerTgAnim(fill, 'tg-depth-out');
         triggerTgAnim(chatBtn, 'tg-depth-in');
-        slider.dataset.op = '0';
-        imp(slider, 'transition', 'opacity 0.22s ease');
-        imp(slider, 'opacity', '0');
+        tgOutTimer = setTimeout(function(){
+          if(prevChat === true && slider){
+            slider.dataset.op = '0';
+            imp(slider, 'opacity', '0');
+          }
+          tgOutTimer = null;
+        }, 250);
         rafId = 0;
         return;
       } else {
-        /* Telegram-style depth switch FROM سَرا: snap slider immediately & pop forward from behind */
+        /* Telegram-style depth switch FROM سَرا: snap slider cleanly on target side tab & emerge forward */
         smooth = {x: tgt.x, y: tgt.y, w: tgt.w, h: tgt.h};
-        triggerTgAnim(chatBtn, 'tg-depth-out');
+        if(chatBtn){
+          chatBtn.classList.add('tg-chat-receding');
+          setTimeout(function(){ chatBtn.classList.remove('tg-chat-receding'); }, 270);
+        }
         triggerTgAnim(fill, 'tg-depth-in');
       }
+    } else {
+      if(tgOutTimer && !tgt.chat){ clearTimeout(tgOutTimer); tgOutTimer = null; }
+      prevChat = tgt.chat;
     }
-    prevChat = tgt.chat;
 
     var dist = Math.sqrt(
       Math.pow(tgt.x - smooth.x, 2) +
