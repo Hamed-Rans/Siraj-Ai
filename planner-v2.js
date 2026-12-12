@@ -22,7 +22,7 @@
     var DEFAULT_VIEW_KEY = 'siraj-default-view';
     var DAILY_STATE_KEY  = 'siraj-daily-state';
     var USER_AVATAR_URL  = 'siraj-logo.png';
-    var VIEW_ORDER       = ['planner','tools','chat','live','blog','videos'];
+    var VIEW_ORDER       = ['videos','planner','chat','live','blog'];
     var _currentMainView = 'chat';
     var _lastTab         = 'daily';
     var _injectingHeaderActions = false;
@@ -3677,6 +3677,16 @@
     };
   }
 
+  var prevChatState = null;
+  var growTimer = null;
+
+  function playGrow(el, cls){
+    if(!el) return;
+    el.classList.remove('tg-grow-in','tg-grow-out');
+    void el.offsetWidth;
+    el.classList.add(cls);
+  }
+
   function loop(){
     rafId = 0;
     if(!nav || !slider) return;
@@ -3691,9 +3701,36 @@
 
     if(!smooth){
       smooth = {x: tgt.x, y: tgt.y, w: tgt.w, h: tgt.h};
-    }
-    if(fill){
-      fill.classList.toggle('is-circle', !!tgt.chat);
+      prevChatState = tgt.chat;
+      slider.classList.toggle('is-over-chat', !!tgt.chat);
+      if(fill) fill.classList.toggle('is-circle', !!tgt.chat);
+    } else if(prevChatState !== null && prevChatState !== tgt.chat){
+      prevChatState = tgt.chat;
+      if(growTimer){ clearTimeout(growTimer); growTimer = null; }
+      playGrow(fill, 'tg-grow-out');
+      var targetSnapshot = {x: tgt.x, y: tgt.y, w: tgt.w, h: tgt.h, chat: tgt.chat};
+      growTimer = setTimeout(function(){
+        growTimer = null;
+        smooth = {x: targetSnapshot.x, y: targetSnapshot.y, w: targetSnapshot.w, h: targetSnapshot.h};
+        slider.classList.toggle('is-over-chat', !!targetSnapshot.chat);
+        if(fill){
+          fill.classList.toggle('is-circle', !!targetSnapshot.chat);
+          playGrow(fill, 'tg-grow-in');
+        }
+        imp(slider, 'transition', 'none');
+        imp(slider, 'top', '0px');
+        imp(slider, 'left', '0px');
+        imp(slider, 'transform', 'translate3d(' + smooth.x.toFixed(2) + 'px,' + smooth.y.toFixed(2) + 'px,0)');
+        imp(slider, 'width',  smooth.w.toFixed(2) + 'px');
+        imp(slider, 'height', smooth.h.toFixed(2) + 'px');
+        imp(slider, 'opacity', '1');
+      }, 175);
+      rafId = 0;
+      return;
+    } else {
+      prevChatState = tgt.chat;
+      slider.classList.toggle('is-over-chat', !!tgt.chat);
+      if(fill) fill.classList.toggle('is-circle', !!tgt.chat);
     }
 
     var dist = Math.sqrt(

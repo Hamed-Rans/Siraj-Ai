@@ -271,18 +271,14 @@
     window.__mountLiveRightPanel = function (mountEl) {
         if (!mountEl) return;
         mountEl.innerHTML =
-            '<div class="hs-panel-chat-wrap">' +
-                '<div class="hs-transcript-head">' +
-                    '<span>متن و دستیار کمکی هم‌سخن</span>' +
-                    '<button type="button" class="hs-clear-btn" onclick="clearLiveTranscript()">پاک کردن</button>' +
-                '</div>' +
-                '<div class="hs-transcript-box" id="hsTranscriptBox"></div>' +
-                '<form class="hs-text-nudge" onsubmit="event.preventDefault();sendLiveTextHint()">' +
-                    '<input type="text" id="hsTextHintInput" placeholder="پیام یا سؤال کمکی حین گفتگو..." autocomplete="off">' +
-                    '<button type="submit" title="ارسال به گفتگو">ارسال</button>' +
-                '</form>' +
+            '<div class="hs-panel-skill-tabs" role="tablist" aria-label="پنج رکن مهارت یادگیری زبان در توان">' +
+                SKILL_OPTIONS.map(sk =>
+                    '<button type="button" class="hs-panel-skill-btn' + (state.activeSkill === sk.id ? ' active' : '') + '" data-skill="' + sk.id + '" onclick="window.__switchLiveSkill(\'' + sk.id + '\')">' +
+                        '<span class="hs-psb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + sk.icon + '</svg></span>' +
+                        '<span class="hs-psb-meta"><b>' + sk.name + '</b><small>' + sk.sub + '</small></span>' +
+                    '</button>'
+                ).join('') +
             '</div>';
-        renderTranscriptIntoPanel();
     };
 
     /* ═══ BUILD SPACIOUS MAIN STAGE (#view-live) — DEDICATED TO ROBOT + VOICE CONTROLS ═══ */
@@ -313,31 +309,8 @@
             '</button>'
         ).join('');
 
-        const skillTabsHtml = SKILL_OPTIONS.map(sk =>
-            '<button type="button" class="hs-skill-tab' + (state.activeSkill === sk.id ? ' active' : '') + '" data-skill="' + sk.id + '" onclick="window.__switchLiveSkill(\'' + sk.id + '\')">' +
-                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + sk.icon + '</svg>' +
-                '<span>' + sk.name + '</span>' +
-            '</button>'
-        ).join('');
-
-        const placeholdersHtml = SKILL_OPTIONS.filter(sk => sk.id !== 'speaking').map(sk =>
-            '<div class="hs-skill-pane' + (state.activeSkill === sk.id ? ' active' : '') + '" id="hsSkillPane-' + sk.id + '" data-skill="' + sk.id + '">' +
-                '<div class="hs-skill-scaffold">' +
-                    '<div class="hs-scaffold-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + sk.icon + '</svg></div>' +
-                    '<h3 class="hs-scaffold-title">مهارت ' + sk.name + '</h3>' +
-                    '<p class="hs-scaffold-sub">' + sk.sub + '</p>' +
-                    '<div class="hs-scaffold-badge">بخش توان — آماده افزودن تمرین‌ها</div>' +
-                    '<button type="button" class="hs-scaffold-back" onclick="window.__switchLiveSkill(\'speaking\')">بازگشت به مکالمه (هم‌سخن)</button>' +
-                '</div>' +
-            '</div>'
-        ).join('');
-
         container.innerHTML =
             '<div class="hamsokhan-page hamsokhan-solo hs-hub-wrap">' +
-                '<div class="hs-skills-bar" id="hsSkillBar" role="tablist" aria-label="پنج رکن مهارت یادگیری زبان در توان">' +
-                    '<div class="hs-skill-slider" id="hsSkillSlider"></div>' +
-                    skillTabsHtml +
-                '</div>' +
                 '<div class="hs-skills-viewport">' +
                     '<div class="hs-skill-pane hs-skill-speaking' + (state.activeSkill === 'speaking' ? ' active' : '') + '" id="hsSkillPane-speaking" data-skill="speaking">' +
                 '<div class="hs-stage" id="hsStage" data-state="idle">' +
@@ -497,15 +470,36 @@
                         '</div>' +
                     '</div>' +
                 '</div>' +
+                '<div class="hs-speaking-chat glass-panel">' +
+                    '<div class="hs-transcript-head">' +
+                        '<span>متن و دستیار کمکی هم‌سخن</span>' +
+                        '<button type="button" class="hs-clear-btn" onclick="clearLiveTranscript()">پاک کردن</button>' +
                     '</div>' +
-                    placeholdersHtml +
+                    '<div class="hs-transcript-box" id="hsTranscriptBox"></div>' +
+                    '<form class="hs-text-nudge" onsubmit="event.preventDefault();sendLiveTextHint()">' +
+                        '<input type="text" id="hsTextHintInput" placeholder="پیام یا سؤال کمکی حین گفتگو..." autocomplete="off">' +
+                        '<button type="submit" title="ارسال به گفتگو">ارسال</button>' +
+                    '</form>' +
+                '</div>' +
+                    '</div>' +
+                    SKILL_OPTIONS.filter(sk => sk.id !== 'speaking').map(sk =>
+                        '<div class="hs-skill-pane' + (state.activeSkill === sk.id ? ' active' : '') + '" id="hsSkillPane-' + sk.id + '" data-skill="' + sk.id + '">' +
+                            '<div class="hs-skill-scaffold">' +
+                                '<div class="hs-scaffold-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + sk.icon + '</svg></div>' +
+                                '<h3 class="hs-scaffold-title">مهارت ' + sk.name + '</h3>' +
+                                '<p class="hs-scaffold-sub">' + sk.sub + '</p>' +
+                                '<div class="hs-scaffold-badge">بخش توان — آماده افزودن تمرین‌ها</div>' +
+                                '<button type="button" class="hs-scaffold-back" onclick="window.__switchLiveSkill(\'speaking\')">بازگشت به مکالمه (هم‌سخن)</button>' +
+                            '</div>' +
+                        '</div>'
+                    ).join('') +
                 '</div>' +
             '</div>';
 
+        renderTranscriptIntoPanel();
         bindTalkButtonEvents();
         bindRobotInteractions();
         updateControlsUI();
-        syncSkillSlider();
         startRigLoop();
     }
 
@@ -531,16 +525,12 @@
     window.__switchLiveSkill = function (skillId) {
         if (!SKILL_OPTIONS.some(s => s.id === skillId)) return;
         state.activeSkill = skillId;
-        const bar = $('hsSkillBar');
-        if (bar) {
-            bar.querySelectorAll('.hs-skill-tab').forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.skill === skillId);
-            });
-        }
+        document.querySelectorAll('.hs-panel-skill-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.skill === skillId);
+        });
         document.querySelectorAll('.hs-skill-pane').forEach(p => {
             p.classList.toggle('active', p.dataset.skill === skillId);
         });
-        syncSkillSlider();
     };
 
     function bindRobotInteractions() {
