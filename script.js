@@ -1147,29 +1147,33 @@ function setAiStage(stage) {
     const valid = ['island', 'docked', 'fullscreen'].includes(stage) ? stage : 'island';
     const app = document.getElementById('appContainer');
     const ws = document.getElementById('aiWorkspace');
+    const island = document.getElementById('aiDynamicIsland');
     const prev = getAiStage();
-    if (app) app.setAttribute('data-ai-stage', valid);
-    document.documentElement.setAttribute('data-ai-stage', valid);
-    if (ws) ws.setAttribute('data-stage', valid);
-    if (prev !== valid && ws) {
-        ws.classList.remove('genie-in', 'genie-to-island', 'genie-fs-in');
-        void ws.offsetWidth;
-        if (valid === 'docked') ws.classList.add('genie-in');
-        else if (valid === 'fullscreen') ws.classList.add('genie-fs-in');
-        else if (prev !== 'island') ws.classList.add('genie-to-island');
-        clearTimeout(window.__aiWsAnimT);
-        window.__aiWsAnimT = setTimeout(() => {
+    if (prev === valid) return;
+
+    const applyStage = function () {
+        if (app) app.setAttribute('data-ai-stage', valid);
+        document.documentElement.setAttribute('data-ai-stage', valid);
+        if (ws) {
+            ws.setAttribute('data-stage', valid);
             ws.classList.remove('genie-in', 'genie-to-island', 'genie-fs-in');
-        }, 560);
-    }
-    if (valid !== 'island') {
-        renderHistory();
-        const box = document.getElementById('box');
-        if (box) setTimeout(() => { box.scrollTop = box.scrollHeight; }, 140);
-        const qEl = document.getElementById('q');
-        if (qEl && document.activeElement !== qEl) {
-            setTimeout(() => { try { qEl.focus(); } catch (_) {} }, 220);
         }
+        if (app && valid !== 'island') app.classList.remove('ai-header-revealing');
+        if (valid !== 'island') {
+            renderHistory();
+            const box = document.getElementById('box');
+            if (box) setTimeout(() => { box.scrollTop = box.scrollHeight; }, 140);
+            const qEl = document.getElementById('q');
+            if (qEl && document.activeElement !== qEl) {
+                setTimeout(() => { try { qEl.focus(); } catch (_) {} }, 240);
+            }
+        }
+    };
+
+    if (ws && typeof window.__sirajMorphWorkspace === 'function') {
+        window.__sirajMorphWorkspace(prev, valid, ws, island, applyStage);
+    } else {
+        applyStage();
     }
 }
 window.setAiStage = setAiStage;
@@ -1305,7 +1309,8 @@ window.toggleDynamicIslandVoice = function (ev) {
             if (inp) {
                 inp.value = txt;
                 inp.style.height = 'auto';
-                inp.style.height = Math.min(112, inp.scrollHeight) + 'px';
+                inp.style.height = Math.min(90, inp.scrollHeight) + 'px';
+                if (typeof window.handleDynamicIslandInput === 'function') window.handleDynamicIslandInput();
             }
         };
         _adiSpeechRec.onend = function () {
@@ -2233,6 +2238,9 @@ function startTypewriter(el) {
                     if (typeof window.__updateAiPopupContent === 'function') {
                         window.__updateAiPopupContent(streamResultFull);
                     }
+                    if (typeof window.__updateDynamicIslandResponse === 'function') {
+                        window.__updateDynamicIslandResponse(streamResultFull);
+                    }
                     const box = document.getElementById('box');
                     if (box) box.scrollTop = box.scrollHeight;
                 }
@@ -2347,6 +2355,7 @@ function setSirajAiBusy(flag) {
     const lbl = document.getElementById('adiPillLabel');
     if (di) di.classList.toggle('ai-busy', !!flag);
     if (lbl) lbl.textContent = flag ? 'سراج در حال نگارش پاسخ...' : 'از هوشواره سراج بپرس...';
+    if (typeof window.__setDynamicIslandBusy === 'function') window.__setDynamicIslandBusy(!!flag);
 }
 let _thinkingStageTimer = null;
 function stopThinkingStageCycler() {
@@ -2825,7 +2834,7 @@ async function send(sendOpts) {
         renderUserMsg(userText, fileData, fileType);
         addMsgToHistory(chatId, 'user', userText, fileData, fileType);
     }
-    if (typeof opts.text !== 'string' && input) input.value = '';
+    if (input && (typeof opts.text !== 'string' || opts.fromIsland)) input.value = '';
     currentFile = null;
     currentFileType = null;
     renderFilePreview();
@@ -2942,7 +2951,9 @@ async function send(sendOpts) {
             }
             if (cleanHint) msg += '\n\nراهنما: ' + cleanHint;
 
+            if (typeof window.__updateDynamicIslandResponse === 'function') window.__updateDynamicIslandResponse(msg);
             if (typeof window.revealAiFromIslandIfPending === 'function') window.revealAiFromIslandIfPending();
+            if (typeof window.__finishDynamicIslandResponse === 'function') window.__finishDynamicIslandResponse(msg);
             if (chatId === currentChatId) renderBotMsg(msg);
             addMsgToHistory(chatId, 'assistant', msg);
             delete pendingRequests[chatId];
@@ -3088,6 +3099,8 @@ async function send(sendOpts) {
             }
         }
 
+        if (typeof window.__finishDynamicIslandResponse === 'function') window.__finishDynamicIslandResponse(full);
+
         /* ★ همیشه توی history ذخیره کن */
         addMsgToHistory(chatId, 'assistant', full);
         delete pendingRequests[chatId];
@@ -3101,23 +3114,23 @@ async function send(sendOpts) {
         if (typeof window.revealAiFromIslandIfPending === 'function') window.revealAiFromIslandIfPending();
         if (err.name === 'AbortError') {
             if (controller.signal.reason === 'timeout') {
-                if (chatId === currentChatId) {
-                    renderBotMsg('⏱️ زمان انتظار تمام شد (۱۲۰ ثانیه).');
-                }
+                const timeoutMsg = '⏱️ زمان انتظار تمام شد (۱۲۰ ثانیه).';
+                if (typeof window.__updateDynamicIslandResponse === 'function') window.__updateDynamicIslandResponse(timeoutMsg);
+                if (chatId === currentChatId) renderBotMsg(timeoutMsg);
             }
+            if (typeof window.__finishDynamicIslandResponse === 'function') window.__finishDynamicIslandResponse(window.__aiIslandResponseText || '');
             chatInFlight = false;
             isStreaming = false;
             setSirajAiBusy(false);
             setSendButton();
             return;
         }
-        if (chatId === currentChatId) {
-            const isNetFail = /failed to fetch|networkerror|load failed/i.test(String(err.message || ''));
-            renderBotMsg(
-                'خطای شبکه: ' + err.message +
-                (isNetFail ? '\n\nاتصال به سرور هوش مصنوعی (Cloudflare Worker) برقرار نشد — اینترنت، CORS یا فعال‌بودن ورکر را بررسی کن.' : '')
-            );
-        }
+        const isNetFail = /failed to fetch|networkerror|load failed/i.test(String(err.message || ''));
+        const networkMsg = 'خطای شبکه: ' + err.message +
+            (isNetFail ? '\n\nاتصال به سرور هوش مصنوعی (Cloudflare Worker) برقرار نشد — اینترنت، CORS یا فعال‌بودن ورکر را بررسی کن.' : '');
+        if (typeof window.__updateDynamicIslandResponse === 'function') window.__updateDynamicIslandResponse(networkMsg);
+        if (typeof window.__finishDynamicIslandResponse === 'function') window.__finishDynamicIslandResponse(networkMsg);
+        if (chatId === currentChatId) renderBotMsg(networkMsg);
     }
     chatInFlight = false;
     isStreaming = false;
