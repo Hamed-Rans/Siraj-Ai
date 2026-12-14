@@ -215,7 +215,7 @@ const DEFAULT_VIEW_KEY = 'siraj-default-view';
 const PROFILE_KEY = 'siraj-profile';
 
 const LEVEL_LABELS = { beginner: 'مبتدی', intermediate: 'متوسط', advanced: 'پیشرفته' };
-const VIEW_LABELS = { chat: 'سَرا', live: 'توان', planner: 'برنامه', blog: 'مقالات', videos: 'دیوان', tools: 'ابزارک' };
+const VIEW_LABELS = { chat: 'نما', live: 'توان', planner: 'برنامه', blog: 'مقالات', videos: 'دیوان', tools: 'ابزارک' };
 
 function getUserLevel() { try { return localStorage.getItem(LEVEL_KEY) || 'beginner'; } catch (e) { return 'beginner'; } }
 function setUserLevel(l) { try { localStorage.setItem(LEVEL_KEY, l); } catch (e) {} }
@@ -1036,7 +1036,7 @@ function updateNavSlider(animate) {
 const GLOBAL_HEADER_META = {
     chat: {
         title: '<span class="small-word">هوشواره</span> <span class="accent-word">سراج</span>',
-        sub: 'سَرا · خانه و داشبورد یادگیری',
+        sub: 'نما · داشبورد هوشمند یادگیری',
         icon: '<img src="siraj-logo.png" alt="سراج" onerror="this.style.opacity=0.15">'
     },
     live: {
@@ -1155,8 +1155,6 @@ function setAiStage(stage) {
     if (sb && valid !== 'fullscreen') sb.classList.remove('mobile-open');
 
     const morphingStage = !!(ws && prev !== valid && prev !== 'island' && valid !== 'island');
-    const fromRect = morphingStage ? ws.getBoundingClientRect() : null;
-    const fromRadius = morphingStage ? (getComputedStyle(ws).borderRadius || (prev === 'fullscreen' ? '28px' : '30px')) : '';
 
     if (prev !== valid && valid === 'island' && ws && ws.animate && !skipGenie) {
         const exitRect = ws.getBoundingClientRect();
@@ -1185,40 +1183,24 @@ function setAiStage(stage) {
         window.__aiWsFlip = null;
     }
 
+    if (morphingStage && ws) {
+        ws.classList.add('ai-stage-snap');
+        ws.classList.remove('ai-fs-minimal-in', 'ai-dock-minimal-in');
+    }
+
     if (app) app.setAttribute('data-ai-stage', valid);
     document.documentElement.setAttribute('data-ai-stage', valid);
     if (ws) ws.setAttribute('data-stage', valid);
 
-    if (morphingStage && ws && fromRect && fromRect.width > 0 && ws.animate) {
-        const toRect = ws.getBoundingClientRect();
-        const toRadius = getComputedStyle(ws).borderRadius || (valid === 'fullscreen' ? '28px' : '30px');
-        if (toRect.width > 0 && toRect.height > 0) {
-            window.__aiWsFlip = ws.animate([
-                {
-                    position: 'fixed',
-                    zIndex: 460,
-                    margin: '0px',
-                    left: fromRect.left + 'px',
-                    top: fromRect.top + 'px',
-                    width: fromRect.width + 'px',
-                    height: fromRect.height + 'px',
-                    borderRadius: fromRadius,
-                    opacity: 0.96
-                },
-                {
-                    position: 'fixed',
-                    zIndex: 460,
-                    margin: '0px',
-                    left: toRect.left + 'px',
-                    top: toRect.top + 'px',
-                    width: toRect.width + 'px',
-                    height: toRect.height + 'px',
-                    borderRadius: toRadius,
-                    opacity: 1
-                }
-            ], { duration: 480, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
-            window.__aiWsFlip.onfinish = () => { window.__aiWsFlip = null; };
-        }
+    if (morphingStage && ws) {
+        void ws.offsetWidth;
+        ws.classList.remove('ai-stage-snap');
+        const cls = valid === 'fullscreen' ? 'ai-fs-minimal-in' : 'ai-dock-minimal-in';
+        ws.classList.add(cls);
+        clearTimeout(window.__aiWsMinT);
+        window.__aiWsMinT = setTimeout(() => {
+            ws.classList.remove('ai-fs-minimal-in', 'ai-dock-minimal-in');
+        }, 320);
     }
 
     if (valid !== 'island') {
@@ -1638,6 +1620,12 @@ document.addEventListener('click', function (ev) {
     const p = document.getElementById('adiPlusWrap');
     if (p && p.classList.contains('open') && !p.contains(ev.target)) p.classList.remove('open');
 });
+
+window.handleAdiAnswerCardClick = function (ev) {
+    if (ev) ev.stopPropagation();
+    if (!ADI.prominent) return;
+    window.adiDockAnswer(ev);
+};
 
 /* ── 2-Beat Top Streaming Answer (Compact Thinking -> Elevated Answer Card) ── */
 function adiBotMessages() {
@@ -2163,7 +2151,7 @@ function toggleWelcome() {}
    PANELS FOR EACH VIEW
    ═══════════════════════════════════════════════════════════════ */
 function renderPanelForChat() {
-    document.getElementById('panelTitleText').textContent = 'سَرا و دستیار';
+    document.getElementById('panelTitleText').textContent = 'نما و دستیار';
     document.getElementById('panelSubText').textContent = 'گفتگوها و برنامه امروز';
     document.getElementById('panelContent').innerHTML =
         '<div class="panel-tabs" id="panelTabsTrack">' +
