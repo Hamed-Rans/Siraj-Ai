@@ -1163,27 +1163,6 @@ function setAiStage(stage) {
         window.__aiWsFlip = null;
     }
 
-    if (prev !== valid && valid === 'island' && ws && ws.animate && !skipGenie) {
-        const startRect = ws.getBoundingClientRect();
-        if (startRect.width > 0) {
-            const ghost = document.createElement('div');
-            ghost.className = 'adi-answer-ghost';
-            ghost.style.left = startRect.left + 'px';
-            ghost.style.top = startRect.top + 'px';
-            ghost.style.width = startRect.width + 'px';
-            ghost.style.height = startRect.height + 'px';
-            ghost.style.borderRadius = getComputedStyle(ws).borderRadius || '28px';
-            document.body.appendChild(ghost);
-            const anim = ghost.animate([
-                { transform: 'translateX(0px)', opacity: 0.96 },
-                { transform: 'translateX(44px)', opacity: 0 }
-            ], { duration: 300, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' });
-            const cleanupGhost = () => { if (ghost.parentNode) ghost.parentNode.removeChild(ghost); };
-            anim.onfinish = cleanupGhost;
-            setTimeout(cleanupGhost, 360);
-        }
-    }
-
     if (app) app.setAttribute('data-ai-stage', valid);
     document.documentElement.setAttribute('data-ai-stage', valid);
     if (ws) ws.setAttribute('data-stage', valid);
@@ -1217,16 +1196,6 @@ function setAiStage(stage) {
                 }
             ], { duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
             window.__aiWsFlip.onfinish = () => { window.__aiWsFlip = null; };
-        }
-    } else if (prev !== valid && ws) {
-        ws.classList.remove('genie-in', 'genie-to-island', 'genie-fs-in');
-        void ws.offsetWidth;
-        if (valid === 'docked' && !skipGenie) {
-            ws.classList.add('genie-in');
-            clearTimeout(window.__aiWsAnimT);
-            window.__aiWsAnimT = setTimeout(() => {
-                ws.classList.remove('genie-in', 'genie-to-island', 'genie-fs-in');
-            }, 560);
         }
     }
 
@@ -1649,7 +1618,7 @@ function adiBotMessages() {
 }
 
 function adiThinkingRowHTML(stageTxt) {
-    return '<div class="adi-think-row"><span class="adi-wave"><i></i><i></i><i></i></span><span id="adiThinkStageTxt">' + escapeHtml(stageTxt || 'در حال فکر کردن…') + '</span></div>';
+    return '<div class="adi-think-row"><span class="adi-wave"><i></i><i></i><i></i></span><span id="adiThinkStageTxt">' + escapeHtml(stageTxt || 'سراج داره فکر می‌کنه، صبر کن...') + '</span></div>';
 }
 
 window.adiPromoteToAnswerCard = function () {
@@ -1687,7 +1656,7 @@ window.adiShowAnswer = function () {
     const body = document.getElementById('adiAnswerBody');
     if (body) {
         body.__lastHTML = '';
-        body.innerHTML = adiThinkingRowHTML('در حال تحلیل و اندیشیدن…');
+        body.innerHTML = adiThinkingRowHTML('سراج داره فکر می‌کنه، صبر کن...');
     }
     if (ADI.observer) { try { ADI.observer.disconnect(); } catch (_) {} ADI.observer = null; }
     const box = document.getElementById('box');
@@ -1814,7 +1783,7 @@ window.adiDockAnswer = function (ev) {
 const ADI_PILL_PHRASES = [
     'از هوشواره سراج بپرس...',
     'ترجمه کن، بنویس، خلاصه کن...',
-    'ایده‌ات را بنویس، سراج ادامه می‌دهد'
+    'برنامه مطالعاتی امروزت را با سراج بچین...'
 ];
 let _pillT = null;
 let _pillPhrase = 0;
@@ -3051,10 +3020,16 @@ function updateSmartActionBtn() {
 function handleInput() {
     const inp = document.getElementById('q');
     if (inp && inp.tagName === 'TEXTAREA') {
-        inp.style.height = 'auto';
-        const nextH = Math.min(96, Math.max(40, inp.scrollHeight));
-        inp.style.height = nextH + 'px';
-        inp.style.overflowY = inp.scrollHeight > 96 ? 'auto' : 'hidden';
+        if (!inp.value) {
+            inp.style.height = '32px';
+            inp.style.overflowY = 'hidden';
+        } else {
+            inp.style.height = '32px';
+            const sh = inp.scrollHeight;
+            const nextH = sh <= 42 ? 32 : Math.min(92, sh);
+            inp.style.height = nextH + 'px';
+            inp.style.overflowY = sh > 92 ? 'auto' : 'hidden';
+        }
     }
     updateSmartActionBtn();
 }
@@ -3131,32 +3106,8 @@ let _thinkingStageTimer = null;
 function stopThinkingStageCycler() {
     if (_thinkingStageTimer) { clearInterval(_thinkingStageTimer); _thinkingStageTimer = null; }
 }
-function startThinkingStageCycler(rootEl, levelOrDeep) {
+function startThinkingStageCycler() {
     stopThinkingStageCycler();
-    if (!rootEl) return;
-    var lvl = typeof levelOrDeep === 'string' ? levelOrDeep : (levelOrDeep ? 'high' : 'low');
-    var stageMap = {
-        auto: ['خواندن پرسش...', 'بررسی معنا و بافت...', 'جمع‌بندی پاسخ...'],
-        low: ['دریافت پیام...', 'نگارش سریع پاسخ...'],
-        medium: ['خواندن دقیق سؤال...', 'تطبیق قواعد و ساختار...', 'تنظیم پاسخ روشن...'],
-        high: ['کالبدشکافی پرسش...', 'بررسی صرف، نحو و شواهد...', 'بازبینی استدلال...', 'نگارش نهایی پاسخ...']
-    };
-    var stages = stageMap[lvl] || stageMap.auto;
-    var idx = 0;
-    _thinkingStageTimer = setInterval(function () {
-        if (!rootEl || !document.body.contains(rootEl)) { stopThinkingStageCycler(); return; }
-        idx = (idx + 1) % stages.length;
-        var stEl = rootEl.querySelector('.siraj-loader-stage');
-        if (stEl) {
-            stEl.style.opacity = '0';
-            setTimeout(function () {
-                if (stEl && document.body.contains(rootEl)) {
-                    stEl.textContent = stages[idx];
-                    stEl.style.opacity = '1';
-                }
-            }, 150);
-        }
-    }, 1850);
 }
 window.__sirajStartThinkingCycler = startThinkingStageCycler;
 
@@ -3190,20 +3141,13 @@ function setSendButton() {
 }
 function buildThinkingLoaderHTML(levelOrDeep, compact) {
     var lvl = typeof levelOrDeep === 'string' ? levelOrDeep : (levelOrDeep ? 'high' : 'low');
-    var firstStage = {
-        auto: 'در حال اندیشیدن...',
-        low: 'در حال پردازش سریع...',
-        medium: 'بررسی متن و قواعد...',
-        high: 'تحلیل عمیق پرسش...'
-    };
-    var stageText = firstStage[lvl] || firstStage.auto;
     return '<div class="siraj-loader-pill siraj-reeds-loader' + (compact ? ' compact' : '') + '" data-mode="' + lvl + '">' +
         '<div class="siraj-reeds" aria-hidden="true">' +
             '<span class="siraj-reed r1"></span>' +
             '<span class="siraj-reed r2"></span>' +
             '<span class="siraj-reed r3"></span>' +
         '</div>' +
-        '<span class="siraj-loader-stage">' + stageText + '</span>' +
+        '<span class="siraj-loader-stage">سراج داره فکر می‌کنه، صبر کن...</span>' +
     '</div>';
 }
 window.__sirajThinkingLoaderHTML = buildThinkingLoaderHTML;
@@ -3747,22 +3691,39 @@ async function send(sendOpts) {
         streamResultFull = '';
         streamWriting = false;
         let streamEl = null;
+        let thoughtBuffer = '';
 
-        /* ★ stream element — فقط اگه روی همون chat هستیم */
-        if (chatId === currentChatId && !controller.signal.aborted) {
-            stopThinkingStageCycler();
-            const t = document.getElementById('typing-indicator');
-            if (t) t.remove();
-            const w = document.createElement('div');
-            w.className = 'msg-wrap bot';
-            const m = document.createElement('div');
-            m.className = 'msg';
-            m.innerHTML = '<span class="stream-text"></span><span class="cursor-blink"></span>';
-            w.appendChild(m);
-            box.appendChild(w);
-            box.scrollTop = box.scrollHeight;
-            streamEl = m.querySelector('.stream-text');
-            startTypewriter(streamEl);
+        function ensureStreamBubble() {
+            if (streamEl) return streamEl;
+            if (chatId === currentChatId && !controller.signal.aborted) {
+                stopThinkingStageCycler();
+                const t = document.getElementById('typing-indicator');
+                if (t) t.remove();
+                const w = document.createElement('div');
+                w.className = 'msg-wrap bot';
+                const m = document.createElement('div');
+                m.className = 'msg';
+                m.innerHTML = '<span class="stream-text"></span><span class="cursor-blink"></span>';
+                w.appendChild(m);
+                box.appendChild(w);
+                box.scrollTop = box.scrollHeight;
+                streamEl = m.querySelector('.stream-text');
+                startTypewriter(streamEl);
+            }
+            return streamEl;
+        }
+
+        function pushLiveThought(chunk) {
+            if (!chunk || gotAnyData) return;
+            thoughtBuffer += chunk;
+            const cleaned = thoughtBuffer.replace(/\s+/g, ' ').trim();
+            if (!cleaned) return;
+            const snippet = cleaned.length > 74 ? ('…' + cleaned.slice(-74)) : cleaned;
+            const ind = document.getElementById('typing-indicator');
+            const stEl = ind ? ind.querySelector('.siraj-loader-stage') : null;
+            if (stEl) stEl.textContent = snippet;
+            const adiTxt = document.getElementById('adiThinkStageTxt');
+            if (adiTxt) adiTxt.textContent = snippet;
         }
 
         let gotAnyData = false;
@@ -3770,6 +3731,23 @@ async function send(sendOpts) {
         let rawBody = '';
         const ctype = ctypeRaw.toLowerCase();
         const ctypeIsSSE = ctype.indexOf('text/event-stream') >= 0;
+
+        function extractThoughtFromJSON(j) {
+            if (!j || typeof j !== 'object') return '';
+            if (j.choices && j.choices[0]) {
+                const c = j.choices[0];
+                if (c.delta && (c.delta.reasoning_content || c.delta.reasoning || c.delta.thought)) {
+                    return c.delta.reasoning_content || c.delta.reasoning || c.delta.thought;
+                }
+            }
+            if (j.candidates && j.candidates[0]) {
+                const c = j.candidates[0];
+                if (c.content && Array.isArray(c.content.parts)) {
+                    return c.content.parts.filter(p => p.thought && p.text).map(p => p.text).join('');
+                }
+            }
+            return '';
+        }
 
         function extractDeltaFromJSON(j) {
             if (!j || typeof j !== 'object') return '';
@@ -3803,8 +3781,11 @@ async function send(sendOpts) {
             if (!d || d === '[DONE]') return;
             try {
                 const j = JSON.parse(d);
+                const thought = extractThoughtFromJSON(j);
+                if (thought) pushLiveThought(thought);
                 const delta = extractDeltaFromJSON(j);
                 if (delta) {
+                    ensureStreamBubble();
                     if (typeof window.revealAiFromIslandIfPending === 'function') window.revealAiFromIslandIfPending();
                     streamQueue += delta; gotAnyData = true;
                 }
@@ -3841,11 +3822,13 @@ async function send(sendOpts) {
                     const j = JSON.parse(rawBody);
                     const content = extractDeltaFromJSON(j);
                     if (content) {
+                        ensureStreamBubble();
                         if (typeof window.revealAiFromIslandIfPending === 'function') window.revealAiFromIslandIfPending();
                         streamQueue += content; gotAnyData = true;
                     }
                 } catch (e) {
                     if (rawBody.indexOf('<') !== 0 && rawBody.indexOf('{') !== 0) {
+                        ensureStreamBubble();
                         if (typeof window.revealAiFromIslandIfPending === 'function') window.revealAiFromIslandIfPending();
                         streamQueue += rawBody;
                         gotAnyData = true;
@@ -3853,6 +3836,7 @@ async function send(sendOpts) {
                 }
             }
         }
+        ensureStreamBubble();
 
         streamFinished = true;
         let waitGuard = 0;

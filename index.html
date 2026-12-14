@@ -20,7 +20,7 @@
 <link rel="preload" href="fonts/DastkhatBarDots-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css?v=2.6.8">
 <link rel="stylesheet" href="style-v2.css?v=2.6.8">
-<link rel="stylesheet" href="dahept-unified.css?v=5.1.0">
+<link rel="stylesheet" href="dahept-unified.css?v=5.2.0">
 </head>
 <body>
    
@@ -93,23 +93,6 @@
             <div class="composer-inner">
               <div class="image-preview-wrap" id="imagePreviewWrap"></div>
               <div class="composer-top-controls">
-                <div class="composer-top-right">
-                  <div class="thinking-selector click-only" id="thinkingSelector">
-                    <div class="mode-pill-toggle thinking-4-wrap" id="modePill" data-mode="auto" role="group" aria-label="میزان تفکر">
-                      <button type="button" class="thinking-active-btn" id="composerThinkBtn" data-kind="thinking" onclick="toggleThinkingTray(event)" title="میزان تفکر (کلیک یا نگه دار و بکش)">
-                        <span class="tk-dot"></span>
-                        <span class="adi-drag-slot tk-drag-slot"><span class="tk-text adi-drag-val" id="thinkingActiveLabel">خودکار</span></span>
-                        <svg class="tk-caret" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg>
-                      </button>
-                      <div class="thinking-tray" id="thinkingTray">
-                        <button type="button" class="tk-opt active" data-level="auto" onclick="setThinkingLevel('auto', event)"><span class="tk-opt-badge"></span><span>خودکار</span></button>
-                        <button type="button" class="tk-opt" data-level="low" onclick="setThinkingLevel('low', event)"><span class="tk-opt-badge"></span><span>کم</span></button>
-                        <button type="button" class="tk-opt" data-level="medium" onclick="setThinkingLevel('medium', event)"><span class="tk-opt-badge"></span><span>متوسط</span></button>
-                        <button type="button" class="tk-opt" data-level="high" onclick="setThinkingLevel('high', event)"><span class="tk-opt-badge"></span><span>زیاد</span></button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
                 <div class="composer-top-left">
                   <button type="button" class="send-btn smart-morph-btn stt-mode" id="sendBtn" onclick="handleSmartActionClick()" title="تبدیل صدا به متن">
                     <span class="morph-icon-slot">
@@ -457,7 +440,7 @@
   </div>
 </div>
 
-<script src="script.js?v=5.1.0"></script>
+<script src="script.js?v=5.2.0"></script>
 <script src="live-voice.js?v=3.0.0"></script>
 <script src="planner-v2.js?v=4.3.0"></script>
 </body>
