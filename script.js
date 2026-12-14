@@ -1165,8 +1165,6 @@ function setAiStage(stage) {
 
     if (prev !== valid && valid === 'island' && ws && ws.animate && !skipGenie) {
         const startRect = ws.getBoundingClientRect();
-        const di = document.getElementById('aiDynamicIsland');
-        const diRect = di ? di.getBoundingClientRect() : { left: window.innerWidth / 2 - 150, top: 20, width: 300, height: 56 };
         if (startRect.width > 0) {
             const ghost = document.createElement('div');
             ghost.className = 'adi-answer-ghost';
@@ -1175,15 +1173,14 @@ function setAiStage(stage) {
             ghost.style.width = startRect.width + 'px';
             ghost.style.height = startRect.height + 'px';
             ghost.style.borderRadius = getComputedStyle(ws).borderRadius || '28px';
-            ghost.style.opacity = '0.92';
             document.body.appendChild(ghost);
             const anim = ghost.animate([
-                { left: startRect.left + 'px', top: startRect.top + 'px', width: startRect.width + 'px', height: startRect.height + 'px', borderRadius: getComputedStyle(ws).borderRadius || '28px', opacity: 0.92 },
-                { left: diRect.left + 'px', top: diRect.top + 'px', width: diRect.width + 'px', height: diRect.height + 'px', borderRadius: '999px', opacity: 0 }
-            ], { duration: 400, easing: 'cubic-bezier(0.32, 0, 0.24, 1)', fill: 'forwards' });
+                { transform: 'translateX(0px)', opacity: 0.96 },
+                { transform: 'translateX(44px)', opacity: 0 }
+            ], { duration: 300, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' });
             const cleanupGhost = () => { if (ghost.parentNode) ghost.parentNode.removeChild(ghost); };
             anim.onfinish = cleanupGhost;
-            setTimeout(cleanupGhost, 460);
+            setTimeout(cleanupGhost, 360);
         }
     }
 
@@ -1361,8 +1358,15 @@ window.adiMorphAction = function (ev) {
     else window.toggleDynamicIslandVoice(ev);
 };
 
+const ADI_THINK_LEVELS = [
+    { id: 'auto', name: 'خودکار' },
+    { id: 'low', name: 'کم' },
+    { id: 'medium', name: 'متوسط' },
+    { id: 'high', name: 'زیاد' }
+];
 window.adiModelList = function () { return (APP_CONFIG && APP_CONFIG.models) || []; };
 window.adiDialectList = function () { return (APP_CONFIG && APP_CONFIG.dialects) || []; };
+window.adiThinkingList = function () { return ADI_THINK_LEVELS; };
 
 window.adiCurrentModelIndex = function () {
     const list = window.adiModelList();
@@ -1373,6 +1377,11 @@ window.adiCurrentModelIndex = function () {
 window.adiCurrentDialectIndex = function () {
     const list = window.adiDialectList();
     const i = list.findIndex(function (d) { return d.id === settings.dialect; });
+    return i < 0 ? 0 : i;
+};
+window.adiCurrentThinkingIndex = function () {
+    const lvl = settings.thinkingLevel || (settings.thinking ? 'high' : 'auto');
+    const i = ADI_THINK_LEVELS.findIndex(function (t) { return t.id === lvl; });
     return i < 0 ? 0 : i;
 };
 
@@ -1386,11 +1395,11 @@ function renderDragDots(elId, count, activeIdx) {
 
 function syncAllAiUi() {
     const models = window.adiModelList();
-    const dialects = window.adiDialectList();
+    const thinks = window.adiThinkingList();
     const mi = window.adiCurrentModelIndex();
-    const di = window.adiCurrentDialectIndex();
+    const ti = window.adiCurrentThinkingIndex();
     const m = models[mi];
-    const d = dialects[di];
+    const t = thinks[ti];
 
     if (m) {
         ['adiModelVal', 'composerModelVal', 'adiAnswerModel', 'aiWsModelPill'].forEach(function (id) {
@@ -1398,16 +1407,16 @@ function syncAllAiUi() {
             if (el) el.textContent = m.name;
         });
     }
-    if (d) {
-        ['adiDialectVal', 'composerDialectVal'].forEach(function (id) {
+    if (t) {
+        ['adiThinkVal', 'composerThinkVal'].forEach(function (id) {
             const el = document.getElementById(id);
-            if (el) el.textContent = d.name;
+            if (el) el.textContent = t.name;
         });
     }
     renderDragDots('adiModelDots', models.length, mi);
     renderDragDots('composerModelDots', models.length, mi);
-    renderDragDots('adiDialectDots', dialects.length, di);
-    renderDragDots('composerDialectDots', dialects.length, di);
+    renderDragDots('adiThinkDots', thinks.length, ti);
+    renderDragDots('composerThinkDots', thinks.length, ti);
     window.adiSyncThinkingLabel();
 }
 window.syncAllAiUi = syncAllAiUi;
@@ -1450,23 +1459,32 @@ window.adiStepPicker = function (kind, dir) {
         if (am) am.textContent = list[i].name;
         renderDragDots('adiModelDots', list.length, i);
         renderDragDots('composerModelDots', list.length, i);
-    } else {
-        const list = window.adiDialectList();
+    } else if (kind === 'thinking') {
+        const list = window.adiThinkingList();
         if (!list.length) return;
-        const i = ((window.adiCurrentDialectIndex() + dir) % list.length + list.length) % list.length;
-        settings.dialect = list[i].id;
+        const i = ((window.adiCurrentThinkingIndex() + dir) % list.length + list.length) % list.length;
+        const lvl = list[i].id;
+        settings.thinkingLevel = lvl;
+        settings.thinking = (lvl === 'high');
+        settings.quick = (lvl === 'low');
         saveSettings();
-        adiSwapChipValue(document.getElementById('adiDialectVal'), list[i].name, dir);
-        adiSwapChipValue(document.getElementById('composerDialectVal'), list[i].name, dir);
-        renderDropdown('dialectDD', APP_CONFIG.dialects, settings.dialect, 'dialect');
-        renderDragDots('adiDialectDots', list.length, i);
-        renderDragDots('composerDialectDots', list.length, i);
+        adiSwapChipValue(document.getElementById('adiThinkVal'), list[i].name, dir);
+        adiSwapChipValue(document.getElementById('composerThinkVal'), list[i].name, dir);
+        adiSwapChipValue(document.getElementById('thinkingActiveLabel'), list[i].name, dir);
+        const pill = document.getElementById('modePill');
+        if (pill) pill.setAttribute('data-mode', lvl);
+        document.querySelectorAll('#thinkingTray .tk-opt').forEach(function (btn) {
+            btn.classList.toggle('active', btn.getAttribute('data-level') === lvl);
+        });
+        renderDragDots('adiThinkDots', list.length, i);
+        renderDragDots('composerThinkDots', list.length, i);
     }
 };
 
-function adiBindDragChip(chip, kind, source) {
+function adiBindDragChip(chip, kind, source, opts) {
     if (!chip || chip.dataset.dragBound) return;
     chip.dataset.dragBound = '1';
+    const tapSteps = !(opts && opts.dragOnly);
     const STEP = 22;
     let dragging = false, startY = 0, acc = 0, movedSteps = 0;
 
@@ -1478,7 +1496,7 @@ function adiBindDragChip(chip, kind, source) {
         startY = e.clientY;
         chip.classList.add('dragging');
         try { chip.setPointerCapture(e.pointerId); } catch (_) {}
-        e.preventDefault();
+        if (tapSteps) e.preventDefault();
     });
     chip.addEventListener('pointermove', function (e) {
         if (!dragging) return;
@@ -1488,20 +1506,24 @@ function adiBindDragChip(chip, kind, source) {
             acc += STEP;
             movedSteps++;
             window.adiStepPicker(kind, 1);
-            window.adiTourAdvance(kind, source);
+            if (source !== 'pill') window.adiTourAdvance(kind, source);
         }
         while (acc >= STEP) {
             acc -= STEP;
             movedSteps++;
             window.adiStepPicker(kind, -1);
-            window.adiTourAdvance(kind, source);
+            if (source !== 'pill') window.adiTourAdvance(kind, source);
         }
     });
     function endDrag(e) {
         if (!dragging) return;
         dragging = false;
         chip.classList.remove('dragging');
-        if (movedSteps === 0 && e && e.type === 'pointerup') {
+        if (movedSteps > 0 && !tapSteps) {
+            chip.dataset.justDragged = '1';
+            setTimeout(function () { delete chip.dataset.justDragged; }, 120);
+        }
+        if (movedSteps === 0 && tapSteps && e && e.type === 'pointerup') {
             const rect = chip.getBoundingClientRect();
             const relY = e.clientY - rect.top;
             const dir = relY < rect.height * 0.45 ? 1 : -1;
@@ -1523,7 +1545,7 @@ function adiBindDragChip(chip, kind, source) {
         wheelLock = now;
         const dir = e.deltaY > 0 ? -1 : 1;
         window.adiStepPicker(kind, dir);
-        window.adiTourAdvance(kind, source);
+        if (source !== 'pill') window.adiTourAdvance(kind, source);
     }, { passive: false });
 }
 
@@ -1533,7 +1555,7 @@ function getTourDom(source) {
         banner: document.getElementById(isComp ? 'composerTourBanner' : 'adiTourBanner'),
         txt: document.getElementById(isComp ? 'composerTourTxt' : 'adiTourTxt'),
         modelRow: document.getElementById(isComp ? 'composerModelRow' : 'adiModelRow'),
-        dialectRow: document.getElementById(isComp ? 'composerDialectRow' : 'adiDialectRow')
+        thinkRow: document.getElementById(isComp ? 'composerThinkRow' : 'adiThinkRow')
     };
 }
 
@@ -1546,15 +1568,15 @@ window.adiMaybeStartTour = function (source) {
 function adiTourShow(kind, source) {
     const src = source || _adiTourSource || 'island';
     const d = getTourDom(src);
-    const row = kind === 'model' ? d.modelRow : d.dialectRow;
+    const row = kind === 'model' ? d.modelRow : d.thinkRow;
     if (!d.banner || !row || !row.parentNode) return;
     if (d.modelRow) d.modelRow.classList.toggle('tour-show', kind === 'model');
-    if (d.dialectRow) d.dialectRow.classList.toggle('tour-show', kind === 'dialect');
+    if (d.thinkRow) d.thinkRow.classList.toggle('tour-show', kind === 'thinking');
     row.parentNode.insertBefore(d.banner, row);
     if (d.txt) {
         d.txt.textContent = kind === 'model'
             ? 'روی اسم مدل نگه دار و بالا یا پایین بکش'
-            : 'عالی! حالا همین کار را روی لهجه انجام بده';
+            : 'عالی! حالا میزان تفکر را همین‌طور تغییر بده';
     }
     d.banner.classList.add('show');
     _adiTourStep = kind === 'model' ? 1 : 2;
@@ -1564,10 +1586,10 @@ window.adiTourAdvance = function (kind, source) {
     if (_adiTourStep === 1 && kind === 'model') {
         _adiTourStep = 1.5;
         const src = source || _adiTourSource || 'island';
-        setTimeout(function () { adiTourShow('dialect', src); }, 620);
+        setTimeout(function () { adiTourShow('thinking', src); }, 620);
         return;
     }
-    if (_adiTourStep === 2 && kind === 'dialect') window.adiTourEnd();
+    if (_adiTourStep === 2 && kind === 'thinking') window.adiTourEnd();
 };
 
 window.adiTourEnd = function (ev) {
@@ -1577,7 +1599,7 @@ window.adiTourEnd = function (ev) {
         const b = document.getElementById(id);
         if (b) b.classList.remove('show');
     });
-    ['adiModelRow', 'adiDialectRow', 'composerModelRow', 'composerDialectRow'].forEach(function (id) {
+    ['adiModelRow', 'adiThinkRow', 'composerModelRow', 'composerThinkRow'].forEach(function (id) {
         const r = document.getElementById(id);
         if (r) r.classList.remove('tour-show');
     });
@@ -1587,14 +1609,13 @@ window.adiTourEnd = function (ev) {
 window.adiSyncThinkingLabel = function () {
     const meta = { auto: 'خودکار', low: 'کم', medium: 'متوسط', high: 'زیاد' };
     const lvl = settings.thinkingLevel || (settings.thinking ? 'high' : 'auto');
-    const el = document.getElementById('adiThinkLabel');
-    if (el) el.textContent = meta[lvl] || 'خودکار';
-    const tray = document.getElementById('adiThinkTray');
-    if (tray) {
-        tray.querySelectorAll('button').forEach(function (b) {
-            b.classList.toggle('active', b.getAttribute('data-level') === lvl);
-        });
-    }
+    const ti = window.adiCurrentThinkingIndex();
+    const tv = document.getElementById('adiThinkVal');
+    if (tv) tv.textContent = meta[lvl] || 'خودکار';
+    const ctv = document.getElementById('composerThinkVal');
+    if (ctv) ctv.textContent = meta[lvl] || 'خودکار';
+    renderDragDots('adiThinkDots', ADI_THINK_LEVELS.length, ti);
+    renderDragDots('composerThinkDots', ADI_THINK_LEVELS.length, ti);
 };
 
 window.toggleAdiThinkingTray = function (ev) {
@@ -1776,56 +1797,17 @@ window.adiCloseAnswer = function (ev) {
 window.adiDockAnswer = function (ev) {
     if (ev) ev.stopPropagation();
     const di = document.getElementById('aiDynamicIsland');
-    const card = document.getElementById('adiAnswerView');
-    if (!di || !card) { window.openAiDockedFromIsland(ev); return; }
-    const from = card.getBoundingClientRect();
-    const isMob = window.innerWidth <= 760;
-    let target;
-    if (isMob) {
-        target = { left: 12, top: 12, width: window.innerWidth - 24, height: Math.max(260, window.innerHeight - 96), radius: '26px' };
+    if (di && di.classList.contains('adi-answering')) {
+        di.classList.add('adi-answer-out');
+        setTimeout(function () {
+            di.classList.remove('adi-answering', 'adi-done', 'adi-prominent', 'ai-busy', 'adi-answer-out', 'adi-closing');
+            adiResetAnswer();
+            if (typeof window.adiPillTypeStart === 'function') window.adiPillTypeStart();
+        }, 250);
     } else {
-        const w = Math.min(Math.round(window.innerWidth * 0.43), Math.max(372, 426));
-        target = { left: window.innerWidth - 14 - w, top: 14, width: w, height: Math.max(320, window.innerHeight - 28), radius: '30px' };
+        window.collapseDynamicIsland(true);
     }
-
-    const ghost = card.cloneNode(true);
-    ghost.removeAttribute('id');
-    ghost.querySelectorAll('[id]').forEach(function (n) { n.removeAttribute('id'); });
-    ghost.className = 'adi-answer-ghost';
-    ghost.style.left = from.left + 'px';
-    ghost.style.top = from.top + 'px';
-    ghost.style.width = from.width + 'px';
-    ghost.style.height = from.height + 'px';
-    document.body.appendChild(ghost);
-    di.classList.add('adi-morphing');
-
-    let settled = false;
-    function finish() {
-        if (settled) return;
-        settled = true;
-        if (ghost.parentNode) ghost.parentNode.removeChild(ghost);
-        di.classList.remove('adi-answering', 'adi-done', 'adi-prominent', 'ai-busy', 'adi-morphing');
-        adiResetAnswer();
-        window.__adiSkipGenie = true;
-        setAiStage('docked');
-        const ws = document.getElementById('aiWorkspace');
-        if (ws) {
-            ws.classList.add('adi-dock-fade');
-            setTimeout(function () { ws.classList.remove('adi-dock-fade'); }, 380);
-        }
-        if (typeof window.adiPillTypeStart === 'function') window.adiPillTypeStart();
-    }
-
-    if (ghost.animate) {
-        const anim = ghost.animate([
-            { left: from.left + 'px', top: from.top + 'px', width: from.width + 'px', height: from.height + 'px', borderRadius: '28px', opacity: 1 },
-            { left: target.left + 'px', top: target.top + 'px', width: target.width + 'px', height: target.height + 'px', borderRadius: target.radius, opacity: 0.96 }
-        ], { duration: 540, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
-        anim.onfinish = finish;
-        setTimeout(finish, 660);
-    } else {
-        finish();
-    }
+    setAiStage('docked');
 };
 
 /* ── living pill: the closed island types its own hint ── */
@@ -1891,14 +1873,16 @@ window.adiPillTypeStop = function (reset) {
 };
 
 function adiInitUi() {
-    ['adiModelChip', 'adiDialectChip'].forEach(function (id) {
+    ['adiModelChip', 'adiThinkChip'].forEach(function (id) {
         const chip = document.getElementById(id);
         if (chip) adiBindDragChip(chip, chip.getAttribute('data-kind'), 'island');
     });
-    ['composerModelChip', 'composerDialectChip'].forEach(function (id) {
+    ['composerModelChip', 'composerThinkChip'].forEach(function (id) {
         const chip = document.getElementById(id);
         if (chip) adiBindDragChip(chip, chip.getAttribute('data-kind'), 'composer');
     });
+    const compThinkPill = document.getElementById('composerThinkBtn');
+    if (compThinkPill) adiBindDragChip(compThinkPill, 'thinking', 'pill', { dragOnly: true });
     syncAllAiUi();
     window.adiPillTypeStart();
 }
@@ -2113,7 +2097,7 @@ window.openAiDockedFromIsland = function (ev) {
     if (ev) ev.stopPropagation();
     const di = document.getElementById('aiDynamicIsland');
     if (di && di.classList.contains('adi-answering')) { window.adiDockAnswer(ev); return; }
-    window.collapseDynamicIsland(true);
+    window.collapseDynamicIsland();
     setAiStage(getAiStage() === 'fullscreen' ? 'fullscreen' : 'docked');
 };
 
@@ -3246,6 +3230,11 @@ function syncThinkingPillUI(t) {
 
 function toggleThinkingTray(e) {
     if (e) e.stopPropagation();
+    var btn = document.getElementById('composerThinkBtn');
+    if (btn && btn.dataset.justDragged === '1') {
+        delete btn.dataset.justDragged;
+        return;
+    }
     var wrap = document.getElementById('thinkingSelector');
     if (wrap) wrap.classList.toggle('open');
 }
@@ -3259,7 +3248,7 @@ function setThinkingLevel(level, e) {
     settings.quick = (lvl === 'low');
     saveSettings();
     syncThinkingPillUI();
-    if (typeof window.adiSyncThinkingLabel === 'function') window.adiSyncThinkingLabel();
+    if (typeof window.syncAllAiUi === 'function') window.syncAllAiUi();
     var wrap = document.getElementById('thinkingSelector');
     if (wrap) wrap.classList.remove('open');
     toast(THINKING_LEVEL_META[lvl].toast, 'info');
@@ -5091,6 +5080,15 @@ function renderSettingsControls() {
                     '<button class="row-btn' + ((s.aiLang||'fa')==='fa'?' active':'') + '" onclick="updateDraft(\'aiLang\',\'fa\');renderSettingsControls()"><span class="rb-label">فارسی</span></button>' +
                     '<button class="row-btn' + ((s.aiLang||'fa')==='ar'?' active':'') + '" onclick="updateDraft(\'aiLang\',\'ar\');renderSettingsControls()"><span class="rb-label">عربی</span></button>' +
                     '<button class="row-btn' + ((s.aiLang||'fa')==='en'?' active':'') + '" onclick="updateDraft(\'aiLang\',\'en\');renderSettingsControls()"><span class="rb-label">English</span></button>' +
+                '</div>' +
+            '</div>' +
+            '<div class="setting-group">' +
+                '<label>لهجه گفتار و پاسخ عربی</label>' +
+                '<div class="row-btns" style="grid-template-columns:repeat(auto-fit,minmax(84px,1fr))">' +
+                    APP_CONFIG.dialects.map(function(dl){
+                        var curDl = s.dialect || 'fusha';
+                        return '<button class="row-btn' + (curDl === dl.id ? ' active' : '') + '" onclick="updateDraft(\'dialect\',\'' + dl.id + '\');renderSettingsControls()"><svg class="rb-icon" viewBox="0 0 24 24">' + (dl.icon || '') + '</svg><span class="rb-label">' + escapeHtml(dl.name) + '</span></button>';
+                    }).join('') +
                 '</div>' +
             '</div>' +
             '<div class="setting-group">' +
