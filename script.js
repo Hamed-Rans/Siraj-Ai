@@ -1153,8 +1153,27 @@ function setAiStage(stage) {
     const skipGenie = !!window.__adiSkipGenie;
     window.__adiSkipGenie = false;
     if (sb && valid !== 'fullscreen') sb.classList.remove('mobile-open');
+    if (prev !== valid && typeof window.closeAiDockedHistory === 'function') window.closeAiDockedHistory();
 
+    const mainChat = document.getElementById('mainChat');
     const morphingStage = !!(ws && prev !== valid && prev !== 'island' && valid !== 'island');
+
+    if (prev === 'fullscreen' && valid === 'docked' && document.body) {
+        const veil = document.createElement('div');
+        veil.className = 'ai-fs-exit-veil';
+        document.body.appendChild(veil);
+        const rmVeil = () => { if (veil.parentNode) veil.parentNode.removeChild(veil); };
+        if (veil.animate) {
+            const vAnim = veil.animate([
+                { opacity: 0.92, transform: 'scale(1)' },
+                { opacity: 0, transform: 'translateX(26px) scale(0.965)' }
+            ], { duration: 260, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+            vAnim.onfinish = rmVeil;
+            setTimeout(rmVeil, 320);
+        } else {
+            setTimeout(rmVeil, 240);
+        }
+    }
 
     if (prev !== valid && valid === 'island' && ws && ws.animate && !skipGenie) {
         const exitRect = ws.getBoundingClientRect();
@@ -1186,6 +1205,7 @@ function setAiStage(stage) {
     if (morphingStage && ws) {
         ws.classList.add('ai-stage-snap');
         ws.classList.remove('ai-fs-minimal-in', 'ai-dock-minimal-in');
+        if (mainChat) mainChat.classList.remove('ai-main-minimal-in');
     }
 
     if (app) app.setAttribute('data-ai-stage', valid);
@@ -1197,10 +1217,12 @@ function setAiStage(stage) {
         ws.classList.remove('ai-stage-snap');
         const cls = valid === 'fullscreen' ? 'ai-fs-minimal-in' : 'ai-dock-minimal-in';
         ws.classList.add(cls);
+        if (valid === 'docked' && mainChat) mainChat.classList.add('ai-main-minimal-in');
         clearTimeout(window.__aiWsMinT);
         window.__aiWsMinT = setTimeout(() => {
             ws.classList.remove('ai-fs-minimal-in', 'ai-dock-minimal-in');
-        }, 320);
+            if (mainChat) mainChat.classList.remove('ai-main-minimal-in');
+        }, 380);
     }
 
     if (valid !== 'island') {
@@ -1234,6 +1256,36 @@ window.toggleAiFsSidebarMobile = function (ev) {
     if (ev) ev.stopPropagation();
     const sb = document.getElementById('aiFsSidebar');
     if (sb) sb.classList.toggle('mobile-open');
+};
+
+window.closeAiDockedHistory = function () {
+    const ws = document.getElementById('aiWorkspace');
+    const btn = document.getElementById('aiDockedHistoryBtn');
+    const sb = document.getElementById('aiFsSidebar');
+    if (ws) ws.classList.remove('history-open');
+    if (sb) sb.classList.remove('mobile-open');
+    if (btn) {
+        btn.classList.remove('active');
+        btn.setAttribute('aria-pressed', 'false');
+    }
+};
+
+window.toggleAiDockedHistory = function (ev) {
+    if (ev) ev.stopPropagation();
+    const ws = document.getElementById('aiWorkspace');
+    const btn = document.getElementById('aiDockedHistoryBtn');
+    if (!ws) return;
+    if (getAiStage() === 'fullscreen') {
+        window.toggleAiFsSidebarMobile(ev);
+        return;
+    }
+    const willOpen = !ws.classList.contains('history-open');
+    ws.classList.toggle('history-open', willOpen);
+    if (btn) {
+        btn.classList.toggle('active', willOpen);
+        btn.setAttribute('aria-pressed', willOpen ? 'true' : 'false');
+    }
+    if (willOpen) renderHistory();
 };
 
 window.handleDynamicIslandClick = function (ev) {
@@ -2423,6 +2475,7 @@ function createNewChat(silent) {
     saveHistory(h);
     renderHistory();
     if (!silent) {
+        if (typeof window.closeAiDockedHistory === 'function') window.closeAiDockedHistory();
         const box = document.getElementById('box');
         if (box) box.innerHTML = '';
         if (getAiStage() === 'island') setAiStage('docked');
@@ -2519,6 +2572,7 @@ function formatTime(ts) {
 function loadChat(id) {
     const c = loadHistory()[id];
     if (!c) return;
+    if (typeof window.closeAiDockedHistory === 'function') window.closeAiDockedHistory();
     currentChatId = id;
     const box = document.getElementById('box');
     const myToken = id;
