@@ -822,7 +822,7 @@ function applySettingsToUI(s) {
     renderDropdown('dialectDD', APP_CONFIG.dialects, t.dialect, 'dialect');
     renderModelsDropdown();
     syncThinkingPillUI(t);
-    if (typeof renderPlusTrayPills === 'function') renderPlusTrayPills();
+    if (typeof syncAllAiUi === 'function') syncAllAiUi();
     if (typeof syncAiToolsUI === 'function') syncAiToolsUI(t);
     if (typeof syncGlobalHeader === 'function') syncGlobalHeader(currentView, true);
     applyPattern(document.getElementById('patternLayer'), t.pattern, t.patternColor1, t.patternColor2, t.patternPerCorner, t.patternSize, t.patternPosition, t.patternOpacity);
@@ -927,6 +927,7 @@ window.selectModel = function (id, e) {
     settings.selectedModel = id;
     saveSettings();
     renderModelsDropdown();
+    if (typeof syncAllAiUi === 'function') syncAllAiUi();
     document.querySelectorAll('.dropdown.open').forEach(d => d.classList.remove('open'));
     var m = APP_CONFIG.models.find(function (x) { return x.id === id; });
     if (m && window.toast) window.toast('مدل ' + m.emoji + ' ' + m.name + ' فعال شد', 'success');
@@ -1147,23 +1148,94 @@ function setAiStage(stage) {
     const valid = ['island', 'docked', 'fullscreen'].includes(stage) ? stage : 'island';
     const app = document.getElementById('appContainer');
     const ws = document.getElementById('aiWorkspace');
+    const sb = document.getElementById('aiFsSidebar');
     const prev = getAiStage();
+    const skipGenie = !!window.__adiSkipGenie;
+    window.__adiSkipGenie = false;
+    if (sb && valid !== 'fullscreen') sb.classList.remove('mobile-open');
+
+    const morphingStage = !!(ws && prev !== valid && prev !== 'island' && valid !== 'island');
+    const fromRect = morphingStage ? ws.getBoundingClientRect() : null;
+    const fromRadius = morphingStage ? (getComputedStyle(ws).borderRadius || (prev === 'fullscreen' ? '28px' : '30px')) : '';
+
+    if (window.__aiWsFlip && window.__aiWsFlip.cancel) {
+        try { window.__aiWsFlip.cancel(); } catch (_) {}
+        window.__aiWsFlip = null;
+    }
+
+    if (prev !== valid && valid === 'island' && ws && ws.animate && !skipGenie) {
+        const startRect = ws.getBoundingClientRect();
+        const di = document.getElementById('aiDynamicIsland');
+        const diRect = di ? di.getBoundingClientRect() : { left: window.innerWidth / 2 - 150, top: 20, width: 300, height: 56 };
+        if (startRect.width > 0) {
+            const ghost = document.createElement('div');
+            ghost.className = 'adi-answer-ghost';
+            ghost.style.left = startRect.left + 'px';
+            ghost.style.top = startRect.top + 'px';
+            ghost.style.width = startRect.width + 'px';
+            ghost.style.height = startRect.height + 'px';
+            ghost.style.borderRadius = getComputedStyle(ws).borderRadius || '28px';
+            ghost.style.opacity = '0.92';
+            document.body.appendChild(ghost);
+            const anim = ghost.animate([
+                { left: startRect.left + 'px', top: startRect.top + 'px', width: startRect.width + 'px', height: startRect.height + 'px', borderRadius: getComputedStyle(ws).borderRadius || '28px', opacity: 0.92 },
+                { left: diRect.left + 'px', top: diRect.top + 'px', width: diRect.width + 'px', height: diRect.height + 'px', borderRadius: '999px', opacity: 0 }
+            ], { duration: 400, easing: 'cubic-bezier(0.32, 0, 0.24, 1)', fill: 'forwards' });
+            const cleanupGhost = () => { if (ghost.parentNode) ghost.parentNode.removeChild(ghost); };
+            anim.onfinish = cleanupGhost;
+            setTimeout(cleanupGhost, 460);
+        }
+    }
+
     if (app) app.setAttribute('data-ai-stage', valid);
     document.documentElement.setAttribute('data-ai-stage', valid);
     if (ws) ws.setAttribute('data-stage', valid);
-    if (prev !== valid && ws) {
+
+    if (morphingStage && ws && fromRect && fromRect.width > 0 && ws.animate) {
+        const toRect = ws.getBoundingClientRect();
+        const toRadius = getComputedStyle(ws).borderRadius || (valid === 'fullscreen' ? '28px' : '30px');
+        if (toRect.width > 0 && toRect.height > 0) {
+            window.__aiWsFlip = ws.animate([
+                {
+                    position: 'fixed',
+                    zIndex: 460,
+                    margin: '0px',
+                    left: fromRect.left + 'px',
+                    top: fromRect.top + 'px',
+                    width: fromRect.width + 'px',
+                    height: fromRect.height + 'px',
+                    borderRadius: fromRadius,
+                    opacity: 0.96
+                },
+                {
+                    position: 'fixed',
+                    zIndex: 460,
+                    margin: '0px',
+                    left: toRect.left + 'px',
+                    top: toRect.top + 'px',
+                    width: toRect.width + 'px',
+                    height: toRect.height + 'px',
+                    borderRadius: toRadius,
+                    opacity: 1
+                }
+            ], { duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+            window.__aiWsFlip.onfinish = () => { window.__aiWsFlip = null; };
+        }
+    } else if (prev !== valid && ws) {
         ws.classList.remove('genie-in', 'genie-to-island', 'genie-fs-in');
         void ws.offsetWidth;
-        if (valid === 'docked') ws.classList.add('genie-in');
-        else if (valid === 'fullscreen') ws.classList.add('genie-fs-in');
-        else if (prev !== 'island') ws.classList.add('genie-to-island');
-        clearTimeout(window.__aiWsAnimT);
-        window.__aiWsAnimT = setTimeout(() => {
-            ws.classList.remove('genie-in', 'genie-to-island', 'genie-fs-in');
-        }, 560);
+        if (valid === 'docked' && !skipGenie) {
+            ws.classList.add('genie-in');
+            clearTimeout(window.__aiWsAnimT);
+            window.__aiWsAnimT = setTimeout(() => {
+                ws.classList.remove('genie-in', 'genie-to-island', 'genie-fs-in');
+            }, 560);
+        }
     }
+
     if (valid !== 'island') {
         renderHistory();
+        if (typeof syncAllAiUi === 'function') syncAllAiUi();
         const box = document.getElementById('box');
         if (box) setTimeout(() => { box.scrollTop = box.scrollHeight; }, 140);
         const qEl = document.getElementById('q');
@@ -1182,12 +1254,25 @@ window.minimizeAiToIsland = function () {
     setAiStage('island');
 };
 
+window.toggleAiFsSidebarMobile = function (ev) {
+    if (ev) ev.stopPropagation();
+    const sb = document.getElementById('aiFsSidebar');
+    if (sb) sb.classList.toggle('mobile-open');
+};
+
 window.handleDynamicIslandClick = function (ev) {
     if (ev) ev.stopPropagation();
     const di = document.getElementById('aiDynamicIsland');
     if (!di) return;
+    if (di.classList.contains('adi-answering') || di.classList.contains('adi-answer-out')) return;
     if (!di.classList.contains('expanded')) {
+        clearTimeout(window.__adiCloseT);
+        di.classList.remove('adi-closing', 'adi-just-closed');
+        if (typeof window.adiPillTypeStop === 'function') window.adiPillTypeStop(false);
         di.classList.add('expanded');
+        if (typeof syncAllAiUi === 'function') syncAllAiUi();
+        if (typeof window.adiRenderFileChip === 'function') window.adiRenderFileChip();
+        if (typeof window.adiSyncMorphBtn === 'function') window.adiSyncMorphBtn();
         setTimeout(() => {
             const inp = document.getElementById('aiIslandInput');
             if (inp) { try { inp.focus(); } catch (_) {} }
@@ -1195,10 +1280,630 @@ window.handleDynamicIslandClick = function (ev) {
     }
 };
 
-window.collapseDynamicIsland = function () {
+window.collapseDynamicIsland = function (skipPillStart) {
     const di = document.getElementById('aiDynamicIsland');
-    if (di) di.classList.remove('expanded');
+    const morph = document.getElementById('adiMorphBtn');
+    if (morph) morph.classList.remove('has-text');
+    window.closeAllPlusMenus();
+    const tw = document.getElementById('adiThinkWrap');
+    if (tw) tw.classList.remove('open');
+    if (!di) return;
+    if (typeof window.adiPillTypeStop === 'function') window.adiPillTypeStop(false);
+    clearTimeout(window.__adiCloseT);
+    if (!di.classList.contains('expanded') || di.classList.contains('adi-answering')) {
+        di.classList.remove('expanded', 'adi-closing');
+        return;
+    }
+    di.classList.remove('adi-just-closed');
+    di.classList.add('adi-closing');
+    window.__adiCloseT = setTimeout(function () {
+        di.classList.remove('expanded', 'adi-closing');
+        di.classList.add('adi-just-closed');
+        setTimeout(function () { di.classList.remove('adi-just-closed'); }, 340);
+        const inp = document.getElementById('aiIslandInput');
+        if (inp) { inp.value = ''; inp.style.height = 'auto'; }
+        if (!skipPillStart && typeof window.adiPillTypeStart === 'function') window.adiPillTypeStart();
+    }, 220);
 };
+
+/* ═══════════════════════════════════════════════════════════════════
+   AI ISLAND v5 — vertical drag pickers (Island + Composer), tour,
+   2-beat thinking -> prominent streaming card, & smooth dock morph.
+   ═══════════════════════════════════════════════════════════════════ */
+const ADI_TOUR_KEY = 'siraj_adi_drag_tour_v1';
+const ADI = { active: false, prominent: false, closing: false, done: false, startedAt: 0, prevBot: null, observer: null, poll: null, fallbackTimer: null };
+let _adiTourStep = 0;
+let _adiTourSource = 'island';
+
+window.adiIslandInputChanged = function (el) {
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = Math.min(112, el.scrollHeight) + 'px';
+    window.adiSyncMorphBtn();
+};
+
+window.adiSyncMorphBtn = function () {
+    const el = document.getElementById('aiIslandInput');
+    const btn = document.getElementById('adiMorphBtn');
+    if (!btn) return;
+    const hasContent = !!(el && el.value.trim()) || !!currentFile;
+    btn.classList.toggle('has-text', hasContent);
+    btn.title = hasContent ? 'ارسال پیام' : (_adiSpeechActive() ? 'توقف تبدیل ویس به متن' : 'تبدیل ویس به متن');
+};
+
+window.adiRenderFileChip = function (name, type) {
+    const chip = document.getElementById('adiFileChip');
+    const col = document.getElementById('adiInputCol');
+    if (!chip) return;
+    if (!currentFile) {
+        chip.style.display = 'none';
+        chip.innerHTML = '';
+        if (col) col.classList.remove('has-file');
+        window.adiSyncMorphBtn();
+        return;
+    }
+    const label = escapeHtml(name || chip.dataset.fileName || (type === 'image' ? 'تصویر پیوست' : 'فایل پیوست'));
+    if (name) chip.dataset.fileName = name;
+    const isImg = (type || currentFileType) === 'image';
+    chip.innerHTML = (isImg ? '<img src="' + currentFile + '" alt="">' : '') +
+        '<span>' + label + '</span>' +
+        '<button type="button" onclick="event.stopPropagation();removeFile()" title="حذف فایل">✕</button>';
+    chip.style.display = 'flex';
+    if (col) col.classList.add('has-file');
+    window.adiSyncMorphBtn();
+};
+
+window.adiMorphAction = function (ev) {
+    if (ev) ev.stopPropagation();
+    const el = document.getElementById('aiIslandInput');
+    const hasContent = !!(el && el.value.trim()) || !!currentFile;
+    if (hasContent) window.sendFromDynamicIsland(ev);
+    else window.toggleDynamicIslandVoice(ev);
+};
+
+window.adiModelList = function () { return (APP_CONFIG && APP_CONFIG.models) || []; };
+window.adiDialectList = function () { return (APP_CONFIG && APP_CONFIG.dialects) || []; };
+
+window.adiCurrentModelIndex = function () {
+    const list = window.adiModelList();
+    const cur = settings.selectedModel || (list[0] && list[0].id);
+    const i = list.findIndex(function (m) { return m.id === cur; });
+    return i < 0 ? 0 : i;
+};
+window.adiCurrentDialectIndex = function () {
+    const list = window.adiDialectList();
+    const i = list.findIndex(function (d) { return d.id === settings.dialect; });
+    return i < 0 ? 0 : i;
+};
+
+function renderDragDots(elId, count, activeIdx) {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    let html = '';
+    for (let i = 0; i < count; i++) html += '<i class="' + (i === activeIdx ? 'on' : '') + '"></i>';
+    el.innerHTML = html;
+}
+
+function syncAllAiUi() {
+    const models = window.adiModelList();
+    const dialects = window.adiDialectList();
+    const mi = window.adiCurrentModelIndex();
+    const di = window.adiCurrentDialectIndex();
+    const m = models[mi];
+    const d = dialects[di];
+
+    if (m) {
+        ['adiModelVal', 'composerModelVal', 'adiAnswerModel', 'aiWsModelPill'].forEach(function (id) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = m.name;
+        });
+    }
+    if (d) {
+        ['adiDialectVal', 'composerDialectVal'].forEach(function (id) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = d.name;
+        });
+    }
+    renderDragDots('adiModelDots', models.length, mi);
+    renderDragDots('composerModelDots', models.length, mi);
+    renderDragDots('adiDialectDots', dialects.length, di);
+    renderDragDots('composerDialectDots', dialects.length, di);
+    window.adiSyncThinkingLabel();
+}
+window.syncAllAiUi = syncAllAiUi;
+window.adiRenderCompactTray = syncAllAiUi;
+window.renderPlusTrayPills = syncAllAiUi;
+
+function adiSwapChipValue(el, text, dir) {
+    if (!el) return;
+    const outCls = dir > 0 ? 'reel-out-up' : 'reel-out-down';
+    const inCls = dir > 0 ? 'reel-in-up' : 'reel-in-down';
+    el.classList.remove('reel-out-up', 'reel-out-down', 'reel-in-up', 'reel-in-down');
+    clearTimeout(el.__swapT);
+    clearTimeout(el.__inT);
+    void el.offsetWidth;
+    el.classList.add(outCls);
+    el.__swapT = setTimeout(function () {
+        el.textContent = text;
+        el.classList.remove(outCls);
+        void el.offsetWidth;
+        el.classList.add(inCls);
+        el.__inT = setTimeout(function () {
+            el.classList.remove(inCls);
+        }, 240);
+    }, 115);
+}
+
+window.adiStepPicker = function (kind, dir) {
+    if (kind === 'model') {
+        const list = window.adiModelList();
+        if (!list.length) return;
+        const i = ((window.adiCurrentModelIndex() + dir) % list.length + list.length) % list.length;
+        settings.selectedModel = list[i].id;
+        saveSettings();
+        adiSwapChipValue(document.getElementById('adiModelVal'), list[i].name, dir);
+        adiSwapChipValue(document.getElementById('composerModelVal'), list[i].name, dir);
+        renderModelsDropdown();
+        const pm = document.getElementById('aiWsModelPill');
+        if (pm) pm.textContent = list[i].name;
+        const am = document.getElementById('adiAnswerModel');
+        if (am) am.textContent = list[i].name;
+        renderDragDots('adiModelDots', list.length, i);
+        renderDragDots('composerModelDots', list.length, i);
+    } else {
+        const list = window.adiDialectList();
+        if (!list.length) return;
+        const i = ((window.adiCurrentDialectIndex() + dir) % list.length + list.length) % list.length;
+        settings.dialect = list[i].id;
+        saveSettings();
+        adiSwapChipValue(document.getElementById('adiDialectVal'), list[i].name, dir);
+        adiSwapChipValue(document.getElementById('composerDialectVal'), list[i].name, dir);
+        renderDropdown('dialectDD', APP_CONFIG.dialects, settings.dialect, 'dialect');
+        renderDragDots('adiDialectDots', list.length, i);
+        renderDragDots('composerDialectDots', list.length, i);
+    }
+};
+
+function adiBindDragChip(chip, kind, source) {
+    if (!chip || chip.dataset.dragBound) return;
+    chip.dataset.dragBound = '1';
+    const STEP = 22;
+    let dragging = false, startY = 0, acc = 0, movedSteps = 0;
+
+    chip.addEventListener('pointerdown', function (e) {
+        if (e.button !== undefined && e.button !== 0) return;
+        dragging = true;
+        acc = 0;
+        movedSteps = 0;
+        startY = e.clientY;
+        chip.classList.add('dragging');
+        try { chip.setPointerCapture(e.pointerId); } catch (_) {}
+        e.preventDefault();
+    });
+    chip.addEventListener('pointermove', function (e) {
+        if (!dragging) return;
+        acc += (e.clientY - startY);
+        startY = e.clientY;
+        while (acc <= -STEP) {
+            acc += STEP;
+            movedSteps++;
+            window.adiStepPicker(kind, 1);
+            window.adiTourAdvance(kind, source);
+        }
+        while (acc >= STEP) {
+            acc -= STEP;
+            movedSteps++;
+            window.adiStepPicker(kind, -1);
+            window.adiTourAdvance(kind, source);
+        }
+    });
+    function endDrag(e) {
+        if (!dragging) return;
+        dragging = false;
+        chip.classList.remove('dragging');
+        if (movedSteps === 0 && e && e.type === 'pointerup') {
+            const rect = chip.getBoundingClientRect();
+            const relY = e.clientY - rect.top;
+            const dir = relY < rect.height * 0.45 ? 1 : -1;
+            window.adiStepPicker(kind, dir);
+            window.adiTourAdvance(kind, source);
+        }
+    }
+    chip.addEventListener('pointerup', endDrag);
+    chip.addEventListener('pointercancel', endDrag);
+    chip.addEventListener('lostpointercapture', function () {
+        dragging = false;
+        chip.classList.remove('dragging');
+    });
+    let wheelLock = 0;
+    chip.addEventListener('wheel', function (e) {
+        e.preventDefault();
+        const now = Date.now();
+        if (now - wheelLock < 110) return;
+        wheelLock = now;
+        const dir = e.deltaY > 0 ? -1 : 1;
+        window.adiStepPicker(kind, dir);
+        window.adiTourAdvance(kind, source);
+    }, { passive: false });
+}
+
+function getTourDom(source) {
+    const isComp = source === 'composer';
+    return {
+        banner: document.getElementById(isComp ? 'composerTourBanner' : 'adiTourBanner'),
+        txt: document.getElementById(isComp ? 'composerTourTxt' : 'adiTourTxt'),
+        modelRow: document.getElementById(isComp ? 'composerModelRow' : 'adiModelRow'),
+        dialectRow: document.getElementById(isComp ? 'composerDialectRow' : 'adiDialectRow')
+    };
+}
+
+window.adiMaybeStartTour = function (source) {
+    try { if (localStorage.getItem(ADI_TOUR_KEY)) return; } catch (_) { return; }
+    _adiTourSource = source === 'composer' ? 'composer' : 'island';
+    setTimeout(function () { adiTourShow('model', _adiTourSource); }, 240);
+};
+
+function adiTourShow(kind, source) {
+    const src = source || _adiTourSource || 'island';
+    const d = getTourDom(src);
+    const row = kind === 'model' ? d.modelRow : d.dialectRow;
+    if (!d.banner || !row || !row.parentNode) return;
+    if (d.modelRow) d.modelRow.classList.toggle('tour-show', kind === 'model');
+    if (d.dialectRow) d.dialectRow.classList.toggle('tour-show', kind === 'dialect');
+    row.parentNode.insertBefore(d.banner, row);
+    if (d.txt) {
+        d.txt.textContent = kind === 'model'
+            ? 'روی اسم مدل نگه دار و بالا یا پایین بکش'
+            : 'عالی! حالا همین کار را روی لهجه انجام بده';
+    }
+    d.banner.classList.add('show');
+    _adiTourStep = kind === 'model' ? 1 : 2;
+}
+
+window.adiTourAdvance = function (kind, source) {
+    if (_adiTourStep === 1 && kind === 'model') {
+        _adiTourStep = 1.5;
+        const src = source || _adiTourSource || 'island';
+        setTimeout(function () { adiTourShow('dialect', src); }, 620);
+        return;
+    }
+    if (_adiTourStep === 2 && kind === 'dialect') window.adiTourEnd();
+};
+
+window.adiTourEnd = function (ev) {
+    if (ev) ev.stopPropagation();
+    _adiTourStep = 0;
+    ['adiTourBanner', 'composerTourBanner'].forEach(function (id) {
+        const b = document.getElementById(id);
+        if (b) b.classList.remove('show');
+    });
+    ['adiModelRow', 'adiDialectRow', 'composerModelRow', 'composerDialectRow'].forEach(function (id) {
+        const r = document.getElementById(id);
+        if (r) r.classList.remove('tour-show');
+    });
+    try { localStorage.setItem(ADI_TOUR_KEY, '1'); } catch (_) {}
+};
+
+window.adiSyncThinkingLabel = function () {
+    const meta = { auto: 'خودکار', low: 'کم', medium: 'متوسط', high: 'زیاد' };
+    const lvl = settings.thinkingLevel || (settings.thinking ? 'high' : 'auto');
+    const el = document.getElementById('adiThinkLabel');
+    if (el) el.textContent = meta[lvl] || 'خودکار';
+    const tray = document.getElementById('adiThinkTray');
+    if (tray) {
+        tray.querySelectorAll('button').forEach(function (b) {
+            b.classList.toggle('active', b.getAttribute('data-level') === lvl);
+        });
+    }
+};
+
+window.toggleAdiThinkingTray = function (ev) {
+    if (ev) ev.stopPropagation();
+    window.adiSyncThinkingLabel();
+    const wrap = document.getElementById('adiThinkWrap');
+    const plus = document.getElementById('adiPlusWrap');
+    if (plus) plus.classList.remove('open');
+    if (wrap) wrap.classList.toggle('open');
+};
+
+window.adiPickThinking = function (lvl, ev) {
+    if (ev) ev.stopPropagation();
+    if (typeof setThinkingLevel === 'function') setThinkingLevel(lvl, ev);
+    const wrap = document.getElementById('adiThinkWrap');
+    if (wrap) wrap.classList.remove('open');
+    window.adiSyncThinkingLabel();
+};
+
+document.addEventListener('click', function (ev) {
+    const w = document.getElementById('adiThinkWrap');
+    if (w && w.classList.contains('open') && !w.contains(ev.target)) w.classList.remove('open');
+    const p = document.getElementById('adiPlusWrap');
+    if (p && p.classList.contains('open') && !p.contains(ev.target)) p.classList.remove('open');
+});
+
+/* ── 2-Beat Top Streaming Answer (Compact Thinking -> Elevated Answer Card) ── */
+function adiBotMessages() {
+    const box = document.getElementById('box');
+    return box ? box.querySelectorAll('.msg-wrap.bot') : [];
+}
+
+function adiThinkingRowHTML(stageTxt) {
+    return '<div class="adi-think-row"><span class="adi-wave"><i></i><i></i><i></i></span><span id="adiThinkStageTxt">' + escapeHtml(stageTxt || 'در حال فکر کردن…') + '</span></div>';
+}
+
+window.adiPromoteToAnswerCard = function () {
+    if (!ADI.active || ADI.closing || ADI.prominent) return;
+    ADI.prominent = true;
+    const di = document.getElementById('aiDynamicIsland');
+    const titleEl = document.getElementById('adiAnswerTitle');
+    if (di) di.classList.add('adi-prominent');
+    if (titleEl) titleEl.textContent = 'پاسخ سراج';
+};
+
+window.adiShowAnswer = function () {
+    const di = document.getElementById('aiDynamicIsland');
+    if (!di) return;
+    ADI.active = true;
+    ADI.prominent = false;
+    ADI.closing = false;
+    ADI.done = false;
+    ADI.startedAt = Date.now();
+    const adiBotsNow = adiBotMessages();
+    ADI.prevBot = adiBotsNow.length ? adiBotsNow[adiBotsNow.length - 1] : null;
+    clearTimeout(window.__adiCloseT);
+    clearTimeout(ADI.fallbackTimer);
+    if (typeof window.adiPillTypeStop === 'function') window.adiPillTypeStop(false);
+    di.classList.remove('expanded', 'adi-done', 'adi-prominent', 'adi-answer-out', 'ai-waiting', 'adi-closing', 'adi-just-closed');
+    di.classList.add('adi-answering', 'ai-busy');
+    const titleEl = document.getElementById('adiAnswerTitle');
+    if (titleEl) titleEl.textContent = 'در حال تفکر...';
+    const modelEl = document.getElementById('adiAnswerModel');
+    if (modelEl) {
+        const list = window.adiModelList();
+        const m = list[window.adiCurrentModelIndex()];
+        if (m) modelEl.textContent = m.name;
+    }
+    const body = document.getElementById('adiAnswerBody');
+    if (body) {
+        body.__lastHTML = '';
+        body.innerHTML = adiThinkingRowHTML('در حال تحلیل و اندیشیدن…');
+    }
+    if (ADI.observer) { try { ADI.observer.disconnect(); } catch (_) {} ADI.observer = null; }
+    const box = document.getElementById('box');
+    if (box && window.MutationObserver) {
+        ADI.observer = new MutationObserver(function () { adiSyncAnswerFromBox(); });
+        ADI.observer.observe(box, { childList: true, subtree: true, characterData: true });
+    }
+    clearInterval(ADI.poll);
+    ADI.poll = setInterval(function () {
+        adiSyncAnswerFromBox();
+        if (!ADI.done && !chatInFlight && !isStreaming && Date.now() - ADI.startedAt > 750) adiFinishAnswer();
+    }, 180);
+};
+
+function adiSyncAnswerFromBox() {
+    if (!ADI.active) return;
+    const body = document.getElementById('adiAnswerBody');
+    if (!body) return;
+    const bots = adiBotMessages();
+    const last = bots.length ? bots[bots.length - 1] : null;
+    if (!last || last === ADI.prevBot) {
+        if (!ADI.done && !body.querySelector('.adi-think-row')) body.innerHTML = adiThinkingRowHTML();
+        return;
+    }
+    const msg = last.querySelector('.msg');
+    const isThinking = last.classList.contains('siraj-thinking-wrap') || (msg && msg.classList.contains('siraj-thinking-msg')) || !!last.querySelector('.siraj-thinking-msg');
+    if (isThinking) {
+        const stEl = last.querySelector('.siraj-loader-stage');
+        const txtNode = body.querySelector('#adiThinkStageTxt');
+        if (stEl && txtNode) {
+            if (txtNode.textContent !== stEl.textContent) txtNode.textContent = stEl.textContent;
+        } else if (!ADI.done && !body.querySelector('.adi-think-row')) {
+            body.innerHTML = adiThinkingRowHTML(stEl ? stEl.textContent : 'در حال فکر کردن…');
+        }
+        return;
+    }
+    if (!msg) return;
+    const streamSpan = msg.querySelector('.stream-text');
+    const rawVisible = streamSpan ? streamSpan.textContent : msg.textContent;
+    if (!ADI.prominent && (rawVisible.trim().length > 0 || !chatInFlight)) {
+        window.adiPromoteToAnswerCard();
+    }
+    if (!ADI.prominent) return;
+    if (body.__lastHTML === msg.innerHTML) return;
+    body.__lastHTML = msg.innerHTML;
+    body.innerHTML = msg.innerHTML;
+    body.querySelectorAll('.cursor-blink').forEach(function (n) { n.remove(); });
+    body.scrollTop = body.scrollHeight;
+}
+
+function adiFinishAnswer() {
+    if (!ADI.active || ADI.done) return;
+    ADI.done = true;
+    clearInterval(ADI.poll);
+    ADI.poll = null;
+    if (ADI.observer) { try { ADI.observer.disconnect(); } catch (_) {} ADI.observer = null; }
+    window.adiPromoteToAnswerCard();
+    adiSyncAnswerFromBox();
+    const di = document.getElementById('aiDynamicIsland');
+    if (di) {
+        di.classList.remove('ai-busy');
+        di.classList.add('adi-done');
+    }
+}
+
+function adiResetAnswer() {
+    clearInterval(ADI.poll);
+    ADI.poll = null;
+    if (ADI.observer) { try { ADI.observer.disconnect(); } catch (_) {} ADI.observer = null; }
+    ADI.active = false;
+    ADI.prominent = false;
+    ADI.closing = false;
+    ADI.done = false;
+    const body = document.getElementById('adiAnswerBody');
+    if (body) { body.innerHTML = ''; body.__lastHTML = ''; }
+    const di = document.getElementById('aiDynamicIsland');
+    if (di) di.classList.remove('adi-prominent', 'adi-done', 'ai-busy');
+}
+
+window.adiCloseAnswer = function (ev) {
+    if (ev) ev.stopPropagation();
+    ADI.closing = true;
+    if (chatInFlight && activeChatId && pendingRequests[activeChatId]) {
+        try { pendingRequests[activeChatId].abort(); } catch (_) {}
+        delete pendingRequests[activeChatId];
+        chatInFlight = false;
+        isStreaming = false;
+        setSirajAiBusy(false);
+        stopThinkingStageCycler();
+        setSendButton();
+        const t = document.getElementById('typing-indicator');
+        if (t) t.remove();
+        streamFinished = true;
+    }
+    const di = document.getElementById('aiDynamicIsland');
+    if (!di) return;
+    di.classList.add('adi-answer-out');
+    setTimeout(function () {
+        di.classList.remove('adi-answering', 'adi-done', 'adi-prominent', 'ai-busy', 'adi-answer-out', 'adi-closing');
+        adiResetAnswer();
+        di.classList.add('adi-just-closed');
+        setTimeout(function () { di.classList.remove('adi-just-closed'); }, 360);
+        if (typeof window.adiPillTypeStart === 'function') window.adiPillTypeStart();
+    }, 280);
+};
+
+window.adiDockAnswer = function (ev) {
+    if (ev) ev.stopPropagation();
+    const di = document.getElementById('aiDynamicIsland');
+    const card = document.getElementById('adiAnswerView');
+    if (!di || !card) { window.openAiDockedFromIsland(ev); return; }
+    const from = card.getBoundingClientRect();
+    const isMob = window.innerWidth <= 760;
+    let target;
+    if (isMob) {
+        target = { left: 12, top: 12, width: window.innerWidth - 24, height: Math.max(260, window.innerHeight - 96), radius: '26px' };
+    } else {
+        const w = Math.min(Math.round(window.innerWidth * 0.43), Math.max(372, 426));
+        target = { left: window.innerWidth - 14 - w, top: 14, width: w, height: Math.max(320, window.innerHeight - 28), radius: '30px' };
+    }
+
+    const ghost = card.cloneNode(true);
+    ghost.removeAttribute('id');
+    ghost.querySelectorAll('[id]').forEach(function (n) { n.removeAttribute('id'); });
+    ghost.className = 'adi-answer-ghost';
+    ghost.style.left = from.left + 'px';
+    ghost.style.top = from.top + 'px';
+    ghost.style.width = from.width + 'px';
+    ghost.style.height = from.height + 'px';
+    document.body.appendChild(ghost);
+    di.classList.add('adi-morphing');
+
+    let settled = false;
+    function finish() {
+        if (settled) return;
+        settled = true;
+        if (ghost.parentNode) ghost.parentNode.removeChild(ghost);
+        di.classList.remove('adi-answering', 'adi-done', 'adi-prominent', 'ai-busy', 'adi-morphing');
+        adiResetAnswer();
+        window.__adiSkipGenie = true;
+        setAiStage('docked');
+        const ws = document.getElementById('aiWorkspace');
+        if (ws) {
+            ws.classList.add('adi-dock-fade');
+            setTimeout(function () { ws.classList.remove('adi-dock-fade'); }, 380);
+        }
+        if (typeof window.adiPillTypeStart === 'function') window.adiPillTypeStart();
+    }
+
+    if (ghost.animate) {
+        const anim = ghost.animate([
+            { left: from.left + 'px', top: from.top + 'px', width: from.width + 'px', height: from.height + 'px', borderRadius: '28px', opacity: 1 },
+            { left: target.left + 'px', top: target.top + 'px', width: target.width + 'px', height: target.height + 'px', borderRadius: target.radius, opacity: 0.96 }
+        ], { duration: 540, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+        anim.onfinish = finish;
+        setTimeout(finish, 660);
+    } else {
+        finish();
+    }
+};
+
+/* ── living pill: the closed island types its own hint ── */
+const ADI_PILL_PHRASES = [
+    'از هوشواره سراج بپرس...',
+    'ترجمه کن، بنویس، خلاصه کن...',
+    'ایده‌ات را بنویس، سراج ادامه می‌دهد'
+];
+let _pillT = null;
+let _pillPhrase = 0;
+let _pillChar = 0;
+
+function adiPillSetText(t) {
+    const el = document.getElementById('adiPillLabel');
+    if (el) el.textContent = t;
+}
+
+function adiPillBusy() {
+    const di = document.getElementById('aiDynamicIsland');
+    if (!di) return true;
+    return di.classList.contains('expanded') || di.classList.contains('adi-answering') || di.classList.contains('adi-closing');
+}
+
+function adiPillTick() {
+    _pillT = null;
+    if (adiPillBusy()) return;
+    const phrase = ADI_PILL_PHRASES[_pillPhrase];
+    _pillChar++;
+    adiPillSetText(phrase.slice(0, _pillChar));
+    const caret = document.getElementById('adiPillCaret');
+    if (caret) caret.classList.add('typing');
+    if (_pillChar >= phrase.length) {
+        _pillT = setTimeout(function () {
+            _pillPhrase = (_pillPhrase + 1) % ADI_PILL_PHRASES.length;
+            _pillChar = 0;
+            adiPillSetText('');
+            _pillT = setTimeout(adiPillTick, 260);
+        }, 2400);
+    } else {
+        _pillT = setTimeout(adiPillTick, 62);
+    }
+}
+
+window.adiPillTypeStart = function () {
+    clearTimeout(_pillT);
+    _pillT = null;
+    if (adiPillBusy()) return;
+    _pillChar = 0;
+    adiPillSetText('');
+    _pillT = setTimeout(adiPillTick, 420);
+};
+
+window.adiPillTypeStop = function (reset) {
+    clearTimeout(_pillT);
+    _pillT = null;
+    const caret = document.getElementById('adiPillCaret');
+    if (caret) caret.classList.remove('typing');
+    if (reset) {
+        _pillPhrase = 0;
+        _pillChar = 0;
+        adiPillSetText(ADI_PILL_PHRASES[0]);
+    }
+};
+
+function adiInitUi() {
+    ['adiModelChip', 'adiDialectChip'].forEach(function (id) {
+        const chip = document.getElementById(id);
+        if (chip) adiBindDragChip(chip, chip.getAttribute('data-kind'), 'island');
+    });
+    ['composerModelChip', 'composerDialectChip'].forEach(function (id) {
+        const chip = document.getElementById(id);
+        if (chip) adiBindDragChip(chip, chip.getAttribute('data-kind'), 'composer');
+    });
+    syncAllAiUi();
+    window.adiPillTypeStart();
+}
+setTimeout(adiInitUi, 80);
+document.addEventListener('DOMContentLoaded', function () { setTimeout(adiInitUi, 80); });
 
 window.handleDynamicIslandKeydown = function (ev) {
     if (!ev) return;
@@ -1211,34 +1916,11 @@ window.handleDynamicIslandKeydown = function (ev) {
     }
 };
 
-window.renderPlusTrayPills = function () {
-    const models = (APP_CONFIG && APP_CONFIG.models) || [];
-    const dialects = (APP_CONFIG && APP_CONFIG.dialects) || [];
-    const thinks = [
-        { id: 'auto', name: 'خودکار' },
-        { id: 'low', name: 'کم' },
-        { id: 'medium', name: 'متوسط' },
-        { id: 'high', name: 'زیاد' }
-    ];
-    const curM = settings.selectedModel || (models[0] && models[0].id) || 'hakim';
-    const curD = settings.dialect || (dialects[0] && dialects[0].id) || 'fusHa';
-    const curT = settings.thinkingLevel || (settings.thinking ? 'high' : 'auto');
-
-    const mHtml = models.map(m => '<button type="button" class="cpt-pill' + (m.id === curM ? ' active' : '') + '" onclick="window.selectModel(\'' + m.id + '\', event);window.renderPlusTrayPills();">' + escapeHtml(m.name) + '</button>').join('');
-    const tHtml = thinks.map(t => '<button type="button" class="cpt-pill' + (t.id === curT ? ' active' : '') + '" onclick="window.setThinkingLevel(\'' + t.id + '\', event);window.renderPlusTrayPills();">' + t.name + '</button>').join('');
-    const dHtml = dialects.map(d => '<button type="button" class="cpt-pill' + (d.id === curD ? ' active' : '') + '" onclick="window.selectDialectQuick(\'' + d.id + '\', event)">' + escapeHtml(d.name) + '</button>').join('');
-
-    ['cptModelsRow', 'adiModelsRow'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = mHtml; });
-    ['cptThinkingRow', 'adiThinkingRow'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = tHtml; });
-    ['cptDialectsRow', 'adiDialectsRow'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = dHtml; });
-};
-
 window.selectDialectQuick = function (dId, ev) {
     if (ev) ev.stopPropagation();
     settings.dialect = dId;
     saveSettings();
     applySettingsToUI();
-    window.renderPlusTrayPills();
 };
 
 window.closeAllPlusMenus = function () {
@@ -1250,28 +1932,38 @@ window.closeAllPlusMenus = function () {
 
 window.toggleComposerPlusMenu = function (ev) {
     if (ev) ev.stopPropagation();
-    if (typeof window.renderPlusTrayPills === 'function') window.renderPlusTrayPills();
+    syncAllAiUi();
     const wrap = document.getElementById('composerPlusWrap');
     const adiWrap = document.getElementById('adiPlusWrap');
     if (adiWrap) adiWrap.classList.remove('open');
-    if (wrap) wrap.classList.toggle('open');
+    if (wrap) {
+        wrap.classList.toggle('open');
+        if (wrap.classList.contains('open') && typeof window.adiMaybeStartTour === 'function') {
+            window.adiMaybeStartTour('composer');
+        }
+    }
 };
 window.closeComposerPlusMenu = window.closeAllPlusMenus;
 
 window.toggleDynamicIslandPlus = function (ev) {
     if (ev) ev.stopPropagation();
-    if (typeof window.renderPlusTrayPills === 'function') window.renderPlusTrayPills();
+    syncAllAiUi();
     const wrap = document.getElementById('adiPlusWrap');
     const cWrap = document.getElementById('composerPlusWrap');
+    const tw = document.getElementById('adiThinkWrap');
     if (cWrap) cWrap.classList.remove('open');
-    if (wrap) wrap.classList.toggle('open');
+    if (tw) tw.classList.remove('open');
+    if (wrap) {
+        wrap.classList.toggle('open');
+        if (wrap.classList.contains('open') && typeof window.adiMaybeStartTour === 'function') {
+            window.adiMaybeStartTour('island');
+        }
+    }
 };
 
 window.toggleComposerVoiceInput = function (ev) {
     if (ev) ev.stopPropagation();
     if (typeof toggleVoiceSTT === 'function') toggleVoiceSTT();
-    const btn = document.getElementById('composerVoiceTopBtn');
-    if (btn) btn.classList.toggle('recording', !!_sttListening);
 };
 
 document.addEventListener('click', function () {
@@ -1279,52 +1971,139 @@ document.addEventListener('click', function () {
 });
 
 let _adiSpeechRec = null;
-window.toggleDynamicIslandVoice = function (ev) {
-    if (ev) ev.stopPropagation();
-    const btn = document.getElementById('adiVoiceBtn');
+let _adiSttStream = null;
+let _adiSttRecMedia = null;
+let _adiSttChunks = [];
+function _adiSpeechActive() { return !!(_adiSpeechRec || _adiSttRecMedia); }
+
+function stopDynamicIslandVoice() {
+    const btn = document.getElementById('adiMorphBtn');
+    if (_adiSpeechRec) {
+        try { _adiSpeechRec.onend = null; _adiSpeechRec.stop(); } catch (_) {}
+        _adiSpeechRec = null;
+    }
+    if (_adiSttRecMedia) {
+        try { if (_adiSttRecMedia.state !== 'inactive') _adiSttRecMedia.stop(); } catch (_) {}
+    }
+    if (btn) btn.classList.remove('recording');
+    window.adiSyncMorphBtn();
+}
+
+async function startIslandWorkerSTT() {
+    const btn = document.getElementById('adiMorphBtn');
     const inp = document.getElementById('aiIslandInput');
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) {
-        if (typeof toast === 'function') toast('مرورگر از تبدیل مستقیم گفتار پشتیبانی نمی‌کند', 'info');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        toast('مرورگر امکان دسترسی میکروفون را نمی‌دهد', 'error');
         return;
     }
-    if (_adiSpeechRec) {
-        try { _adiSpeechRec.stop(); } catch (_) {}
-        _adiSpeechRec = null;
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+        _adiSttStream = stream;
+        const rec = new MediaRecorder(stream);
+        _adiSttRecMedia = rec;
+        _adiSttChunks = [];
+        rec.ondataavailable = e => { if (e.data.size > 0) _adiSttChunks.push(e.data); };
+        rec.onstop = async () => {
+            try { stream.getTracks().forEach(t => t.stop()); } catch (_) {}
+            _adiSttStream = null;
+            _adiSttRecMedia = null;
+            if (btn) btn.classList.remove('recording');
+            const blob = new Blob(_adiSttChunks, { type: rec.mimeType || 'audio/webm' });
+            if (blob.size < 400) return;
+            toast('در حال تبدیل صدا به متن...', 'info');
+            try {
+                const wavBlob = await blobToWav(blob);
+                const r = new FileReader();
+                r.onload = async ev => {
+                    const b64 = String(ev.target.result || '').split(',')[1] || '';
+                    const res = await fetch('https://siraj-proxy.hamedansarifar.workers.dev/tools/transcribe', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ audioBase64: b64, mimeType: 'audio/wav', lang: settings.aiLang || 'fa' })
+                    });
+                    const data = await res.json();
+                    if (res.ok && data.text && inp) {
+                        const prev = inp.value.trim();
+                        const combined = (prev ? prev + ' ' : '') + data.text.trim();
+                        inp.focus();
+                        window.__sirajTypeIntoInput(inp, combined, () => window.adiIslandInputChanged(inp));
+                    } else {
+                        toast('متنی از صدا تشخیص داده نشد', 'error');
+                    }
+                };
+                r.readAsDataURL(wavBlob);
+            } catch (_) {
+                toast('خطا در تبدیل صدا به متن', 'error');
+            }
+        };
+        rec.start();
+        if (btn) btn.classList.add('recording');
+        toast('در حال شنیدن... برای پایان دوباره کلیک کن', 'info');
+    } catch (_) {
         if (btn) btn.classList.remove('recording');
+        toast('دسترسی میکروفون ممکن نشد', 'error');
+    }
+}
+
+window.toggleDynamicIslandVoice = function (ev) {
+    if (ev) ev.stopPropagation();
+    const btn = document.getElementById('adiMorphBtn');
+    const inp = document.getElementById('aiIslandInput');
+    if (_adiSpeechActive()) {
+        stopDynamicIslandVoice();
+        return;
+    }
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+        startIslandWorkerSTT();
         return;
     }
     try {
         _adiSpeechRec = new SR();
-        _adiSpeechRec.lang = 'fa-IR';
+        _adiSpeechRec.continuous = true;
         _adiSpeechRec.interimResults = true;
+        _adiSpeechRec.lang = settings.aiLang === 'ar' ? 'ar-SA' : (settings.aiLang === 'en' ? 'en-US' : 'fa-IR');
+        const base = inp ? inp.value.trim() : '';
+        let committed = '';
         if (btn) btn.classList.add('recording');
         _adiSpeechRec.onresult = function (e) {
-            let txt = '';
-            for (let i = 0; i < e.results.length; i++) txt += e.results[i][0].transcript;
+            let interim = '';
+            for (let i = e.resultIndex; i < e.results.length; i++) {
+                const tr = e.results[i][0].transcript;
+                if (e.results[i].isFinal) committed += (committed ? ' ' : '') + tr.trim();
+                else interim += tr;
+            }
+            const combined = [base, committed, interim.trim()].filter(Boolean).join(' ');
             if (inp) {
-                inp.value = txt;
-                inp.style.height = 'auto';
-                inp.style.height = Math.min(112, inp.scrollHeight) + 'px';
+                inp.focus();
+                window.__sirajTypeIntoInput(inp, combined, () => window.adiIslandInputChanged(inp));
             }
         };
         _adiSpeechRec.onend = function () {
             _adiSpeechRec = null;
             if (btn) btn.classList.remove('recording');
+            window.adiSyncMorphBtn();
         };
-        _adiSpeechRec.onerror = function () {
+        _adiSpeechRec.onerror = function (evErr) {
             _adiSpeechRec = null;
             if (btn) btn.classList.remove('recording');
+            if (evErr && (evErr.error === 'network' || evErr.error === 'service-not-allowed')) {
+                startIslandWorkerSTT();
+            } else if (evErr && evErr.error === 'not-allowed') {
+                toast('اجازه دسترسی میکروفون داده نشد', 'error');
+            }
         };
         _adiSpeechRec.start();
+        toast('بگو تا بنویسم...', 'info');
     } catch (_) {
-        if (btn) btn.classList.remove('recording');
+        startIslandWorkerSTT();
     }
 };
 
 window.revealAiFromIslandIfPending = function () {
     const di = document.getElementById('aiDynamicIsland');
     if (di) di.classList.remove('ai-waiting');
+    if (ADI.active) window.adiPromoteToAnswerCard();
     if (!window.__pendingIslandReveal) return;
     window.__pendingIslandReveal = false;
     if (getAiStage() === 'island') setAiStage('docked');
@@ -1332,38 +2111,48 @@ window.revealAiFromIslandIfPending = function () {
 
 window.openAiDockedFromIsland = function (ev) {
     if (ev) ev.stopPropagation();
-    window.collapseDynamicIsland();
-    setAiStage('docked');
+    const di = document.getElementById('aiDynamicIsland');
+    if (di && di.classList.contains('adi-answering')) { window.adiDockAnswer(ev); return; }
+    window.collapseDynamicIsland(true);
+    setAiStage(getAiStage() === 'fullscreen' ? 'fullscreen' : 'docked');
 };
 
 window.sendFromDynamicIsland = function (ev) {
     if (ev) ev.stopPropagation();
+    if (_adiSpeechActive()) stopDynamicIslandVoice();
     const inp = document.getElementById('aiIslandInput');
     const txt = inp ? inp.value.trim() : '';
-    if (!txt) {
+    if (!txt && !currentFile) {
         window.openAiDockedFromIsland(ev);
         return;
     }
     if (inp) { inp.value = ''; inp.style.height = 'auto'; }
-    window.collapseDynamicIsland();
+    window.collapseDynamicIsland(true);
     const di = document.getElementById('aiDynamicIsland');
-    if (di && getAiStage() === 'island') di.classList.add('ai-waiting');
+    const inIsland = getAiStage() === 'island';
+    if (di) di.classList.remove('ai-waiting');
     const qEl = document.getElementById('q');
     if (qEl) {
         qEl.value = txt;
         handleInput();
     }
-    send({ text: txt, fromIsland: true });
+    if (inIsland && typeof window.adiShowAnswer === 'function') window.adiShowAnswer();
+    send({ text: txt, fromIsland: inIsland });
 };
 
 document.addEventListener('click', function (ev) {
     const di = document.getElementById('aiDynamicIsland');
     if (di && di.classList.contains('expanded') && !di.contains(ev.target)) {
-        di.classList.remove('expanded');
+        window.collapseDynamicIsland();
     }
     const plusWrap = document.getElementById('composerPlusWrap');
     if (plusWrap && plusWrap.classList.contains('open') && !plusWrap.contains(ev.target)) {
         plusWrap.classList.remove('open');
+    }
+    const sb = document.getElementById('aiFsSidebar');
+    const toggleBtn = document.getElementById('aiFsSidebarToggleBtn');
+    if (sb && sb.classList.contains('mobile-open') && !sb.contains(ev.target) && (!toggleBtn || !toggleBtn.contains(ev.target))) {
+        sb.classList.remove('mobile-open');
     }
 });
 
@@ -2295,34 +3084,40 @@ window.useQuickPrompt = function (text) {
 function handleKeydown(e) {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
 }
-let _sttHoldActive = false;
-let _sttHoldStopTimer = null;
+let _sttHoldTimer = null;
+let _sttHoldTriggered = false;
 
 function handleSmartActionClick() {
     if (isStreaming) { pauseStream(); return; }
+    if (_sttHoldTriggered) { _sttHoldTriggered = false; return; }
     if (_sttListening) { stopVoiceSTT(); return; }
     const qEl = document.getElementById('q');
     const hasContent = (qEl && qEl.value.trim().length > 0) || !!currentFile;
     if (hasContent) send();
-    else toast('برای تبدیل صدا به متن، دکمه میکروفون را نگه دار و صحبت کن', 'info');
+    else if (typeof toggleVoiceSTT === 'function') toggleVoiceSTT();
 }
 function startHoldVoiceSTT(e) {
-    if (_sttHoldStopTimer) { clearTimeout(_sttHoldStopTimer); _sttHoldStopTimer = null; }
+    clearTimeout(_sttHoldTimer);
     if (isStreaming) return;
     const qEl = document.getElementById('q');
     const hasContent = (qEl && qEl.value.trim().length > 0) || !!currentFile;
     if (hasContent) return;
-    if (e && e.preventDefault) e.preventDefault();
-    _sttHoldActive = true;
-    if (!_sttListening) toggleVoiceSTT();
+    _sttHoldTriggered = false;
+    _sttHoldTimer = setTimeout(function () {
+        if (!_sttListening) {
+            _sttHoldTriggered = true;
+            toggleVoiceSTT();
+        }
+    }, 240);
 }
 function endHoldVoiceSTT() {
-    if (!_sttHoldActive) return;
-    _sttHoldActive = false;
-    _sttHoldStopTimer = setTimeout(function () {
-        _sttHoldStopTimer = null;
-        if (_sttListening) stopVoiceSTT();
-    }, 240);
+    clearTimeout(_sttHoldTimer);
+    if (_sttHoldTriggered) {
+        setTimeout(function () {
+            if (_sttListening) stopVoiceSTT();
+            setTimeout(function () { _sttHoldTriggered = false; }, 80);
+        }, 180);
+    }
 }
 window.__initSmartHoldStt = function () {
     const sb = document.getElementById('sendBtn');
@@ -2464,6 +3259,7 @@ function setThinkingLevel(level, e) {
     settings.quick = (lvl === 'low');
     saveSettings();
     syncThinkingPillUI();
+    if (typeof window.adiSyncThinkingLabel === 'function') window.adiSyncThinkingLabel();
     var wrap = document.getElementById('thinkingSelector');
     if (wrap) wrap.classList.remove('open');
     toast(THINKING_LEVEL_META[lvl].toast, 'info');
@@ -2604,9 +3400,12 @@ function handleFilePick(ev) {
 }
 function renderFilePreview(name, type) {
     const w = document.getElementById('imagePreviewWrap');
-    if (!currentFile) { w.innerHTML = ''; return; }
-    if (type === 'image') w.innerHTML = '<div class="image-preview"><img src="' + currentFile + '"><button class="remove-img" onclick="removeFile()">✕</button></div>';
-    else w.innerHTML = '<div class="image-preview"><div class="audio-preview">📎 ' + escapeHtml(name || 'فایل') + '</div><button class="remove-img" onclick="removeFile()">✕</button></div>';
+    if (w) {
+        if (!currentFile) { w.innerHTML = ''; }
+        else if (type === 'image') w.innerHTML = '<div class="image-preview"><img src="' + currentFile + '"><button class="remove-img" onclick="removeFile()">✕</button></div>';
+        else w.innerHTML = '<div class="image-preview"><div class="audio-preview">📎 ' + escapeHtml(name || 'فایل') + '</div><button class="remove-img" onclick="removeFile()">✕</button></div>';
+    }
+    if (typeof window.adiRenderFileChip === 'function') window.adiRenderFileChip(name, type);
 }
 function removeFile() { currentFile = null; currentFileType = null; renderFilePreview(); handleInput(); }
 
@@ -2831,7 +3630,7 @@ async function send(sendOpts) {
     renderFilePreview();
     handleInput();
     if (opts && opts.fromIsland && getAiStage() === 'island') {
-        window.__pendingIslandReveal = true;
+        /* پاسخ داخل داینامیک آیلند استریم می‌شود؛ پنل خودکار باز نمی‌شود */
     } else if (getAiStage() === 'island') {
         setAiStage('docked');
     }
@@ -2943,6 +3742,7 @@ async function send(sendOpts) {
             if (cleanHint) msg += '\n\nراهنما: ' + cleanHint;
 
             if (typeof window.revealAiFromIslandIfPending === 'function') window.revealAiFromIslandIfPending();
+            if (typeof window.adiPromoteToAnswerCard === 'function' && ADI && ADI.active) window.adiPromoteToAnswerCard();
             if (chatId === currentChatId) renderBotMsg(msg);
             addMsgToHistory(chatId, 'assistant', msg);
             delete pendingRequests[chatId];
@@ -3101,6 +3901,7 @@ async function send(sendOpts) {
         if (typeof window.revealAiFromIslandIfPending === 'function') window.revealAiFromIslandIfPending();
         if (err.name === 'AbortError') {
             if (controller.signal.reason === 'timeout') {
+                if (typeof window.adiPromoteToAnswerCard === 'function' && ADI && ADI.active) window.adiPromoteToAnswerCard();
                 if (chatId === currentChatId) {
                     renderBotMsg('⏱️ زمان انتظار تمام شد (۱۲۰ ثانیه).');
                 }

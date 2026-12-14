@@ -751,11 +751,10 @@
    ═══════════════════════════════════════════════════════════════ */
 
 @media (prefers-reduced-motion: reduce){
-  *,*::before,*::after{
-    animation-duration:.01ms!important;
-    animation-iteration-count:1!important;
-    transition-duration:.01ms!important;
-  }
+  /* فقط کارت‌های تزئینی خاموش می‌شوند. حرکت‌های اصلی اپ
+     (آیلند هوش مصنوعی، پنل‌ها، گفتگو) باید روان بمانند. */
+  .daily-card,.panel-card,.tool-card,.history-item,.task-item,.contact-row,
+  .welcome-card,.negah-card,.bottom-nav-btn.nav-btn-chat{animation:none!important}
   .nav-slider-fill::after{animation:none!important}
 }
 
