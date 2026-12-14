@@ -1216,7 +1216,7 @@ function setAiStage(stage) {
                     borderRadius: toRadius,
                     opacity: 1
                 }
-            ], { duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+            ], { duration: 480, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
             window.__aiWsFlip.onfinish = () => { window.__aiWsFlip = null; };
         }
     }

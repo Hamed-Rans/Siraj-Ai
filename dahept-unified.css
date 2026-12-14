@@ -7023,18 +7023,48 @@ html[data-theme^="light"] .ai-dynamic-island {
   box-shadow: inset 0 1px 0 #FFFFFF, 0 10px 24px -14px rgba(11, 23, 61, 0.18) !important;
 }
 
-/* Ultra-minimal, silky resting hover — NO scale pop, NO abrupt snap, NO ring */
+/* Ultra-minimal, Google-style ultra-slow living theme aura on hover — NO pop, NO scale, NO wire ring */
+.ai-dynamic-island::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(65% 130% at 18% 50%, color-mix(in srgb, var(--accent-light) 65%, transparent), transparent 72%),
+    radial-gradient(60% 130% at 50% 50%, color-mix(in srgb, var(--accent) 55%, #34d399 45%), transparent 75%),
+    radial-gradient(65% 130% at 82% 50%, color-mix(in srgb, var(--accent-dark) 50%, #818cf8 50%), transparent 72%);
+  background-size: 200% 200%;
+  filter: blur(14px);
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: adiGoogleAuraDrift 18s ease-in-out infinite alternate;
+}
+@keyframes adiGoogleAuraDrift {
+  0%   { background-position: 0% 35%; filter: blur(13px) hue-rotate(0deg); }
+  50%  { background-position: 100% 65%; filter: blur(15px) hue-rotate(10deg); }
+  100% { background-position: 25% 45%; filter: blur(13px) hue-rotate(-8deg); }
+}
 html body #aiDynamicIsland.ai-dynamic-island:hover:not(.expanded):not(.adi-answering):not(.adi-closing) {
   transform: none !important;
-  background: color-mix(in srgb, var(--panel-bg) 83%, rgba(var(--accent-rgb), 0.04) 17%) !important;
-  border-color: rgba(255, 255, 255, 0.14) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 14px 30px -14px rgba(2, 6, 23, 0.56) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 12px 28px -14px rgba(2, 6, 23, 0.56) !important;
+}
+html body #aiDynamicIsland.ai-dynamic-island:hover:not(.expanded):not(.adi-answering):not(.adi-closing)::before {
+  opacity: 0.62;
 }
 html[data-theme^="light"] body #aiDynamicIsland.ai-dynamic-island:hover:not(.expanded):not(.adi-answering):not(.adi-closing) {
   transform: none !important;
-  background: rgba(255, 255, 255, 0.93) !important;
-  border-color: rgba(11, 23, 61, 0.12) !important;
-  box-shadow: inset 0 1px 0 #FFFFFF, 0 12px 26px -14px rgba(11, 23, 61, 0.2) !important;
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 10px 24px -14px rgba(11, 23, 61, 0.18) !important;
+}
+html[data-theme^="light"] body #aiDynamicIsland.ai-dynamic-island:hover:not(.expanded):not(.adi-answering):not(.adi-closing)::before {
+  opacity: 0.48;
+}
+.ai-dynamic-island.expanded::before,
+.ai-dynamic-island.adi-answering::before,
+.ai-dynamic-island.adi-closing::before {
+  opacity: 0 !important;
+  content: none !important;
 }
 html body .ai-dynamic-island:hover:not(.expanded) .adi-pill-label { display: inline !important; }
 html body .ai-dynamic-island:hover:not(.expanded) .adi-orb { transform: none !important; box-shadow: 0 0 9px var(--accent) !important; }
@@ -7150,7 +7180,7 @@ html[data-theme^="light"] .ai-dynamic-island.expanded:hover {
   display: flex !important;
 }
 
-/* Inner recessed message box (right side of capsule) */
+/* Inner recessed message box (right side of capsule) — completely borderless */
 .adi-input-col {
   order: 0 !important;
   flex: 1 1 auto !important;
@@ -7159,8 +7189,9 @@ html[data-theme^="light"] .ai-dynamic-island.expanded:hover {
   padding: 6px 16px !important;
   border-radius: 999px !important;
   background: color-mix(in srgb, var(--primary) 86%, #02050c 14%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.06) !important;
-  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.24) !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   display: flex !important;
@@ -7169,12 +7200,12 @@ html[data-theme^="light"] .ai-dynamic-island.expanded:hover {
   align-items: stretch !important;
   gap: 5px !important;
   overflow: visible !important;
-  transition: border-color 0.24s ease, box-shadow 0.24s ease, border-radius 0.28s ease !important;
+  transition: background 0.24s ease, border-radius 0.28s ease !important;
 }
 html[data-theme^="light"] .adi-input-col {
   background: #FFFFFF !important;
-  border-color: rgba(11, 23, 61, 0.08) !important;
-  box-shadow: inset 0 1px 3px rgba(11, 23, 61, 0.08), 0 1px 2px rgba(255, 255, 255, 0.7) !important;
+  border: none !important;
+  box-shadow: none !important;
 }
 .adi-input-col.has-file {
   border-radius: 22px !important;
@@ -7184,8 +7215,8 @@ html[data-theme^="light"] .adi-input-col {
   animation: adiCenterOvalIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .ai-dynamic-island.expanded .adi-input-col:focus-within {
-  border-color: rgba(var(--accent-rgb), 0.42) !important;
-  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.22), 0 0 0 2px rgba(var(--accent-rgb), 0.16) !important;
+  border: none !important;
+  box-shadow: none !important;
 }
 #aiIslandInput {
   width: 100% !important;
@@ -8045,20 +8076,22 @@ html[data-theme^="light"] #aiWorkspace .composer-plus-btn {
   resize: none !important;
 }
 #aiWorkspace .composer-bottom-bar .input-bar-shell {
+  position: relative !important;
   width: 100% !important;
   flex: 1 1 auto !important;
   min-width: 0 !important;
   border-radius: 20px !important;
 }
-#aiWorkspace .composer-bottom-bar .input-bar-shell::before,
+#aiWorkspace .composer-bottom-bar .input-bar-shell::before {
+  border-radius: 21.5px !important;
+}
 #aiWorkspace .composer-bottom-bar .input-bar-shell::after {
-  content: none !important;
-  display: none !important;
+  border-radius: 22.5px !important;
 }
 #aiWorkspace .composer-bottom-bar .input-bar-shell:focus-within,
 #aiWorkspace .composer-bottom-bar .input-bar-shell:has(.bar-input:focus) {
   transform: none !important;
-  box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.32), 0 12px 28px -14px rgba(var(--accent-rgb), 0.55) !important;
+  box-shadow: 0 12px 28px -14px rgba(var(--accent-rgb), 0.48) !important;
 }
 #aiWorkspace #box {
   flex: 1 1 auto;
@@ -8155,6 +8188,11 @@ html[data-theme^="light"] body #appContainer[data-ai-stage="fullscreen"] .ai-fs-
 #appContainer[data-ai-stage="fullscreen"] .ai-chat-pane {
   min-width: 0;
   flex: 1 1 auto;
+  animation: aiFsPaneMicroIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.06s both;
+}
+@keyframes aiFsPaneMicroIn {
+  0% { opacity: 0.72; transform: translateY(6px); }
+  100% { opacity: 1; transform: none; }
 }
 #appContainer[data-ai-stage="fullscreen"] #aiWorkspace #box {
   width: 100% !important;
