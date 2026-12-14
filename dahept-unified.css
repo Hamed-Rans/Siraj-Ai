@@ -6948,7 +6948,7 @@ html[data-theme^="light"] .hs-panel-skill-btn:not(.active):hover {
    Rounded Docked Panel with Top/Bottom Spacing, & Fullscreen Stage
    ══════════════════════════════════════════════════════════════════ */
 
-/* ── 0) Header Centering Anchor: Keep Title & Profile visible on wide desktop when compact capsule opens; fade gracefully only when needed ── */
+/* ── 0) Header Centering Anchor: Keep Title & Profile visible & optically balance Dynamic Island in the middle ── */
 @media (min-width: 761px) {
   html body .siraj-global-header {
     justify-content: center !important;
@@ -6970,6 +6970,11 @@ html[data-theme^="light"] .hs-panel-skill-btn:not(.active):hover {
     opacity: 0 !important;
     transform: translateY(-6px) scale(0.96) !important;
     pointer-events: none !important;
+  }
+}
+@media (min-width: 1241px) {
+  html body:not(:has(#appContainer[data-ai-stage="docked"])) .siraj-global-header {
+    padding-right: 136px !important;
   }
 }
 @media (max-width: 1240px) {
@@ -7639,12 +7644,12 @@ html[data-theme^="light"] .adi-file-row svg { stroke: var(--accent-dark); }
   50% { box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.42); }
 }
 
-/* ── 5) Dynamic Island Two-Beat Answer: Compact Thinking -> Elevated Top Streaming Card (Zero Outer Frame!) ── */
+/* ── 5) Dynamic Island Two-Beat Answer: Compact Single-Line Thinking Oval -> Elevated Streaming Card ── */
 .adi-answer-view { display: none; width: 100%; }
 html body #aiDynamicIsland.ai-dynamic-island.adi-answering,
 html[data-element-style="glass"] body #aiDynamicIsland.ai-dynamic-island.adi-answering,
 html body #aiDynamicIsland.ai-dynamic-island.adi-answering:hover {
-  width: min(460px, 84vw) !important;
+  width: min(500px, 84vw) !important;
   max-width: min(710px, 88vw) !important;
   min-height: 0 !important;
   height: auto !important;
@@ -7652,7 +7657,7 @@ html body #aiDynamicIsland.ai-dynamic-island.adi-answering:hover {
   background: transparent !important;
   border: 0 solid transparent !important;
   outline: none !important;
-  border-radius: 26px !important;
+  border-radius: 999px !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   box-shadow: none !important;
@@ -7668,29 +7673,63 @@ html body #aiDynamicIsland.ai-dynamic-island.adi-answering.adi-prominent {
 .ai-dynamic-island.adi-answering .adi-answer-view {
   position: relative;
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
   width: 100%;
-  padding: 13px 16px;
-  border-radius: 26px;
+  min-height: 56px;
+  padding: 9px 14px;
+  border-radius: 999px;
   background: color-mix(in srgb, var(--panel-bg) 90%, transparent);
   border: 1px solid var(--border);
   backdrop-filter: blur(32px) saturate(190%);
   -webkit-backdrop-filter: blur(32px) saturate(190%);
   box-shadow: 0 20px 44px -22px rgba(2, 6, 23, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  animation: adiThinkCardIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: adiThinkCardIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
   transition: padding 0.42s cubic-bezier(0.22, 1, 0.36, 1),
               border-radius 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+              min-height 0.4s cubic-bezier(0.22, 1, 0.36, 1),
               box-shadow 0.44s ease,
               border-color 0.36s ease,
               transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
   z-index: 100;
+}
+.ai-dynamic-island.adi-answering:not(.adi-prominent) .adi-answer-head { display: contents; }
+.ai-dynamic-island.adi-answering:not(.adi-prominent) .adi-orb { order: 0; flex-shrink: 0; }
+.ai-dynamic-island.adi-answering:not(.adi-prominent) .adi-answer-title,
+.ai-dynamic-island.adi-answering:not(.adi-prominent) .adi-answer-model { display: none; }
+.ai-dynamic-island.adi-answering:not(.adi-prominent) .adi-answer-body {
+  order: 1;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-height: none;
+  overflow: hidden;
+  padding: 0;
+}
+.ai-dynamic-island.adi-answering:not(.adi-prominent) .adi-think-row {
+  padding: 0;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.ai-dynamic-island.adi-answering:not(.adi-prominent) #adiThinkStageTxt {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ai-dynamic-island.adi-answering:not(.adi-prominent) .adi-answer-actions {
+  order: 2;
+  margin-inline-start: auto;
+  flex-shrink: 0;
 }
 html[data-theme^="light"] .ai-dynamic-island.adi-answering .adi-answer-view {
   background: rgba(255, 255, 255, 0.94);
   box-shadow: 0 18px 40px -20px rgba(11, 23, 61, 0.24), inset 0 1px 0 #FFFFFF;
 }
 .ai-dynamic-island.adi-answering.adi-prominent .adi-answer-view {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 9px;
+  min-height: 0;
   padding: 16px 18px;
   border-radius: 28px;
   border-color: rgba(var(--accent-rgb), 0.36);
@@ -7754,7 +7793,8 @@ html[data-theme^="light"] .adi-answer-model { color: var(--accent-dark); }
   cursor: pointer;
   transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
-.adi-ans-act.adi-close-btn { width: 32px; padding: 0; }
+.adi-ans-act.adi-close-btn,
+.adi-ans-act.adi-dock-btn { width: 32px; height: 32px; padding: 0; border-radius: 50%; }
 html[data-theme^="light"] .adi-ans-act { background: rgba(11, 23, 61, 0.055); border-color: rgba(11, 23, 61, 0.08); }
 .adi-ans-act:hover { background: var(--accent-soft); color: var(--accent-light); border-color: rgba(var(--accent-rgb), 0.3); }
 html[data-theme^="light"] .adi-ans-act:hover { color: var(--accent-dark); }
@@ -7820,38 +7860,41 @@ html[data-theme^="light"] .adi-ans-act:hover { color: var(--accent-dark); }
 }
 html[data-theme^="light"] .adi-answer-ghost { background: rgba(255, 255, 255, 0.95); }
 
-/* ── 6) Fluid Synchronized Transitions: Right Panel Slide + Left Canvas (#mainChat) Smooth Squeeze ── */
+/* ── 6) Silky Cross-Fade & Synchronized Right Panel Reveal (Previous Panel Fades In Place & Emerges Behind AI on Close) ── */
 .side-panel {
-  transition: width 0.52s cubic-bezier(0.22, 1, 0.36, 1),
-              min-width 0.52s cubic-bezier(0.22, 1, 0.36, 1),
-              flex-basis 0.52s cubic-bezier(0.22, 1, 0.36, 1),
-              opacity 0.34s ease,
-              transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
-              margin 0.52s cubic-bezier(0.22, 1, 0.36, 1),
-              padding 0.48s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  transition: opacity 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.48s cubic-bezier(0.16, 1, 0.3, 1),
+              width 0.56s cubic-bezier(0.16, 1, 0.3, 1),
+              min-width 0.56s cubic-bezier(0.16, 1, 0.3, 1),
+              margin 0.56s cubic-bezier(0.16, 1, 0.3, 1),
+              padding 0.52s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 #appContainer[data-ai-stage="docked"] .side-panel {
-  opacity: 0 !important;
-  width: 0 !important;
-  min-width: 0 !important;
-  flex-basis: 0 !important;
-  padding: 0 !important;
+  position: fixed !important;
+  top: 14px !important;
+  right: 14px !important;
+  height: calc(100vh - 28px) !important;
   margin: 0 !important;
-  border-width: 0 !important;
-  transform: translateX(28px) !important;
-  overflow: hidden !important;
+  z-index: 20 !important;
+  opacity: 0 !important;
+  transform: scale(0.975) !important;
   pointer-events: none !important;
 }
 
-/* ── 7) Docked Right AI Panel: Fluid Right-Edge Slide + Smooth Left Canvas Resize ── */
+/* ── 7) Docked Right AI Panel: Cushion-Smooth Emerge from Right + Smooth Left Canvas Squeeze ── */
+#mainChat {
+  transition: width 0.58s cubic-bezier(0.16, 1, 0.3, 1),
+              flex 0.58s cubic-bezier(0.16, 1, 0.3, 1),
+              opacity 0.36s ease !important;
+}
 .ai-workspace {
-  transition: width 0.52s cubic-bezier(0.22, 1, 0.36, 1),
-              flex-basis 0.52s cubic-bezier(0.22, 1, 0.36, 1),
-              min-width 0.52s cubic-bezier(0.22, 1, 0.36, 1),
-              max-width 0.52s cubic-bezier(0.22, 1, 0.36, 1),
-              margin 0.52s cubic-bezier(0.22, 1, 0.36, 1),
-              opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-              transform 0.52s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  transition: width 0.58s cubic-bezier(0.16, 1, 0.3, 1),
+              flex-basis 0.58s cubic-bezier(0.16, 1, 0.3, 1),
+              min-width 0.58s cubic-bezier(0.16, 1, 0.3, 1),
+              max-width 0.58s cubic-bezier(0.16, 1, 0.3, 1),
+              margin 0.58s cubic-bezier(0.16, 1, 0.3, 1),
+              opacity 0.44s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.58s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 #appContainer[data-ai-stage="island"] .ai-workspace {
   width: 0 !important;
@@ -7863,7 +7906,7 @@ html[data-theme^="light"] .adi-answer-ghost { background: rgba(255, 255, 255, 0.
   margin: 14px 0 !important;
   align-self: center !important;
   border-radius: 30px !important;
-  transform: translateX(36px) !important;
+  transform: translateX(22px) scale(0.985) !important;
   opacity: 0 !important;
   overflow: hidden !important;
   pointer-events: none !important;
@@ -7883,7 +7926,20 @@ html[data-theme^="light"] .adi-answer-ghost { background: rgba(255, 255, 255, 0.
   border: 1px solid var(--border) !important;
   transform: none !important;
   opacity: 1 !important;
+  z-index: 35 !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 24px 56px -22px rgba(2, 6, 23, 0.76) !important;
+}
+.ai-ws-exit-ghost {
+  position: fixed;
+  z-index: 34;
+  border-radius: 30px;
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 24px 56px -22px rgba(2, 6, 23, 0.76);
+  pointer-events: none;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 html[data-theme^="light"] #appContainer[data-ai-stage="docked"] .ai-workspace {
   box-shadow: inset 0 1px 0 #FFFFFF, 0 18px 46px -20px rgba(11, 23, 61, 0.2) !important;
