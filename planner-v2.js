@@ -3678,6 +3678,7 @@
   }
 
   var prevChatState = null;
+  var prevView = null;
   var growTimer = null;
 
   function playGrow(el, cls){
@@ -3698,14 +3699,17 @@
     }
     var tgt = readTarget(btn);
     if(!tgt) return;
+    var curView = (btn.dataset && btn.dataset.view) || (tgt.chat ? 'chat' : 'other');
 
     if(!smooth){
       smooth = {x: tgt.x, y: tgt.y, w: tgt.w, h: tgt.h};
       prevChatState = tgt.chat;
+      prevView = curView;
       slider.classList.toggle('is-over-chat', !!tgt.chat);
       if(fill) fill.classList.toggle('is-circle', !!tgt.chat);
-    } else if(prevChatState !== null && prevChatState !== tgt.chat){
+    } else if(prevView !== null && prevView !== curView){
       prevChatState = tgt.chat;
+      prevView = curView;
       if(growTimer){ clearTimeout(growTimer); growTimer = null; }
       playGrow(fill, 'tg-grow-out');
       var targetSnapshot = {x: tgt.x, y: tgt.y, w: tgt.w, h: tgt.h, chat: tgt.chat};
@@ -3729,6 +3733,7 @@
       return;
     } else {
       prevChatState = tgt.chat;
+      prevView = curView;
       slider.classList.toggle('is-over-chat', !!tgt.chat);
       if(fill) fill.classList.toggle('is-circle', !!tgt.chat);
     }
