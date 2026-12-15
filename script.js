@@ -1092,6 +1092,8 @@ function syncGlobalHeader(view, instant) {
     }
 }
 
+const NAV_VIEW_ORDER = ['planner', 'chat', 'live'];
+
 function switchView(view) {
     refreshAllAvatars();     setTimeout(refreshAllAvatars, 50);
     var prevView = currentView;
@@ -1100,10 +1102,45 @@ function switchView(view) {
         document.body.classList.toggle('negah-view-active', view === 'chat');
     }
     syncGlobalHeader(view, false);
-    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+
+    // Trigger Telegram-style GROW IN on target pill & GROW OUT on leaving pill
+    document.querySelectorAll('#bottomNav .bottom-nav-btn').forEach(b => {
+        if (b.dataset.view === view) {
+            clearTimeout(b.__tgLeaveTimer);
+            b.classList.remove('tg-leaving');
+            b.classList.add('active');
+        } else if (b.classList.contains('active')) {
+            b.classList.remove('active');
+            b.classList.add('tg-leaving');
+            clearTimeout(b.__tgLeaveTimer);
+            b.__tgLeaveTimer = setTimeout(() => b.classList.remove('tg-leaving'), 260);
+        } else {
+            b.classList.remove('active');
+        }
+    });
+
+    // Minimal directional page transition matching RTL bottom-nav order
+    clearTimeout(window.__viewSlideTimer);
+    document.querySelectorAll('.view').forEach(v => {
+        v.classList.remove('active', 'leaving', 'view-out-left', 'view-out-right', 'view-in-from-left', 'view-in-from-right');
+    });
+    const oldEl = prevView && prevView !== view ? document.getElementById('view-' + prevView) : null;
     const target = document.getElementById('view-' + view);
-    if (target) target.classList.add('active');
-    document.querySelectorAll('.bottom-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+    const oldIdx = NAV_VIEW_ORDER.indexOf(prevView);
+    const newIdx = NAV_VIEW_ORDER.indexOf(view);
+    if (oldEl && target && oldIdx !== -1 && newIdx !== -1) {
+        const goingLeft = newIdx > oldIdx;
+        const outClass = goingLeft ? 'view-out-right' : 'view-out-left';
+        const inClass = goingLeft ? 'view-in-from-left' : 'view-in-from-right';
+        oldEl.classList.add('leaving', outClass);
+        target.classList.add('active', inClass);
+        window.__viewSlideTimer = setTimeout(() => {
+            oldEl.classList.remove('leaving', outClass);
+            target.classList.remove(inClass);
+        }, 300);
+    } else if (target) {
+        target.classList.add('active');
+    }
     if (view === 'chat') {
         if (prevView === 'chat' && getAiStage() !== 'island') {
             setAiStage('island');

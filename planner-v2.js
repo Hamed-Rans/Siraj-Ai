@@ -3781,6 +3781,24 @@
     if(!rafId) rafId = requestAnimationFrame(loop);
   }
 
+  function activateNavBtn(tgt){
+    if(!nav || !tgt || tgt.classList.contains('active')) return;
+    nav.querySelectorAll('.bottom-nav-btn').forEach(function(b){
+      if(b !== tgt && b.classList.contains('active')){
+        b.classList.remove('active');
+        b.classList.add('tg-leaving');
+        clearTimeout(b.__tgLeaveTimer);
+        b.__tgLeaveTimer = setTimeout(function(){ b.classList.remove('tg-leaving'); }, 260);
+      } else if(b !== tgt){
+        b.classList.remove('active');
+      }
+    });
+    clearTimeout(tgt.__tgLeaveTimer);
+    tgt.classList.remove('tg-leaving');
+    tgt.classList.add('active');
+    kick();
+  }
+
   window.__moveNavSlider = function(){ kick(); };
   window.__navActivate = function(view){
     if(!nav) return;
@@ -3788,10 +3806,7 @@
     nav.querySelectorAll('.bottom-nav-btn').forEach(function(b){
       if(b.dataset && b.dataset.view===view) tgt=b;
     });
-    if(!tgt) return;
-    nav.querySelectorAll('.bottom-nav-btn').forEach(function(b){ b.classList.remove('active'); });
-    tgt.classList.add('active');
-    kick();
+    if(tgt) activateNavBtn(tgt);
   };
 
   function initNavSlider(){
@@ -3812,9 +3827,7 @@
     nav.addEventListener('click', function(e){
       var btn = e.target.closest('.bottom-nav-btn[data-view]');
       if(!btn) return;
-      nav.querySelectorAll('.bottom-nav-btn').forEach(function(b){ b.classList.remove('active'); });
-      btn.classList.add('active');
-      kick();
+      activateNavBtn(btn);
     }, true);
 
     new MutationObserver(kick).observe(nav, {attributes:true, attributeFilter:['class'], subtree:true});

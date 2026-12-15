@@ -6796,39 +6796,52 @@ html body #bottomNav .bottom-nav-btn .nav-chat-lbl {
 html body #bottomNav .bottom-nav-btn:not(.nav-btn-chat)::after {
   z-index: 2 !important;
 }
-@keyframes tgPillGrow {
-  0%   { transform: scale(0.45); opacity: 0.3; }
-  65%  { transform: scale(1.07); opacity: 1; }
+@keyframes tgPillGrowIn {
+  0%   { transform: scale(0.32); opacity: 0; }
+  68%  { transform: scale(1.07); opacity: 1; }
   100% { transform: scale(1); opacity: 1; }
+}
+@keyframes tgPillGrowOut {
+  0%   { transform: scale(1); opacity: 1; }
+  100% { transform: scale(0.32); opacity: 0; }
+}
+/* NOTE: Never put !important on transform or opacity here so @keyframes can animate them */
+html body #bottomNav .bottom-nav-btn {
+  transition: color 0.16s ease !important;
 }
 html body #bottomNav .bottom-nav-btn .tg-nav-pill {
   position: absolute !important;
   inset: 0 !important;
   border-radius: 18px !important;
-  background: linear-gradient(155deg, var(--accent-light) 0%, var(--accent-dark) 100%) !important;
-  box-shadow: 0 4px 14px -4px rgba(var(--accent-rgb), 0.48) !important;
-  opacity: 0 !important;
-  transform: scale(1) !important;
+  background: color-mix(in srgb, var(--accent) 16%, transparent) !important;
+  box-shadow: none !important;
+  opacity: 0;
+  transform: scale(1);
   transform-origin: center center !important;
   pointer-events: none !important;
   z-index: 0 !important;
-  transition: opacity 0.16s ease, background 0.16s ease, box-shadow 0.16s ease !important;
+  transition: opacity 0.16s ease;
 }
 html body #bottomNav .bottom-nav-btn.nav-btn-chat .tg-nav-pill {
   border-radius: 50% !important;
 }
 html body #bottomNav .bottom-nav-btn.active .tg-nav-pill {
-  opacity: 1 !important;
-  transform: scale(1) !important;
-  animation: tgPillGrow 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) both !important;
+  background: linear-gradient(155deg, var(--accent-light) 0%, var(--accent-dark) 100%) !important;
+  box-shadow: 0 4px 14px -4px rgba(var(--accent-rgb), 0.48) !important;
+  opacity: 1;
+  transform: scale(1);
+  animation: tgPillGrowIn 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
-/* Inactive hover: NO grow/scale — only soft fade-in background, zero icon/button movement */
-html body #bottomNav .bottom-nav-btn:not(.nav-btn-chat):not(.active):hover .tg-nav-pill {
-  opacity: 1 !important;
-  transform: scale(1) !important;
-  animation: none !important;
-  background: color-mix(in srgb, var(--accent) 14%, transparent) !important;
-  box-shadow: none !important;
+html body #bottomNav .bottom-nav-btn.tg-leaving .tg-nav-pill {
+  background: linear-gradient(155deg, var(--accent-light) 0%, var(--accent-dark) 100%) !important;
+  box-shadow: 0 4px 14px -4px rgba(var(--accent-rgb), 0.48) !important;
+  opacity: 0;
+  transform: scale(0.32);
+  animation: tgPillGrowOut 0.24s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+/* Inactive hover: smooth fade-in only, zero color flash on mouseout, zero grow, zero icon movement */
+html body #bottomNav .bottom-nav-btn:not(.nav-btn-chat):not(.active):not(.tg-leaving):hover .tg-nav-pill {
+  opacity: 1;
 }
 html body #bottomNav .bottom-nav-btn:not(.active),
 html body #bottomNav .bottom-nav-btn:not(.active):hover,
@@ -6883,6 +6896,14 @@ html body #settingsModal #settingsPreviewPanel .site-credit {
 @keyframes viewOutRightSmooth {
   0% { opacity: 1; transform: translate3d(0, 0, 0); }
   100% { opacity: 0; transform: translate3d(18px, 0, 0); }
+}
+html body .view.leaving {
+  display: flex !important;
+  visibility: visible !important;
+  position: absolute !important;
+  inset: 0 !important;
+  pointer-events: none !important;
+  z-index: 2 !important;
 }
 html body .view.active.view-in-from-left { animation: viewInLeftSmooth 0.28s cubic-bezier(0.22, 1, 0.36, 1) both !important; }
 html body .view.active.view-in-from-right { animation: viewInRightSmooth 0.28s cubic-bezier(0.22, 1, 0.36, 1) both !important; }
