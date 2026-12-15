@@ -1104,8 +1104,6 @@ function switchView(view) {
     const target = document.getElementById('view-' + view);
     if (target) target.classList.add('active');
     document.querySelectorAll('.bottom-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
-    const btn = document.querySelector('.bottom-nav-btn[data-view="' + view + '"]');
-    if (btn) { btn.classList.add('pop'); setTimeout(() => btn.classList.remove('pop'), 450); }
     if (view === 'chat') {
         if (prevView === 'chat' && getAiStage() !== 'island') {
             setAiStage('island');
