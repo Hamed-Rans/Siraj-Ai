@@ -358,12 +358,14 @@
     toastTimer = setTimeout(() => t.classList.remove('show'), withUndo ? 4500 : 2500);
   }
 
-  function openOriginalStudyMode(customTitle) {
+  function openZharfaRoom(customTitle) {
     closeMobileSheet();
-    if (typeof window.__openStudy === 'function') {
+    if (typeof window.__openZharfa === 'function') {
+      window.__openZharfa(customTitle);
+    } else if (typeof window.__openStudy === 'function') {
       window.__openStudy(customTitle);
     } else {
-      showToast('حالت مطالعه در حال بارگذاری است...');
+      showToast('ژَرفا در حال بارگذاری است...');
     }
   }
 
@@ -433,32 +435,32 @@
       diffBar
     ]);
 
-    // Styled Launch Bar for existing Study Mode (window.__openStudy)
+    // Styled Launch Bar for «ژَرفا» (formerly Study Mode)
     const playSvg = svgEl('svg', { class: 'pb-ic', viewBox: '0 0 24 24' });
     playSvg.appendChild(svgEl('polygon', { points: '7 4 20 12 7 20 7 4', fill: 'currentColor', stroke: 'none' }));
 
-    const studyBar = el('div', { className: 'pb-zharfa-launch-bar', 'aria-label': 'حالت مطالعه' }, [
+    const studyBar = el('div', { className: 'pb-zharfa-launch-bar', 'aria-label': 'ژرفا' }, [
       el('button', {
         type: 'button',
         className: 'pb-zharfa-main-trigger',
-        onClick: () => openOriginalStudyMode()
+        onClick: () => openZharfaRoom()
       }, [
         el('span', { className: 'pb-zharfa-ring', 'aria-hidden': 'true' }, el('span', { className: 'pb-zharfa-ring-core' })),
         el('span', { className: 'pb-zharfa-meta' }, [
           el('span', { className: 'pb-zharfa-title-line' }, [
-            el('span', { className: 'pb-zharfa-name', text: 'حالت مطالعه' }),
-            el('span', { className: 'pb-zharfa-preset-tag', text: 'ژَرفا' })
+            el('span', { className: 'pb-zharfa-name', text: 'ژَرفا' }),
+            el('span', { className: 'pb-zharfa-preset-tag', text: 'اتاق تمرکز' })
           ]),
-          el('span', { className: 'pb-zharfa-sub', text: 'با تایمر، صدا و تمرکز' })
+          el('span', { className: 'pb-zharfa-sub', text: 'مطالعه با PDF، تایمر و سراج' })
         ])
       ]),
       el('span', { className: 'pb-zharfa-divider', 'aria-hidden': 'true' }),
       el('button', {
         type: 'button',
         className: 'pb-zharfa-quick-play',
-        title: 'ورود به حالت مطالعه',
-        'aria-label': 'ورود به حالت مطالعه',
-        onClick: () => openOriginalStudyMode()
+        title: 'ورود به ژَرفا',
+        'aria-label': 'ورود به ژَرفا',
+        onClick: () => openZharfaRoom()
       }, playSvg)
     ]);
 
@@ -760,8 +762,8 @@
     const mobBar = el('div', { className: 'pb-mobile-cmd-bar' }, [
       el('button', { type: 'button', className: 'pb-btn-outline', style: { flex: '1', height: '42px' }, text: '✦ هدایت‌گر', onClick: () => setSlotState('A', true) }),
       el('div', { style: { flex: '1.15', display: 'flex', borderRadius: '12px', overflow: 'hidden', border: '1px solid var(--pb-copper-border)', background: 'var(--pb-copper-soft)' } }, [
-        el('button', { type: 'button', style: { flex: '1', height: '40px', background: 'none', border: 'none', fontFamily: 'inherit', fontSize: '12.5px', fontWeight: '700', color: 'var(--pb-copper-ink)', cursor: 'pointer' }, text: '◉ حالت مطالعه', onClick: () => openOriginalStudyMode() }),
-        el('button', { type: 'button', 'aria-label': 'ورود به حالت مطالعه', style: { width: '42px', height: '40px', background: 'none', border: 'none', borderRight: '1px solid var(--pb-copper-border)', color: 'var(--pb-copper)', display: 'grid', placeItems: 'center', cursor: 'pointer' }, text: '▶', onClick: () => openOriginalStudyMode() })
+        el('button', { type: 'button', style: { flex: '1', height: '40px', background: 'none', border: 'none', fontFamily: 'inherit', fontSize: '12.5px', fontWeight: '700', color: 'var(--pb-copper-ink)', cursor: 'pointer' }, text: '◉ ژَرفا', onClick: () => openZharfaRoom() }),
+        el('button', { type: 'button', 'aria-label': 'ورود به ژرفا', style: { width: '42px', height: '40px', background: 'none', border: 'none', borderRight: '1px solid var(--pb-copper-border)', color: 'var(--pb-copper)', display: 'grid', placeItems: 'center', cursor: 'pointer' }, text: '▶', onClick: () => openZharfaRoom() })
       ])
     ]);
 
@@ -1123,8 +1125,8 @@
         el('div', { className: 'pb-modal-body', id: 'pbPmBody' }),
         el('div', { className: 'pb-modal-foot' }, [
           el('button', {
-            type: 'button', className: 'pb-btn-outline', text: '◉ ورود به حالت مطالعه',
-            onClick: () => { const t = ui.pmTitle; closePm(); openOriginalStudyMode(t); }
+            type: 'button', className: 'pb-btn-outline', text: '◉ ورود به ژَرفا',
+            onClick: () => { const t = ui.pmTitle; closePm(); openZharfaRoom(t); }
           }),
           el('button', {
             type: 'button', className: 'pb-btn-primary pb-num', text: 'تکمیل و ثبت (+۶٪)',
@@ -1352,8 +1354,8 @@
       const t = $('panelTitleText');
       const s = $('panelSubText');
       const pc = $('panelContent');
-      if (t) t.textContent = 'برنامه و مطالعه';
-      if (s) s.textContent = 'هدایت‌گر سراج · حالت مطالعه';
+      if (t) t.textContent = 'برنامه و ژَرفا';
+      if (s) s.textContent = 'هدایت‌گر سراج · اتاق مطالعه';
       if (pc) window.__mountPlannerRightPanel(pc);
     };
 
