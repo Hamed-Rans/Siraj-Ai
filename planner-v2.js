@@ -3712,27 +3712,19 @@
       prevView = curView;
       if(growTimer){ clearTimeout(growTimer); growTimer = null; }
       if(rafId){ cancelAnimationFrame(rafId); rafId = 0; }
-      playGrow(fill, 'tg-grow-out');
-      var targetSnapshot = {x: tgt.x, y: tgt.y, w: tgt.w, h: tgt.h, chat: tgt.chat};
-      growTimer = setTimeout(function(){
-        growTimer = null;
-        smooth = {x: targetSnapshot.x, y: targetSnapshot.y, w: targetSnapshot.w, h: targetSnapshot.h};
-        slider.classList.toggle('is-over-chat', !!targetSnapshot.chat);
-        if(fill){
-          fill.classList.toggle('is-circle', !!targetSnapshot.chat);
-          playGrow(fill, 'tg-grow-in');
-        }
-        imp(slider, 'transition', 'none');
-        imp(slider, 'top', '0px');
-        imp(slider, 'left', '0px');
-        imp(slider, 'transform', 'translate3d(' + smooth.x.toFixed(2) + 'px,' + smooth.y.toFixed(2) + 'px,0)');
-        imp(slider, 'width',  smooth.w.toFixed(2) + 'px');
-        imp(slider, 'height', smooth.h.toFixed(2) + 'px');
-        imp(slider, 'opacity', '1');
-      }, 140);
-      rafId = 0;
-      return;
-    } else if (growTimer) {
+      smooth = {x: tgt.x, y: tgt.y, w: tgt.w, h: tgt.h};
+      slider.classList.toggle('is-over-chat', !!tgt.chat);
+      if(fill){
+        fill.classList.toggle('is-circle', !!tgt.chat);
+        playGrow(fill, 'tg-grow-in');
+      }
+      imp(slider, 'transition', 'none');
+      imp(slider, 'top', '0px');
+      imp(slider, 'left', '0px');
+      imp(slider, 'transform', 'translate3d(' + smooth.x.toFixed(2) + 'px,' + smooth.y.toFixed(2) + 'px,0)');
+      imp(slider, 'width',  smooth.w.toFixed(2) + 'px');
+      imp(slider, 'height', smooth.h.toFixed(2) + 'px');
+      imp(slider, 'opacity', '1');
       return;
     } else {
       prevChatState = tgt.chat;
