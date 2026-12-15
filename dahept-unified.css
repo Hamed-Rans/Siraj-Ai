@@ -10252,3 +10252,43 @@ html body #sidePanel .panel-content.panel-swap-in {
   font-size: 11px;
   color: var(--nama-text-3);
 }
+
+/* ==========================================================================
+   SECTION 33: MOBILE-ONLY COLLAPSIBLE NAV LABELS + TIGHTER HEADER SPACING
+   ========================================================================== */
+
+/* 1. Pull "هوشواره سراج" text closer to Siraj logo */
+html body #ghTitleIsland .gh-title-stack {
+  gap: 6px !important;
+}
+
+/* 2. Bring Lock + Notification island closer to Profile avatar */
+html body .gh-left-islands {
+  gap: 5px !important;
+}
+html body .gh-left-islands .gh-utils-island {
+  padding: 4px 6px !important;
+  gap: 4px !important;
+}
+
+/* 3. Mobile ONLY: hide nav labels when inactive, expand smoothly on active click */
+@media (max-width: 768px), (hover: none) and (pointer: coarse) {
+  html:is([data-nav-position="bottom"], [data-nav-position="top"], :not([data-nav-position])) body #bottomNav .bottom-nav-btn:not(.nav-btn-chat)::after,
+  html body #bottomNav .bottom-nav-btn.nav-btn-chat .nav-chat-lbl {
+    transition: max-height 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, margin-top 0.24s ease !important;
+  }
+  html:is([data-nav-position="bottom"], [data-nav-position="top"], :not([data-nav-position])) body #bottomNav .bottom-nav-btn:not(.nav-btn-chat):not(.active)::after,
+  html body #bottomNav .bottom-nav-btn.nav-btn-chat:not(.active) .nav-chat-lbl {
+    max-height: 0 !important;
+    opacity: 0 !important;
+    margin-top: 0 !important;
+    overflow: hidden !important;
+  }
+  html:is([data-nav-position="bottom"], [data-nav-position="top"], :not([data-nav-position])) body #bottomNav .bottom-nav-btn:not(.nav-btn-chat).active::after,
+  html body #bottomNav .bottom-nav-btn.nav-btn-chat.active .nav-chat-lbl {
+    max-height: 18px !important;
+    opacity: 1 !important;
+    margin-top: 1px !important;
+    overflow: visible !important;
+  }
+}
