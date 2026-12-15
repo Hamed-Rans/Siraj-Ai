@@ -22,7 +22,7 @@
     var DEFAULT_VIEW_KEY = 'siraj-default-view';
     var DAILY_STATE_KEY  = 'siraj-daily-state';
     var USER_AVATAR_URL  = 'siraj-logo.png';
-    var VIEW_ORDER       = ['videos','planner','chat','live','blog'];
+    var VIEW_ORDER       = ['planner','chat','live'];
     var _currentMainView = 'chat';
     var _lastTab         = 'daily';
     var _injectingHeaderActions = false;

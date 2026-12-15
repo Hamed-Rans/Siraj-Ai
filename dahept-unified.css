@@ -234,13 +234,13 @@ html[data-element-style="glass"] .settings-tabs {
 }
 
 /* ═══ CRITICAL CHROMIUM BACKDROP-ROOT UNBLOCKERS FOR REAL FROSTED GLASS ═══ */
-html body .view.active,
-html body #view-chat.view.active,
-html body #view-planner.view.active,
-html body #view-live.view.active,
-html body #view-tools.view.active,
-html body #view-blog.view.active,
-html body #view-videos.view.active,
+html body .view.active:not(.view-in-from-left):not(.view-in-from-right):not(.leaving),
+html body #view-chat.view.active:not(.view-in-from-left):not(.view-in-from-right):not(.leaving),
+html body #view-planner.view.active:not(.view-in-from-left):not(.view-in-from-right):not(.leaving),
+html body #view-live.view.active:not(.view-in-from-left):not(.view-in-from-right):not(.leaving),
+html body #view-tools.view.active:not(.view-in-from-left):not(.view-in-from-right):not(.leaving),
+html body #view-blog.view.active:not(.view-in-from-left):not(.view-in-from-right):not(.leaving),
+html body #view-videos.view.active:not(.view-in-from-left):not(.view-in-from-right):not(.leaving),
 html body .input-wrapper,
 html body .input-bar-shell {
   transform: none !important;
@@ -5391,10 +5391,6 @@ html .site-credit {
   opacity: 0.72 !important;
   transition: opacity 0.2s ease !important;
 }
-body:has(#settingsModal.open) .site-credit {
-  opacity: 0 !important;
-  visibility: hidden !important;
-}
 /* Slim scrollbar glued to the far-left edge */
 .view::-webkit-scrollbar,
 .negah-bento-scroll::-webkit-scrollbar,
@@ -6770,15 +6766,9 @@ html[data-theme^="light"] .nav-chat-resting-bg {
                SAMAN HEADER SUBTITLE & TAVAN RIGHT-PANEL SKILLS + LIVE CHAT
    ========================================================================== */
 
-/* 1. Nav Slider Layering: slides BELOW center Sara circle between side tabs; raises when over Sara */
+/* 1. Layering & Telegram-style Per-Button GROW Pill */
 html:is([data-nav-position="bottom"], :not([data-nav-position])) .nav-glass-union {
   z-index: 0 !important;
-}
-html body #bottomNav .nav-slider {
-  z-index: 1 !important;
-}
-html body #bottomNav .nav-slider.is-over-chat {
-  z-index: 4 !important;
 }
 html:is([data-nav-position="bottom"], :not([data-nav-position])) .nav-glass-rim {
   z-index: 2 !important;
@@ -6789,63 +6779,114 @@ html:is([data-nav-position="bottom"], :not([data-nav-position])) .nav-chat-resti
 html:is([data-nav-position="bottom"], :not([data-nav-position])) body #bottomNav .bottom-nav-btn {
   z-index: 5 !important;
 }
-
-/* Grow In animation strictly on button background pill (Telegram-style) */
-html body #bottomNav .nav-slider .nav-slider-fill.tg-grow-in {
-  animation: navGrowIn 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) both !important;
+html body #bottomNav #navSlider {
+  display: none !important;
 }
-html body #bottomNav .nav-slider .nav-slider-fill.tg-grow-out {
-  animation: navGrowOut 0.14s ease-in forwards !important;
+html body #bottomNav .bottom-nav-btn {
+  position: relative !important;
+  overflow: visible !important;
+  background: transparent !important;
+  box-shadow: none !important;
 }
-@keyframes navGrowIn {
-  0% { transform: scale(0.18); opacity: 0; }
-  70% { transform: scale(1.1); opacity: 1; }
+html body #bottomNav .bottom-nav-btn svg,
+html body #bottomNav .bottom-nav-btn .nav-chat-lbl {
+  position: relative !important;
+  z-index: 2 !important;
+}
+html body #bottomNav .bottom-nav-btn:not(.nav-btn-chat)::after {
+  z-index: 2 !important;
+}
+@keyframes tgPillGrow {
+  0%   { transform: scale(0.45); opacity: 0.3; }
+  65%  { transform: scale(1.07); opacity: 1; }
   100% { transform: scale(1); opacity: 1; }
 }
-/* Disable icon hover/active scale on inactive nav buttons */
+html body #bottomNav .bottom-nav-btn .tg-nav-pill {
+  position: absolute !important;
+  inset: 0 !important;
+  border-radius: 18px !important;
+  background: linear-gradient(155deg, var(--accent-light) 0%, var(--accent-dark) 100%) !important;
+  box-shadow: 0 4px 14px -4px rgba(var(--accent-rgb), 0.48) !important;
+  opacity: 0 !important;
+  transform: scale(0.45) !important;
+  transform-origin: center center !important;
+  pointer-events: none !important;
+  z-index: 0 !important;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, background 0.2s ease, box-shadow 0.2s ease !important;
+}
+html body #bottomNav .bottom-nav-btn.nav-btn-chat .tg-nav-pill {
+  border-radius: 50% !important;
+}
+html body #bottomNav .bottom-nav-btn.active .tg-nav-pill {
+  opacity: 1 !important;
+  transform: scale(1) !important;
+  animation: tgPillGrow 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) both !important;
+}
+/* Inactive hover: ONLY soft pill tint behind icon, zero icon/button movement */
+html body #bottomNav .bottom-nav-btn:not(.nav-btn-chat):not(.active):hover .tg-nav-pill {
+  opacity: 1 !important;
+  transform: scale(0.94) !important;
+  background: color-mix(in srgb, var(--accent) 14%, transparent) !important;
+  box-shadow: none !important;
+}
+html body #bottomNav .bottom-nav-btn:not(.active),
+html body #bottomNav .bottom-nav-btn:not(.active):hover,
+html body #bottomNav .bottom-nav-btn:not(.active):active,
+html body #bottomNav .bottom-nav-btn:not(.active) svg,
 html body #bottomNav .bottom-nav-btn:not(.active):hover svg,
 html body #bottomNav .bottom-nav-btn:not(.active):active svg {
   transform: none !important;
   scale: 1 !important;
   filter: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html body #bottomNav .bottom-nav-btn:not(.nav-btn-chat):not(.active):hover {
+  color: var(--accent) !important;
+}
+html body #bottomNav .bottom-nav-btn:not(.nav-btn-chat):not(.active) svg {
   transition: color 0.18s ease !important;
 }
+
 /* Credit badge inside Settings below Confirm & Cancel buttons */
-html body #settingsPreviewPanel .site-credit {
+html body #settingsModal.settings-fullpage-overlay .settings-preview {
+  overflow-y: auto !important;
+}
+html body #settingsModal #settingsPreviewPanel .site-credit {
   position: static !important;
   inset: auto !important;
-  margin-top: 10px !important;
-  align-self: center !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+  margin: 8px auto 0 !important;
   opacity: 0.85 !important;
   visibility: visible !important;
   pointer-events: auto !important;
-}
-@keyframes navGrowOut {
-  0% { transform: scale(1); opacity: 1; }
-  100% { transform: scale(0.45); opacity: 0; }
+  z-index: 2 !important;
 }
 
-/* 2. Gentle Synchronized Directional Page Transitions (18px slide + crossfade) */
+/* 2. Minimal Directional Page Transitions (22px slide + crossfade matching RTL tabs) */
 @keyframes viewInLeftSmooth {
-  0% { opacity: 0; transform: translateX(-18px); }
-  100% { opacity: 1; transform: translateX(0); }
+  0% { opacity: 0; transform: translate3d(-22px, 0, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 @keyframes viewInRightSmooth {
-  0% { opacity: 0; transform: translateX(18px); }
-  100% { opacity: 1; transform: translateX(0); }
+  0% { opacity: 0; transform: translate3d(22px, 0, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 @keyframes viewOutLeftSmooth {
-  0% { opacity: 1; transform: translateX(0); }
-  100% { opacity: 0; transform: translateX(-14px); }
+  0% { opacity: 1; transform: translate3d(0, 0, 0); }
+  100% { opacity: 0; transform: translate3d(-18px, 0, 0); }
 }
 @keyframes viewOutRightSmooth {
-  0% { opacity: 1; transform: translateX(0); }
-  100% { opacity: 0; transform: translateX(14px); }
+  0% { opacity: 1; transform: translate3d(0, 0, 0); }
+  100% { opacity: 0; transform: translate3d(18px, 0, 0); }
 }
-.view.active.view-in-from-left { animation: viewInLeftSmooth 0.24s cubic-bezier(0.22, 1, 0.36, 1) both !important; }
-.view.active.view-in-from-right { animation: viewInRightSmooth 0.24s cubic-bezier(0.22, 1, 0.36, 1) both !important; }
-.view.leaving.view-out-left { animation: viewOutLeftSmooth 0.16s ease forwards !important; }
-.view.leaving.view-out-right { animation: viewOutRightSmooth 0.16s ease forwards !important; }
+html body .view.active.view-in-from-left { animation: viewInLeftSmooth 0.28s cubic-bezier(0.22, 1, 0.36, 1) both !important; }
+html body .view.active.view-in-from-right { animation: viewInRightSmooth 0.28s cubic-bezier(0.22, 1, 0.36, 1) both !important; }
+html body .view.leaving.view-out-left { animation: viewOutLeftSmooth 0.18s ease forwards !important; }
+html body .view.leaving.view-out-right { animation: viewOutRightSmooth 0.18s ease forwards !important; }
 
 /* 3. Larger "سامان" Pill Header with Subtitle */
 .sfp-title-pill {
