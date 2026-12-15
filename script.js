@@ -1188,6 +1188,15 @@ function switchView(view) {
         const box = document.getElementById('box');
         if (box) box.scrollTop = box.scrollHeight;
         if (typeof renderNegahBento === 'function') renderNegahBento();
+    } else if (prevView && prevView !== view) {
+        const pc = document.getElementById('panelContent');
+        if (pc) {
+            pc.classList.remove('panel-swap-in');
+            void pc.offsetWidth;
+            pc.classList.add('panel-swap-in');
+            clearTimeout(window.__panelSwapTimer);
+            window.__panelSwapTimer = setTimeout(() => pc.classList.remove('panel-swap-in'), 300);
+        }
     }
     requestAnimationFrame(() => setTimeout(() => {
         if (typeof window.updateNavSlider === 'function') window.updateNavSlider(true);
