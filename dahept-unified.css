@@ -8565,11 +8565,12 @@ html[data-theme^="light"] body #appContainer[data-ai-stage="fullscreen"] .ai-fs-
 }
 
 .ai-mobile-fab { display: none !important; }
+.ai-mobile-sheet-scrim { display: none !important; }
 .ai-mobile-drag-handle { display: none; }
 .ai-workspace.ai-dragging {
   transition: none !important;
   animation: none !important;
-  max-height: calc(100dvh - 16px) !important;
+  max-height: 100dvh !important;
 }
 
 /* ── 10) Responsive / Mobile ── */
@@ -8591,9 +8592,9 @@ html[data-theme^="light"] body #appContainer[data-ai-stage="fullscreen"] .ai-fs-
     align-items: center;
     justify-content: center;
     position: fixed !important;
-    right: 14px !important;
+    right: 22px !important;
     left: auto !important;
-    bottom: 88px !important;
+    bottom: 72px !important;
     width: 52px !important;
     height: 52px !important;
     padding: 0 !important;
@@ -8665,7 +8666,7 @@ html[data-theme^="light"] body #appContainer[data-ai-stage="fullscreen"] .ai-fs-
     top: 0;
     left: 0;
     right: 0;
-    height: 28px;
+    height: 36px;
     align-items: center;
     justify-content: center;
     z-index: 32;
@@ -8673,23 +8674,24 @@ html[data-theme^="light"] body #appContainer[data-ai-stage="fullscreen"] .ai-fs-
     cursor: grab;
   }
   .ai-mobile-handle-bar {
-    width: 42px;
-    height: 4px;
+    width: 44px;
+    height: 4.5px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.34);
     transition: width 0.2s ease, background 0.2s ease;
   }
   html[data-theme^="light"] .ai-mobile-handle-bar {
-    background: rgba(11, 23, 61, 0.22);
+    background: rgba(11, 23, 61, 0.24);
   }
   .ai-workspace.ai-dragging .ai-mobile-handle-bar {
-    width: 54px;
+    width: 58px;
     background: var(--accent-light);
   }
   #aiWorkspace .ai-ws-header {
-    top: 22px !important;
-    left: 10px !important;
-    right: 10px !important;
+    top: 26px !important;
+    left: 12px !important;
+    right: 12px !important;
+    touch-action: none;
   }
   #aiWorkspace .ai-ws-title-grp {
     padding: 5px 10px !important;
@@ -8698,65 +8700,91 @@ html[data-theme^="light"] body #appContainer[data-ai-stage="fullscreen"] .ai-fs-
   #aiWorkspace .ai-ws-title { font-size: 11.5px !important; }
   #aiWorkspace .ai-ws-controls { padding: 3px 5px !important; gap: 2px !important; }
   #aiWorkspace #box {
-    padding: 78px 14px 124px !important;
+    padding: 82px 14px 124px !important;
   }
   #appContainer[data-ai-stage="docked"] .ai-fs-sidebar {
-    top: 72px !important;
+    top: 76px !important;
+  }
+  html body #appContainer:is([data-ai-stage="docked"], [data-ai-stage="fullscreen"]) .top-row {
+    position: relative !important;
+    z-index: 545 !important;
+  }
+  html body .ai-mobile-sheet-scrim {
+    display: block !important;
+    position: fixed !important;
+    inset: 0 !important;
+    background: rgba(2, 6, 23, 0.56) !important;
+    backdrop-filter: blur(4px) !important;
+    -webkit-backdrop-filter: blur(4px) !important;
+    z-index: 540 !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transition: opacity 0.3s ease !important;
+  }
+  html body #appContainer[data-ai-stage="docked"] .ai-mobile-sheet-scrim {
+    opacity: 1 !important;
+    pointer-events: auto !important;
   }
   #appContainer[data-ai-stage="island"] .ai-workspace {
     position: fixed !important;
     top: auto !important;
-    left: 10px !important;
-    right: 10px !important;
-    bottom: 92px !important;
-    width: auto !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
     min-width: 0 !important;
     max-width: none !important;
-    height: 50dvh !important;
-    max-height: calc(100dvh - 114px) !important;
+    height: 62dvh !important;
+    max-height: calc(100dvh - 36px) !important;
     margin: 0 !important;
-    border-radius: 26px !important;
+    border-radius: 26px 26px 0 0 !important;
+    border-bottom: none !important;
     opacity: 0 !important;
-    transform: translateY(58px) scale(0.97) !important;
+    transform: translateY(105%) !important;
     pointer-events: none !important;
-    z-index: 410 !important;
-    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-                opacity 0.26s ease,
-                height 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-                bottom 0.34s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    z-index: 550 !important;
+    transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.28s ease,
+                height 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+                bottom 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+                border-radius 0.32s ease !important;
   }
   #appContainer[data-ai-stage="docked"] .ai-workspace {
     position: fixed !important;
     top: auto !important;
-    left: 10px !important;
-    right: 10px !important;
-    bottom: 92px !important;
-    width: auto !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
     min-width: 0 !important;
     max-width: none !important;
-    height: 50dvh !important;
-    max-height: calc(100dvh - 114px) !important;
+    height: 62dvh !important;
+    max-height: calc(100dvh - 36px) !important;
     margin: 0 !important;
-    border-radius: 26px !important;
-    z-index: 410 !important;
-    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-                opacity 0.26s ease,
-                height 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-                bottom 0.34s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    border-radius: 26px 26px 0 0 !important;
+    border-bottom: none !important;
+    box-shadow: 0 -18px 48px -12px rgba(2, 6, 23, 0.84), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+    z-index: 550 !important;
+    transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.28s ease,
+                height 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+                bottom 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+                border-radius 0.32s ease !important;
   }
   #appContainer[data-ai-stage="fullscreen"] .ai-workspace {
-    inset: 8px !important;
+    inset: 0 !important;
     height: auto !important;
     max-height: none !important;
-    border-radius: 24px !important;
+    border-radius: 0 !important;
+    border: none !important;
     z-index: 560 !important;
   }
   @keyframes aiFsMinimalIn {
-    0% { opacity: 0.7; transform: translateY(36px) scale(0.97); }
+    0% { opacity: 0.82; transform: translateY(24px); }
     100% { opacity: 1; transform: none; }
   }
   @keyframes aiDockMinimalIn {
-    0% { opacity: 0.65; transform: translateY(-28px) scale(0.98); }
+    0% { opacity: 0.82; transform: translateY(-22px); }
     100% { opacity: 1; transform: none; }
   }
   #appContainer[data-ai-stage="fullscreen"] .ai-fs-sb-toggle { display: inline-flex !important; }
@@ -8771,18 +8799,26 @@ html[data-theme^="light"] body #appContainer[data-ai-stage="fullscreen"] .ai-fs-
     width: min(260px, calc(100% - 28px)) !important;
     min-width: 0 !important;
     border-radius: 24px !important;
-    transform: translateX(115%);
-    opacity: 0;
-    pointer-events: none;
-    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease !important;
+    animation: none !important;
+    visibility: hidden !important;
+    transform: translateX(115%) !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, visibility 0s linear 0.34s !important;
   }
   html body #appContainer[data-ai-stage="fullscreen"] .ai-fs-sidebar.mobile-open .ai-dock-sb-bar {
     display: flex;
   }
   html body #appContainer[data-ai-stage="fullscreen"] .ai-fs-sidebar.mobile-open {
-    transform: translateX(0);
-    opacity: 1;
-    pointer-events: auto;
+    visibility: visible !important;
+    transform: translateX(0) !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, visibility 0s !important;
+  }
+  html body #appContainer[data-ai-stage="fullscreen"] #aiWorkspace:has(.ai-fs-sidebar.mobile-open) .ai-history-backdrop {
+    opacity: 1 !important;
+    pointer-events: auto !important;
   }
 }
 

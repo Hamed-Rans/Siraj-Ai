@@ -1435,24 +1435,26 @@ function initMobileAiSheetDrag() {
         lastDy = dy;
         if (startStage === 'docked') {
             if (dy < 0) {
-                const maxExpand = Math.max(40, window.innerHeight - 16 - startRect.height);
+                const maxExpand = Math.max(40, window.innerHeight - startRect.height);
                 const up = Math.min(maxExpand, -dy);
                 const progress = Math.min(1, up / maxExpand);
+                const rTop = Math.round(26 * (1 - progress));
                 ws.style.removeProperty('transform');
                 ws.style.removeProperty('opacity');
+                ws.style.setProperty('bottom', '0px', 'important');
                 ws.style.setProperty('height', Math.round(startRect.height + up) + 'px', 'important');
-                ws.style.setProperty('bottom', Math.round(82 - progress * 74) + 'px', 'important');
-                ws.style.setProperty('border-radius', Math.round(26 - progress * 2) + 'px', 'important');
+                ws.style.setProperty('border-radius', rTop + 'px ' + rTop + 'px 0 0', 'important');
             } else {
                 ws.style.removeProperty('height');
                 ws.style.removeProperty('bottom');
+                ws.style.removeProperty('border-radius');
                 ws.style.setProperty('transform', 'translateY(' + Math.round(dy) + 'px)', 'important');
-                ws.style.setProperty('opacity', String(Math.max(0.35, 1 - dy / 220).toFixed(2)), 'important');
+                ws.style.setProperty('opacity', String(Math.max(0.45, 1 - dy / 280).toFixed(2)), 'important');
             }
         } else if (startStage === 'fullscreen' && dy > 0) {
-            const sc = Math.max(0.94, 1 - dy / 2600).toFixed(3);
-            ws.style.setProperty('transform', 'translateY(' + Math.round(dy * 0.72) + 'px) scale(' + sc + ')', 'important');
-            ws.style.setProperty('opacity', String(Math.max(0.55, 1 - dy / 420).toFixed(2)), 'important');
+            const sc = Math.max(0.95, 1 - dy / 2800).toFixed(3);
+            ws.style.setProperty('transform', 'translateY(' + Math.round(dy * 0.78) + 'px) scale(' + sc + ')', 'important');
+            ws.style.setProperty('border-radius', Math.min(26, Math.round(dy * 0.18)) + 'px', 'important');
         }
     }
 
@@ -1466,13 +1468,13 @@ function initMobileAiSheetDrag() {
         clearDragStyles();
 
         if (startStage === 'docked') {
-            if (dy < -54 || (dy < -24 && vel < -0.35)) {
+            if (dy < -42 || (dy < -18 && vel < -0.26)) {
                 setAiStage('fullscreen');
             } else if (dy > 76 || (dy > 32 && vel > 0.35)) {
                 minimizeAiToIsland();
             }
         } else if (startStage === 'fullscreen') {
-            if (dy > 72 || (dy > 32 && vel > 0.35)) {
+            if (dy > 64 || (dy > 28 && vel > 0.3)) {
                 setAiStage('docked');
             }
         }
