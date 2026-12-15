@@ -9741,8 +9741,10 @@ input[type="range"].nama-range-slider::-webkit-slider-thumb {
 
 /* 1. Always show labels on all 3 bottom-nav buttons (including نما) */
 html:is([data-nav-position="bottom"], [data-nav-position="top"], :not([data-nav-position])) body #bottomNav .bottom-nav-btn:not(.nav-btn-chat)::after {
-  max-height: 16px !important;
-  opacity: 0.88 !important;
+  max-height: 18px !important;
+  max-width: 100% !important;
+  opacity: 0.9 !important;
+  font-size: 11px !important;
   transform: none !important;
   margin-top: 1px !important;
   display: block !important;
@@ -9754,7 +9756,7 @@ html:is([data-nav-position="bottom"], [data-nav-position="top"], :not([data-nav-
 @media (max-width: 900px) {
   html:is([data-nav-position="bottom"], [data-nav-position="top"]) #bottomNav .bottom-nav-btn:not(.nav-btn-chat)::after {
     display: block !important;
-    font-size: 9.5px !important;
+    font-size: 10px !important;
   }
 }
 
@@ -9765,22 +9767,28 @@ html body #bottomNav .bottom-nav-btn.nav-btn-chat {
   gap: 1px !important;
   padding: 4px !important;
 }
-html body #bottomNav .bottom-nav-btn.nav-btn-chat svg {
-  width: 19px !important;
-  height: 19px !important;
+html body #bottomNav .bottom-nav-btn.nav-btn-chat svg,
+html body #bottomNav .bottom-nav-btn.nav-btn-chat.active svg {
+  width: 20px !important;
+  height: 20px !important;
   flex-shrink: 0 !important;
 }
 html body #bottomNav .bottom-nav-btn.nav-btn-chat .nav-chat-lbl {
-  max-height: 15px !important;
-  opacity: 0.88 !important;
+  display: block !important;
+  max-height: 18px !important;
+  max-width: 64px !important;
+  overflow: visible !important;
+  opacity: 0.9 !important;
   transform: none !important;
-  font-size: 9.5px !important;
+  font-size: 10.5px !important;
   font-weight: 800 !important;
   line-height: 1.2 !important;
   margin: 0 !important;
   transition: color 0.18s ease, opacity 0.18s ease !important;
 }
 html body #bottomNav .bottom-nav-btn.nav-btn-chat.active .nav-chat-lbl {
+  max-height: 18px !important;
+  max-width: 64px !important;
   opacity: 1 !important;
   color: #FFFFFF !important;
 }
@@ -9797,13 +9805,10 @@ html body #bottomNav .bottom-nav-btn:not(.active):active svg {
   filter: none !important;
   transition: color 0.18s ease !important;
 }
-html body #bottomNav .bottom-nav-btn.active:not(.nav-btn-chat) svg {
-  width: 19px !important;
-  height: 19px !important;
-}
+html body #bottomNav .bottom-nav-btn.active:not(.nav-btn-chat) svg,
 html body #bottomNav .bottom-nav-btn:not(.nav-btn-chat) svg {
-  width: 19px !important;
-  height: 19px !important;
+  width: 21px !important;
+  height: 21px !important;
 }
 
 /* 3. Merged Floating Brand Island (#ghTitleIsland) + Collapsible Right Panel (#sidePanel) */
