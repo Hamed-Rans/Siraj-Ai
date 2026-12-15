@@ -1,5 +1,11 @@
 /* ═══════════════════════════════════════════════════════════════
-   NAMA (نما) BENTO HOME + REAL ADAPTIVE, PLANNER, LIVE VOICE & VOCAB ENGINE
+   NAMA (نما) BENTO HOME — 100% REAL CONNECTED & DYNAMIC ENGINE
+   • Connected to: siraj-planner + Zharfa Study Room (__openStudy)
+   • Connected to: siraj-history (chats) + siraj-daily-state (library)
+   • Connected to: live-voice.js prefs (siraj_live_voice/model, dialect)
+   • Real Telemetry: zero hardcoded fake skill scores; computed from
+     completed tasks, studiedMinutes, live voice seconds, chat turns,
+     and mastered flashcards.
    ═══════════════════════════════════════════════════════════════ */
 (function initNamaDashboard() {
     'use strict';
@@ -8,16 +14,23 @@
     const SKILLS_KEY = 'siraj-skill-progress';
     const META_KEY = 'siraj-nama-meta';
     const VOCAB_KEY = 'siraj-vocab-state';
+    const DAILY_STATE_KEY = 'siraj-daily-state';
+    const LIVE_HIST_KEY = 'siraj-live-history';
     const WORKER_ROOT = 'https://siraj-proxy.hamedansarifar.workers.dev';
     const LIVE_WS_URL = 'wss://siraj-proxy.hamedansarifar.workers.dev/live/ws';
 
     const SKILL_DEFS = [
-        { id: 'speaking',   name: 'مکالمه', desc: 'بیان روان و مکالمه‌ی زنده در لهجه‌ها' },
-        { id: 'listening',  name: 'شنیدن',  desc: 'درک گفتار روزمره و خبرهای کوتاه' },
-        { id: 'reading',    name: 'خواندن', desc: 'خوانش متن‌های مدرن بدون نیاز به اعراب' },
-        { id: 'writing',    name: 'نوشتن',  desc: 'ساخت و بازنویسی جمله‌های طبیعی' },
-        { id: 'vocabulary', name: 'واژگان', desc: 'تثبیت اصطلاحات پرکاربرد و ریشه‌ها' }
+        { id: 'speaking',   name: 'مکالمه', desc: 'گفتگوی زنده هم‌سخن و مکالمه‌ی روزمره' },
+        { id: 'listening',  name: 'شنیدن',  desc: 'درک شنیداری و پخش صوت عربی' },
+        { id: 'reading',    name: 'خواندن', desc: 'خوانش متون، ادبیات و آیتم‌های روزانه' },
+        { id: 'writing',    name: 'نوشتن',  desc: 'تمرین‌های نحو، اعراب و جمله‌سازی' },
+        { id: 'vocabulary', name: 'واژگان', desc: 'واژگان تثبیت‌شده و کتابخانه‌ی یادگیری' }
     ];
+
+    const VOICE_NAMES_FA = {
+        Aoede: 'مهتاب', Puck: 'سهراب', Kore: 'نگار', Orus: 'دارا',
+        Fenrir: 'کیوان', Zephyr: 'نسیم', Charon: 'آرش', Leda: 'یاس'
+    };
 
     const STARTER_TEMPLATES = [
         {
@@ -26,7 +39,7 @@
             mins: 10,
             steps: [
                 { title: 'مرور سریع واژه‌های کاربردی', skillId: 'vocabulary', mins: 4 },
-                { title: 'پاسخ کوتاه در مکالمه‌ی روزمره', skillId: 'speaking', mins: 6 }
+                { title: 'مکالمه‌ی کوتاه روزمره', skillId: 'speaking', mins: 6 }
             ]
         },
         {
@@ -35,7 +48,7 @@
             mins: 18,
             steps: [
                 { title: 'بازنویسی ۲ جمله‌ی کاری', skillId: 'writing', mins: 6 },
-                { title: 'خوانش تیتر خبر فناوری', skillId: 'reading', mins: 6 },
+                { title: 'خوانش متن معاصر عربی', skillId: 'reading', mins: 6 },
                 { title: 'گفتگوی کوتاه با هم‌سخن', skillId: 'speaking', mins: 6 }
             ]
         },
@@ -45,24 +58,25 @@
             mins: 25,
             steps: [
                 { title: 'شنیدار گفتگوی زنده', skillId: 'listening', mins: 7 },
-                { title: 'سفارش و گپ روزمره', skillId: 'speaking', mins: 10 },
+                { title: 'مکالمه‌ی تعاملی در هم‌سخن', skillId: 'speaking', mins: 10 },
                 { title: 'تثبیت اصطلاحات پرکاربرد', skillId: 'vocabulary', mins: 8 }
             ]
         }
     ];
 
-    const VOICE_TOPICS = [
+    const BASE_VOICE_TOPICS = [
         { title: 'سفارش در کافه‌ی بغداد', hint: 'شروع سفارش قهوه و احوالپرسی کوتاه' },
         { title: 'پیشنهاد همکاری کوتاه', hint: 'هماهنگی برای یک کار یا پروژه‌ی مشترک' },
         { title: 'گفت‌وگو درباره‌ی یک خبر فناوری', hint: 'بیان نظر کوتاه درباره یک ابزار جدید' },
         { title: 'پرسیدن مسیر در شهر', hint: 'آدرس‌پرسی محترمانه و طبیعی' }
     ];
 
-    const DEFAULT_VOCAB = [
+    // Mirror planner-v2.js daily poems/words so Card 4 connects with Daily Library
+    const PLANNER_DAILY_CARDS = [
+        { plain: 'على قدر أهل العزم تأتي العزائم', diac: 'عَلَى قَدْرِ أَهْلِ الْعَزْمِ تَأْتِي الْعَزَائِمُ', tag: 'بیت روز · المتنبي', mean: 'به اندازه اراده‌ی انسان‌ها تصمیم‌های بزرگ پدید می‌آید.', root: 'ع · ز · م', exP: 'على قدر أهل العزم تأتي العزائم وتأتي على قدر الكرام المكارم.', exD: 'عَلَى قَدْرِ أَهْلِ الْعَزْمِ تَأْتِي الْعَزَائِمُ وَتَأْتِي عَلَى قَدْرِ الْكِرَامِ الْمَكَارِمُ.', exFa: 'به‌اندازه همت اهل عزم، کارهای بزرگ می‌آید.' },
+        { plain: 'ما نيل المطالب بالتمني', diac: 'وَمَا نَيْلُ الْمَطَالِبِ بِالتَّمَنِّي', tag: 'بیت روز · أحمد شوقي', mean: 'خواسته‌ها صرفاً با آرزو کردن به دست نمی‌آیند.', root: 'ن · ي · ل / ط · ل · ب', exP: 'وما نيل المطالب بالتمني ولكن تؤخذ الدنيا غلابا.', exD: 'وَمَا نَيْلُ الْمَطَالِبِ بِالتَّمَنِّي وَلَكِنْ تُؤْخَذُ الدُّنْيَا غِلَابَا.', exFa: 'با آرزو به مقصد نمی‌رسی؛ دنیا با کوشش به دست می‌آید.' },
         { plain: 'تطبيق عملي', diac: 'تَطْبِيقٌ عَمَلِيٌّ', tag: 'فصیح · کاری', mean: 'کاربرد عملی / پیاده‌سازی واقعی', root: 'ط · ب · ق / ع · م · ل', exP: 'هذا المشروع تطبيق عملي ممتاز.', exD: 'هٰذَا المَشْرُوعُ تَطْبِيقٌ عَمَلِيٌّ مُمْتَازٌ.', exFa: 'این پروژه یک کاربرد عملی عالی است.' },
-        { plain: 'بكل بساطة', diac: 'بِكُلِّ بَسَاطَةٍ', tag: 'روزمره · همه‌لهجه‌ها', mean: 'به‌سادگیِ تمام', root: 'ب · س · ط', exP: 'يمكنك تعديل الخطة بكل بساطة.', exD: 'يُمْكِنُكَ تَعْدِيلُ الخُطَّةِ بِكُلِّ بَسَاطَةٍ.', exFa: 'می‌توانی برنامه را به‌سادگی تغییر دهی.' },
-        { plain: 'على أي حال', diac: 'عَلَى أَيِّ حَالٍ', tag: 'گفتاری · رسانه‌ای', mean: 'در هر صورت / به هر حال', root: 'ح · و · ل', exP: 'على أي حال، سنبدأ غدا صباحا.', exD: 'عَلَى أَيِّ حَالٍ، سَنَبْدَأُ غَداً صَبَاحاً.', exFa: 'در هر صورت، فردا صبح شروع می‌کنیم.' },
-        { plain: 'واجهة مستخدم', diac: 'وَاجِهَةُ مُسْتَخْدِمٍ', tag: 'فناوری · طراحی', mean: 'رابط کاربری (UI)', root: 'و · ج · ه / خ · د · م', exP: 'أعجبتني بساطة واجهة المستخدم.', exD: 'أَعْجَبَتْنِي بَسَاطَةُ وَاجِهَةِ المُسْتَخْدِمِ.', exFa: 'از سادگی رابط کاربری خوشم آمد.' }
+        { plain: 'بكل بساطة', diac: 'بِكُلِّ بَسَاطَةٍ', tag: 'روزمره · همه‌لهجه‌ها', mean: 'به‌سادگیِ تمام', root: 'ب · س · ط', exP: 'يمكنك تعديل الخطة بكل بساطة.', exD: 'يُمْكِنُكَ تَعْدِيلُ الخُطَّةِ بِكُلِّ بَسَاطَةٍ.', exFa: 'می‌توانی برنامه را به‌سادگی تغییر دهی.' }
     ];
 
     const PRACTICE_FALLBACK = {
@@ -170,7 +184,7 @@
         return { lvl, label: map[lvl] || 'مبتدی' };
     }
 
-    /* ── Persistent Real State Helpers ── */
+    /* ── Persistent Real Storage Helpers ── */
     function getAdaptiveState() {
         const today = dateKeyOffset(0);
         let st = { date: today, capacity: 'balanced', focus: 'auto', tashkeel: false, learnedMap: {} };
@@ -187,31 +201,15 @@
         try { localStorage.setItem(ADAPTIVE_KEY, JSON.stringify(st)); } catch (_) {}
     }
 
-    function getSkillProgress() {
-        let sk = { speaking: 28, listening: 22, reading: 36, writing: 18, vocabulary: 42 };
-        try {
-            const raw = JSON.parse(localStorage.getItem(SKILLS_KEY) || 'null');
-            if (raw && typeof raw === 'object') sk = Object.assign(sk, raw);
-        } catch (_) {}
-        return sk;
-    }
-    function bumpSkillProgress(skillKey, delta) {
-        const key = skillKey === 'vocab' ? 'vocabulary' : skillKey;
-        const sk = getSkillProgress();
-        if (typeof sk[key] !== 'number') sk[key] = 20;
-        sk[key] = Math.max(5, Math.min(100, sk[key] + (delta || 4)));
-        try { localStorage.setItem(SKILLS_KEY, JSON.stringify(sk)); } catch (_) {}
-        logActivityToday();
-        if (typeof window.renderNegahBento === 'function') window.renderNegahBento(false);
-    }
-
     function loadNamaMeta() {
-        let m = { shield: true, selectedStarterId: 'balanced', activityDates: {} };
+        let m = { shield: true, selectedStarterId: 'balanced', activityDates: {}, voiceSecondsByDay: {}, ttsPlays: 0, skillXp: {} };
         try {
             const raw = JSON.parse(localStorage.getItem(META_KEY) || 'null');
             if (raw && typeof raw === 'object') m = Object.assign(m, raw);
         } catch (_) {}
         if (!m.activityDates || typeof m.activityDates !== 'object') m.activityDates = {};
+        if (!m.voiceSecondsByDay || typeof m.voiceSecondsByDay !== 'object') m.voiceSecondsByDay = {};
+        if (!m.skillXp || typeof m.skillXp !== 'object') m.skillXp = {};
         return m;
     }
     function saveNamaMeta(m) {
@@ -219,18 +217,44 @@
     }
     function logActivityToday() {
         const m = loadNamaMeta();
-        m.activityDates[dateKeyOffset(0)] = (m.activityDates[dateKeyOffset(0)] || 0) + 1;
+        const k = dateKeyOffset(0);
+        m.activityDates[k] = (m.activityDates[k] || 0) + 1;
         saveNamaMeta(m);
     }
 
+    function loadLiveHistory() {
+        try {
+            const arr = JSON.parse(localStorage.getItem(LIVE_HIST_KEY) || '[]');
+            return Array.isArray(arr) ? arr : [];
+        } catch (_) { return []; }
+    }
+    function appendLiveHistory(role, text, dialectFa) {
+        const clean = String(text || '').trim();
+        if (!clean) return;
+        const arr = loadLiveHistory();
+        arr.push({ role, text: clean, dialect: dialectFa || 'فصیح', ts: Date.now() });
+        try { localStorage.setItem(LIVE_HIST_KEY, JSON.stringify(arr.slice(-30))); } catch (_) {}
+    }
+
+    function loadDailyLibraryState() {
+        try { return JSON.parse(localStorage.getItem(DAILY_STATE_KEY) || '{}') || {}; } catch (_) { return {}; }
+    }
+    function saveDailyLibraryState(obj) {
+        try { localStorage.setItem(DAILY_STATE_KEY, JSON.stringify(obj)); } catch (_) {}
+    }
+
     function loadVocabState() {
-        let v = { deck: DEFAULT_VOCAB.map((x) => ({ ...x })), masteredCount: 0, masteredList: [] };
+        let v = { deck: null, masteredCount: 0, masteredList: [], lastSeedDate: '' };
         try {
             const raw = JSON.parse(localStorage.getItem(VOCAB_KEY) || 'null');
-            if (raw && typeof raw === 'object' && Array.isArray(raw.deck)) {
-                v = Object.assign(v, raw);
-            }
+            if (raw && typeof raw === 'object') v = Object.assign(v, raw);
         } catch (_) {}
+        if (!Array.isArray(v.deck)) {
+            v.deck = PLANNER_DAILY_CARDS.map((x) => ({ ...x }));
+            v.lastSeedDate = dateKeyOffset(0);
+            saveVocabState(v);
+        }
+        if (!Array.isArray(v.masteredList)) v.masteredList = [];
         return v;
     }
     function saveVocabState(v) {
@@ -241,30 +265,157 @@
         const t = String(title || '');
         if (/مکالمه|گفتگو|گفت‌وگو|صحبت|هم‌سخن|لهجه/.test(t)) return 'speaking';
         if (/شنید|صوت|گوش/.test(t)) return 'listening';
-        if (/خوانش|خواندن|متن|بیت|خبر|مقاله/.test(t)) return 'reading';
-        if (/نوشت|نگارش|جمله|بازنویسی|اعراب|انشا/.test(t)) return 'writing';
-        if (/واژه|لغت|اصطلاح|ریشه/.test(t)) return 'vocabulary';
+        if (/خوانش|خواندن|متن|بیت|خبر|مقاله|شعر/.test(t)) return 'reading';
+        if (/نوشت|نگارش|جمله|بازنویسی|اعراب|انشا|نحو|صرف/.test(t)) return 'writing';
+        if (/واژه|لغت|اصطلاح|ریشه|کلمه/.test(t)) return 'vocabulary';
         return 'reading';
+    }
+
+    /* ── REAL Telemetry Engine (Zero Fake Starting Numbers) ── */
+    function computeRealTelemetry() {
+        const meta = loadNamaMeta();
+        const vocab = loadVocabState();
+        const dailyLib = loadDailyLibraryState();
+        let pl = { days: {} };
+        try { if (typeof loadPlannerNew === 'function') pl = loadPlannerNew(); } catch (_) {}
+        let hist = {};
+        try { if (typeof loadHistory === 'function') hist = loadHistory(); } catch (_) {}
+
+        const xp = { speaking: 0, listening: 0, reading: 0, writing: 0, vocabulary: 0 };
+
+        // 1. Real XP from explicit skill events (e.g. live-voice turns / completed modal exercises)
+        Object.keys(xp).forEach((k) => {
+            if (typeof meta.skillXp[k] === 'number' && meta.skillXp[k] > 0) {
+                xp[k] += meta.skillXp[k];
+            }
+        });
+
+        // Also include real deltas from siraj-skill-progress ONLY if not the untouched legacy fake defaults
+        try {
+            const oldRaw = JSON.parse(localStorage.getItem(SKILLS_KEY) || 'null');
+            if (oldRaw && typeof oldRaw === 'object') {
+                const isUntouchedLegacy = oldRaw.speaking === 28 && oldRaw.listening === 22 && oldRaw.reading === 36 && oldRaw.writing === 18 && oldRaw.vocabulary === 42;
+                if (!isUntouchedLegacy) {
+                    // Add only real earned gains above 0 if meta.skillXp hasn't captured them
+                    Object.keys(xp).forEach((k) => {
+                        if (typeof oldRaw[k] === 'number' && !meta.skillXp[k]) {
+                            xp[k] += Math.max(0, Math.min(100, oldRaw[k]));
+                        }
+                    });
+                }
+            }
+        } catch (_) {}
+
+        // 2. Real Planner & Zharfa Study Minutes (last 30 days)
+        let studyMins7d = 0;
+        let doneTasks7d = 0;
+        for (let i = 0; i < 30; i++) {
+            const k = dateKeyOffset(-i);
+            const dd = (pl.days && pl.days[k]) || {};
+            const tasks = Array.isArray(dd.tasks) ? dd.tasks : [];
+            tasks.forEach((tk) => {
+                if (!tk.done && !tk.studiedMinutes) return;
+                const sk = tk.skillId && xp[tk.skillId] !== undefined ? tk.skillId : inferSkillFromTitle(tk.title);
+                const mins = Number(tk.studiedMinutes) || 0;
+                if (i < 7) {
+                    if (tk.done) doneTasks7d += 1;
+                    studyMins7d += mins;
+                }
+                if (tk.done) xp[sk] += 6 + Math.min(12, Math.round(mins * 0.4));
+                else if (mins > 0) xp[sk] += Math.min(8, Math.round(mins * 0.3));
+            });
+            const voiceSec = Number(meta.voiceSecondsByDay[k]) || 0;
+            if (voiceSec > 0) {
+                const vMins = voiceSec / 60;
+                if (i < 7) studyMins7d += Math.round(vMins);
+                xp.speaking += Math.round(vMins * 2.5);
+                xp.listening += Math.round(vMins * 1.5);
+            }
+        }
+
+        // 3. Real Chat History (siraj-history)
+        let totalUserMsgs = 0;
+        Object.values(hist || {}).forEach((chat) => {
+            if (!chat || !Array.isArray(chat.messages)) return;
+            chat.messages.forEach((m) => {
+                if (m && m.role === 'user') {
+                    totalUserMsgs += 1;
+                    const txt = String(m.content || '');
+                    if (/اعراب|نحو|صرف|جمله|بنویس|ترجمه/.test(txt)) xp.writing += 2;
+                    else if (/شعر|بیت|متن|بلاغ|تحلیل/.test(txt)) xp.reading += 2;
+                    else if (/واژه|معنی|ریشه|کلمه/.test(txt)) xp.vocabulary += 2;
+                    else if (/مکالمه|لهجه|عراقی|شامی/.test(txt)) xp.speaking += 2;
+                    else xp.reading += 1.5;
+                }
+            });
+        });
+
+        // 4. Real Daily Library & Mastered Vocab & TTS
+        const libLearned = Object.values(dailyLib || {}).filter((v) => v === 'learned' || v === 'learned-review').length;
+        xp.vocabulary += (vocab.masteredCount || 0) * 6 + libLearned * 4;
+        xp.reading += libLearned * 3;
+        xp.listening += (meta.ttsPlays || 0) * 2;
+
+        const scores = {};
+        Object.keys(xp).forEach((k) => {
+            scores[k] = Math.max(0, Math.min(100, Math.round(xp[k])));
+        });
+
+        return {
+            scores,
+            studyMins7d,
+            doneTasks7d,
+            totalUserMsgs,
+            masteredCount: vocab.masteredCount || 0,
+            voiceTurnsCount: loadLiveHistory().filter((x) => x.role === 'user' || x.role === 'bot').length
+        };
+    }
+
+    function getSkillProgress() {
+        return computeRealTelemetry().scores;
+    }
+
+    function bumpSkillProgress(skillKey, delta) {
+        const key = skillKey === 'vocab' ? 'vocabulary' : skillKey;
+        const meta = loadNamaMeta();
+        meta.skillXp[key] = Math.max(0, (meta.skillXp[key] || 0) + (delta || 4));
+        saveNamaMeta(meta);
+        logActivityToday();
+        // Keep legacy key synced cleanly for any readers
+        try { localStorage.setItem(SKILLS_KEY, JSON.stringify(getSkillProgress())); } catch (_) {}
+        scheduleNamaRefresh();
     }
 
     function getDayTasksMapped(offset) {
         const key = dateKeyOffset(offset);
         let pl = { days: {} };
         try { if (typeof loadPlannerNew === 'function') pl = loadPlannerNew(); } catch (_) {}
-        const dd = (pl && pl.days && pl.days[key]) ? pl.days[key] : { tasks: [] };
+        const dd = (pl && pl.days && pl.days[key]) ? pl.days[key] : { tasks: [], hours: {} };
         const raw = Array.isArray(dd.tasks) ? dd.tasks : [];
+        const hours = dd.hours && typeof dd.hours === 'object' ? dd.hours : {};
         return {
             key,
+            hours,
             tasks: raw.map((t, idx) => ({
                 id: t.id || `${key}_${idx}`,
                 idx,
                 dayKey: key,
                 title: String(t.title || 'گام یادگیری'),
                 skillId: t.skillId && SKILL_DEFS.some((s) => s.id === t.skillId) ? t.skillId : inferSkillFromTitle(t.title),
-                mins: Number(t.mins || t.duration || t.estimatedMinutes) || 6,
+                mins: Number(t.mins || t.duration || t.estimatedMinutes || t.studiedMinutes) || 6,
+                studiedMinutes: Number(t.studiedMinutes) || 0,
                 done: !!t.done
             }))
         };
+    }
+
+    function getNextHourlyHint(hoursObj) {
+        const nowH = new Date().getHours();
+        const entries = Object.entries(hoursObj || {})
+            .filter(([h, val]) => val && String(val).trim() && parseInt(h, 10) >= nowH)
+            .sort((a, b) => parseInt(a[0], 10) - parseInt(b[0], 10));
+        if (!entries.length) return '';
+        return `ساعت ${toFaNum(entries[0][0])}:۰۰ — ${String(entries[0][1]).trim().slice(0, 32)}`;
     }
 
     function getYesterdayPerformance() {
@@ -288,7 +439,7 @@
         for (let i = 0; i < 90; i++) {
             const key = dateKeyOffset(-i);
             const dd = (pl.days && pl.days[key]) || {};
-            const hasDone = (dd.tasks || []).some((t) => t.done) || (meta.activityDates[key] > 0);
+            const hasDone = (dd.tasks || []).some((t) => t.done) || (meta.activityDates[key] > 0) || ((meta.voiceSecondsByDay[key] || 0) > 15);
             if (hasDone) {
                 streak++;
             } else if (i === 0) {
@@ -309,7 +460,7 @@
         SKILL_DEFS.forEach((s) => {
             if ((prog[s.id] || 0) < (prog[low.id] || 0)) low = s;
         });
-        return { ...low, pct: Math.round(prog[low.id] || 20) };
+        return { ...low, pct: Math.round(prog[low.id] || 0) };
     }
 
     function computeDailyRecommendation() {
@@ -395,12 +546,12 @@
             if (capacity) st.capacity = capacity;
             if (focus) st.focus = focus;
             saveAdaptiveState(st);
-            if (typeof window.renderNegahBento === 'function') window.renderNegahBento(false);
+            scheduleNamaRefresh();
             if (typeof window.__refreshPlannerAdaptive === 'function') window.__refreshPlannerAdaptive();
         }
     };
 
-    /* ── Real Gemini JSON Helper for Planner / Practice / Vocab Generation ── */
+    /* ── Real Gemini JSON Helper ── */
     async function callNamaAI(promptText) {
         const modelCfg = typeof getCurrentModelConfig === 'function' ? getCurrentModelConfig() : null;
         const url = (modelCfg && modelCfg.baseURL && modelCfg.baseURL.trim())
@@ -434,6 +585,8 @@
         heroMode: null,
         hoveredSkillId: null,
         voiceTopicIdx: 0,
+        customVoiceTopics: [],
+        voiceTopicLoading: false,
         voiceLive: false,
         voiceConnecting: false,
         voiceAcrab: false,
@@ -450,6 +603,7 @@
         pSkillId: null,
         pDayKey: null,
         pTaskIdx: null,
+        pTaskId: null,
         pTitle: '',
         pMins: 6,
         pAcrab: false,
@@ -457,6 +611,20 @@
         pData: null,
         pLoading: false
     };
+
+    // Hydrate last real live-voice turn so Card 3 remembers real conversation across reloads
+    (function hydrateLastVoiceTurn() {
+        const hist = loadLiveHistory();
+        const lastBot = [...hist].reverse().find((x) => x.role === 'bot');
+        const lastUser = [...hist].reverse().find((x) => x.role === 'user');
+        if (lastBot) {
+            namaUi.voiceReplyD = lastBot.text;
+            namaUi.voiceReplyP = stripTashkeel(lastBot.text);
+        }
+        if (lastUser) {
+            namaUi.voiceUserText = lastUser.text;
+        }
+    })();
 
     /* ── Real Audio & Live WebSocket Engine for Card 3 («هم‌سخن زنده») ── */
     const live = {
@@ -475,7 +643,8 @@
         setupComplete: false,
         userStopped: false,
         micRms: 0,
-        outTextBuf: ''
+        outTextBuf: '',
+        inTextBuf: ''
     };
 
     function pcm16B64ToBytes(b64) {
@@ -556,10 +725,31 @@
         try { src.start(startAt); } catch (_) { live.activeSources.delete(src); }
     }
 
+    function getActiveVoiceTopics() {
+        const tTasks = getDayTasksMapped(0).tasks.filter((t) => !t.done);
+        const dynamicList = [];
+        if (tTasks.length) {
+            dynamicList.push({
+                title: `تمرین گام امروز: ${tTasks[0].title}`,
+                hint: 'مکالمه‌ی کوتاه هم‌راستا با برنامه‌ی امروزت'
+            });
+        }
+        namaUi.customVoiceTopics.forEach((ct) => dynamicList.push(ct));
+        BASE_VOICE_TOPICS.forEach((bt) => dynamicList.push(bt));
+        return dynamicList;
+    }
+
     function stopNamaVoice(silent) {
         live.userStopped = true;
         clearInterval(namaUi.voiceTimer);
         namaUi.voiceTimer = null;
+        if (namaUi.voiceSec >= 3) {
+            const meta = loadNamaMeta();
+            const tk = dateKeyOffset(0);
+            meta.voiceSecondsByDay[tk] = (meta.voiceSecondsByDay[tk] || 0) + namaUi.voiceSec;
+            saveNamaMeta(meta);
+            logActivityToday();
+        }
         namaUi.voiceLive = false;
         namaUi.voiceConnecting = false;
         live.setupComplete = false;
@@ -575,7 +765,10 @@
             try { live.ws.onclose = null; live.ws.onerror = null; live.ws.onmessage = null; live.ws.close(1000, 'user_stop'); } catch (_) {}
             live.ws = null;
         }
-        if (!silent) renderVoiceCardOnly();
+        if (!silent) {
+            renderVoiceCardOnly();
+            renderOrbitCardOnly();
+        }
     }
 
     async function startNamaVoice() {
@@ -584,7 +777,6 @@
             if (typeof toast === 'function') toast('میکروفون در این مرورگر در دسترس نیست', 'error');
             return;
         }
-        // Stop full-studio Live connection if active so mic/WS do not conflict
         if (document.querySelector('.bottom-nav-btn[data-view="live"].live-running') && typeof window.toggleLiveConnection === 'function') {
             try { window.toggleLiveConnection(); } catch (_) {}
         }
@@ -593,19 +785,19 @@
         live.userStopped = false;
         live.setupComplete = false;
         live.outTextBuf = '';
+        live.inTextBuf = '';
         namaUi.voiceConnecting = true;
         namaUi.voiceSec = 0;
-        namaUi.voiceReplyD = '';
-        namaUi.voiceReplyP = '';
-        namaUi.voiceUserText = '';
         renderVoiceCardOnly();
 
         const s = getSafeSettings();
         const dialectKey = s.dialect || 'iraqi';
         const dialectFa = DIALECT_KEY_TO_FA[dialectKey] || 'عراقی';
-        const topic = VOICE_TOPICS[namaUi.voiceTopicIdx % VOICE_TOPICS.length];
+        const topics = getActiveVoiceTopics();
+        const topic = topics[namaUi.voiceTopicIdx % topics.length];
         const { label: lvlFa } = getLevelLabelSafe();
-        const voiceName = s.liveVoice || 'Aoede';
+        const voiceName = localStorage.getItem('siraj_live_voice') || s.liveVoice || 'Aoede';
+        const liveModel = localStorage.getItem('siraj_live_model') || s.liveModel || 'gemini-3.8-live';
 
         try {
             const stream = await navigator.mediaDevices.getUserMedia({
@@ -643,7 +835,6 @@
                 } catch (_) {}
             };
 
-            const liveModel = s.liveModel || 'gemini-3.8-live';
             const ws = new WebSocket(LIVE_WS_URL + '?model=' + encodeURIComponent(liveModel));
             live.ws = ws;
 
@@ -676,6 +867,9 @@
                     namaUi.voiceConnecting = false;
                     namaUi.voiceLive = true;
                     namaUi.voiceSec = 0;
+                    namaUi.voiceReplyD = '';
+                    namaUi.voiceReplyP = '';
+                    namaUi.voiceUserText = '';
                     clearInterval(namaUi.voiceTimer);
                     namaUi.voiceTimer = setInterval(() => {
                         namaUi.voiceSec += 1;
@@ -711,7 +905,8 @@
                     live.outTextBuf = '';
                 }
                 if (sc.inputTranscription && sc.inputTranscription.text) {
-                    namaUi.voiceUserText = (namaUi.voiceUserText + ' ' + sc.inputTranscription.text).trim().slice(-140);
+                    live.inTextBuf += sc.inputTranscription.text;
+                    namaUi.voiceUserText = live.inTextBuf.trim().slice(-140);
                     const faEl = document.getElementById('namaVoiceUserEcho');
                     if (faEl) faEl.textContent = 'تو: ' + namaUi.voiceUserText;
                 }
@@ -732,9 +927,11 @@
                     }
                 }
                 if (sc.turnComplete) {
+                    if (live.inTextBuf.trim()) appendLiveHistory('user', live.inTextBuf.trim(), dialectFa);
+                    if (live.outTextBuf.trim()) appendLiveHistory('bot', live.outTextBuf.trim(), dialectFa);
+                    live.inTextBuf = '';
                     live.outTextBuf = '';
-                    namaUi.voiceUserText = '';
-                    bumpSkillProgress('speaking', 3);
+                    bumpSkillProgress('speaking', 4);
                 }
             };
 
@@ -750,6 +947,45 @@
         } catch (err) {
             stopNamaVoice(false);
             if (typeof toast === 'function') toast('دسترسی میکروفون یا اتصال ممکن نشد', 'error');
+        }
+    }
+
+    function sendNamaVoiceHint(text) {
+        const clean = String(text || '').trim();
+        if (!clean || !live.ws || live.ws.readyState !== 1 || !live.setupComplete) return;
+        const s = getSafeSettings();
+        const dialectFa = DIALECT_KEY_TO_FA[s.dialect] || 'عراقی';
+        live.ws.send(JSON.stringify({
+            clientContent: { turns: [{ role: 'user', parts: [{ text: clean }] }], turnComplete: true }
+        }));
+        namaUi.voiceUserText = clean;
+        appendLiveHistory('user', clean, dialectFa);
+        const faEl = document.getElementById('namaVoiceUserEcho');
+        if (faEl) faEl.textContent = 'تو: ' + clean;
+    }
+
+    async function generateCustomVoiceTopic() {
+        if (namaUi.voiceTopicLoading) return;
+        namaUi.voiceTopicLoading = true;
+        renderVoiceCardOnly();
+        const { label: lvlFa } = getLevelLabelSafe();
+        const s = getSafeSettings();
+        const dialectFa = DIALECT_KEY_TO_FA[s.dialect] || 'عراقی';
+        const weak = getWeakestSkill();
+        try {
+            const res = await callNamaAI(
+                `یک سناریوی کوتاه و جذاب مکالمه‌ی روزمره‌ی عربی برای سطح «${lvlFa}» و لهجه‌ی «${dialectFa}» (با در نظر گرفتن مهارت ${weak.name}) پیشنهاد بده.\n` +
+                `فقط JSON بده: {"title":"عنوان کوتاه فارسی","hint":"راهنمای ۱ خطی شروع"}`
+            );
+            if (res && res.title) {
+                namaUi.customVoiceTopics.unshift({ title: String(res.title), hint: String(res.hint || 'گفتگوی آزاد کوتاه') });
+                namaUi.voiceTopicIdx = getDayTasksMapped(0).tasks.some((t) => !t.done) ? 1 : 0;
+            }
+        } catch (_) {
+            namaUi.voiceTopicIdx = (namaUi.voiceTopicIdx + 1) % getActiveVoiceTopics().length;
+        } finally {
+            namaUi.voiceTopicLoading = false;
+            renderVoiceCardOnly();
         }
     }
 
@@ -820,18 +1056,23 @@
         waveRaf = requestAnimationFrame(tick);
     }
 
-    /* ── Real TTS Pronunciation ── */
+    /* ── Real TTS Pronunciation (tracks real listening stat) ── */
     async function speakArabicText(text, btnEl) {
         const clean = String(text || '').trim();
         if (!clean) return;
         if (btnEl) btnEl.classList.add('playing');
         const doneAnim = () => { if (btnEl) btnEl.classList.remove('playing'); };
+        const meta = loadNamaMeta();
+        meta.ttsPlays = (meta.ttsPlays || 0) + 1;
+        saveNamaMeta(meta);
+        logActivityToday();
         const s = getSafeSettings();
+        const voiceName = localStorage.getItem('siraj_live_voice') || s.liveVoice || 'Aoede';
         try {
             const res = await fetch(WORKER_ROOT + '/tools/tts', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ text: clean, voiceName: s.liveVoice || 'Aoede' })
+                body: JSON.stringify({ text: clean, voiceName })
             });
             const d = await res.json();
             if (res.ok && d && d.audioBase64) {
@@ -850,7 +1091,7 @@
                     url = URL.createObjectURL(new Blob([hdr, bytes], { type: 'audio/wav' }));
                 }
                 const audio = new Audio(url);
-                audio.onended = () => { doneAnim(); try { URL.revokeObjectURL(url); } catch (_) {} };
+                audio.onended = () => { doneAnim(); try { URL.revokeObjectURL(url); } catch (_) {} scheduleNamaRefresh(); };
                 audio.onerror = doneAnim;
                 await audio.play();
                 return;
@@ -862,7 +1103,7 @@
                 const ut = new SpeechSynthesisUtterance(clean);
                 ut.lang = 'ar-SA';
                 ut.rate = 0.9;
-                ut.onend = doneAnim;
+                ut.onend = () => { doneAnim(); scheduleNamaRefresh(); };
                 ut.onerror = doneAnim;
                 window.speechSynthesis.speak(ut);
                 return;
@@ -872,7 +1113,7 @@
         if (typeof toast === 'function') toast('پخش صوت در دسترس نیست', 'info');
     }
 
-    /* ── Modals Builder (Lazy Singleton on document.body) ── */
+    /* ── Modals Builder ── */
     function ensureModals() {
         if (document.getElementById('namaPlannerModal')) return;
 
@@ -889,7 +1130,7 @@
         pCard.innerHTML =
             '<div class="nama-modal-head">' +
                 '<div><h3 style="margin:0;font-size:15.5px;font-weight:700;">✦ برنامه‌ریزی با سراج · هدایت‌گر</h3>' +
-                '<p style="margin:2px 0 0;font-size:11.5px;color:var(--nama-text-3);">زمان یا خواسته‌ات را بنویس تا مسیر امروزت روی برنامه واقعی چیده شود</p></div>' +
+                '<p style="margin:2px 0 0;font-size:11.5px;color:var(--nama-text-3);">زمان یا خواسته‌ات را بنویس تا مسیر امروزت روی «برنامه» چیده شود</p></div>' +
                 '<button class="nama-icon-btn" data-nama-close="namaPlannerModal" type="button" aria-label="بستن"></button>' +
             '</div>' +
             '<div class="nama-modal-body">' +
@@ -928,18 +1169,24 @@
                 '</div>' +
             '</div>' +
             '<div class="nama-modal-body" id="namaPracticeBody"></div>' +
-            '<div class="nama-modal-foot">' +
-                '<button class="nama-btn-glass sm" id="namaPracticeChatBtn" type="button">ادامه در گفتگو</button>' +
+            '<div class="nama-modal-foot" style="justify-content:space-between;flex-wrap:wrap;">' +
+                '<div style="display:inline-flex;gap:6px;flex-wrap:wrap;">' +
+                    '<button class="nama-btn-glass sm" id="namaPracticeZharfaBtn" type="button">اتاق مطالعه ژرفا</button>' +
+                    '<button class="nama-btn-glass sm" id="namaPracticeChatBtn" type="button">ادامه در گفتگو</button>' +
+                '</div>' +
                 '<button class="nama-btn-primary sm" id="namaCompleteStepBtn" type="button">ثبت تکمیل گام ✓</button>' +
             '</div>';
 
-        const stCard = makeModal('namaStatsModal', '540px');
+        const stCard = makeModal('namaStatsModal', '560px');
         stCard.innerHTML =
             '<div class="nama-modal-head">' +
                 '<h3 style="margin:0;font-size:15.5px;font-weight:700;">جزئیات مدار آمار و پیوستگی</h3>' +
                 '<button class="nama-icon-btn" data-nama-close="namaStatsModal" type="button" aria-label="بستن"></button>' +
             '</div>' +
-            '<div class="nama-modal-body" id="namaStatsBody"></div>';
+            '<div class="nama-modal-body" id="namaStatsBody"></div>' +
+            '<div class="nama-modal-foot">' +
+                '<button class="nama-btn-glass sm" id="namaStatsGoPlannerBtn" type="button">مشاهده کارنامه در برنامه ←</button>' +
+            '</div>';
 
         document.querySelectorAll('[data-nama-close]').forEach((btn) => {
             btn.appendChild(iconSvg(ICONS.close, 'nama-ic nama-ic-sm'));
@@ -981,12 +1228,28 @@
             namaUi.pAcrab = !namaUi.pAcrab;
             renderPracticeModalBody();
         });
+        document.getElementById('namaPracticeZharfaBtn').addEventListener('click', () => {
+            closeNamaModal('namaPracticeModal');
+            if (typeof window.__openStudy === 'function') {
+                window.__studyTask = namaUi.pTitle || 'مطالعه متمرکز';
+                window.__studyTaskSourceId = namaUi.pTaskId || null;
+                window.__studyTaskSourceDay = namaUi.pDayKey || null;
+                window.__openStudy(window.__studyTask);
+            } else if (typeof switchView === 'function') {
+                switchView('planner');
+            }
+        });
         document.getElementById('namaPracticeChatBtn').addEventListener('click', () => {
             closeNamaModal('namaPracticeModal');
             const sk = SKILL_DEFS.find((s) => s.id === namaUi.pSkillId) || SKILL_DEFS[0];
             askSirajInWorkspace(`می‌خوام روی «${namaUi.pTitle || sk.name}» (${sk.name}) تمرین بیشتری بکنم؛ با من گام‌به‌گام کار کن.`);
         });
         document.getElementById('namaCompleteStepBtn').addEventListener('click', completePracticeStep);
+
+        document.getElementById('namaStatsGoPlannerBtn').addEventListener('click', () => {
+            closeNamaModal('namaStatsModal');
+            if (typeof switchView === 'function') switchView('planner');
+        });
 
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
@@ -1042,13 +1305,13 @@
         } else if (preset === 'deep') {
             total = 30;
             steps = [
-                { title: 'خوانش تحلیلی خبر روز', skillId: 'reading', mins: 10 },
+                { title: 'خوانش تحلیلی متن عربی', skillId: 'reading', mins: 10 },
                 { title: 'بازنویسی پیام‌های کاری', skillId: 'writing', mins: 10 },
                 { title: `گفتگوی آزاد (${dialectFa})`, skillId: 'speaking', mins: 10 }
             ];
         } else {
             const picked = [];
-            if (/نوشتن|نگارش|جمله|اعراب/.test(clean)) picked.push({ skillId: 'writing', title: 'ساخت و بازنویسی جمله' });
+            if (/نوشتن|نگارش|جمله|اعراب|نحو/.test(clean)) picked.push({ skillId: 'writing', title: 'ساخت و بازنویسی جمله' });
             if (/مکالمه|گفتار|صحبت|حرف/.test(clean)) picked.push({ skillId: 'speaking', title: `مکالمه‌ی کوتاه (${dialectFa})` });
             if (/خواندن|خبر|متن|شعر/.test(clean)) picked.push({ skillId: 'reading', title: 'خوانش متن معاصر عربی' });
             if (/شنیدن|صوت|گوش/.test(clean)) picked.push({ skillId: 'listening', title: 'شنیدار گفتگوی روزمره' });
@@ -1066,7 +1329,7 @@
                 const r = Math.round(total * 0.3);
                 steps = [
                     { title: `تقویت ${weak.name}`, skillId: weak.id, mins: w },
-                    { title: 'خوانش تیتر خبر فناوری', skillId: 'reading', mins: r },
+                    { title: 'خوانش متن معاصر عربی', skillId: 'reading', mins: r },
                     { title: `مکالمه‌ی کوتاه (${dialectFa})`, skillId: 'speaking', mins: Math.max(4, total - w - r) }
                 ];
             }
@@ -1178,15 +1441,16 @@
         window.renderNegahBento(true);
         if (typeof window.__refreshPlannerAdaptive === 'function') window.__refreshPlannerAdaptive();
         if (typeof renderPlanner === 'function') try { renderPlanner(); } catch (_) {}
-        if (typeof toast === 'function') toast('برنامه‌ی جدید روی مسیر امروز ثبت شد ✓', 'success');
+        if (typeof toast === 'function') toast('برنامه‌ی جدید روی «برنامه» امروز ثبت شد ✓', 'success');
     }
 
-    /* ── Practice Modal (Real AI Exercise + Real Completion in `siraj-planner`) ── */
-    async function openPractice(skillId, dayKey, taskIdx, title, mins) {
+    /* ── Practice Modal (Real AI Exercise + Zharfa Launch + Planner Completion) ── */
+    async function openPractice(skillId, dayKey, taskIdx, title, mins, taskId) {
         openNamaModal('namaPracticeModal');
         namaUi.pSkillId = SKILL_DEFS.some((s) => s.id === skillId) ? skillId : 'writing';
         namaUi.pDayKey = dayKey || null;
         namaUi.pTaskIdx = typeof taskIdx === 'number' ? taskIdx : null;
+        namaUi.pTaskId = taskId || null;
         namaUi.pTitle = title || 'تمرین سریع';
         namaUi.pMins = mins || 6;
         namaUi.pAcrab = !!(getAdaptiveState().tashkeel);
@@ -1220,7 +1484,7 @@
                 };
             }
         } catch (_) {
-            // fallback preserved
+            // keep fallback
         } finally {
             namaUi.pLoading = false;
             renderPracticeModalBody();
@@ -1237,7 +1501,7 @@
         }
         clearEl(body);
         if (namaUi.pLoading) {
-            body.appendChild(el('div', { style: { padding: '26px 12px', textAlign: 'center', color: 'var(--nama-text-3)', fontSize: '12.5px' }, text: 'سراج در حال آماده کردن تمرین اختصاصی توست...' }));
+            body.appendChild(el('div', { style: { padding: '26px 12px', textAlign: 'center', color: 'var(--nama-text-3)', fontSize: '12.5px' }, text: 'سراج در حال ساخت تمرین واقعی متناسب با سطح توست...' }));
             return;
         }
         const data = namaUi.pData || PRACTICE_FALLBACK.writing;
@@ -1285,23 +1549,41 @@
         closeNamaModal('namaPracticeModal');
         bumpSkillProgress(sk.id, 6);
         if (typeof window.__refreshPlannerAdaptive === 'function') window.__refreshPlannerAdaptive();
-        if (typeof toast === 'function') toast(`گام تکمیل شد · ${sk.name} +۶٪`, 'success');
+        if (typeof toast === 'function') toast(`گام تکمیل شد · ${sk.name} ارتقا یافت ✓`, 'success');
     }
 
-    /* ── Stats Modal (Real 7-Day Cadence + Real Shield + Real Vocab Count) ── */
+    /* ── Stats Modal (100% Real Telemetry + Real 7-Day Study Minutes) ── */
     function renderStatsModal() {
         const body = document.getElementById('namaStatsBody');
         if (!body) return;
         clearEl(body);
-        const skills = getSkillProgress();
+        const tel = computeRealTelemetry();
         const meta = loadNamaMeta();
-        const vocab = loadVocabState();
         let pl = { days: {} };
         try { if (typeof loadPlannerNew === 'function') pl = loadPlannerNew(); } catch (_) {}
 
+        const kpiGrid = el('div', { className: 'nama-kpi-grid' }, [
+            el('div', { className: 'nama-kpi-box' }, [
+                el('span', { className: 'nama-kpi-val nama-num', text: `${toFaNum(tel.studyMins7d)} دقیقه` }),
+                el('span', { className: 'nama-kpi-lbl', text: 'مطالعه و هم‌سخن (۷ روز اخیر)' })
+            ]),
+            el('div', { className: 'nama-kpi-box' }, [
+                el('span', { className: 'nama-kpi-val nama-num', text: `${toFaNum(tel.doneTasks7d)} گام` }),
+                el('span', { className: 'nama-kpi-lbl', text: 'کارهای انجام‌شده‌ی هفته' })
+            ]),
+            el('div', { className: 'nama-kpi-box' }, [
+                el('span', { className: 'nama-kpi-val nama-num', text: `${toFaNum(tel.totalUserMsgs)} پرسش` }),
+                el('span', { className: 'nama-kpi-lbl', text: 'پیام‌های واقعی با سراج' })
+            ]),
+            el('div', { className: 'nama-kpi-box' }, [
+                el('span', { className: 'nama-kpi-val nama-num', text: `${toFaNum(tel.masteredCount)} واژه` }),
+                el('span', { className: 'nama-kpi-lbl', text: 'واژگان تثبیت‌شده' })
+            ])
+        ]);
+
         const list = el('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } });
         SKILL_DEFS.forEach((sk) => {
-            const pct = Math.round(skills[sk.id] || 20);
+            const pct = Math.round(tel.scores[sk.id] || 0);
             list.appendChild(el('div', { style: { display: 'flex', alignItems: 'center', gap: '10px', fontSize: '12.5px' } }, [
                 el('span', { style: { width: '54px', fontWeight: '600' }, text: sk.name }),
                 el('div', { className: 'nama-linear-track', style: { flex: '1', height: '6px' } }, el('div', { className: 'nama-linear-fill', style: { width: `${pct}%` } })),
@@ -1319,21 +1601,24 @@
             const dd = (pl.days && pl.days[k]) || {};
             const tasks = Array.isArray(dd.tasks) ? dd.tasks : [];
             const done = tasks.filter((t) => t.done).length;
+            const dayMins = tasks.reduce((a, t) => a + (t.studiedMinutes || 0), 0) + Math.round((meta.voiceSecondsByDay[k] || 0) / 60);
             const act = meta.activityDates[k] || 0;
-            let pct = 8;
-            if (tasks.length > 0) pct = Math.max(18, Math.round((done / tasks.length) * 100));
-            else if (act > 0) pct = Math.min(100, 35 + act * 18);
-            last7.push({ lbl: dayShorts[(d.getDay() + 1) % 7], pct, isToday: i === 0 });
+            let pct = 6;
+            if (dayMins > 0) pct = Math.max(22, Math.min(100, dayMins * 3));
+            else if (tasks.length > 0 && done > 0) pct = Math.max(20, Math.round((done / tasks.length) * 100));
+            else if (act > 0) pct = Math.min(80, 20 + act * 15);
+            last7.push({ lbl: dayShorts[(d.getDay() + 1) % 7], pct, isToday: i === 0, mins: dayMins });
         }
 
         const cadence = el('div', { className: 'nama-cadence-grid' }, last7.map((d) =>
-            el('div', {}, [
+            el('div', { title: d.mins ? `${toFaNum(d.mins)} دقیقه` : 'بدون زمان ثبت‌شده' }, [
                 el('div', { className: 'nama-cadence-bar-wrap' }, el('div', { className: `nama-cadence-bar${d.isToday ? ' today' : ''}`, style: { height: `${d.pct}%` } })),
                 el('span', { style: { fontSize: '10.5px', color: d.isToday ? 'var(--nama-text-1)' : 'var(--nama-text-3)', fontWeight: d.isToday ? '700' : '500' }, text: d.lbl })
             ])
         ));
 
         body.append(
+            kpiGrid,
             list,
             el('div', { style: { fontSize: '12px', fontWeight: '700', color: 'var(--nama-text-3)' }, text: 'فعالیت واقعی ۷ روز اخیر' }),
             cadence,
@@ -1352,18 +1637,14 @@
                         m.shield = !m.shield;
                         saveNamaMeta(m);
                         renderStatsModal();
-                        window.renderNegahBento(false);
+                        scheduleNamaRefresh();
                     }
                 })
-            ]),
-            el('div', { style: { display: 'flex', justifyContent: 'space-between', padding: '10px 14px', borderRadius: '14px', background: 'var(--nama-glass-subtle)', border: '1px solid var(--border)', fontSize: '12.5px' } }, [
-                el('span', { style: { color: 'var(--nama-text-3)' }, text: 'واژه‌های تثبیت‌شده' }),
-                el('strong', { className: 'nama-num', style: { color: 'var(--nama-emerald)' }, text: `${toFaNum(vocab.masteredCount || 0)} واژه` })
             ])
         );
     }
 
-    /* ── Ask Siraj Helper (Opens Real AI Chat Workspace) ── */
+    /* ── Ask Siraj Helper ── */
     function askSirajInWorkspace(promptText) {
         window.__negahManualChatLock = true;
         if (typeof setAiStage === 'function') setAiStage(getAiStage() === 'fullscreen' ? 'fullscreen' : 'docked');
@@ -1375,7 +1656,7 @@
         }
     }
 
-    /* ── Generate Fresh Vocab Deck via Gemini ── */
+    /* ── Generate Fresh Vocab Deck via Gemini (Uses Real Chat History Context!) ── */
     async function generateVocabWithAI() {
         if (namaUi.vocabGenerating) return;
         namaUi.vocabGenerating = true;
@@ -1383,9 +1664,21 @@
         const { label: lvl } = getLevelLabelSafe();
         const s = getSafeSettings();
         const dFa = DIALECT_KEY_TO_FA[s.dialect] || 'فصیح';
+
+        // Pull real recent chat snippets to personalize flashcards!
+        let chatCtx = '';
+        try {
+            const hist = typeof loadHistory === 'function' ? loadHistory() : {};
+            const chats = Object.values(hist).filter((c) => c.messages && c.messages.length > 0).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+            if (chats.length) {
+                const sample = chats[0].messages.slice(-4).map((m) => String(m.content || '').slice(0, 120)).join(' | ');
+                chatCtx = `\nموضوع آخرین گفتگوی واقعی کاربر با سراج: "${sample}" (در صورت مرتبط بودن از واژه‌های همان گفتگو الهام بگیر).`;
+            }
+        } catch (_) {}
+
         try {
             const arr = await callNamaAI(
-                `۴ واژه یا اصطلاح کوتاه، مدرن و بسیار کاربردی عربی متناسب با سطح «${lvl}» و لهجه «${dFa}» تولید کن.\n` +
+                `۴ واژه یا اصطلاح کوتاه، مدرن و بسیار کاربردی عربی متناسب با سطح «${lvl}» و لهجه «${dFa}» تولید کن.${chatCtx}\n` +
                 `فقط یک آرایه JSON با ساختار دقیق زیر برگردان:\n` +
                 `[{"plain":"بدون اعراب","diac":"با اعراب","tag":"موضوع · لهجه","mean":"معنای فارسی","root":"ر · ی · ش · ه","exP":"مثال کوتاه بدون اعراب","exD":"مثال کوتاه با اعراب","exFa":"ترجمه فارسی مثال"}]`
             );
@@ -1436,6 +1729,25 @@
         return { total, done, totalMins, remMins, pct, next };
     }
 
+    function toggleTaskDoneDirect(dayKey, idx) {
+        if (typeof loadPlannerNew !== 'function' || typeof savePlanner !== 'function') return;
+        const pl = loadPlannerNew();
+        const dd = getDayData(pl, dayKey);
+        if (!dd || !dd.tasks || !dd.tasks[idx]) return;
+        const tk = dd.tasks[idx];
+        tk.done = !tk.done;
+        if (tk.done && !tk.studiedMinutes) tk.studiedMinutes = tk.mins || 6;
+        if (!tk.done) delete tk.studiedMinutes;
+        savePlanner(pl);
+        if (tk.done) {
+            const sk = tk.skillId || inferSkillFromTitle(tk.title);
+            bumpSkillProgress(sk, 5);
+        } else {
+            scheduleNamaRefresh();
+        }
+        if (typeof window.__refreshPlannerAdaptive === 'function') window.__refreshPlannerAdaptive();
+    }
+
     function renderHeroCard(card, swapAnim) {
         const mode = resolveHeroMode();
         const meta = loadNamaMeta();
@@ -1447,6 +1759,7 @@
             : (mode === 'today' ? tData.tasks : starterTpl.steps.map((s, i) => ({ ...s, id: `fr_${i}`, done: false })));
         const m = calcPlanMetrics(steps);
         const weak = getWeakestSkill();
+        const nextHour = getNextHourlyHint(tData.hours);
 
         card.className = `nama-card nama-hero-card nama-span-8${mode === 'unfinished' && m.total > 0 && m.pct < 100 ? ' mode-unfinished' : ''}`;
         clearEl(card);
@@ -1479,6 +1792,35 @@
         const hTitle = el('h2', { className: 'nama-hero-title' });
         const hSub = el('p', { className: 'nama-hero-sub nama-num' });
         const starterGrid = el('div', { className: 'nama-starter-grid', style: { display: 'none' } });
+        const quickAddForm = el('form', {
+            style: { display: 'none', gap: '6px', marginTop: '10px' },
+            onSubmit: (e) => {
+                e.preventDefault();
+                const inp = quickAddForm.querySelector('input');
+                const val = inp ? inp.value.trim() : '';
+                if (!val || typeof loadPlannerNew !== 'function' || typeof savePlanner !== 'function') return;
+                const pl = loadPlannerNew();
+                const dd = getDayData(pl, dateKeyOffset(0));
+                dd.tasks.unshift({
+                    id: 'qa_' + Date.now(),
+                    title: val,
+                    skillId: inferSkillFromTitle(val),
+                    mins: 10,
+                    time: '',
+                    priority: 'high',
+                    done: false
+                });
+                savePlanner(pl);
+                inp.value = '';
+                namaUi.heroMode = 'today';
+                scheduleNamaRefresh();
+                if (typeof toast === 'function') toast('به برنامه‌ی امروز اضافه شد ✓', 'success');
+            }
+        }, [
+            el('input', { type: 'text', className: 'nama-input-field', placeholder: 'یا سریع یک گام دلخواه برای امروز بنویس...', style: { height: '36px' } }),
+            el('button', { type: 'submit', className: 'nama-pill active', text: 'افزودن', style: { height: '36px', padding: '0 12px' } })
+        ]);
+
         const primaryBtn = el('button', { type: 'button', className: 'nama-btn-primary' });
         const plannerBtn = el('button', {
             type: 'button', className: 'nama-btn-glass',
@@ -1499,7 +1841,7 @@
                 dot.className = 'nama-pulse-dot';
                 bTxt.textContent = 'دیروز بدون برنامه';
                 hTitle.textContent = 'دیروز ایستگاهی ثبت نشده بود';
-                hSub.textContent = 'می‌تونی همین الان مسیر امروزت رو از روی الگوها یا با کمک سراج بچینی.';
+                hSub.textContent = nextHour ? `برنامه ساعتی امروز: ${nextHour}` : 'می‌تونی همین الان مسیر امروزت رو از روی الگوها یا با کمک سراج بچینی.';
                 primaryBtn.textContent = 'رفتن به مسیر امروز ←';
                 primaryBtn.onclick = () => { namaUi.heroMode = tData.tasks.length ? 'today' : 'fresh'; renderHeroCard(card, true); };
                 tpPctTxt = '۰٪';
@@ -1513,7 +1855,7 @@
                 hTitle.textContent = remCount === 1 ? 'فقط یک ایستگاه از دیروز مونده' : `${toFaNum(remCount)} ایستگاه از دیروز مونده`;
                 hSub.textContent = `${toFaNum(m.done)} از ${toFaNum(m.total)} گام دیروز رو رد کردی؛ «${m.next.title}» فقط ${toFaNum(m.next.mins)} دقیقه زمان می‌بره.`;
                 primaryBtn.textContent = 'ادامه از همین‌جا ←';
-                primaryBtn.onclick = () => openPractice(m.next.skillId, m.next.dayKey, m.next.idx, m.next.title, m.next.mins);
+                primaryBtn.onclick = () => openPractice(m.next.skillId, m.next.dayKey, m.next.idx, m.next.title, m.next.mins, m.next.id);
                 tpFillCls = 'nama-linear-fill gold';
             } else {
                 badge.className = 'nama-status-badge emerald';
@@ -1531,7 +1873,9 @@
                 dot.className = 'nama-pulse-dot';
                 bTxt.textContent = 'امروز خالیه';
                 hTitle.textContent = 'امروز هنوز مسیری نچیدی';
-                hSub.textContent = `تمرکز پیشنهادی هماهنگ با مدار آمار: ${weak.name} (${toFaNum(weak.pct)}٪). می‌تونی در ۱۰ ثانیه یک مسیر انتخاب کنی.`;
+                hSub.textContent = nextHour
+                    ? `برنامه ساعتی امروز: ${nextHour} · ضعیف‌ترین مهارت: ${weak.name} (${toFaNum(weak.pct)}٪).`
+                    : `تمرکز پیشنهادی هماهنگ با مدار آمار: ${weak.name} (${toFaNum(weak.pct)}٪).`;
                 primaryBtn.textContent = 'انتخاب از الگوهای آماده ←';
                 primaryBtn.onclick = () => { namaUi.heroMode = 'fresh'; renderHeroCard(card, true); };
                 tpPctTxt = '۰٪';
@@ -1542,15 +1886,15 @@
                 dot.className = 'nama-pulse-dot';
                 bTxt.textContent = 'برنامه‌ی امروز';
                 hTitle.textContent = `نقشه‌ی ${toFaNum(m.totalMins)} دقیقه‌ای امروز آماده‌ست`;
-                hSub.textContent = `${toFaNum(m.total - m.done)} گام باقی‌مانده · تمرکز پیشنهادی هماهنگ با مدار: ${weak.name} (${toFaNum(weak.pct)}٪).`;
+                hSub.textContent = `${toFaNum(m.total - m.done)} گام باقی‌مانده · ${nextHour ? nextHour : `پیشنهاد مدار: ${weak.name} (${toFaNum(weak.pct)}٪)`}.`;
                 primaryBtn.textContent = 'شروع گام بعدی ←';
-                primaryBtn.onclick = () => openPractice(m.next.skillId, m.next.dayKey, m.next.idx, m.next.title, m.next.mins);
+                primaryBtn.onclick = () => openPractice(m.next.skillId, m.next.dayKey, m.next.idx, m.next.title, m.next.mins, m.next.id);
             } else {
                 badge.className = 'nama-status-badge emerald';
                 dot.className = 'nama-pulse-dot emerald';
                 bTxt.textContent = 'برنامه‌ی امروز کامل شد';
                 hTitle.textContent = 'تمام گام‌های امروز ثبت شدند';
-                hSub.textContent = `${toFaNum(m.totalMins)} دقیقه تمرین مفید ثبت شد؛ می‌تونی در توان مرور آزاد انجام بدی.`;
+                hSub.textContent = `${toFaNum(m.totalMins)} دقیقه تمرین ثبت شد؛ می‌تونی در توان مرور آزاد انجام بدی.`;
                 primaryBtn.textContent = 'مرور آزاد در توان ✓';
                 primaryBtn.onclick = () => { if (typeof switchView === 'function') switchView('live'); };
                 tpFillCls = 'nama-linear-fill emerald';
@@ -1560,8 +1904,9 @@
             dot.className = 'nama-pulse-dot';
             bTxt.textContent = 'شروع تازه';
             hTitle.textContent = 'مسیر یادگیریت رو در ۱۰ ثانیه بچین';
-            hSub.textContent = 'یکی از الگوهای آماده رو انتخاب کن تا روی برنامه‌ی واقعی امروزت بنشیند، یا چیدمان رو بسپار به سراج.';
+            hSub.textContent = 'الگوی آماده رو انتخاب کن یا یک گام بنویس تا مستقیم روی «برنامه» امروز ثبت بشه.';
             starterGrid.style.display = 'grid';
+            quickAddForm.style.display = 'flex';
             STARTER_TEMPLATES.forEach((tpl) => {
                 const parts = tpl.label.split(' · ');
                 starterGrid.appendChild(el('button', {
@@ -1599,9 +1944,9 @@
                 dd.tasks = gen.concat(manual);
                 savePlanner(pl);
                 namaUi.heroMode = 'today';
-                window.renderNegahBento(true);
+                scheduleNamaRefresh();
                 if (typeof window.__refreshPlannerAdaptive === 'function') window.__refreshPlannerAdaptive();
-                if (typeof toast === 'function') toast(`مسیر «${starterTpl.label}» روی امروز فعال شد ✓`, 'success');
+                if (typeof toast === 'function') toast(`مسیر «${starterTpl.label}» روی «برنامه» امروز فعال شد ✓`, 'success');
             };
             tpPctTxt = `${toFaNum(m.totalMins)} دق`;
             tpRemTxt = `پیش‌نمایش · ${toFaNum(m.total)} ایستگاه`;
@@ -1610,7 +1955,7 @@
 
         const rightZone = el('div', { className: 'nama-hero-right' }, [
             headRow,
-            el('div', {}, [hTitle, hSub, starterGrid]),
+            el('div', {}, [hTitle, hSub, starterGrid, quickAddForm]),
             el('div', { className: 'nama-hero-actions' }, [primaryBtn, plannerBtn])
         ]);
 
@@ -1625,22 +1970,42 @@
                 const nodeChild = step.done
                     ? iconSvg(ICONS.check, 'nama-ic nama-ic-xs')
                     : (isCur ? el('span', { className: `nama-pulse-dot${mode === 'unfinished' ? ' gold' : ''}`, style: { width: '6px', height: '6px' } }) : null);
-                tlList.appendChild(el('button', {
+
+                const nodeBtn = el('button', {
                     type: 'button',
+                    className: 'nama-tl-node-btn',
+                    title: mode === 'fresh' ? '' : (step.done ? 'بازگرداندن به ناتمام' : 'تکمیل سریع گام'),
+                    onClick: (e) => {
+                        e.stopPropagation();
+                        if (mode === 'fresh') return;
+                        toggleTaskDoneDirect(step.dayKey, step.idx);
+                    }
+                }, nodeChild);
+
+                const row = el('div', {
+                    role: 'button',
+                    tabindex: '0',
                     className: cls,
                     onClick: () => {
                         if (mode === 'fresh') return;
-                        openPractice(step.skillId, step.dayKey, step.idx, step.title, step.mins);
+                        openPractice(step.skillId, step.dayKey, step.idx, step.title, step.mins, step.id);
+                    },
+                    onKeydown: (e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            if (mode !== 'fresh') openPractice(step.skillId, step.dayKey, step.idx, step.title, step.mins, step.id);
+                        }
                     }
                 }, [
-                    el('span', { className: 'nama-tl-node' }, nodeChild),
+                    nodeBtn,
                     iconSvg(ICONS[sk.id] || ICONS.reading, 'nama-ic nama-ic-xs'),
                     el('span', { className: 'nama-tl-text' }, [
                         el('div', { className: 'nama-tl-title', text: step.title }),
-                        el('div', { className: 'nama-tl-meta', text: sk.name })
+                        el('div', { className: 'nama-tl-meta', text: step.studiedMinutes ? `${sk.name} · ${toFaNum(step.studiedMinutes)} دق مطالعه` : sk.name })
                     ]),
                     el('span', { className: 'nama-tl-min nama-num', text: `${toFaNum(step.mins)} دق` })
-                ]));
+                ]);
+                tlList.appendChild(row);
             });
         }
 
@@ -1693,7 +2058,7 @@
         ]);
 
         const svg = svgEl('svg', { class: 'nama-orbit-svg', viewBox: '0 0 340 320', role: 'img', 'aria-label': 'نمودار رادار پنج مهارت' });
-        const cx = 170, cy = 160, outerR = 96, innerR = 46, labelR = 128;
+        const cx = 170, cy = 160, outerR = 96, innerR = 48, labelR = 128;
 
         svg.appendChild(svgEl('circle', { cx, cy, r: outerR, fill: 'none', stroke: 'var(--border)', 'stroke-width': '1', 'stroke-dasharray': '3 5' }));
         svg.appendChild(svgEl('circle', { cx, cy, r: (outerR + innerR) / 2, fill: 'none', stroke: 'var(--border)', 'stroke-width': '0.85', opacity: '0.55' }));
@@ -1713,7 +2078,7 @@
         const pts = [];
         const nodes = [];
         SKILL_DEFS.forEach((sk, i) => {
-            const pct = Math.round(skills[sk.id] || 20);
+            const pct = Math.round(skills[sk.id] || 0);
             const rad = (-90 + i * 72) * (Math.PI / 180);
             const cos = Math.cos(rad), sin = Math.sin(rad);
             const rr = innerR + (pct / 100) * (outerR - innerR);
@@ -1734,7 +2099,7 @@
 
         const readout = el('div', { className: 'nama-orbit-readout nama-num' });
         const curDef = SKILL_DEFS.find((s) => s.id === namaUi.hoveredSkillId) || weak;
-        readout.textContent = `${curDef.name} · ${toFaNum(Math.round(skills[curDef.id] || 20))}٪ — کلیک برای تمرین`;
+        readout.textContent = `${curDef.name} · ${toFaNum(Math.round(skills[curDef.id] || 0))}٪ — کلیک برای تمرین`;
 
         nodes.forEach(({ sk, pct, rx, ry, lx, ly, isLow }) => {
             const g = svgEl('g', {
@@ -1812,9 +2177,12 @@
         const s = getSafeSettings();
         const dialectKey = s.dialect || 'iraqi';
         const activeDialect = DIALECT_KEY_TO_FA[dialectKey] || 'عراقی';
-        const topic = VOICE_TOPICS[namaUi.voiceTopicIdx % VOICE_TOPICS.length];
+        const voiceId = localStorage.getItem('siraj_live_voice') || s.liveVoice || 'Aoede';
+        const voiceFa = VOICE_NAMES_FA[voiceId] || 'مهتاب';
+        const topics = getActiveVoiceTopics();
+        const topic = topics[namaUi.voiceTopicIdx % topics.length];
 
-        const statusTxt = namaUi.voiceConnecting ? 'در حال اتصال...' : (namaUi.voiceLive ? 'در حال گفتگو' : 'آماده');
+        const statusTxt = namaUi.voiceConnecting ? 'در حال اتصال...' : (namaUi.voiceLive ? 'در حال گفتگو' : `صدای ${voiceFa}`);
         const dotCls = namaUi.voiceLive ? 'nama-pulse-dot' : (namaUi.voiceConnecting ? 'nama-pulse-dot gold' : 'nama-pulse-dot emerald');
 
         const header = el('div', { className: 'nama-card-header' }, [
@@ -1857,13 +2225,20 @@
                 el('span', { style: { color: 'var(--nama-text-3)' }, text: 'موضوع: ' }),
                 el('strong', { text: topic.title })
             ]),
-            el('button', {
-                type: 'button', className: 'nama-btn-ghost', title: 'تعویض موضوع', style: { padding: '3px 7px', fontSize: '11px' },
-                onClick: () => {
-                    namaUi.voiceTopicIdx = (namaUi.voiceTopicIdx + 1) % VOICE_TOPICS.length;
-                    renderVoiceCardOnly();
-                }
-            }, [iconSvg(ICONS.refresh, 'nama-ic nama-ic-xs'), el('span', { text: 'بعدی' })])
+            el('div', { style: { display: 'inline-flex', alignItems: 'center', gap: '4px', flexShrink: '0' } }, [
+                el('button', {
+                    type: 'button', className: 'nama-btn-ghost', title: 'پیشنهاد موضوع هوشمند با سراج', style: { padding: '3px 7px', fontSize: '11px', color: 'var(--nama-accent)' },
+                    text: namaUi.voiceTopicLoading ? '...' : '✦ تازه',
+                    onClick: generateCustomVoiceTopic
+                }),
+                el('button', {
+                    type: 'button', className: 'nama-btn-ghost', title: 'موضوع بعدی', style: { padding: '3px 7px', fontSize: '11px' },
+                    onClick: () => {
+                        namaUi.voiceTopicIdx = (namaUi.voiceTopicIdx + 1) % topics.length;
+                        renderVoiceCardOnly();
+                    }
+                }, [iconSvg(ICONS.refresh, 'nama-ic nama-ic-xs'), el('span', { text: 'بعدی' })])
+            ])
         ]);
 
         const showReply = namaUi.voiceLive || !!namaUi.voiceReplyD;
@@ -1894,6 +2269,21 @@
             })
         ]);
 
+        const nudgeForm = namaUi.voiceLive ? el('form', {
+            className: 'nama-voice-nudge-form',
+            onSubmit: (e) => {
+                e.preventDefault();
+                const inp = nudgeForm.querySelector('input');
+                if (inp && inp.value.trim()) {
+                    sendNamaVoiceHint(inp.value);
+                    inp.value = '';
+                }
+            }
+        }, [
+            el('input', { type: 'text', className: 'nama-input-field', placeholder: 'یا متن کوتاه به مکالمه بفرست...' }),
+            el('button', { type: 'submit', className: 'nama-pill active', text: 'ارسال', style: { height: '34px', padding: '0 11px' } })
+        ]) : null;
+
         const mm = String(Math.floor(namaUi.voiceSec / 60)).padStart(2, '0');
         const ss = String(namaUi.voiceSec % 60).padStart(2, '0');
         const btnToggle = el('button', {
@@ -1921,7 +2311,9 @@
             ])
         ]);
 
-        card.append(header, el('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } }, [canvasWrap, topicBar, replyBox]), footerRow);
+        const midKids = [canvasWrap, topicBar, replyBox];
+        if (nudgeForm) midKids.push(nudgeForm);
+        card.append(header, el('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } }, midKids), footerRow);
         ensureWaveLoop();
     }
 
@@ -1944,7 +2336,7 @@
             el('div', { style: { display: 'inline-flex', alignItems: 'center', gap: '6px' } }, [
                 el('button', {
                     type: 'button', className: 'nama-pill', disabled: namaUi.vocabGenerating ? 'true' : null,
-                    title: 'تولید واژه‌های جدید با سراج',
+                    title: 'تولید واژه‌های جدید از گفتگوها و سطح تو',
                     text: namaUi.vocabGenerating ? 'در حال ساخت...' : '✦ واژه‌های تازه',
                     onClick: generateVocabWithAI
                 }),
@@ -1960,11 +2352,19 @@
 
         if (count === 0) {
             let lastChat = null;
+            let lastPreview = 'شروع گفتگوی تازه با سراج';
             try {
                 const hist = typeof loadHistory === 'function' ? loadHistory() : {};
                 const chats = Object.values(hist).filter((c) => c.messages && c.messages.length > 0).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-                if (chats.length) lastChat = chats[0];
+                if (chats.length) {
+                    lastChat = chats[0];
+                    const lm = lastChat.messages[lastChat.messages.length - 1];
+                    lastPreview = `آخرین گفت‌وگو · ${lastChat.title || String(lm.content || '').slice(0, 36)}`;
+                }
             } catch (_) {}
+
+            const tTasks = getDayTasksMapped(0).tasks;
+            const nextTask = tTasks.find((t) => !t.done);
 
             body.append(
                 el('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' } }, [
@@ -1977,22 +2377,28 @@
                     }, [
                         el('span', { style: { display: 'inline-flex', alignItems: 'center', gap: '9px', minWidth: '0' } }, [
                             iconSvg(ICONS.chat, 'nama-ic nama-ic-sm'),
-                            el('span', {
-                                style: { fontSize: '12.5px', fontWeight: '600', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
-                                text: lastChat ? `آخرین گفت‌وگو · ${lastChat.title || 'گفتگو با سراج'}` : 'شروع گفت‌وگوی تازه با سراج'
-                            })
+                            el('span', { style: { fontSize: '12.5px', fontWeight: '600', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }, text: lastPreview })
                         ]),
                         iconSvg(ICONS.arrowLeft, 'nama-ic nama-ic-xs')
                     ]),
                     el('button', {
                         type: 'button', className: 'nama-recent-row',
-                        onClick: () => { if (typeof switchView === 'function') switchView('tools'); }
+                        onClick: () => {
+                            if (nextTask && typeof window.__openStudy === 'function') {
+                                window.__studyTask = nextTask.title;
+                                window.__studyTaskSourceId = nextTask.id;
+                                window.__studyTaskSourceDay = nextTask.dayKey;
+                                window.__openStudy(nextTask.title);
+                            } else if (typeof switchView === 'function') {
+                                switchView('planner');
+                            }
+                        }
                     }, [
                         el('span', { style: { display: 'inline-flex', alignItems: 'center', gap: '9px', minWidth: '0' } }, [
                             iconSvg(ICONS.reading, 'nama-ic nama-ic-sm'),
                             el('span', {
                                 style: { fontSize: '12.5px', fontWeight: '600', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
-                                text: `آمار واژگان · ${toFaNum(vState.masteredCount || 0)} واژه تثبیت‌شده تا امروز`
+                                text: nextTask ? `مطالعه در ژرفا · ${nextTask.title}` : `آمار واژگان · ${toFaNum(vState.masteredCount || 0)} واژه تثبیت‌شده تا امروز`
                             })
                         ]),
                         iconSvg(ICONS.arrowLeft, 'nama-ic nama-ic-xs')
@@ -2001,14 +2407,14 @@
                 el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } }, [
                     el('button', {
                         type: 'button', className: 'nama-btn-glass sm',
-                        text: namaUi.vocabGenerating ? 'در حال ساخت...' : '✦ تولید ۴ واژه‌ی جدید با سراج',
+                        text: namaUi.vocabGenerating ? 'در حال ساخت...' : '✦ تولید ۴ واژه از گفتگوهای من',
                         onClick: generateVocabWithAI
                     }),
                     el('button', {
                         type: 'button', className: 'nama-btn-ghost accent', text: 'مرور دوباره واژه‌های پایه',
                         onClick: () => {
                             const nv = loadVocabState();
-                            nv.deck = DEFAULT_VOCAB.map((x) => ({ ...x }));
+                            nv.deck = PLANNER_DAILY_CARDS.map((x) => ({ ...x }));
                             saveVocabState(nv);
                             namaUi.vocabFlipped = false;
                             renderVocabCardOnly();
@@ -2084,10 +2490,15 @@
                     const nv = loadVocabState();
                     const doneItem = nv.deck.shift();
                     nv.masteredCount = (nv.masteredCount || 0) + 1;
+                    if (doneItem && !nv.masteredList.includes(doneItem.plain)) nv.masteredList.push(doneItem.plain);
                     saveVocabState(nv);
+                    // Sync with planner-v2 daily library state
+                    const dl = loadDailyLibraryState();
+                    const tk = dateKeyOffset(0);
+                    if (!dl[tk]) { dl[tk] = 'learned-review'; saveDailyLibraryState(dl); }
                     namaUi.vocabFlipped = false;
-                    bumpSkillProgress('vocabulary', 4);
-                    if (doneItem && typeof toast === 'function') toast(`«${doneItem.plain}» تثبیت شد · واژگان +۴٪`, 'success');
+                    bumpSkillProgress('vocabulary', 5);
+                    if (doneItem && typeof toast === 'function') toast(`«${doneItem.plain}» تثبیت شد ✓`, 'success');
                 }
             })
         ]);
@@ -2101,49 +2512,83 @@
         if (card) renderVocabCard(card);
     }
 
-    window.renderNegahBento = function renderNegahBento(animHero) {
-        const grid = document.getElementById('negahBentoGrid');
-        if (!grid) return;
-        grid.className = 'negah-bento-grid nama-bento-grid';
-
-        let c1 = document.getElementById('namaHeroCard');
-        let c2 = document.getElementById('namaOrbitCard');
-        let c3 = document.getElementById('namaVoiceCard');
-        let c4 = document.getElementById('namaVocabCard');
-
-        if (!c1 || !c2 || !c3 || !c4 || c1.parentNode !== grid) {
-            clearEl(grid);
-            c1 = el('article', { id: 'namaHeroCard', 'aria-label': 'مسیر الان تو' });
-            c2 = el('article', { id: 'namaOrbitCard', 'aria-label': 'مدار آمار' });
-            c3 = el('article', { id: 'namaVoiceCard', 'aria-label': 'هم‌سخن زنده' });
-            c4 = el('article', { id: 'namaVocabCard', 'aria-label': 'مرور فوری واژگان' });
-            grid.append(c1, c2, c3, c4);
-        }
-
-        renderHeroCard(c1, !!animHero);
-        renderOrbitCard(c2);
-        renderVoiceCard(c3);
-        renderVocabCard(c4);
-    };
-
-    const origSwitchView = window.switchView;
-    if (typeof origSwitchView === 'function' && !origSwitchView.__namaHooked) {
-        window.switchView = function (view) {
-            if (view !== 'chat' && (namaUi.voiceLive || namaUi.voiceConnecting)) {
-                stopNamaVoice(true);
-            }
-            return origSwitchView.apply(this, arguments);
-        };
-        window.switchView.__namaHooked = true;
+    let _refreshTimer = null;
+    let _isRendering = false;
+    function scheduleNamaRefresh() {
+        if (_isRendering) return;
+        clearTimeout(_refreshTimer);
+        _refreshTimer = setTimeout(() => {
+            if (typeof window.renderNegahBento === 'function') window.renderNegahBento(false);
+        }, 40);
     }
 
+    window.renderNegahBento = function renderNegahBento(animHero) {
+        if (_isRendering) return;
+        const grid = document.getElementById('negahBentoGrid');
+        if (!grid) return;
+        _isRendering = true;
+        try {
+            grid.className = 'negah-bento-grid nama-bento-grid';
+            let c1 = document.getElementById('namaHeroCard');
+            let c2 = document.getElementById('namaOrbitCard');
+            let c3 = document.getElementById('namaVoiceCard');
+            let c4 = document.getElementById('namaVocabCard');
+
+            if (!c1 || !c2 || !c3 || !c4 || c1.parentNode !== grid) {
+                clearEl(grid);
+                c1 = el('article', { id: 'namaHeroCard', 'aria-label': 'مسیر الان تو' });
+                c2 = el('article', { id: 'namaOrbitCard', 'aria-label': 'مدار آمار' });
+                c3 = el('article', { id: 'namaVoiceCard', 'aria-label': 'هم‌سخن زنده' });
+                c4 = el('article', { id: 'namaVocabCard', 'aria-label': 'مرور فوری واژگان' });
+                grid.append(c1, c2, c3, c4);
+            }
+
+            renderHeroCard(c1, !!animHero);
+            renderOrbitCard(c2);
+            renderVoiceCard(c3);
+            renderVocabCard(c4);
+        } finally {
+            _isRendering = false;
+        }
+    };
+
+    /* ── Live Cross-App Hooks (Planner, Zharfa Study Room, Chat History, Settings) ── */
+    function installCrossAppHooks() {
+        if (typeof window.switchView === 'function' && !window.switchView.__namaHooked) {
+            const origSwitch = window.switchView;
+            window.switchView = function (view) {
+                if (view !== 'chat' && (namaUi.voiceLive || namaUi.voiceConnecting)) stopNamaVoice(true);
+                const r = origSwitch.apply(this, arguments);
+                if (view === 'chat') scheduleNamaRefresh();
+                return r;
+            };
+            window.switchView.__namaHooked = true;
+        }
+
+        ['savePlanner', 'saveHistory', 'saveSettings', 'applySettingsToUI'].forEach((fnName) => {
+            if (typeof window[fnName] === 'function' && !window[fnName].__namaHooked) {
+                const orig = window[fnName];
+                window[fnName] = function () {
+                    const r = orig.apply(this, arguments);
+                    scheduleNamaRefresh();
+                    return r;
+                };
+                window[fnName].__namaHooked = true;
+            }
+        });
+    }
+
+    window.addEventListener('storage', scheduleNamaRefresh);
+
     function bootNama() {
+        installCrossAppHooks();
         setTimeout(function () {
+            installCrossAppHooks();
             const cv = typeof currentView !== 'undefined' ? currentView : 'chat';
             if (document.body) document.body.classList.toggle('negah-view-active', cv === 'chat');
             if (typeof window.renderNegahBento === 'function') window.renderNegahBento(false);
             if (typeof setAiStage === 'function') setAiStage('island');
-        }, 60);
+        }, 80);
     }
 
     if (document.readyState === 'loading') {

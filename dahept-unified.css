@@ -9387,15 +9387,14 @@ html[data-theme^="light"] .nama-tl-item.current {
   gap: 1px;
   cursor: pointer;
   font-family: inherit;
-  transition: transform 0.24s var(--nama-spring), border-color 0.2s ease, box-shadow 0.22s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 html[data-theme^="light"] .nama-orbit-core-btn {
   box-shadow: 0 8px 20px rgba(11, 23, 61, 0.10);
 }
 .nama-orbit-core-btn:hover {
-  transform: translate(-50%, -50%) scale(1.06);
-  border-color: var(--nama-accent);
-  box-shadow: 0 0 24px var(--nama-accent-glow);
+  border-color: var(--nama-accent-border);
+  background: var(--nama-glass-elevated);
 }
 .nama-core-ring {
   position: absolute;
