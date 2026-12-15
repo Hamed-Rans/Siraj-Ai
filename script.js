@@ -1215,6 +1215,10 @@ function getAiStage() {
 }
 window.getAiStage = getAiStage;
 
+function isMobileAiViewport() {
+    return window.matchMedia ? window.matchMedia('(max-width: 760px)').matches : window.innerWidth <= 760;
+}
+
 function setAiStage(stage) {
     const valid = ['island', 'docked', 'fullscreen'].includes(stage) ? stage : 'island';
     const app = document.getElementById('appContainer');
@@ -1227,7 +1231,7 @@ function setAiStage(stage) {
     if (prev !== valid && typeof window.closeAiDockedHistory === 'function') window.closeAiDockedHistory();
 
     const mainChat = document.getElementById('mainChat');
-    const isMobile = window.innerWidth <= 760;
+    const isMobile = isMobileAiViewport();
     const morphingStage = !!(ws && prev !== valid && prev !== 'island' && valid !== 'island');
 
     if (prev === 'fullscreen' && valid === 'docked' && document.body && !isMobile) {
@@ -1308,7 +1312,7 @@ function setAiStage(stage) {
                 setTimeout(handleInput, 260);
                 setTimeout(handleInput, 620);
             }
-            if (document.activeElement !== qEl) {
+            if (!isMobile && document.activeElement !== qEl) {
                 setTimeout(() => { try { qEl.focus(); } catch (_) {} }, 240);
             }
         }
@@ -1360,12 +1364,17 @@ window.toggleAiDockedHistory = function (ev) {
     if (willOpen) renderHistory();
 };
 
+window.openMobileAiSheet = function (ev) {
+    if (ev) ev.stopPropagation();
+    setAiStage('docked');
+};
+
 window.handleDynamicIslandClick = function (ev) {
     if (ev) ev.stopPropagation();
     const di = document.getElementById('aiDynamicIsland');
     if (!di) return;
     if (di.classList.contains('adi-answering') || di.classList.contains('adi-answer-out')) return;
-    if (window.innerWidth <= 760) {
+    if (isMobileAiViewport()) {
         setAiStage('docked');
         return;
     }
@@ -1405,7 +1414,7 @@ function initMobileAiSheetDrag() {
     }
 
     function onStart(e) {
-        if (window.innerWidth > 760) return;
+        if (!isMobileAiViewport()) return;
         const st = getAiStage();
         if (st === 'island') return;
         if (e.target && e.target.closest('button, a, input, textarea, select')) return;
