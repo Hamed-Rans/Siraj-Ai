@@ -1,8 +1,10 @@
 /* =========================================================================
-   Siraj AI — Dedicated Planning Page («بَرنامه» + «ژَرفا» + «هدایت‌گر»)
-   Isolated module: mounts Right Command Slot into #sidePanel (#panelContent)
-   and Main Execution Queue into #view-planner.
-   Synced with `siraj-planner` (loadPlannerNew / savePlanner).
+   Siraj AI — Dedicated Planning Page («بَرنامه» + «هدایت‌گر سراج»)
+   - Right Panel (#sidePanel -> #panelContent):
+     State A: هدایت‌گر سراج (AI-powered) + Styled «حالت مطالعه» Launch Bar -> opens original window.__openStudy()
+     State C: هم‌نشین سراج (Real AI Chat + Dynamic Quick Tools)
+   - Main View (#view-planner):
+     Dynamic execution queue synced 1:1 with `siraj-planner` (loadPlannerNew / savePlanner).
    ========================================================================= */
 (() => {
   'use strict';
@@ -50,96 +52,56 @@
     return s;
   }
 
-  /* 2. PROCEDURAL WEB AUDIO ENGINE */
-  const SoundEngine = (() => {
-    let ctx = null, gainNode = null, srcNode = null;
-    let mode = 'mute', vol = 0.35;
+  /* 2. REAL SIRAJ AI HELPER */
+  async function callSirajAI(promptText, expectJson = false, systemExtra = '') {
+    const modelCfg = typeof window.getCurrentModelConfig === 'function' ? window.getCurrentModelConfig() : null;
+    const url = (modelCfg && modelCfg.baseURL && modelCfg.baseURL.trim())
+      ? modelCfg.baseURL.trim()
+      : ((typeof window.APP_CONFIG !== 'undefined' && window.APP_CONFIG && window.APP_CONFIG.baseURL) || 'https://siraj-proxy.hamedansarifar.workers.dev/openai/chat/completions');
+    const apiModel = (modelCfg && modelCfg.apiModel) ? modelCfg.apiModel : 'gemini-4-hydrogen';
+    const sysMsg = expectJson
+      ? 'شما هسته‌ی آموزشی «هوشواره سراج» هستید. فقط خروجی JSON معتبر بدون هیچ متن یا مارک‌داون اضافی برگردانید.'
+      : ('شما «هم‌نشین سراج»، دستیار تخصصی یادگیری زبان و ادبیات عربی هستید. کوتاه، دقیق و کاربردی به فارسی پاسخ دهید.' + (systemExtra ? '\n' + systemExtra : ''));
 
-    function ensure() {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return null;
-      if (!ctx) {
-        ctx = new Ctx();
-        gainNode = ctx.createGain();
-        gainNode.gain.value = vol;
-        gainNode.connect(ctx.destination);
-      }
-      if (ctx.state === 'suspended') ctx.resume();
-      return ctx;
-    }
+    const messages = [
+      { role: 'system', content: sysMsg },
+      { role: 'user', content: promptText }
+    ];
+    const payload = typeof window.buildChatPayload === 'function'
+      ? window.buildChatPayload(apiModel, messages, { stream: false, temperature: expectJson ? 0.45 : 0.6, reasoningEffort: 'low' })
+      : { model: apiModel, messages, stream: false };
 
-    function stop() {
-      if (srcNode) {
-        try { srcNode.stop(); srcNode.disconnect(); } catch (_) {}
-        srcNode = null;
-      }
-    }
-
-    function setMode(next) {
-      mode = next;
-      stop();
-      if (next === 'mute') return;
-      try {
-        const c = ensure();
-        if (!c) return;
-        const len = c.sampleRate * 3;
-        const buf = c.createBuffer(1, len, c.sampleRate);
-        const data = buf.getChannelData(0);
-        let last = 0;
-        for (let i = 0; i < len; i++) {
-          const w = Math.random() * 2 - 1;
-          if (next === 'brown') { last = (last + 0.02 * w) / 1.02; data[i] = last * 2.5; }
-          else if (next === 'rain') { data[i] = w * 0.25 + (Math.random() > 0.996 ? w * 0.6 : 0); }
-          else { last = (last + 0.05 * w) / 1.05; data[i] = last * 1.1; }
-        }
-        const s = c.createBufferSource();
-        s.buffer = buf;
-        s.loop = true;
-        const flt = c.createBiquadFilter();
-        flt.type = next === 'rain' ? 'bandpass' : 'lowpass';
-        flt.frequency.value = next === 'rain' ? 920 : (next === 'brown' ? 320 : 500);
-        s.connect(flt);
-        flt.connect(gainNode);
-        s.start();
-        srcNode = s;
-      } catch (_) {}
-    }
-
-    function setVolume(v) {
-      vol = Math.max(0, Math.min(1, Number(v)));
-      if (gainNode && ctx) gainNode.gain.setTargetAtTime(vol, ctx.currentTime, 0.05);
-    }
-
-    function chime() {
-      if (mode === 'mute') return;
-      try {
-        const c = ensure();
-        if (!c) return;
-        const now = c.currentTime;
-        [523.25, 659.25].forEach((f, i) => {
-          const o = c.createOscillator(), g = c.createGain();
-          o.frequency.setValueAtTime(f, now + i * 0.09);
-          g.gain.setValueAtTime(0.001, now + i * 0.09);
-          g.gain.linearRampToValueAtTime(0.07 * vol, now + i * 0.09 + 0.03);
-          g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.09 + 0.55);
-          o.connect(g);
-          g.connect(c.destination);
-          o.start(now + i * 0.09);
-          o.stop(now + i * 0.09 + 0.6);
-        });
-      } catch (_) {}
-    }
-
-    return { setMode, setVolume, stop, chime };
-  })();
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const rawText = (data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content)
+      || (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text)
+      || '';
+    if (!expectJson) return String(rawText).trim();
+    const cleaned = String(rawText).replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+    const match = cleaned.match(/(\{[\s\S]*\}|\[[\s\S]*\])/);
+    return JSON.parse(match ? match[0] : cleaned);
+  }
 
   /* 3. DATA & SYNC LAYER */
   const SKILLS_META = {
-    speaking:  { label: 'هم‌سخن', cefr: 'B1', faLevel: 'میانه', pct: 62, cueP: 'ممكن گهوة وسط بلا شكر، بلا زحمة؟', cueD: 'مُمْكِن گَهْوَة وَسَط بَلَا شَكَر، بَلَا زَحْمَة؟', cueFa: 'بی‌زحمت یه قهوه معمولی بدون شکر می‌شه؟', trapWrong: 'أكلتُ الدواء قبل ساعة', trapRight: 'تناولتُ الدواء قبل ساعة', trapWhy: 'در عربی برای خوردن دارو به‌جای «أكل» از «تناول» استفاده می‌شود.' },
-    reading:   { label: 'خواندن', cefr: 'B1', faLevel: 'میانه', pct: 70, cueP: 'عندي أشغال كثيرة في الجامعة اليوم.', cueD: 'عِنْدِي أَشْغَالٌ كَثِيرَةٌ فِي الجَامِعَةِ اليَوْمَ.', cueFa: 'امروز در دانشگاه کارها و مشغله‌های زیادی دارم.', trapWrong: 'فکر کردن أشغال = زباله', trapRight: 'أشغال = کارها و مشغله‌ها', trapWhy: 'تله‌ی فارسی‌زدگی: «أشغال» جمع «شغل» است، نه زباله!' },
-    listening: { label: 'شنیدن',  cefr: 'A2', faLevel: 'پایه',  pct: 54, cueP: 'حدث هذا اللقاء بالصدفة في المكتبة.', cueD: 'حَدَثَ هٰذَا اللِّقَاءُ بِالصُّدْفَةِ فِي المَكْتَبَةِ.', cueFa: 'این دیدار به‌طور اتفاقی در کتابخانه رخ داد.', trapWrong: 'تصادف = تصادف ماشین', trapRight: 'حادث = تصادف ماشین', trapWhy: '«تصادف/صدفة» یعنی اتفاقی؛ برای تصادف خودرو از «حادث» استفاده کن.' },
-    writing:   { label: 'نوشتن',  cefr: 'A2', faLevel: 'پایه',  pct: 42, cueP: 'أُصبتُ بالزكام وتناولتُ الدواء مساءً.', cueD: 'أُصِبْتُ بِالزُّكَامِ وَتَنَاوَلْتُ الدَّوَاءَ مَسَاءً.', cueFa: 'سرما خوردم و عصر دارو مصرف کردم.', trapWrong: 'أكلتُ البرد وأكلتُ الدواء', trapRight: 'أُصبتُ بالزكام وتناولتُ الدواء', trapWhy: 'ترجمه‌ی تحت‌اللفظیِ «خوردن» از فارسی یکی از پرتکرارترین تله‌هاست!' },
-    vocab:     { label: 'واژگان', cefr: 'B1', faLevel: 'میانه', pct: 68, cueP: 'سعيد بالتعارف مع زملائي الجدد.', cueD: 'سَعِيدٌ بِالتَّعَارُفِ مَعَ زُمَلَائِي الجُدُدِ.', cueFa: 'از آشنایی با هم‌کلاسی‌های جدیدم خوشحالم.', trapWrong: 'تعارف = تعارف ایرانی', trapRight: 'تعارف = آشنایی با هم', trapWhy: '«تعارف» در عربی یعنی همدیگر را شناختن و آشنا شدن.' }
+    speaking:  { label: 'هم‌سخن', cefr: 'B1', faLevel: 'میانه', pct: 62 },
+    reading:   { label: 'خواندن', cefr: 'B1', faLevel: 'میانه', pct: 70 },
+    listening: { label: 'شنیدن',  cefr: 'A2', faLevel: 'پایه',  pct: 54 },
+    writing:   { label: 'نوشتن',  cefr: 'A2', faLevel: 'پایه',  pct: 42 },
+    vocab:     { label: 'واژگان', cefr: 'B1', faLevel: 'میانه', pct: 68 }
+  };
+
+  const PRACTICE_FALLBACK = {
+    speaking:  { q: 'در لهجه عراقی کدام عبارت برای «بی‌زحمت یه قهوه معمولی می‌شه؟» طبیعی‌تر است؟', arP: 'ممكن گهوة وسط بلا زحمة؟', arD: 'مُمْكِن گَهْوَة وَسَط بَلَا زَحْمَة؟', opts: ['ممكن گهوة وسط بلا زحمة؟', 'أريد قهوة بالمساعدة!'], ok: 0, why: '«بلا زحمة» در عراقی معادل رایج «بی‌زحمت» است.' },
+    reading:   { q: 'معنای درست «عندي أشغال كثيرة اليوم» چیست؟', arP: 'عندي أشغال كثيرة اليوم.', arD: 'عِنْدِي أَشْغَالٌ كَثِيرَةٌ اليَوْمَ.', opts: ['امروز کارها و مشغله‌های زیادی دارم', 'امروز زباله‌های زیادی دارم'], ok: 0, why: '«أشغال» جمع «شُغل» یعنی کارها و مشغله‌ها (تله‌ی فارسی‌زدگی!).' },
+    listening: { q: 'معنای «بالصدفة» در جمله‌ی «التقينا بالصدفة» چیست؟', arP: 'التقينا بالصدفة في المكتبة.', arD: 'اِلْتَقَيْنَا بِالصُّدْفَةِ فِي المَكْتَبَةِ.', opts: ['به‌طور اتفاقی', 'با تصادف خودرو'], ok: 0, why: 'برای تصادف خودرو از «حادث» و برای اتفاقی از «بالصدفة» استفاده می‌شود.' },
+    writing:   { q: 'برای «دارو خوردم» کدام فعل در عربی درست است؟', arP: 'تناولتُ الدواء قبل ساعة.', arD: 'تَنَاوَلْتُ الدَّوَاءَ قَبْلَ سَاعَةٍ.', opts: ['تناولتُ الدواء', 'أكلتُ الدواء'], ok: 0, why: 'در عربی برای مصرف دارو به‌جای «أكل» از «تناول» استفاده می‌شود.' },
+    vocab:     { q: 'واژه‌ی «تعارف» در عربی دقیقاً به چه معناست؟', arP: 'جلسة تعارف بين الطلاب.', arD: 'جَلْسَةُ تَعَارُفٍ بَيْنَ الطُّلَّابِ.', opts: ['آشنایی با یکدیگر', 'تعارف کردن ایرانی'], ok: 0, why: '«تعارف» یعنی همدیگر را شناختن و آشنا شدن.' }
   };
 
   const DICT = {
@@ -162,9 +124,7 @@
       localStorage.setItem(PREFS_KEY, JSON.stringify({
         budgetMin: store.budgetMin,
         focus: store.focus,
-        rhythm: store.rhythm,
-        skillPct: Object.fromEntries(ALLOW_SKILLS.map((k) => [k, store.skills[k].pct])),
-        notes: store.notes
+        skillPct: Object.fromEntries(ALLOW_SKILLS.map((k) => [k, store.skills[k].pct]))
       }));
     } catch (_) {}
   }
@@ -266,28 +226,30 @@
     try { if (typeof window.renderNegahBento === 'function') window.renderNegahBento(true); } catch (_) {}
   }
 
-  function seedIfCompletelyEmpty() {
+  // Remove the accidental v1.0.0 demo seed if untouched
+  function cleanupLegacyDemoSeed() {
+    if (localStorage.getItem('siraj-barnameh-cleaned-v1')) return;
+    localStorage.setItem('siraj-barnameh-cleaned-v1', '1');
     const pl = getPlannerObj();
-    const hasAnyTask = Object.values(pl.days || {}).some((d) => Array.isArray(d.tasks) && d.tasks.length > 0);
-    if (hasAnyTask) return;
-    const todayKey = toLocalKey(getOffsetDate(0));
-    const yestKey = toLocalKey(getOffsetDate(-1));
-    pl.days[yestKey] = {
-      hours: {},
-      tasks: [
-        toStorageTask({ id: 'y1', skill: 'listening', title: 'شنیدار گفتگوی کوتاه', minutes: 6, done: true }),
-        toStorageTask({ id: 'y2', skill: 'writing', title: 'اصلاح ۳ جمله‌ی روزمره', minutes: 6, done: false })
-      ]
-    };
-    pl.days[todayKey] = {
-      hours: {},
-      tasks: [
-        toStorageTask({ id: 't1', skill: 'writing', title: 'اصلاح ۳ جمله‌ی کاری با تله‌یاب فارسی', minutes: 7, done: false }),
-        toStorageTask({ id: 't2', skill: 'speaking', title: 'سفارش و گپ کوتاه در کافه‌ی بغداد (عراقی)', minutes: 8, done: false }),
-        toStorageTask({ id: 't3', skill: 'vocab', title: 'تثبیت ۵ واژه‌ی پرکاربرد و تله‌های فارسی', minutes: 5, done: false })
-      ]
-    };
-    persistPlanner(pl);
+    const demoIds = new Set(['t1', 't2', 't3', 'y1', 'y2']);
+    const demoTitles = new Set([
+      'اصلاح ۳ جمله‌ی کاری با تله‌یاب فارسی',
+      'سفارش و گپ کوتاه در کافه‌ی بغداد (عراقی)',
+      'تثبیت ۵ واژه‌ی پرکاربرد و تله‌های فارسی',
+      'شنیدار گفتگوی کوتاه',
+      'اصلاح ۳ جمله‌ی روزمره'
+    ]);
+    let changed = false;
+    Object.keys(pl.days || {}).forEach((k) => {
+      const dd = pl.days[k];
+      if (!dd || !Array.isArray(dd.tasks)) return;
+      const filtered = dd.tasks.filter((t) => !(demoIds.has(t.id) && demoTitles.has(t.title)));
+      if (filtered.length !== dd.tasks.length) {
+        dd.tasks = filtered;
+        changed = true;
+      }
+    });
+    if (changed) persistPlanner(pl);
   }
 
   const savedPrefs = loadPrefs();
@@ -297,14 +259,8 @@
     carryoverDismissed: false,
     budgetMin: savedPrefs.budgetMin || 20,
     focus: savedPrefs.focus || 'adaptive',
-    rhythm: savedPrefs.rhythm || 'chain',
-    sound: 'mute',
     undoStack: [],
-    skills: JSON.parse(JSON.stringify(SKILLS_META)),
-    notes: Array.isArray(savedPrefs.notes) ? savedPrefs.notes : [
-      { text: 'تناول الدواء (دارو خوردن) — نه أكل الدواء!', time: 'دیروز' },
-      { text: 'أشغال = کارها و مشغله‌ها (جمع شغل)', time: 'دیروز' }
-    ]
+    skills: JSON.parse(JSON.stringify(SKILLS_META))
   };
   if (savedPrefs.skillPct) {
     ALLOW_SKILLS.forEach((k) => {
@@ -336,36 +292,37 @@
       else if (i === 0) continue;
       else break;
     }
-    return streak || 6;
+    return streak;
   }
 
   /* 4. UI STATE */
   const ui = {
-    slotState: 'A', // 'A' | 'B' | 'C'
+    slotState: 'A', // 'A' (Coach + Study Launch Bar) | 'C' (Companion)
     compTab: 'chat',
     toolAcrab: false,
     convIdx: 0,
+    selectedToolWord: 'أشغال',
+    customWordInfo: null,
+    customWordLoading: false,
     qaDur: 10,
+    qaSkill: 'writing',
+    qaTitleText: '',
+    coachPromptText: '',
+    coachLoading: false,
+    compLoading: false,
     dragId: null,
     openMobMenuId: null,
     diffMessage: '',
     pmSkill: null,
     pmTaskId: null,
+    pmTitle: '',
     pmAcrab: false,
+    pmLoading: false,
+    pmData: null,
+    pmChoice: null,
     messages: [
-      { role: 'ai', text: 'سلام! بپرس یا بگو «یه تمرین ۵ دقیقه‌ای به صف اضافه کن» تا همین الان بچینمش.' }
-    ],
-    zoOpen: false,
-    zoTaskId: null,
-    zoRunning: false,
-    zoBreak: false,
-    zoDone: false,
-    zoLeft: 420,
-    zoTotal: 420,
-    zoTimer: null,
-    zoZen: false,
-    zoAcrab: false,
-    vol: 0.35
+      { role: 'ai', text: 'سلام! سؤالت را درباره عربی یا برنامه امروز بپرس، یا بگو چه تمرینی به صفت اضافه کنم.' }
+    ]
   };
 
   function pushUndo() {
@@ -401,11 +358,20 @@
     toastTimer = setTimeout(() => t.classList.remove('show'), withUndo ? 4500 : 2500);
   }
 
+  function openOriginalStudyMode(customTitle) {
+    closeMobileSheet();
+    if (typeof window.__openStudy === 'function') {
+      window.__openStudy(customTitle);
+    } else {
+      showToast('حالت مطالعه در حال بارگذاری است...');
+    }
+  }
+
   /* 5. RIGHT COMMAND SLOT RENDERER (Desktop #panelContent + Mobile Sheet) */
   function buildSlotNode() {
     const root = el('div', { className: 'pb-slot-root' });
 
-    // STATE A: هدایت‌گر سراج + ◉ ژَرفا Launch Bar
+    // STATE A: هدایت‌گر سراج + Styled «حالت مطالعه» Launch Bar
     const stateA = el('div', { className: `pb-slot-state${ui.slotState === 'A' ? ' active' : ''}` });
 
     const bSeg = el('div', { className: 'pb-seg-4' });
@@ -434,13 +400,23 @@
       id: 'pbCoachPrompt',
       maxlength: 120,
       autocomplete: 'off',
-      placeholder: 'مثلاً: ۱۷ دقیقه وقت دارم، بیشتر مکالمه عراقی...'
+      placeholder: 'مثلاً: ۱۷ دقیقه وقت دارم، بیشتر مکالمه عراقی...',
+      onInput: (e) => { ui.coachPromptText = e.target.value; }
     });
+    promptInput.value = ui.coachPromptText;
 
     const diffBar = el('div', { className: `pb-diff-bar${ui.diffMessage ? ' show' : ''}` }, [
       el('span', { className: 'pb-num', text: ui.diffMessage }),
       el('button', { type: 'button', className: 'pb-btn-ghost accent', style: { height: '24px', fontSize: '11px' }, text: 'بازگشت', onClick: undoLast })
     ]);
+
+    const replanBtn = el('button', {
+      type: 'button',
+      className: 'pb-btn-primary',
+      style: { width: '100%' },
+      onClick: () => runCoachReplan(promptInput.value)
+    }, [el('span', { text: ui.coachLoading ? 'در حال چیدن برنامه با سراج...' : '✦ بازچینی صف با سراج' })]);
+    if (ui.coachLoading) replanBtn.disabled = true;
 
     const coachCard = el('section', { className: 'pb-glass-card pb-coach-card', 'aria-label': 'هدایت‌گر سراج' }, [
       el('div', { className: 'pb-card-head' }, [
@@ -453,135 +429,60 @@
       el('div', {}, [el('span', { className: 'pb-field-label', text: 'بودجه‌ی زمانی' }), bSeg]),
       el('div', {}, [el('span', { className: 'pb-field-label', text: 'تمرکز دلخواه' }), fGrid]),
       promptInput,
-      el('button', {
-        type: 'button',
-        className: 'pb-btn-primary',
-        style: { width: '100%' },
-        onClick: () => runCoachReplan(promptInput.value)
-      }, [el('span', { text: '✦ بازچینی صف با سراج' })]),
+      replanBtn,
       diffBar
     ]);
 
-    const rMap = { chain: 'زنجیره‌ای', pomodoro: 'پومودورو', deep: 'عمیق' };
-    const sMap = { mute: 'بی‌صدا', rain: 'باران', brown: 'قهوه‌ای', library: 'کتابخانه' };
-
+    // Styled Launch Bar for existing Study Mode (window.__openStudy)
     const playSvg = svgEl('svg', { class: 'pb-ic', viewBox: '0 0 24 24' });
     playSvg.appendChild(svgEl('polygon', { points: '7 4 20 12 7 20 7 4', fill: 'currentColor', stroke: 'none' }));
 
-    const zharfaBar = el('div', { className: 'pb-zharfa-launch-bar', 'aria-label': 'ورود به ژرفا' }, [
+    const studyBar = el('div', { className: 'pb-zharfa-launch-bar', 'aria-label': 'حالت مطالعه' }, [
       el('button', {
         type: 'button',
         className: 'pb-zharfa-main-trigger',
-        onClick: () => setSlotState('B', false)
+        onClick: () => openOriginalStudyMode()
       }, [
         el('span', { className: 'pb-zharfa-ring', 'aria-hidden': 'true' }, el('span', { className: 'pb-zharfa-ring-core' })),
         el('span', { className: 'pb-zharfa-meta' }, [
           el('span', { className: 'pb-zharfa-title-line' }, [
-            el('span', { className: 'pb-zharfa-name', text: 'ژَرفا' }),
-            el('span', { className: 'pb-zharfa-preset-tag', text: `${rMap[store.rhythm]} · ${sMap[store.sound]}` })
+            el('span', { className: 'pb-zharfa-name', text: 'حالت مطالعه' }),
+            el('span', { className: 'pb-zharfa-preset-tag', text: 'ژَرفا' })
           ]),
-          el('span', { className: 'pb-zharfa-sub', text: 'اتاق تمرکز و تایمر' })
+          el('span', { className: 'pb-zharfa-sub', text: 'با تایمر، صدا و تمرکز' })
         ])
       ]),
       el('span', { className: 'pb-zharfa-divider', 'aria-hidden': 'true' }),
       el('button', {
         type: 'button',
         className: 'pb-zharfa-quick-play',
-        title: 'ورود مستقیم به اتاق ژَرفا (Shift+F)',
-        'aria-label': 'ورود مستقیم به اتاق ژَرفا',
-        onClick: () => openZharfaRoom()
+        title: 'ورود به حالت مطالعه',
+        'aria-label': 'ورود به حالت مطالعه',
+        onClick: () => openOriginalStudyMode()
       }, playSvg)
     ]);
 
-    stateA.append(coachCard, zharfaBar);
+    // Optional clean access to original Study Library
+    const libBtn = el('button', {
+      type: 'button',
+      className: 'pb-btn-outline',
+      style: { width: '100%', justifyContent: 'space-between', height: '36px' },
+      onClick: () => {
+        closeMobileSheet();
+        if (typeof window.__openLibrary === 'function') window.__openLibrary();
+      }
+    }, [
+      el('span', { text: '📚 کتابخانه یادگیری' }),
+      el('span', { style: { fontSize: '11px', color: 'var(--pb-text-3)' }, text: 'یادگرفته‌ها و تمرین‌ها' })
+    ]);
 
-    // STATE B: پنل تنظیمات ژَرفا
-    const stateB = el('div', { className: `pb-slot-state${ui.slotState === 'B' ? ' active' : ''}` });
-    const rList = el('div', { className: 'pb-rhythm-list' });
-    [
-      ['chain', 'زنجیره‌ای', 'اجرای پشت‌سرهم صف امروز'],
-      ['pomodoro', 'پومودورو', '۲۵ دقیقه تمرکز · ۵ استراحت'],
-      ['deep', 'عمیق', '۴۵ دقیقه بدون وقفه']
-    ].forEach(([id, title, sub]) => {
-      rList.appendChild(el('button', {
-        type: 'button',
-        className: `pb-rhythm-card${store.rhythm === id ? ' active' : ''}`,
-        onClick: () => { store.rhythm = id; savePrefs(); renderSlotEverywhere(); }
-      }, [
-        el('div', {}, [
-          el('div', { style: { fontSize: '12px', fontWeight: '700' }, text: title }),
-          el('div', { style: { fontSize: '10.5px', color: 'var(--pb-text-3)' }, text: sub })
-        ]),
-        store.rhythm === id ? el('span', { className: 'pb-copper-badge', text: 'فعال' }) : null
-      ]));
-    });
+    stateA.append(coachCard, studyBar, libBtn);
 
-    const sGrid = el('div', { className: 'pb-sound-grid' });
-    [['mute', 'بی‌صدا'], ['rain', 'باران آرام'], ['brown', 'نویز قهوه‌ای'], ['library', 'کتابخانه']].forEach(([id, lbl]) => {
-      const active = store.sound === id;
-      const eq = active && id !== 'mute'
-        ? el('span', { className: 'pb-eq-4', 'aria-hidden': 'true' }, [el('span'), el('span'), el('span'), el('span')])
-        : null;
-      sGrid.appendChild(el('button', {
-        type: 'button',
-        className: `pb-sound-pill${active ? ' active' : ''}`,
-        onClick: () => {
-          store.sound = id;
-          SoundEngine.setMode(id);
-          renderSlotEverywhere();
-          if (ui.zoOpen) renderZoSounds();
-        }
-      }, [el('span', { text: lbl }), eq]));
-    });
-
-    const volSlider = el('input', {
-      type: 'range',
-      className: 'pb-vol-range',
-      min: 0, max: 1, step: 0.05,
-      value: ui.vol,
-      'aria-label': 'بلندی صدا',
-      onInput: (e) => { ui.vol = Number(e.target.value); SoundEngine.setVolume(ui.vol); }
-    });
-
-    const nextTask = getDayTasks(store.todayKey).find((t) => !t.done);
-    const nextBox = el('div', {
-      style: { padding: '10px 12px', borderRadius: '12px', background: 'var(--pb-glass-inset)', border: '1px solid var(--pb-border)', fontSize: '12px' }
-    }, nextTask ? [
-      el('div', { style: { fontSize: '10.5px', color: 'var(--pb-text-3)', marginBottom: '3px' }, text: 'گام بعدی آماده‌ی شروع:' }),
-      el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px' } }, [
-        el('strong', { style: { fontSize: '12px' }, text: nextTask.title }),
-        el('span', { className: 'pb-num', style: { color: 'var(--pb-copper)', fontWeight: '700', whiteSpace: 'nowrap' }, text: `${toFa(nextTask.minutes)} دق` })
-      ])
-    ] : el('span', { style: { color: 'var(--pb-emerald)' }, text: 'تمام گام‌های امروز تکمیل شده — آماده‌ی تمرکز آزاد.' }));
-
-    stateB.appendChild(el('section', { className: 'pb-glass-card pb-zharfa-panel', 'aria-label': 'پنل تنظیمات ژرفا' }, [
-      el('div', { className: 'pb-card-head' }, [
-        el('button', { type: 'button', className: 'pb-btn-ghost', style: { paddingRight: '0' }, text: '→ بازگشت به هدایت‌گر', onClick: () => setSlotState('A', false) }),
-        el('span', { className: 'pb-copper-badge', text: '◉ ژَرفا' })
-      ]),
-      el('div', {}, [el('span', { className: 'pb-field-label', text: 'ریتم تمرکز' }), rList]),
-      el('div', {}, [
-        el('span', { className: 'pb-field-label', text: 'فضای صوتی محیط' }),
-        sGrid,
-        el('div', { className: 'pb-vol-row' }, [el('span', { text: 'بلندی صدا' }), volSlider])
-      ]),
-      nextBox,
-      el('button', {
-        type: 'button',
-        className: 'pb-btn-copper',
-        style: { width: '100%', justifyContent: 'space-between' },
-        onClick: () => openZharfaRoom()
-      }, [
-        el('span', { text: '◉ ورود به اتاقِ ژَرفا' }),
-        el('kbd', { className: 'pb-kbd', dir: 'ltr', style: { background: 'rgba(8,18,38,0.16)', color: '#081226' }, text: 'Shift+F' })
-      ])
-    ]));
-
-    // STATE C: هم‌نشین سراج
+    // STATE C: هم‌نشین سراج (Real AI Chat + Dynamic Quick Tools)
     const stateC = el('div', { className: `pb-slot-state${ui.slotState === 'C' ? ' active' : ''}` });
     const compCard = el('section', { className: 'pb-glass-card pb-companion-card', id: 'pbCompanionCard', 'aria-label': 'هم‌نشین سراج' });
 
-    const expandSvg = svgEl('svg', { class: 'pb-ic pb-ic-xs', viewBox: '0 0 24 24' });
+    const expandSvg = svgEl('svg', { className: 'pb-ic pb-ic-xs', viewBox: '0 0 24 24' });
     [['15 3 21 3 21 9'], ['9 21 3 21 3 15']].forEach(([pts]) => expandSvg.appendChild(svgEl('polyline', { points: pts })));
     expandSvg.appendChild(svgEl('line', { x1: 21, y1: 3, x2: 14, y2: 10 }));
     expandSvg.appendChild(svgEl('line', { x1: 3, y1: 21, x2: 10, y2: 14 }));
@@ -602,6 +503,7 @@
 
     const chatList = el('div', { className: 'pb-chat-list' });
     ui.messages.forEach((m) => chatList.appendChild(el('div', { className: `pb-bubble ${m.role}`, text: m.text })));
+    if (ui.compLoading) chatList.appendChild(el('div', { className: 'pb-bubble ai', style: { opacity: '0.75' }, text: 'در حال پاسخ...' }));
 
     const sugRow = el('div', { style: { display: 'flex', gap: '5px', flexWrap: 'wrap' } },
       ['تله‌های فارسی‌زدگی رو بگو', 'یه تمرین ۵ دقیقه‌ای به صف اضافه کن'].map((txt) =>
@@ -617,9 +519,18 @@
 
     const chatPane = el('div', { style: { display: ui.compTab === 'chat' ? 'flex' : 'none', flexDirection: 'column', gap: '8px', flex: '1', minHeight: '0' } }, [chatList, sugRow, chatForm]);
 
-    // Quick Tools
-    const selectedWord = ui.selectedToolWord || 'أشغال';
-    const wInfo = DICT[selectedWord];
+    // Quick Tools (Preset chips + Dynamic AI Word Lookup)
+    const wInfo = ui.customWordInfo || DICT[ui.selectedToolWord] || DICT['أشغال'];
+    const wordDisplay = ui.customWordInfo ? ui.customWordInfo.word : ui.selectedToolWord;
+    const wordInput = el('input', { type: 'text', className: 'pb-text-input', style: { height: '30px', fontSize: '11.5px' }, placeholder: 'واژه دلخواه برای بررسی با سراج...' });
+    const wordForm = el('form', {
+      style: { display: 'flex', gap: '5px' },
+      onSubmit: (e) => { e.preventDefault(); lookupWordWithAI(wordInput.value); }
+    }, [
+      wordInput,
+      el('button', { type: 'submit', className: 'pb-btn-outline', style: { height: '30px', fontSize: '11px' }, text: ui.customWordLoading ? '...' : 'بررسی' })
+    ]);
+
     const toolsPane = el('div', { style: { display: ui.compTab === 'tools' ? 'flex' : 'none', flexDirection: 'column', gap: '10px' } }, [
       el('div', { style: { padding: '10px', borderRadius: '12px', background: 'var(--pb-glass-inset)', border: '1px solid var(--pb-border)', display: 'flex', flexDirection: 'column', gap: '7px' } }, [
         el('div', { className: 'pb-card-head' }, [
@@ -628,13 +539,14 @@
         ]),
         el('div', { style: { display: 'flex', gap: '5px', flexWrap: 'wrap' } },
           Object.keys(DICT).map((k) => el('button', {
-            type: 'button', className: `pb-chip pb-ar${k === selectedWord ? ' active' : ''}`, text: k,
-            onClick: () => { ui.selectedToolWord = k; renderSlotEverywhere(); }
+            type: 'button', className: `pb-chip pb-ar${!ui.customWordInfo && k === ui.selectedToolWord ? ' active' : ''}`, text: k,
+            onClick: () => { ui.customWordInfo = null; ui.selectedToolWord = k; renderSlotEverywhere(); }
           }))
         ),
+        wordForm,
         el('div', { style: { fontSize: '11.5px', color: 'var(--pb-text-2)', lineHeight: '1.65' } }, [
           el('div', { style: { display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '3px' } }, [
-            el('strong', { className: 'pb-ar', style: { fontSize: '14.5px', color: 'var(--pb-text-1)' }, text: ui.toolAcrab ? wInfo.d : selectedWord }),
+            el('strong', { className: 'pb-ar', style: { fontSize: '14.5px', color: 'var(--pb-text-1)' }, text: ui.toolAcrab ? wInfo.d : wordDisplay }),
             wInfo.trap ? el('span', { className: 'pb-trap-badge', text: 'تله‌ی فارسی' }) : null
           ]),
           el('div', { text: wInfo.mean })
@@ -662,14 +574,19 @@
     compCard.append(compHead, compSeg, chatPane, toolsPane);
     stateC.appendChild(compCard);
 
-    root.append(stateA, stateB, stateC);
+    root.append(stateA, stateC);
     setTimeout(() => { chatList.scrollTop = chatList.scrollHeight; }, 0);
     return root;
   }
 
+  function isPlannerActive() {
+    const vp = $('view-planner');
+    return !!(vp && vp.classList.contains('active'));
+  }
+
   function renderSlotEverywhere() {
     const pc = $('panelContent');
-    if (pc && window.currentView === 'planner') {
+    if (pc && isPlannerActive()) {
       clearEl(pc);
       pc.appendChild(buildSlotNode());
     }
@@ -706,54 +623,128 @@
     if (sc) sc.classList.remove('open');
   }
 
-  function runCoachReplan(rawText) {
+  async function runCoachReplan(rawText) {
+    if (ui.coachLoading) return;
     const txt = toEn(rawText || '');
     let budget = store.budgetMin;
     const numMatch = txt.match(/\b(\d{1,2})\b/);
     if (numMatch) budget = Math.max(5, Math.min(60, Number(numMatch[1])));
-    const dialect = /عراقی/.test(txt) ? 'عراقی' : (/شامی/.test(txt) ? 'شامی' : 'فصیح');
 
-    let picked = [];
-    if (/مکالمه|هم.?سخن|صحبت/.test(txt)) picked.push('speaking');
-    if (/نوشتن|نگارش/.test(txt)) picked.push('writing');
-    if (/خواندن|خبر|متن/.test(txt)) picked.push('reading');
-    if (/شنیدن|صوت/.test(txt)) picked.push('listening');
-    if (/واژه|لغت/.test(txt)) picked.push('vocab');
-    if (picked.length === 0) picked = store.focus !== 'adaptive' ? [store.focus, 'vocab'] : ['writing', 'speaking', 'vocab'];
+    const focusLabel = store.focus === 'adaptive' ? 'تطبیقی و متوازن' : (store.skills[store.focus] ? store.skills[store.focus].label : 'تطبیقی');
+    ui.coachLoading = true;
+    renderSlotEverywhere();
+
+    let steps = null;
+    try {
+      const res = await callSirajAI(
+        `یک برنامه کوتاه یادگیری عربی برای امروز بساز.\n` +
+        `بودجه زمانی: ${budget} دقیقه | تمرکز: ${focusLabel} | درخواست کاربر: "${rawText || 'بدون توضیح اضافه'}".\n` +
+        `خروجی فقط JSON با فرمت زیر باشد (۲ تا ۳ گام کاربردی با skill از بین writing, speaking, reading, listening, vocab):\n` +
+        `{"steps":[{"title":"عنوان کوتاه فارسی","skill":"speaking","minutes":7}]}`,
+        true
+      );
+      if (res && Array.isArray(res.steps) && res.steps.length) {
+        steps = res.steps.slice(0, 4).map((st, i) => toStorageTask({
+          id: `rp-${Date.now()}-${i}`,
+          skill: ALLOW_SKILLS.includes(st.skill) ? st.skill : normSkill('', st.title),
+          title: String(st.title || 'تمرین عربی').slice(0, 75),
+          minutes: Math.max(3, Math.min(35, Number(st.minutes) || 6)),
+          done: false
+        }));
+      }
+    } catch (_) {
+      // Fallback only if network/API fails
+    }
+
+    if (!steps || !steps.length) {
+      const dialect = /عراقی/.test(txt) ? 'عراقی' : (/شامی/.test(txt) ? 'شامی' : 'فصیح');
+      let picked = [];
+      if (/مکالمه|هم.?سخن|صحبت/.test(txt)) picked.push('speaking');
+      if (/نوشتن|نگارش/.test(txt)) picked.push('writing');
+      if (/خواندن|خبر|متن/.test(txt)) picked.push('reading');
+      if (/شنیدن|صوت/.test(txt)) picked.push('listening');
+      if (/واژه|لغت/.test(txt)) picked.push('vocab');
+      if (!picked.length) picked = store.focus !== 'adaptive' ? [store.focus, 'vocab'] : ['writing', 'speaking', 'vocab'];
+      const share = Math.max(4, Math.floor(budget / picked.length));
+      steps = picked.map((sk, i) => toStorageTask({
+        id: `rp-${Date.now()}-${i}`,
+        skill: sk,
+        title: sk === 'speaking' ? `گفتگوی کوتاه با لهجه ${dialect}` : `تمرین هدفمند ${store.skills[sk].label}`,
+        minutes: i === picked.length - 1 ? Math.max(4, budget - share * (picked.length - 1)) : share,
+        done: false
+      }));
+    }
 
     pushUndo();
     store.selectedDay = store.todayKey;
-    const share = Math.max(4, Math.floor(budget / picked.length));
-    const newTasks = picked.map((sk, i) => toStorageTask({
-      id: `rp-${Date.now()}-${i}`,
-      skill: sk,
-      title: sk === 'speaking' ? `گفتگوی کوتاه با لهجه ${dialect}` : `تمرین هدفمند ${store.skills[sk].label}`,
-      minutes: i === picked.length - 1 ? Math.max(4, budget - share * (picked.length - 1)) : share,
-      done: false
-    }));
-    setDayTasks(store.todayKey, newTasks);
-    ui.diffMessage = `صف بر اساس ${toFa(budget)} دقیقه بازچینی شد`;
+    setDayTasks(store.todayKey, steps);
+    ui.coachLoading = false;
+    ui.diffMessage = `صف بر اساس ${toFa(budget)} دقیقه با سراج چیده شد`;
     renderAll();
     closeMobileSheet();
+    showToast('صف امروز با هدایت‌گر سراج چیده شد ✓', true);
   }
 
-  function handleCompSend(raw) {
+  async function lookupWordWithAI(rawWord) {
+    const w = String(rawWord || '').trim();
+    if (!w || ui.customWordLoading) return;
+    ui.customWordLoading = true;
+    renderSlotEverywhere();
+    try {
+      const res = await callSirajAI(
+        `واژه یا عبارت «${w}» را در زبان عربی برای یک فارسی‌زبان بررسی کن.\n` +
+        `فقط JSON برگردان:\n` +
+        `{"word":"${w}","d":"با اعراب کامل","trap":true/false,"mean":"معنی دقیق و اشاره به تله فارسی‌زدگی در ۱ جمله"}`,
+        true
+      );
+      if (res && res.mean) {
+        ui.customWordInfo = {
+          word: String(res.word || w),
+          d: String(res.d || w),
+          trap: !!res.trap,
+          mean: String(res.mean)
+        };
+      }
+    } catch (_) {
+      showToast('خطا در دریافت معنی از سراج');
+    } finally {
+      ui.customWordLoading = false;
+      renderSlotEverywhere();
+    }
+  }
+
+  async function handleCompSend(raw) {
     const txt = String(raw || '').trim();
-    if (!txt) return;
+    if (!txt || ui.compLoading) return;
     ui.messages.push({ role: 'user', text: txt });
-    if (/اضافه|تمرین/.test(txt)) {
+
+    if (/اضافه|بذار.*صف|به صف/.test(txt)) {
+      const numMatch = toEn(txt).match(/\b(\d{1,2})\b/);
+      const mins = numMatch ? Math.max(3, Math.min(45, Number(numMatch[1]))) : 5;
+      const sk = normSkill('', txt);
       pushUndo();
       const tasks = getDayTasks(store.todayKey);
-      tasks.push(toStorageTask({ id: `ai-${Date.now()}`, skill: 'listening', title: 'شنیدار سریع ۵ دقیقه‌ای', minutes: 5, done: false }));
+      const title = txt.replace(/اضافه کن|به صف|یه|یک/g, '').trim() || `تمرین ${store.skills[sk].label}`;
+      tasks.push(toStorageTask({ id: `ai-${Date.now()}`, skill: sk, title: title.slice(0, 60), minutes: mins, done: false }));
       setDayTasks(store.todayKey, tasks);
       renderMainQueue();
-      ui.messages.push({ role: 'ai', text: 'انجام شد! یک تمرین «شنیدن» ۵ دقیقه‌ای به انتهای صف امروزت اضافه کردم.' });
-    } else if (/تله/.test(txt)) {
-      ui.messages.push({ role: 'ai', text: 'سه تله‌ی پرتکرار فارسی‌زبان‌ها: «تناول الدواء» (نه أكل الدواء)، «أشغال» یعنی کارها و مشغله‌ها (نه زباله!)، و «تعارف» یعنی آشنایی با هم.' });
-    } else {
-      ui.messages.push({ role: 'ai', text: `نکته‌ی خوبی پرسیدی! برای «${txt}» پیشنهاد می‌کنم آن را در یک جمله‌ی کوتاه روزمره در اتاقِ ژَرفا تمرین کنی.` });
+      ui.messages.push({ role: 'ai', text: `انجام شد! گام «${title.slice(0, 60)}» (${toFa(mins)} دقیقه) به صف امروز اضافه شد.` });
+      renderSlotEverywhere();
+      return;
     }
+
+    ui.compLoading = true;
     renderSlotEverywhere();
+    try {
+      const todayCount = getDayTasks(store.todayKey).length;
+      const reply = await callSirajAI(txt, false, `کاربر در صفحه برنامه است (${todayCount} گام برای امروز دارد).`);
+      ui.messages.push({ role: 'ai', text: reply || 'پاسخی دریافت نشد.' });
+    } catch (_) {
+      ui.messages.push({ role: 'ai', text: 'ارتباط با سراج برقرار نشد؛ اینترنت یا سرور را بررسی کن.' });
+    } finally {
+      ui.compLoading = false;
+      renderSlotEverywhere();
+    }
   }
 
   /* 6. MAIN COLUMN RENDERER («صفِ اجرای امروز» INSIDE #view-planner) */
@@ -769,8 +760,8 @@
     const mobBar = el('div', { className: 'pb-mobile-cmd-bar' }, [
       el('button', { type: 'button', className: 'pb-btn-outline', style: { flex: '1', height: '42px' }, text: '✦ هدایت‌گر', onClick: () => setSlotState('A', true) }),
       el('div', { style: { flex: '1.15', display: 'flex', borderRadius: '12px', overflow: 'hidden', border: '1px solid var(--pb-copper-border)', background: 'var(--pb-copper-soft)' } }, [
-        el('button', { type: 'button', style: { flex: '1', height: '40px', background: 'none', border: 'none', fontFamily: 'inherit', fontSize: '12.5px', fontWeight: '700', color: 'var(--pb-copper-ink)', cursor: 'pointer' }, text: '◉ ژَرفا', onClick: () => setSlotState('B', true) }),
-        el('button', { type: 'button', 'aria-label': 'ورود مستقیم به ژرفا', style: { width: '42px', height: '40px', background: 'none', border: 'none', borderRight: '1px solid var(--pb-copper-border)', color: 'var(--pb-copper)', display: 'grid', placeItems: 'center', cursor: 'pointer' }, text: '▶', onClick: () => openZharfaRoom() })
+        el('button', { type: 'button', style: { flex: '1', height: '40px', background: 'none', border: 'none', fontFamily: 'inherit', fontSize: '12.5px', fontWeight: '700', color: 'var(--pb-copper-ink)', cursor: 'pointer' }, text: '◉ حالت مطالعه', onClick: () => openOriginalStudyMode() }),
+        el('button', { type: 'button', 'aria-label': 'ورود به حالت مطالعه', style: { width: '42px', height: '40px', background: 'none', border: 'none', borderRight: '1px solid var(--pb-copper-border)', color: 'var(--pb-copper)', display: 'grid', placeItems: 'center', cursor: 'pointer' }, text: '▶', onClick: () => openOriginalStudyMode() })
       ])
     ]);
 
@@ -822,7 +813,7 @@
 
     wrap.append(mobBar, topbar);
 
-    // Conditional Yesterday Carryover Banner
+    // Conditional Yesterday Carryover Banner (only if yesterday truly has unfinished tasks)
     const yestObj = days.find((d) => d.isYesterday);
     if (store.selectedDay === store.todayKey && !store.carryoverDismissed && yestObj) {
       const yTasks = getDayTasks(yestObj.key);
@@ -906,7 +897,7 @@
     } else if (curTasks.length === 0) {
       list.appendChild(el('div', { className: 'pb-state-card' }, [
         el('strong', { text: 'برای این روز گامی ثبت نشده' }),
-        el('span', { style: { fontSize: '12px', color: 'var(--pb-text-3)' }, text: 'پایین صفحه گام سریع اضافه کن یا با هدایت‌گر صف را بچین.' })
+        el('span', { style: { fontSize: '12px', color: 'var(--pb-text-3)' }, text: 'پایین صفحه گام سریع اضافه کن یا با هدایت‌گر سراج در پنل راست بچین.' })
       ]));
     } else {
       const firstUndoneIdx = curTasks.findIndex((t) => !t.done);
@@ -1011,7 +1002,7 @@
               onClick: () => {
                 pushUndo();
                 const items = getDayTasks(store.selectedDay);
-                items.push(toStorageTask({ id: `t-${Date.now()}`, skill: 'vocab', title: 'مرور سبک ۴ واژه و تله‌ی فارسی', minutes: 5, done: false }));
+                items.push(toStorageTask({ id: `t-${Date.now()}`, skill: 'vocab', title: 'مرور سبک واژگان و تله‌های فارسی', minutes: 5, done: false }));
                 setDayTasks(store.selectedDay, items);
                 renderAll();
               }
@@ -1030,11 +1021,15 @@
 
     // Quick-Add Bar (Hidden on past days)
     if (!isPast) {
-      const qaSelect = el('select', { className: 'pb-skill-select', 'aria-label': 'انتخاب مهارت' },
-        [['writing', 'نوشتن'], ['speaking', 'هم‌سخن'], ['reading', 'خواندن'], ['listening', 'شنیدن'], ['vocab', 'واژگان']].map(([v, lbl]) =>
-          el('option', { value: v, text: lbl })
-        )
-      );
+      const qaSelect = el('select', {
+        className: 'pb-skill-select',
+        'aria-label': 'انتخاب مهارت',
+        onChange: (e) => { ui.qaSkill = e.target.value; }
+      }, [['writing', 'نوشتن'], ['speaking', 'هم‌سخن'], ['reading', 'خواندن'], ['listening', 'شنیدن'], ['vocab', 'واژگان']].map(([v, lbl]) =>
+        el('option', { value: v, text: lbl })
+      ));
+      qaSelect.value = ui.qaSkill;
+
       const durGroup = el('div', { className: 'pb-dur-group' });
       [5, 10, 15, 20].forEach((m) => {
         durGroup.appendChild(el('button', {
@@ -1050,8 +1045,11 @@
         maxlength: 80,
         autocomplete: 'off',
         placeholder: 'عنوان کوتاه گام (اختیاری)...',
-        style: { flex: '1', minWidth: '150px' }
+        style: { flex: '1', minWidth: '150px' },
+        onInput: (e) => { ui.qaTitleText = e.target.value; }
       });
+      qaTitle.value = ui.qaTitleText;
+
       const qaForm = el('form', {
         className: 'pb-quick-add',
         onSubmit: (e) => {
@@ -1062,6 +1060,7 @@
           const items = getDayTasks(store.selectedDay);
           items.push(toStorageTask({ id: `qa-${Date.now()}`, skill: sk, title, minutes: ui.qaDur, done: false }));
           setDayTasks(store.selectedDay, items);
+          ui.qaTitleText = '';
           renderAll();
           showToast(`گام «${title}» اضافه شد.`, true);
         }
@@ -1079,7 +1078,9 @@
         className: 'pb-btn-ghost accent',
         text: 'کپی برنامه‌ی امروز',
         onClick: () => {
-          const lines = getDayTasks(store.selectedDay).map((t, i) => `${toFa(i + 1)}. ${t.title} (${toFa(t.minutes)} دقیقه)`).join('\n');
+          const items = getDayTasks(store.selectedDay);
+          if (!items.length) { showToast('گامی برای کپی وجود ندارد.'); return; }
+          const lines = items.map((t, i) => `${toFa(i + 1)}. ${t.title} (${toFa(t.minutes)} دقیقه)`).join('\n');
           const ta = document.createElement('textarea');
           ta.value = `برنامه‌ی امروز سراج:\n${lines}`;
           ta.style.position = 'fixed';
@@ -1097,64 +1098,15 @@
     view.appendChild(scroll);
   }
 
-  /* 7. GLOBAL OVERLAYS (Zharfa Room + Practice Modal + Report Modal + Mobile Sheet + Toast) */
+  /* 7. GLOBAL OVERLAYS (Practice Modal + Report Modal + Mobile Sheet + Toast) */
   function ensureGlobalOverlays() {
-    if ($('pbZharfaOverlay')) return;
+    if ($('pbPracticeModal')) return;
 
     // Mobile Bottom Sheet Scrim + Sheet
     document.body.appendChild(el('div', { className: 'pb-sheet-scrim', id: 'pbSheetScrim', onClick: closeMobileSheet }));
-    document.body.appendChild(el('div', { className: 'pb-mobile-sheet', id: 'pbMobileSheet', role: 'dialog', 'aria-label': 'هدایت‌گر و ژرفا' }));
+    document.body.appendChild(el('div', { className: 'pb-mobile-sheet', id: 'pbMobileSheet', role: 'dialog', 'aria-label': 'هدایت‌گر و مطالعه' }));
 
-    // Zharfa Fullscreen Overlay
-    const zo = el('div', { className: 'pb-zharfa-overlay', id: 'pbZharfaOverlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'اتاق ژرفا', 'aria-hidden': 'true' }, [
-      el('div', { className: 'pb-zharfa-aurora', 'aria-hidden': 'true' }),
-      el('header', { className: 'pb-zo-top' }, [
-        el('div', { style: { display: 'inline-flex', alignItems: 'center', gap: '8px' } }, [
-          el('span', { className: 'pb-copper-badge', text: '◉ اتاقِ ژَرفا' }),
-          el('span', { className: 'pb-chip', id: 'pbZoRhythmBadge', text: 'زنجیره‌ای' })
-        ]),
-        el('div', { style: { display: 'inline-flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' } }, [
-          el('button', { type: 'button', className: 'pb-chip', id: 'pbBtnZoZen', text: 'حالت سکوت', onClick: () => { ui.zoZen = !ui.zoZen; renderZharfaRoom(); } }),
-          el('button', { type: 'button', className: 'pb-btn-outline', style: { height: '30px', fontSize: '11.5px' }, text: 'خروج (Esc)', onClick: closeZharfaRoom })
-        ])
-      ]),
-      el('div', { className: 'pb-zo-body' }, [
-        el('section', { className: 'pb-zo-stage', id: 'pbZoStage' }),
-        el('aside', { className: 'pb-zo-side' }, [
-          el('div', {}, [
-            el('span', { className: 'pb-field-label', text: 'صفِ امروز' }),
-            el('div', { id: 'pbZoQueueList', style: { display: 'flex', flexDirection: 'column', gap: '6px' } })
-          ]),
-          el('div', { style: { paddingTop: '10px', borderTop: '1px solid var(--pb-border)', display: 'flex', flexDirection: 'column', gap: '8px' } }, [
-            el('span', { className: 'pb-field-label', text: 'فضای صوتی' }),
-            el('div', { id: 'pbZoSoundChips', style: { display: 'flex', gap: '5px', flexWrap: 'wrap' } }),
-            el('input', {
-              type: 'range', className: 'pb-vol-range', id: 'pbZoVolSlider', min: 0, max: 1, step: 0.05, value: ui.vol, 'aria-label': 'بلندی صدا',
-              onInput: (e) => { ui.vol = Number(e.target.value); SoundEngine.setVolume(ui.vol); }
-            })
-          ]),
-          el('div', { style: { paddingTop: '10px', borderTop: '1px solid var(--pb-border)', display: 'flex', flexDirection: 'column', gap: '8px', flex: '1' } }, [
-            el('span', { className: 'pb-field-label', text: 'یادداشت سریع نشست' }),
-            el('textarea', { className: 'pb-scratch-area', id: 'pbZoNoteInput', placeholder: 'نکته‌ها یا واژه‌های این نشست را بنویس...' }),
-            el('button', {
-              type: 'button', className: 'pb-btn-outline', style: { width: '100%' }, text: 'ذخیره در کتابخانه‌ی تَوان',
-              onClick: () => {
-                const inp = $('pbZoNoteInput');
-                const val = inp ? inp.value.trim() : '';
-                if (!val) return;
-                store.notes.unshift({ text: val.slice(0, 120), time: 'همین الان' });
-                savePrefs();
-                inp.value = '';
-                showToast('یادداشت در کتابخانه‌ی تَوان ذخیره شد.');
-              }
-            })
-          ])
-        ])
-      ])
-    ]);
-    document.body.appendChild(zo);
-
-    // Practice Modal
+    // Practice Modal (Real Dynamic AI Exercise + Study Mode link)
     const closePm = () => $('pbPracticeModal').classList.remove('open');
     document.body.appendChild(el('div', { className: 'pb-modal-backdrop', id: 'pbPracticeModal', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'نشست تمرین' }, [
       el('div', { className: 'pb-modal-box' }, [
@@ -1170,7 +1122,10 @@
         ]),
         el('div', { className: 'pb-modal-body', id: 'pbPmBody' }),
         el('div', { className: 'pb-modal-foot' }, [
-          el('button', { type: 'button', className: 'pb-btn-outline', text: 'بستن', onClick: closePm }),
+          el('button', {
+            type: 'button', className: 'pb-btn-outline', text: '◉ ورود به حالت مطالعه',
+            onClick: () => { const t = ui.pmTitle; closePm(); openOriginalStudyMode(t); }
+          }),
           el('button', {
             type: 'button', className: 'pb-btn-primary pb-num', text: 'تکمیل و ثبت (+۶٪)',
             onClick: () => {
@@ -1230,248 +1185,83 @@
     ]));
   }
 
-  /* 8. ZHARFA FULLSCREEN ROOM */
-  function stopZoTimer() {
-    clearInterval(ui.zoTimer);
-    ui.zoTimer = null;
-    ui.zoRunning = false;
-    const zo = $('pbZharfaOverlay');
-    if (zo) zo.classList.remove('running');
-  }
-
-  function getZoDuration(task) {
-    if (store.rhythm === 'pomodoro') return 25 * 60;
-    if (store.rhythm === 'deep') return 45 * 60;
-    return (task ? task.minutes : 10) * 60;
-  }
-
-  function openZharfaRoom(taskId = null) {
-    ensureGlobalOverlays();
-    closeMobileSheet();
-    stopZoTimer();
-    const todayTasks = getDayTasks(store.todayKey);
-    const target = (taskId && todayTasks.find((t) => t.id === taskId)) || todayTasks.find((t) => !t.done) || todayTasks[0] || null;
-    ui.zoOpen = true;
-    ui.zoBreak = false;
-    ui.zoDone = false;
-    ui.zoTaskId = target ? target.id : null;
-    ui.zoTotal = getZoDuration(target);
-    ui.zoLeft = ui.zoTotal;
-    ui.zoAcrab = false;
-
-    const zo = $('pbZharfaOverlay');
-    zo.classList.add('open');
-    zo.setAttribute('aria-hidden', 'false');
-    renderZharfaRoom();
-  }
-
-  function closeZharfaRoom() {
-    stopZoTimer();
-    SoundEngine.stop();
-    if (store.sound !== 'mute') { store.sound = 'mute'; renderSlotEverywhere(); }
-    ui.zoOpen = false;
-    const zo = $('pbZharfaOverlay');
-    if (zo) {
-      zo.classList.remove('open', 'zen-dim', 'running');
-      zo.setAttribute('aria-hidden', 'true');
-    }
-    renderAll();
-  }
-
-  function toggleZoTimer() {
-    if (ui.zoDone) return;
-    if (ui.zoRunning) { stopZoTimer(); renderZoStage(); return; }
-    ui.zoRunning = true;
-    $('pbZharfaOverlay').classList.add('running');
-    renderZoStage();
-    ui.zoTimer = setInterval(() => {
-      if (ui.zoLeft > 0) {
-        ui.zoLeft -= 1;
-        const mm = String(Math.floor(ui.zoLeft / 60)).padStart(2, '0');
-        const ss = String(ui.zoLeft % 60).padStart(2, '0');
-        const d = $('pbZoDigits');
-        if (d) d.textContent = toFa(`${mm}:${ss}`);
-        const p = $('pbZoRingProg');
-        if (p) p.setAttribute('stroke-dashoffset', (2 * Math.PI * 110 * (ui.zoLeft / Math.max(1, ui.zoTotal))).toFixed(1));
-      } else {
-        stopZoTimer();
-        SoundEngine.chime();
-        if (ui.zoBreak) nextAfterBreak();
-        else completeZoStep();
-      }
-    }, 1000);
-  }
-
-  function completeZoStep() {
-    stopZoTimer();
-    SoundEngine.chime();
-    const todayTasks = getDayTasks(store.todayKey);
-    const t = todayTasks.find((x) => x.id === ui.zoTaskId);
-    if (t && !t.done) {
-      t.done = true;
-      store.skills[t.skill].pct = Math.min(100, store.skills[t.skill].pct + 6);
-      savePrefs();
-      setDayTasks(store.todayKey, todayTasks);
-    }
-    const next = todayTasks.find((x) => !x.done);
-    if (!next) { ui.zoDone = true; ui.zoBreak = false; renderZharfaRoom(); return; }
-    ui.zoBreak = true;
-    ui.zoTotal = 120;
-    ui.zoLeft = 120;
-    renderZharfaRoom();
-  }
-
-  function nextAfterBreak() {
-    stopZoTimer();
-    ui.zoBreak = false;
-    const next = getDayTasks(store.todayKey).find((x) => !x.done);
-    if (!next) { ui.zoDone = true; renderZharfaRoom(); return; }
-    ui.zoTaskId = next.id;
-    ui.zoTotal = getZoDuration(next);
-    ui.zoLeft = ui.zoTotal;
-    renderZharfaRoom();
-  }
-
-  function renderZoSounds() {
-    const box = $('pbZoSoundChips');
-    if (!box) return;
-    clearEl(box);
-    [['mute', 'بی‌صدا'], ['rain', 'باران'], ['brown', 'قهوه‌ای'], ['library', 'کتابخانه']].forEach(([id, lbl]) => {
-      box.appendChild(el('button', {
-        type: 'button', className: `pb-chip${store.sound === id ? ' active' : ''}`, text: lbl,
-        onClick: () => { store.sound = id; SoundEngine.setMode(id); renderZoSounds(); renderSlotEverywhere(); }
-      }));
-    });
-  }
-
-  function renderZharfaRoom() {
-    const rMap = { chain: 'زنجیره‌ای', pomodoro: 'پومودورو', deep: 'عمیق' };
-    $('pbZoRhythmBadge').textContent = rMap[store.rhythm];
-    $('pbBtnZoZen').classList.toggle('active', ui.zoZen);
-    $('pbZharfaOverlay').classList.toggle('zen-dim', ui.zoZen);
-    $('pbZoVolSlider').value = ui.vol;
-    renderZoSounds();
-
-    const qList = $('pbZoQueueList');
-    clearEl(qList);
-    getDayTasks(store.todayKey).forEach((t) => {
-      qList.appendChild(el('button', {
-        type: 'button',
-        style: {
-          width: '100%', padding: '9px 10px', borderRadius: '10px', textAlign: 'right',
-          display: 'flex', justifyContent: 'space-between', gap: '8px', fontSize: '12px', fontFamily: 'inherit', color: 'inherit', cursor: 'pointer',
-          background: t.id === ui.zoTaskId && !ui.zoDone ? 'var(--pb-copper-soft)' : 'var(--pb-glass-subtle)',
-          border: `1px solid ${t.id === ui.zoTaskId && !ui.zoDone ? 'var(--pb-copper-border)' : 'transparent'}`,
-          opacity: t.done ? '0.55' : '1'
-        },
-        onClick: () => { stopZoTimer(); ui.zoBreak = false; ui.zoDone = false; ui.zoTaskId = t.id; ui.zoTotal = getZoDuration(t); ui.zoLeft = ui.zoTotal; renderZharfaRoom(); }
-      }, [
-        el('span', { style: { textDecoration: t.done ? 'line-through' : 'none' }, text: `${t.done ? '✓ ' : ''}${t.title}` }),
-        el('span', { className: 'pb-num', style: { color: 'var(--pb-text-3)' }, text: `${toFa(t.minutes)} دق` })
-      ]));
-    });
-
-    renderZoStage();
-  }
-
-  function renderZoStage() {
-    const stage = $('pbZoStage');
-    if (!stage) return;
-    clearEl(stage);
-    if (ui.zoDone) {
-      stage.append(
-        el('span', { className: 'pb-copper-badge', text: 'پایانِ نشستِ ژَرفا ✨' }),
-        el('h2', { style: { fontSize: '24px', fontWeight: '800' }, text: 'آفرین! صف امروز کامل شد' }),
-        el('div', { style: { display: 'flex', gap: '10px', flexWrap: 'wrap', justifyContent: 'center' } }, [
-          el('button', { type: 'button', className: 'pb-btn-copper', text: 'دریافت کارنامه‌ی نشست (PNG)', onClick: () => openReportModal('writing', 'تکمیل صف امروز در اتاق ژَرفا') }),
-          el('button', { type: 'button', className: 'pb-btn-outline', style: { height: '40px' }, text: 'بازگشت به بَرنامه', onClick: closeZharfaRoom })
-        ])
-      );
-      return;
-    }
-
-    if (ui.zoBreak) {
-      const mm = String(Math.floor(ui.zoLeft / 60)).padStart(2, '0');
-      const ss = String(ui.zoLeft % 60).padStart(2, '0');
-      stage.append(
-        el('span', { className: 'pb-copper-badge', text: 'استراحت کوتاه · ۲ دقیقه' }),
-        el('h2', { style: { fontSize: '21px', fontWeight: '700' }, text: 'نفس عمیق بکش؛ آماده‌ی گام بعدی' }),
-        el('div', { id: 'pbZoDigits', className: 'pb-timer-digits pb-num', dir: 'ltr', text: toFa(`${mm}:${ss}`) }),
-        el('div', { style: { display: 'flex', gap: '8px' } }, [
-          el('button', { type: 'button', className: 'pb-btn-copper', text: ui.zoRunning ? 'توقف' : 'شروع استراحت', onClick: toggleZoTimer }),
-          el('button', { type: 'button', className: 'pb-btn-outline', style: { height: '40px' }, text: 'رد کردن ←', onClick: nextAfterBreak })
-        ])
-      );
-      return;
-    }
-
-    const todayTasks = getDayTasks(store.todayKey);
-    const task = todayTasks.find((t) => t.id === ui.zoTaskId) || todayTasks[0];
-    const sk = task ? store.skills[task.skill] : store.skills.writing;
-    const mm = String(Math.floor(ui.zoLeft / 60)).padStart(2, '0');
-    const ss = String(ui.zoLeft % 60).padStart(2, '0');
-    const circ = 2 * Math.PI * 110;
-
-    const svg = svgEl('svg', { viewBox: '0 0 248 248' });
-    svg.appendChild(svgEl('circle', { cx: 124, cy: 124, r: 110, fill: 'none', stroke: 'var(--pb-border)', 'stroke-width': '7' }));
-    svg.appendChild(svgEl('circle', {
-      id: 'pbZoRingProg', cx: 124, cy: 124, r: 110, fill: 'none',
-      stroke: 'var(--pb-copper)', 'stroke-width': '7', 'stroke-linecap': 'round',
-      'stroke-dasharray': circ.toFixed(1),
-      'stroke-dashoffset': (circ * (ui.zoLeft / Math.max(1, ui.zoTotal))).toFixed(1)
-    }));
-
-    stage.append(
-      el('span', { className: `pb-skill-pill ${task ? task.skill : 'writing'}`, text: `${sk.label} · ${sk.cefr} ${sk.faLevel}` }),
-      el('h2', { style: { fontSize: '21px', fontWeight: '800' }, text: task ? task.title : 'تمرکز آزاد' }),
-      el('div', { className: 'pb-cue-box' }, [
-        el('div', {}, [
-          el('div', { className: 'pb-ar', style: { fontSize: '16px', fontWeight: '600' }, text: ui.zoAcrab ? sk.cueD : sk.cueP }),
-          el('div', { style: { fontSize: '11.5px', color: 'var(--pb-text-3)' }, text: sk.cueFa })
-        ]),
-        el('button', { type: 'button', className: `pb-chip${ui.zoAcrab ? ' active' : ''}`, text: 'اعراب', onClick: () => { ui.zoAcrab = !ui.zoAcrab; renderZoStage(); } })
-      ]),
-      el('div', { className: 'pb-timer-ring-box' }, [
-        svg,
-        el('span', { id: 'pbZoDigits', className: 'pb-timer-digits pb-num', dir: 'ltr', style: { position: 'absolute' }, text: toFa(`${mm}:${ss}`) })
-      ]),
-      el('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' } }, [
-        el('button', { type: 'button', className: 'pb-btn-copper', text: ui.zoRunning ? 'توقف (Space)' : 'شروع تمرکز (Space)', onClick: toggleZoTimer }),
-        el('button', { type: 'button', className: 'pb-btn-outline', style: { height: '40px' }, text: 'بازنشانی', onClick: () => { stopZoTimer(); ui.zoLeft = ui.zoTotal; renderZoStage(); } }),
-        el('button', { type: 'button', className: 'pb-btn-outline', style: { height: '40px', borderColor: 'var(--pb-emerald-border)', color: 'var(--pb-emerald)' }, text: 'تکمیل گام ✓', onClick: completeZoStep })
-      ])
-    );
-  }
-
-  /* 9. PRACTICE & REPORT MODALS */
-  function openPracticeModal(skillId, taskId, title) {
+  /* 8. DYNAMIC PRACTICE MODAL & REPORT */
+  async function openPracticeModal(skillId, taskId, title) {
     ensureGlobalOverlays();
     ui.pmSkill = store.skills[skillId] ? skillId : 'writing';
     ui.pmTaskId = taskId;
+    ui.pmTitle = title;
     ui.pmAcrab = false;
+    ui.pmChoice = null;
+    ui.pmLoading = true;
+    ui.pmData = PRACTICE_FALLBACK[ui.pmSkill] || PRACTICE_FALLBACK.writing;
+
     const sk = store.skills[ui.pmSkill];
     $('pbPmTitle').textContent = title;
     $('pbPmSub').textContent = `${sk.label} · سطح ${sk.cefr} (${sk.faLevel})`;
     renderPracticeModal();
     $('pbPracticeModal').classList.add('open');
+
+    try {
+      const res = await callSirajAI(
+        `یک تمرین کوتاه ۲ گزینه‌ای برای یادگیری عربی بساز.\n` +
+        `مهارت: ${sk.label} | عنوان گام: "${title}".\n` +
+        `فقط JSON با این کلیدها برگردان:\n` +
+        `{"q":"پرسش فارسی کوتاه","arP":"عبارت عربی بدون اعراب","arD":"همان عبارت با اعراب کامل","opts":["گزینه درست یا ۱","گزینه ۲"],"ok":0,"why":"توضیح ۱ جمله‌ای فارسی"}`,
+        true
+      );
+      if (res && res.q && res.arP && Array.isArray(res.opts) && res.opts.length >= 2) {
+        ui.pmData = {
+          q: String(res.q),
+          arP: String(res.arP),
+          arD: String(res.arD || res.arP),
+          opts: res.opts.slice(0, 3).map(String),
+          ok: Number(res.ok) >= 0 && Number(res.ok) < res.opts.length ? Number(res.ok) : 0,
+          why: String(res.why || '')
+        };
+      }
+    } catch (_) {
+      // keep fallback
+    } finally {
+      ui.pmLoading = false;
+      renderPracticeModal();
+    }
   }
 
   function renderPracticeModal() {
-    const sk = store.skills[ui.pmSkill];
     $('pbBtnPmAcrab').classList.toggle('active', ui.pmAcrab);
     const body = $('pbPmBody');
     clearEl(body);
+
+    if (ui.pmLoading) {
+      body.appendChild(el('div', { style: { padding: '26px 12px', textAlign: 'center', color: 'var(--pb-text-3)', fontSize: '12.5px' }, text: 'سراج در حال آماده‌سازی تمرین اختصاصی برای این گام است...' }));
+      return;
+    }
+
+    const data = ui.pmData || PRACTICE_FALLBACK.writing;
     body.append(
+      el('p', { style: { margin: '0', fontSize: '13px', color: 'var(--pb-text-2)', lineHeight: '1.7' }, text: data.q }),
       el('div', { style: { padding: '14px', borderRadius: '14px', background: 'var(--pb-glass-inset)', border: '1px solid var(--pb-border)', textAlign: 'center' } }, [
-        el('div', { className: 'pb-ar', style: { fontSize: '19px', fontWeight: '600' }, text: ui.pmAcrab ? sk.cueD : sk.cueP }),
-        el('div', { style: { fontSize: '12px', color: 'var(--pb-text-3)', marginTop: '4px' }, text: sk.cueFa })
+        el('div', { className: 'pb-ar', style: { fontSize: '19px', fontWeight: '600' }, text: ui.pmAcrab ? data.arD : data.arP })
       ]),
-      el('div', { style: { padding: '13px', borderRadius: '14px', background: 'var(--pb-trap-bg)', border: '1px solid var(--pb-trap-border)', display: 'flex', flexDirection: 'column', gap: '6px' } }, [
-        el('span', { className: 'pb-trap-badge', style: { alignSelf: 'flex-start' }, text: '⚡ تله‌یاب فارسی‌زدگی' }),
-        el('div', { className: 'pb-ar', style: { fontSize: '13.5px' }, text: `✗ ${sk.trapWrong}   ←   ✓ ${sk.trapRight}` }),
-        el('div', { style: { fontSize: '12px', color: 'var(--pb-text-2)' }, text: sk.trapWhy })
-      ])
+      ...data.opts.map((opt, i) => {
+        let cls = 'pb-opt-choice';
+        if (ui.pmChoice !== null) cls += i === data.ok ? ' ok' : (i === ui.pmChoice ? ' bad' : '');
+        return el('button', {
+          type: 'button',
+          className: cls,
+          text: opt,
+          onClick: () => { ui.pmChoice = i; renderPracticeModal(); }
+        });
+      })
     );
+
+    if (ui.pmChoice !== null && data.why) {
+      body.appendChild(el('div', {
+        style: { padding: '11px 13px', borderRadius: '12px', background: 'var(--pb-trap-bg)', border: '1px solid var(--pb-trap-border)', fontSize: '12px', color: 'var(--pb-text-2)' },
+        text: `⚡ ${data.why}`
+      }));
+    }
   }
 
   function openReportModal(skillId, title) {
@@ -1508,7 +1298,7 @@
     ctx.font = '16px Vazirmatn, Tahoma, sans-serif';
     ctx.fillText(`مهارت: ${sk.label}  |  سطح CEFR: ${sk.cefr} (${sk.faLevel})  |  ${todayStr}`, w - 48, 156);
 
-    const scores = [['روانی و انسجام', '۸۸٪'], ['دقت صرف و نحو', '۸۴٪'], ['دایره‌ی واژگان', '۹۱٪']];
+    const scores = [['روانی و انسجام', `${toFa(Math.min(98, sk.pct + 22))}٪`], ['دقت صرف و نحو', `${toFa(Math.min(96, sk.pct + 16))}٪`], ['پیشرفت مهارت', `${toFa(sk.pct)}٪`]];
     scores.forEach(([lbl, val], i) => {
       const bx = w - 48 - i * 255 - 235;
       ctx.fillStyle = 'rgba(255,255,255,0.05)';
@@ -1530,11 +1320,11 @@
 
     ctx.fillStyle = '#E0A15A';
     ctx.font = 'bold 16px Vazirmatn, Tahoma, sans-serif';
-    ctx.fillText('تله‌ی فارسی‌زدگی کشف‌شده و اصلاح‌شده در این نشست:', w - 68, 338);
+    ctx.fillText('تاییدیه انجام تمرین در مسیر روزانه:', w - 68, 338);
 
     ctx.fillStyle = '#F3F1EA';
     ctx.font = '18px Vazirmatn, Tahoma, sans-serif';
-    ctx.fillText(`✗ ${sk.trapWrong}   ←   ✓ ${sk.trapRight}`, w - 68, 374);
+    ctx.fillText(`✓ گام «${String(title).slice(0, 42)}» با موفقیت ثبت شد`, w - 68, 374);
 
     ctx.fillStyle = '#94A3B8';
     ctx.font = '14px Vazirmatn, Tahoma, sans-serif';
@@ -1548,9 +1338,9 @@
     renderMainQueue();
   }
 
-  /* 10. GLOBAL HOOKS INTO SIRAJ-AI SHELL */
+  /* 9. GLOBAL HOOKS INTO SIRAJ-AI SHELL */
   function installHooks() {
-    seedIfCompletelyEmpty();
+    cleanupLegacyDemoSeed();
 
     window.__mountPlannerRightPanel = function (mountEl) {
       if (!mountEl) return;
@@ -1562,12 +1352,15 @@
       const t = $('panelTitleText');
       const s = $('panelSubText');
       const pc = $('panelContent');
-      if (t) t.textContent = 'برنامه و ژَرفا';
-      if (s) s.textContent = 'هدایت‌گر سراج · اتاق تمرکز';
+      if (t) t.textContent = 'برنامه و مطالعه';
+      if (s) s.textContent = 'هدایت‌گر سراج · حالت مطالعه';
       if (pc) window.__mountPlannerRightPanel(pc);
     };
 
     window.renderPlanner = function () {
+      renderMainQueue();
+    };
+    window.renderPlannerPane = function () {
       renderMainQueue();
     };
 
@@ -1581,29 +1374,20 @@
       }
     });
 
-    // Scoped keyboard shortcuts for Planner & Zharfa
+    // Scoped keyboard shortcuts for Planner
     document.addEventListener('keydown', (e) => {
-      const tag = (e.target.tagName || '').toLowerCase();
-      const onPlanner = window.currentView === 'planner';
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && onPlanner && !ui.zoOpen) {
+      const onPlanner = isPlannerActive();
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && onPlanner) {
         e.preventDefault();
         setSlotState(ui.slotState === 'C' ? 'A' : 'C', true);
-      } else if (e.shiftKey && e.key.toLowerCase() === 'f' && (onPlanner || ui.zoOpen) && tag !== 'input' && tag !== 'textarea') {
-        e.preventDefault();
-        ui.zoOpen ? closeZharfaRoom() : openZharfaRoom();
       } else if (e.key === 'Escape') {
         closeMobileSheet();
         const pm = $('pbPracticeModal'); if (pm) pm.classList.remove('open');
         const rep = $('pbReportModal'); if (rep) rep.classList.remove('open');
-        if (ui.zoOpen) closeZharfaRoom();
-      } else if (e.code === 'Space' && ui.zoOpen && tag !== 'input' && tag !== 'textarea') {
-        e.preventDefault();
-        toggleZoTimer();
       }
     });
 
-    // If user is already on planner view on boot, render immediately
-    if (window.currentView === 'planner') {
+    if (isPlannerActive()) {
       window.renderPanelForPlanner();
       window.renderPlanner();
     }
