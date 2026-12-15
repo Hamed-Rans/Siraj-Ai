@@ -3711,6 +3711,7 @@
       prevChatState = tgt.chat;
       prevView = curView;
       if(growTimer){ clearTimeout(growTimer); growTimer = null; }
+      if(rafId){ cancelAnimationFrame(rafId); rafId = 0; }
       playGrow(fill, 'tg-grow-out');
       var targetSnapshot = {x: tgt.x, y: tgt.y, w: tgt.w, h: tgt.h, chat: tgt.chat};
       growTimer = setTimeout(function(){
@@ -3728,8 +3729,10 @@
         imp(slider, 'width',  smooth.w.toFixed(2) + 'px');
         imp(slider, 'height', smooth.h.toFixed(2) + 'px');
         imp(slider, 'opacity', '1');
-      }, 175);
+      }, 140);
       rafId = 0;
+      return;
+    } else if (growTimer) {
       return;
     } else {
       prevChatState = tgt.chat;
