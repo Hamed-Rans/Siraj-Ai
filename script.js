@@ -1227,9 +1227,10 @@ function setAiStage(stage) {
     if (prev !== valid && typeof window.closeAiDockedHistory === 'function') window.closeAiDockedHistory();
 
     const mainChat = document.getElementById('mainChat');
+    const isMobile = window.innerWidth <= 760;
     const morphingStage = !!(ws && prev !== valid && prev !== 'island' && valid !== 'island');
 
-    if (prev === 'fullscreen' && valid === 'docked' && document.body) {
+    if (prev === 'fullscreen' && valid === 'docked' && document.body && !isMobile) {
         const veil = document.createElement('div');
         veil.className = 'ai-fs-exit-veil';
         document.body.appendChild(veil);
@@ -1246,7 +1247,7 @@ function setAiStage(stage) {
         }
     }
 
-    if (prev !== valid && valid === 'island' && ws && ws.animate && !skipGenie) {
+    if (prev !== valid && valid === 'island' && ws && ws.animate && !skipGenie && !isMobile) {
         const exitRect = ws.getBoundingClientRect();
         if (exitRect.width > 120) {
             const ghost = ws.cloneNode(true);
@@ -1364,6 +1365,10 @@ window.handleDynamicIslandClick = function (ev) {
     const di = document.getElementById('aiDynamicIsland');
     if (!di) return;
     if (di.classList.contains('adi-answering') || di.classList.contains('adi-answer-out')) return;
+    if (window.innerWidth <= 760) {
+        setAiStage('docked');
+        return;
+    }
     if (!di.classList.contains('expanded')) {
         clearTimeout(window.__adiCloseT);
         di.classList.remove('adi-closing', 'adi-just-closed');
@@ -1378,6 +1383,106 @@ window.handleDynamicIslandClick = function (ev) {
         }, 120);
     }
 };
+
+function initMobileAiSheetDrag() {
+    if (window.__mobileAiDragBound) return;
+    const ws = document.getElementById('aiWorkspace');
+    const handle = document.getElementById('aiMobileDragHandle');
+    const header = document.getElementById('aiWsHeader');
+    if (!ws || (!handle && !header)) return;
+    window.__mobileAiDragBound = true;
+
+    let activeId = null;
+    let startY = 0;
+    let startT = 0;
+    let startStage = 'docked';
+    let startRect = null;
+    let lastDy = 0;
+
+    function clearDragStyles() {
+        ws.classList.remove('ai-dragging');
+        ['height', 'bottom', 'border-radius', 'transform', 'opacity'].forEach(p => ws.style.removeProperty(p));
+    }
+
+    function onStart(e) {
+        if (window.innerWidth > 760) return;
+        const st = getAiStage();
+        if (st === 'island') return;
+        if (e.target && e.target.closest('button, a, input, textarea, select')) return;
+        if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+        activeId = e.pointerId;
+        startY = e.clientY;
+        startT = Date.now();
+        startStage = st;
+        startRect = ws.getBoundingClientRect();
+        lastDy = 0;
+        ws.classList.add('ai-dragging');
+        try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+
+    function onMove(e) {
+        if (activeId === null || e.pointerId !== activeId || !startRect) return;
+        const dy = e.clientY - startY;
+        lastDy = dy;
+        if (startStage === 'docked') {
+            if (dy < 0) {
+                const maxExpand = Math.max(40, window.innerHeight - 16 - startRect.height);
+                const up = Math.min(maxExpand, -dy);
+                const progress = Math.min(1, up / maxExpand);
+                ws.style.removeProperty('transform');
+                ws.style.removeProperty('opacity');
+                ws.style.setProperty('height', Math.round(startRect.height + up) + 'px', 'important');
+                ws.style.setProperty('bottom', Math.round(82 - progress * 74) + 'px', 'important');
+                ws.style.setProperty('border-radius', Math.round(26 - progress * 2) + 'px', 'important');
+            } else {
+                ws.style.removeProperty('height');
+                ws.style.removeProperty('bottom');
+                ws.style.setProperty('transform', 'translateY(' + Math.round(dy) + 'px)', 'important');
+                ws.style.setProperty('opacity', String(Math.max(0.35, 1 - dy / 220).toFixed(2)), 'important');
+            }
+        } else if (startStage === 'fullscreen' && dy > 0) {
+            const sc = Math.max(0.94, 1 - dy / 2600).toFixed(3);
+            ws.style.setProperty('transform', 'translateY(' + Math.round(dy * 0.72) + 'px) scale(' + sc + ')', 'important');
+            ws.style.setProperty('opacity', String(Math.max(0.55, 1 - dy / 420).toFixed(2)), 'important');
+        }
+    }
+
+    function onEnd(e) {
+        if (activeId === null || e.pointerId !== activeId) return;
+        const dy = lastDy;
+        const dt = Math.max(1, Date.now() - startT);
+        const vel = dy / dt;
+        activeId = null;
+        startRect = null;
+        clearDragStyles();
+
+        if (startStage === 'docked') {
+            if (dy < -54 || (dy < -24 && vel < -0.35)) {
+                setAiStage('fullscreen');
+            } else if (dy > 76 || (dy > 32 && vel > 0.35)) {
+                minimizeAiToIsland();
+            }
+        } else if (startStage === 'fullscreen') {
+            if (dy > 72 || (dy > 32 && vel > 0.35)) {
+                setAiStage('docked');
+            }
+        }
+    }
+
+    [handle, header].forEach(el => {
+        if (!el) return;
+        el.addEventListener('pointerdown', onStart);
+        el.addEventListener('pointermove', onMove);
+        el.addEventListener('pointerup', onEnd);
+        el.addEventListener('pointercancel', onEnd);
+    });
+}
+window.initMobileAiSheetDrag = initMobileAiSheetDrag;
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initMobileAiSheetDrag);
+} else {
+    initMobileAiSheetDrag();
+}
 
 window.collapseDynamicIsland = function (skipPillStart) {
     const di = document.getElementById('aiDynamicIsland');
