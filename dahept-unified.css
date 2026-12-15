@@ -6517,8 +6517,8 @@ html:is([data-nav-position="bottom"], :not([data-nav-position])) body #sidePanel
   html body .nav-row {
     transition: padding-right 0.56s cubic-bezier(0.22, 1, 0.36, 1) !important;
   }
-  html body:not(.negah-view-active):not(:has(#sidePanel.minimized)) .nav-row {
-    padding-right: 354px !important;
+  html body:not(.negah-view-active):not(.panel-collapsed):not(:has(#sidePanel.minimized)) .nav-row {
+    padding-right: 324px !important;
   }
   html body:has(#appContainer[data-ai-stage="docked"]) .nav-row {
     padding-right: 454px !important;
@@ -9732,4 +9732,235 @@ input[type="range"].nama-range-slider::-webkit-slider-thumb {
   .nama-starter-grid { grid-template-columns: 1fr; }
   .nama-hero-actions .nama-btn-primary,
   .nama-hero-actions .nama-btn-glass { flex: 1; min-width: 140px; }
+}
+
+/* ==========================================================================
+   SECTION 32: ALWAYS-VISIBLE NAV LABELS + STATIC INACTIVE ICONS +
+               MERGED BRAND ISLAND & COLLAPSIBLE RIGHT PANEL
+   ========================================================================== */
+
+/* 1. Always show labels on all 3 bottom-nav buttons (including نما) */
+html:is([data-nav-position="bottom"], [data-nav-position="top"], :not([data-nav-position])) body #bottomNav .bottom-nav-btn:not(.nav-btn-chat)::after {
+  max-height: 16px !important;
+  opacity: 0.88 !important;
+  transform: none !important;
+  margin-top: 1px !important;
+  display: block !important;
+}
+html:is([data-nav-position="bottom"], [data-nav-position="top"], :not([data-nav-position])) body #bottomNav .bottom-nav-btn:not(.nav-btn-chat).active::after {
+  opacity: 1 !important;
+  color: #FFFFFF !important;
+}
+@media (max-width: 900px) {
+  html:is([data-nav-position="bottom"], [data-nav-position="top"]) #bottomNav .bottom-nav-btn:not(.nav-btn-chat)::after {
+    display: block !important;
+    font-size: 9.5px !important;
+  }
+}
+
+html body #bottomNav .bottom-nav-btn.nav-btn-chat {
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 1px !important;
+  padding: 4px !important;
+}
+html body #bottomNav .bottom-nav-btn.nav-btn-chat svg {
+  width: 19px !important;
+  height: 19px !important;
+  flex-shrink: 0 !important;
+}
+html body #bottomNav .bottom-nav-btn.nav-btn-chat .nav-chat-lbl {
+  max-height: 15px !important;
+  opacity: 0.88 !important;
+  transform: none !important;
+  font-size: 9.5px !important;
+  font-weight: 800 !important;
+  line-height: 1.2 !important;
+  margin: 0 !important;
+  transition: color 0.18s ease, opacity 0.18s ease !important;
+}
+html body #bottomNav .bottom-nav-btn.nav-btn-chat.active .nav-chat-lbl {
+  opacity: 1 !important;
+  color: #FFFFFF !important;
+}
+
+/* 2. Zero icon movement on hover / active / inactive (strictly static icons) */
+html body #bottomNav .bottom-nav-btn svg,
+html body #bottomNav .bottom-nav-btn:hover svg,
+html body #bottomNav .bottom-nav-btn:active svg,
+html body #bottomNav .bottom-nav-btn.active svg,
+html body #bottomNav .bottom-nav-btn:not(.active):hover svg,
+html body #bottomNav .bottom-nav-btn:not(.active):active svg {
+  transform: none !important;
+  scale: 1 !important;
+  filter: none !important;
+  transition: color 0.18s ease !important;
+}
+html body #bottomNav .bottom-nav-btn.active:not(.nav-btn-chat) svg {
+  width: 19px !important;
+  height: 19px !important;
+}
+html body #bottomNav .bottom-nav-btn:not(.nav-btn-chat) svg {
+  width: 19px !important;
+  height: 19px !important;
+}
+
+/* 3. Merged Floating Brand Island (#ghTitleIsland) + Collapsible Right Panel (#sidePanel) */
+.gh-emblem {
+  position: relative !important;
+}
+.gh-emblem .morph-svg {
+  position: absolute !important;
+  inset: 0 !important;
+  margin: auto !important;
+  transition: opacity 180ms ease, transform 180ms ease !important;
+  pointer-events: none !important;
+}
+.gh-emblem .gh-siraj-logo {
+  transition: opacity 180ms ease, transform 180ms ease !important;
+}
+.gh-emblem .morph-svg.open-ic {
+  opacity: 0 !important;
+  transform: scale(0.72) !important;
+}
+.gh-collapse-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-muted);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+html[data-theme^="light"] .gh-collapse-btn {
+  background: rgba(11, 23, 61, 0.06);
+}
+.gh-collapse-btn:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.brand-open-tooltip {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 14px;
+  padding: 5px 11px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #FFFFFF;
+  background: rgba(12, 18, 34, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(-4px);
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.2s ease;
+  z-index: 80;
+}
+
+@media (min-width: 981px) {
+  .siraj-global-header {
+    display: grid !important;
+    grid-template-columns: 1fr auto 1fr !important;
+    align-items: center !important;
+  }
+  .siraj-global-header .ai-dynamic-island {
+    grid-column: 2 !important;
+    justify-self: center !important;
+  }
+  .siraj-global-header .gh-left-islands {
+    grid-column: 3 !important;
+    justify-self: end !important;
+  }
+
+  /* Detached Brand Island anchored top-right, aligned directly over #sidePanel */
+  html body #ghTitleIsland {
+    position: fixed !important;
+    top: 14px !important;
+    right: 14px !important;
+    z-index: 60 !important;
+    height: 60px !important;
+    min-height: 60px !important;
+    min-width: 0 !important;
+    width: auto !important;
+    padding: 8px 14px 8px 16px !important;
+    border-radius: 999px !important;
+    justify-content: space-between !important;
+    transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1), padding 220ms ease, background 0.26s ease, box-shadow 0.26s ease !important;
+  }
+  html body #ghTitleIsland .gh-emblem {
+    width: 44px !important;
+    height: 44px !important;
+  }
+  html body #ghTitleIsland .gh-emblem img {
+    width: 42px !important;
+    height: 42px !important;
+  }
+
+  /* When Right Panel is visible & expanded: Brand Island matches 310px width and hides duplicate .panel-header */
+  html body:not(.negah-view-active):not(.panel-collapsed) #ghTitleIsland {
+    width: 310px !important;
+    padding: 8px 12px 8px 14px !important;
+  }
+  html body:not(.negah-view-active):not(.panel-collapsed) #ghTitleIsland .gh-collapse-btn {
+    display: inline-flex !important;
+  }
+  html:is([data-nav-position="bottom"], :not([data-nav-position])) body #sidePanel {
+    width: 310px !important;
+    min-width: 310px !important;
+    height: calc(100vh - 100px) !important;
+    max-height: calc(100vh - 100px) !important;
+    margin: 86px 14px 14px 0 !important;
+    align-self: flex-start !important;
+    border-radius: 26px !important;
+    transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1),
+                min-width 260ms cubic-bezier(0.22, 1, 0.36, 1),
+                margin 260ms cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 220ms ease,
+                transform 240ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+  html body #sidePanel .panel-header,
+  html body #sidePanel .panel-toggle {
+    display: none !important;
+  }
+  html body #sidePanel .panel-content {
+    padding: 14px 12px 16px !important;
+  }
+
+  /* When Right Panel is collapsed: smooth zero-width collapse + hover morph on Brand Island */
+  html:is([data-nav-position="bottom"], :not([data-nav-position])) body.panel-collapsed:not(.negah-view-active) #sidePanel,
+  html:is([data-nav-position="bottom"], :not([data-nav-position])) body #sidePanel.minimized {
+    width: 0 !important;
+    min-width: 0 !important;
+    margin: 86px 0 14px 0 !important;
+    padding: 0 !important;
+    opacity: 0 !important;
+    transform: translateY(-10px) scale(0.98) !important;
+    pointer-events: none !important;
+    overflow: hidden !important;
+    border: none !important;
+  }
+  html body.panel-collapsed:not(.negah-view-active) #ghTitleIsland {
+    width: 248px !important;
+    cursor: pointer !important;
+  }
+  html body.panel-collapsed:not(.negah-view-active) #ghTitleIsland:hover .gh-siraj-logo {
+    opacity: 0 !important;
+    transform: scale(0.72) !important;
+  }
+  html body.panel-collapsed:not(.negah-view-active) #ghTitleIsland:hover .morph-svg.open-ic {
+    opacity: 1 !important;
+    transform: scale(1) !important;
+  }
+  html body.panel-collapsed:not(.negah-view-active) #ghTitleIsland:hover .brand-open-tooltip {
+    opacity: 1 !important;
+    transform: translateY(0) !important;
+  }
 }

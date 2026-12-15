@@ -969,7 +969,30 @@ window.handleSubscriptionClick = function () {
 /* ═══════════════════════════════════════════════════════════════
    PANEL
    ═══════════════════════════════════════════════════════════════ */
-function togglePanel() { document.getElementById('sidePanel').classList.toggle('minimized'); }
+function togglePanel(force) {
+    const panel = document.getElementById('sidePanel');
+    if (!panel) return;
+    const next = typeof force === 'boolean' ? force : !panel.classList.contains('minimized');
+    panel.classList.toggle('minimized', next);
+    if (document.body) {
+        document.body.classList.toggle('panel-collapsed', next);
+    }
+}
+function handleBrandIslandClick(e) {
+    if (!document.body || document.body.classList.contains('negah-view-active')) return;
+    if (document.body.classList.contains('panel-collapsed')) {
+        if (e) e.stopPropagation();
+        togglePanel(false);
+    }
+}
+document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === '\\') {
+        if (document.body && !document.body.classList.contains('negah-view-active')) {
+            e.preventDefault();
+            togglePanel();
+        }
+    }
+});
 
 /* ═══════════════════════════════════════════════════════════════
    NAV COLLAPSE
@@ -1078,11 +1101,16 @@ function syncGlobalHeader(view, instant) {
         titleEl.innerHTML = '<span class="small-word">هوشواره</span> <span class="accent-word">سراج</span>';
         titleEl.dataset.lockedTitle = '1';
     }
-    if (subEl && !subEl.textContent) {
-        subEl.textContent = 'دستیار هوشمند زبان، پژوهش و یادگیری';
+    const activeView = view || currentView || 'chat';
+    if (subEl) {
+        const subMap = {
+            planner: 'برنامه و مطالعه',
+            live: 'توان و هم‌سخن',
+            chat: 'دستیار هوشمند زبان، پژوهش و یادگیری'
+        };
+        subEl.textContent = subMap[activeView] || 'دستیار هوشمند زبان، پژوهش و یادگیری';
     }
     // آیکون هدر پنل سمت راست را دقیقاً مطابق آیکون همان صفحه در منو هماهنگ کن
-    const activeView = view || currentView || 'chat';
     const panelMark = document.querySelector('#sidePanel .panel-header .brand-mark');
     if (panelMark) {
         const navSvg = document.querySelector('#bottomNav .bottom-nav-btn[data-view="' + activeView + '"] svg');
