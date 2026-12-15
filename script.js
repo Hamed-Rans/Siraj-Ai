@@ -977,12 +977,11 @@ function togglePanel(force) {
     if (document.body) {
         document.body.classList.toggle('panel-collapsed', next);
     }
-}
-function handleBrandIslandClick(e) {
-    if (!document.body || document.body.classList.contains('negah-view-active')) return;
-    if (document.body.classList.contains('panel-collapsed')) {
-        if (e) e.stopPropagation();
-        togglePanel(false);
+    const btn = document.getElementById('btnPanelCollapse');
+    if (btn) {
+        const label = next ? 'باز کردن پنل (Ctrl+\\)' : 'بستن پنل (Ctrl+\\)';
+        btn.title = label;
+        btn.setAttribute('aria-label', next ? 'باز کردن پنل' : 'بستن پنل');
     }
 }
 document.addEventListener('keydown', (e) => {
