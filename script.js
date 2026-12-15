@@ -1113,7 +1113,7 @@ function switchView(view) {
             b.classList.remove('active');
             b.classList.add('tg-leaving');
             clearTimeout(b.__tgLeaveTimer);
-            b.__tgLeaveTimer = setTimeout(() => b.classList.remove('tg-leaving'), 260);
+            b.__tgLeaveTimer = setTimeout(() => b.classList.remove('tg-leaving'), 360);
         } else {
             b.classList.remove('active');
         }
