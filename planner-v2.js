@@ -1564,6 +1564,45 @@
 
     var _libCat='all';
     var _libState='learned';
+    var _activeLibraryItems=[];
+    var _libraryMobileMode=false;
+    var LIBRARY_PRESETS=[
+      {title:'مکالمه آزاد در کافه (لهجه عراقی)',skill:'speaking',minutes:12},
+      {title:'شنیدار اخبار آرام و تشخیص ذ/ز',skill:'listening',minutes:8},
+      {title:'کالبدشکافی متن کوتاه «نور و اراده»',skill:'reading',minutes:10},
+      {title:'مرور ۱۵ واژه‌ی ریشه‌ی «ک·ت·ب»',skill:'vocab',minutes:6},
+      {title:'بازنویسی ۳ جمله بدون فارسی‌زدگی',skill:'writing',minutes:9}
+    ];
+    var LIBRARY_SKILLS={speaking:'هم‌سخن',listening:'پژواک',reading:'واکاو',vocab:'رَگه',writing:'نگاشت'};
+    function normalizeLibraryItem(x){
+      var it=x.item||x;
+      var title=it.title||(it.words?'مرور '+it.words.join('، '):(it.text||'تمرین یادگیری'));
+      var skill=it.skill||it.skillId||'';
+      if(skill==='vocabulary') skill='vocab';
+      if(!skill){
+        if(it.words||it.type==='کلمه') skill='vocab';
+        else if(/مکالمه|گفتگو|لهجه/.test(title)) skill='speaking';
+        else if(/شنید|صوت|پادکست/.test(title)) skill='listening';
+        else if(/بازنویسی|نگارش|جمله/.test(title)) skill='writing';
+        else skill='reading';
+      }
+      if(!LIBRARY_SKILLS[skill]) skill='reading';
+      var minutes=Number(it.minutes||it.min)||({speaking:12,listening:8,reading:10,vocab:6,writing:9}[skill]||10);
+      return {title:String(title).slice(0,100),skill:skill,minutes:minutes,dateKey:x.dateKey||''};
+    }
+    function addLibraryItemToToday(item){
+      if(!item) return;
+      var pl=window.loadPlannerNew();
+      var dayKey=window.dateKey(new Date());
+      var dd=window.getDayData(pl,dayKey);
+      dd.tasks=dd.tasks||[];
+      dd.tasks.push({id:'lib_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),title:item.title,skill:item.skill,minutes:item.minutes,mins:item.minutes,time:'',priority:'med',done:false,createdAt:Date.now()});
+      window.savePlanner(pl);
+      if(typeof window.__refreshPlannerBarnameh==='function') window.__refreshPlannerBarnameh();
+      if(typeof refreshBody==='function') refreshBody('left');
+      if(window.toast) window.toast('به صف امروز اضافه شد ✓','success');
+      closeLibrary();
+    }
 
       window.__openLibrary=function(){
       /* ★ فقط در صفحه planner باز بشه */
@@ -1573,42 +1612,85 @@
         return;
       }
       var old=document.getElementById('learnLibrary');if(old) old.remove();
+      _libCat='all';
       var learned=getAllLearned();
       var practice=getAllPractice();
       var el=document.createElement('div');el.id='learnLibrary';el.className='learn-library-overlay';
-      el.innerHTML='<div class="learn-library-box">'
-        +'<div class="learn-library-header">'
-        +'<div class="learn-library-title"><span>📚</span> کتابخانه یادگیری</div>'
-        +'<button class="learn-library-close" id="libClose">✕</button>'
-        +'</div>'
-        +'<div class="learn-library-stats">'
-        +'<div class="ll-stat"><div class="ll-stat-num">'+toFa(learned.length)+'</div><div class="ll-stat-lbl">یادگرفته</div></div>'
-        +'<div class="ll-stat"><div class="ll-stat-num">'+toFa(practice.length)+'</div><div class="ll-stat-lbl">نیاز به تمرین</div></div>'
-        +'</div>'
-        +'<div class="learn-library-filters">'
-        +'<div class="ll-filter-group">'
-        +'<span class="ll-filter-label">دسته:</span>'
-        +'<button class="ll-filter'+( _libCat==='all'?' active':'')+'" data-cat="all">همه</button>'
-        +'<button class="ll-filter'+( _libCat==='بیت'?' active':'')+'" data-cat="بیت">📖 شعر</button>'
-        +'<button class="ll-filter'+( _libCat==='کلمه'?' active':'')+'" data-cat="کلمه">📚 کلمه</button>'
-        +'<button class="ll-filter'+( _libCat==='قواعد'?' active':'')+'" data-cat="قواعد">✏️ قواعد</button>'
-        +'</div>'
-        +'<div class="ll-filter-group">'
-        +'<span class="ll-filter-label">وضعیت:</span>'
-        +'<button class="ll-filter'+(_libState==='learned'?' active':'')+'" data-state="learned">✅ یادگرفته</button>'
-        +'<button class="ll-filter'+(_libState==='practice'?' active':'')+'" data-state="practice">📚 یادنگرفته</button>'
-        +'</div>'
-        +'</div>'
-        +'<div class="learn-library-list" id="libList"></div>'
-        +'<button class="lib-study-btn" id="libStudyBtn">🎓 ورود به حالت مطالعه</button>'
-        +'</div>';
+      _libraryMobileMode=!!(window.matchMedia&&window.matchMedia('(max-width: 600px)').matches);
+      if(_libraryMobileMode){
+        var saved=learned.concat(practice).map(normalizeLibraryItem);
+        _activeLibraryItems=LIBRARY_PRESETS.slice().concat(saved.filter(function(item){return !LIBRARY_PRESETS.some(function(preset){return preset.title===item.title;});}));
+        el.innerHTML='<div class="learn-library-box">'
+          +'<div class="ll-drag-handle" id="libDragHandle" aria-label="کشیدن برای باز کردن کتابخانه"></div>'
+          +'<div class="learn-library-header">'
+          +'<div class="learn-library-title"><svg class="ll-book-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M4 5.5v14A2.5 2.5 0 0 1 6.5 17H20"/><path d="M8 7h8M8 10h7"/></svg><span class="ll-title-copy"><strong>کتابخانه یادگیری</strong><small>یادگرفته‌ها و تمرین‌ها</small></span></div>'
+          +'<button class="learn-library-close" id="libClose" aria-label="بستن کتابخانه">×</button>'
+          +'</div>'
+          +'<div class="learn-library-filters"><div class="ll-filter-group">'
+          +'<button class="ll-filter'+(_libCat==='all'?' active':'')+'" data-cat="all">همه</button>'
+          +'<button class="ll-filter'+(_libCat==='speaking'?' active':'')+'" data-cat="speaking">هم‌سخن</button>'
+          +'<button class="ll-filter'+(_libCat==='listening'?' active':'')+'" data-cat="listening">پژواک</button>'
+          +'<button class="ll-filter'+(_libCat==='reading'?' active':'')+'" data-cat="reading">واکاو</button>'
+          +'<button class="ll-filter'+(_libCat==='vocab'?' active':'')+'" data-cat="vocab">رَگه</button>'
+          +'</div></div>'
+          +'<div class="learn-library-list" id="libList"></div>'
+          +'</div>';
+      } else {
+        el.innerHTML='<div class="learn-library-box">'
+          +'<div class="learn-library-header">'
+          +'<div class="learn-library-title"><svg class="ll-book-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M4 5.5v14A2.5 2.5 0 0 1 6.5 17H20"/><path d="M8 7h8M8 10h7"/></svg> کتابخانه یادگیری</div>'
+          +'<button class="learn-library-close" id="libClose">✕</button>'
+          +'</div>'
+          +'<div class="learn-library-stats">'
+          +'<div class="ll-stat"><div class="ll-stat-num">'+toFa(learned.length)+'</div><div class="ll-stat-lbl">یادگرفته</div></div>'
+          +'<div class="ll-stat"><div class="ll-stat-num">'+toFa(practice.length)+'</div><div class="ll-stat-lbl">نیاز به تمرین</div></div>'
+          +'</div>'
+          +'<div class="learn-library-filters">'
+          +'<div class="ll-filter-group">'
+          +'<span class="ll-filter-label">دسته:</span>'
+          +'<button class="ll-filter'+(_libCat==='all'?' active':'')+'" data-cat="all">همه</button>'
+          +'<button class="ll-filter'+(_libCat==='بیت'?' active':'')+'" data-cat="بیت">📖 شعر</button>'
+          +'<button class="ll-filter'+(_libCat==='کلمه'?' active':'')+'" data-cat="کلمه">📚 کلمه</button>'
+          +'<button class="ll-filter'+(_libCat==='قواعد'?' active':'')+'" data-cat="قواعد">✏️ قواعد</button>'
+          +'</div>'
+          +'<div class="ll-filter-group">'
+          +'<span class="ll-filter-label">وضعیت:</span>'
+          +'<button class="ll-filter'+(_libState==='learned'?' active':'')+'" data-state="learned">✅ یادگرفته</button>'
+          +'<button class="ll-filter'+(_libState==='practice'?' active':'')+'" data-state="practice">📚 یادنگرفته</button>'
+          +'</div>'
+          +'</div>'
+          +'<div class="learn-library-list" id="libList"></div>'
+          +'<button class="lib-study-btn" id="libStudyBtn">🎓 ورود به حالت مطالعه</button>'
+          +'</div>';
+      }
       document.body.appendChild(el);
       requestAnimationFrame(function(){
         requestAnimationFrame(function(){el.classList.add('open');});
       });
       el.querySelector('#libClose').onclick=closeLibrary;
       el.addEventListener('click',function(e){if(e.target===el) closeLibrary();});
-      el.querySelector('#libStudyBtn').onclick=function(){
+      var libBox=el.querySelector('.learn-library-box');
+      var libHandle=el.querySelector('#libDragHandle');
+      var libStartY=0, suppressHandleClick=false;
+      if(libHandle){
+        libHandle.addEventListener('touchstart',function(e){libStartY=e.touches[0].clientY;},{passive:true});
+        libHandle.addEventListener('touchend',function(e){
+          var delta=e.changedTouches[0].clientY-libStartY;
+          if(Math.abs(delta)>18) suppressHandleClick=true;
+          if(delta < -35) libBox.classList.add('expanded');
+          else if(delta > 55){
+            if(libBox.classList.contains('expanded')) libBox.classList.remove('expanded');
+            else closeLibrary();
+          }
+          setTimeout(function(){suppressHandleClick=false;},280);
+        },{passive:true});
+        libHandle.addEventListener('click',function(){
+          if(suppressHandleClick)return;
+          libBox.classList.toggle('expanded');
+        });
+      }
+      var studyButton=el.querySelector('#libStudyBtn');
+      if(studyButton) studyButton.onclick=function(){
         var catName = _libCat==='all'?'همه':_libCat;
         var stateName = _libState==='learned'?'یادگرفته‌ها':'تمرین‌ها';
         closeLibrary();
@@ -1644,40 +1726,53 @@
 
     function renderLibList(){
       var listEl=document.getElementById('libList');if(!listEl) return;
-      var items = _libState==='learned'?getAllLearned():getAllPractice();
-      if(_libCat!=='all') items=items.filter(function(x){return x.item.type===_libCat;});
-      if(items.length===0){
-        var label = _libState==='learned'?'یادگرفته':'یادنگرفته';
-        listEl.innerHTML='<div class="ll-empty"><span class="emoji">'+(_libState==='learned'?'🎓':'📚')+'</span>هنوز چیزی تو بخش '+label+' نداری</div>';
+      if(!_libraryMobileMode){
+        var legacyItems=_libState==='learned'?getAllLearned():getAllPractice();
+        if(_libCat!=='all') legacyItems=legacyItems.filter(function(x){return x.item.type===_libCat;});
+        if(legacyItems.length===0){
+          var label=_libState==='learned'?'یادگرفته':'یادنگرفته';
+          listEl.innerHTML='<div class="ll-empty"><span class="emoji">'+(_libState==='learned'?'🎓':'📚')+'</span>هنوز چیزی تو بخش '+label+' نداری</div>';
+          return;
+        }
+        listEl.innerHTML=legacyItems.map(function(x){
+          var it=x.item;
+          var dObj=new Date(x.dateKey);
+          var faDate=toFa(dObj.toLocaleDateString('fa-IR',{day:'numeric',month:'long'}));
+          var html='<div class="ll-item"><div class="ll-item-head">'
+            +'<span class="ll-item-type">'+esc(it.type)+'</span><span class="ll-item-date">'+faDate+'</span></div>';
+          if(it.words) html+='<div class="ll-item-text">'+it.words.map(function(w,i){return toFa(i+1)+'. '+esc(w);}).join('<br>')+'</div>';
+          else {
+            html+='<div class="ll-item-text'+(it.isAr?' ar':'')+'">'+esc(it.text)+'</div>';
+            if(it.meaning) html+='<div class="ll-item-by" style="font-style:normal">📝 '+esc(it.meaning)+'</div>';
+            if(it.by) html+='<div class="ll-item-by">— '+esc(it.by)+'</div>';
+          }
+          html+='<div class="ll-item-actions">';
+          if(_libState==='practice') html+='<button class="ll-action ask-siraj" onclick="window.__askSiraj(\''+x.dateKey+'\')">🎓 رفع مشکل با سراج</button><button class="ll-action mark-learned" onclick="window.__markLearned(\''+x.dateKey+'\')">✓ یاد گرفتم</button>';
+          else html+='<button class="ll-action ask-siraj" onclick="window.__askSiraj(\''+x.dateKey+'\')">🎓 مرور با سراج</button>';
+          return html+'<button class="ll-action delete" onclick="window.__deleteLearned(\''+x.dateKey+'\')">🗑️ حذف</button></div></div>';
+        }).join('');
         return;
       }
-      listEl.innerHTML=items.map(function(x){
-        var it=x.item;
-        var dObj=new Date(x.dateKey);
-        var faDate=toFa(dObj.toLocaleDateString('fa-IR',{day:'numeric',month:'long'}));
-        var html='<div class="ll-item">'
-          +'<div class="ll-item-head">'
-          +'<span class="ll-item-type">'+esc(it.type)+'</span>'
-          +'<span class="ll-item-date">'+faDate+'</span>'
-          +'</div>';
-        if(it.words){
-          html+='<div class="ll-item-text">'+it.words.map(function(w,i){return toFa(i+1)+'. '+esc(w);}).join('<br>')+'</div>';
-        } else {
-          html+='<div class="ll-item-text'+(it.isAr?' ar':'')+'">'+esc(it.text)+'</div>';
-          if(it.meaning) html+='<div class="ll-item-by" style="font-style:normal">📝 '+esc(it.meaning)+'</div>';
-          if(it.by) html+='<div class="ll-item-by">— '+esc(it.by)+'</div>';
-        }
-        html+='<div class="ll-item-actions">';
-        if(_libState==='practice'){
-          html+='<button class="ll-action ask-siraj" onclick="window.__askSiraj(\''+x.dateKey+'\')">🎓 رفع مشکل با سراج</button>';
-          html+='<button class="ll-action mark-learned" onclick="window.__markLearned(\''+x.dateKey+'\')">✓ یاد گرفتم</button>';
-        } else {
-          html+='<button class="ll-action ask-siraj" onclick="window.__askSiraj(\''+x.dateKey+'\')">🎓 مرور با سراج</button>';
-        }
-        html+='<button class="ll-action delete" onclick="window.__deleteLearned(\''+x.dateKey+'\')">🗑️ حذف</button>';
-        html+='</div></div>';
-        return html;
+      var items=_activeLibraryItems.filter(function(item){return _libCat==='all'||item.skill===_libCat;});
+      if(items.length===0){
+        listEl.innerHTML='<div class="ll-empty">برای این دسته تمرینی در کتابخانه نیست.</div>';
+        return;
+      }
+      listEl.innerHTML=items.map(function(item,index){
+        var skillName=LIBRARY_SKILLS[item.skill]||LIBRARY_SKILLS.reading;
+        return '<article class="ll-item ll-mobile-item">'
+          +'<div class="ll-mobile-copy">'
+          +'<strong class="ll-mobile-title">'+esc(item.title)+'</strong>'
+          +'<div class="ll-mobile-meta">'
+          +'<span class="ll-mobile-skill ll-skill-'+esc(item.skill)+'">'+skillName+'</span>'
+          +'<span class="ll-mobile-duration">'+toFa(item.minutes)+' دقیقه</span>'
+          +'</div></div>'
+          +'<button type="button" class="ll-add-today" data-lib-index="'+index+'">+ افزودن به امروز</button>'
+          +'</article>';
       }).join('');
+      listEl.querySelectorAll('.ll-add-today').forEach(function(button){
+        button.onclick=function(){addLibraryItemToToday(items[Number(button.dataset.libIndex)]);};
+      });
     }
 
     window.__markLearned=function(dk){
