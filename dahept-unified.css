@@ -10394,31 +10394,3 @@ html body .gh-left-islands .gh-utils-island {
     pointer-events: auto !important;
   }
 }
-
-/* ==========================================================================
-   SECTION 34: THEME-TINTED COLOR FOR HEADERS & BOTTOM NAV (SAME OPACITY/BLUR)
-   ========================================================================== */
-
-/* Dark & Midnight themes: shift only the surface color within the active theme */
-html:is([data-nav-position="bottom"], :not([data-nav-position])) .nav-glass-union,
-.nav-chat-resting-bg,
-html body .gh-island:not(.gh-profile-island),
-html body #ghTitleIsland,
-html body .gh-left-islands .gh-utils-island,
-html body .gh-left-islands .gh-profile-island::before,
-html body .siraj-global-header .ai-dynamic-island:not(.expanded):not(.adi-answering),
-html body #sidePanel .panel-header {
-  background: color-mix(in srgb, var(--panel-bg) 84%, var(--accent) 16%) !important;
-}
-
-/* Light themes: shift only the surface color within the active light theme */
-html[data-theme^="light"]:is([data-nav-position="bottom"], :not([data-nav-position])) .nav-glass-union,
-html[data-theme^="light"] .nav-chat-resting-bg,
-html[data-theme^="light"] body .gh-island:not(.gh-profile-island),
-html[data-theme^="light"] body #ghTitleIsland,
-html[data-theme^="light"] body .gh-left-islands .gh-utils-island,
-html[data-theme^="light"] body .gh-left-islands .gh-profile-island::before,
-html[data-theme^="light"] body .siraj-global-header .ai-dynamic-island:not(.expanded):not(.adi-answering),
-html[data-theme^="light"] body #sidePanel .panel-header {
-  background: color-mix(in srgb, #FFFFFF 88%, var(--accent) 12%) !important;
-}
