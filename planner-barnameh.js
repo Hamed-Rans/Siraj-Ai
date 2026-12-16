@@ -271,7 +271,12 @@
   function getDayTasks(key = store.selectedDay) {
     const pl = getPlannerObj();
     const dd = (pl.days && pl.days[key]) || { tasks: [] };
-    return (Array.isArray(dd.tasks) ? dd.tasks : []).map(toStorageTask);
+    return (Array.isArray(dd.tasks) ? dd.tasks : []).map((task, index) => {
+      const normalized = toStorageTask(task);
+      // Keep a stable id for legacy tasks without one so their checkbox can find them on update.
+      if (!task.id) normalized.id = `legacy-${key}-${index}`;
+      return normalized;
+    });
   }
 
   function setDayTasks(key, tasks) {
@@ -559,7 +564,7 @@
       style: { width: '100%', justifyContent: 'space-between', height: '36px' },
       onClick: () => {
         closeMobileSheet();
-        if (typeof window.__openLibrary === 'function') window.__openLibrary();
+        if (typeof window.__openLibrary === 'function') window.__openLibrary(true);
       }
     }, [
       el('span', { text: '📚 کتابخانه یادگیری' }),
@@ -906,7 +911,7 @@
           el('span', { className: 'pbm-spark', text: '✦' }), el('span', { text: 'هدایت‌گر سراج' })
         ]),
         el('button', { type: 'button', className: 'pbm-action', onClick: () => {
-          if (typeof window.__openLibrary === 'function') window.__openLibrary();
+          if (typeof window.__openLibrary === 'function') window.__openLibrary(true);
           else showToast('کتابخانه در حال بارگذاری است...');
         } }, [
           (() => {
@@ -959,7 +964,6 @@
     const statsBody = el('div', { className: 'pbm-stats-body' }, [
       el('div', { className: 'pbm-stats-heading' }, [
         el('strong', { text: 'پیشرفت امروز' }),
-        el('span', { className: `pbm-status${pct === 100 && tasks.length ? ' done' : ''}`, text: pct === 100 && tasks.length ? 'تکمیل شد ✦' : 'در مسیر' })
       ]),
       el('div', { className: 'pbm-metrics' }, [
         el('div', { className: 'pbm-metric' }, [el('span', { text: 'گام‌ها' }), el('strong', { text: `${toFa(doneCount)} از ${toFa(tasks.length)}` })]),
@@ -1027,10 +1031,12 @@
           if (taskIsPast) return;
           pushUndo();
           const current = getDayTasks(taskDayKey);
-          const target = current.find((item) => item.id === task.id);
-          if (!target) return;
+          const targetIndex = current.findIndex((item) => String(item.id) === String(task.id));
+          if (targetIndex < 0) return;
+          const target = current[targetIndex];
           target.done = !target.done;
-          store.skills[target.skill].pct = Math.max(10, Math.min(100, store.skills[target.skill].pct + (target.done ? 4 : -4)));
+          const skillProgress = store.skills[target.skill];
+          if (skillProgress) skillProgress.pct = Math.max(10, Math.min(100, skillProgress.pct + (target.done ? 4 : -4)));
           savePrefs();
           setDayTasks(taskDayKey, current);
           renderAll();
@@ -1066,8 +1072,11 @@
           slider.style.transform = `translateX(${targetX}px)`;
         });
       } else {
+        slider.style.transition = 'none';
         slider.style.width = `${ar.width}px`;
         slider.style.transform = `translateX(${targetX}px)`;
+        slider.getBoundingClientRect();
+        requestAnimationFrame(() => slider.style.removeProperty('transition'));
       }
     }
     const activeMode = modeSwitch.querySelector('.pbm-switch-btn.active');
@@ -1082,8 +1091,11 @@
           switchSlider.style.transform = `translateX(${targetX}px)`;
         });
       } else {
+        switchSlider.style.transition = 'none';
         switchSlider.style.width = `${br.width}px`;
         switchSlider.style.transform = `translateX(${targetX}px)`;
+        switchSlider.getBoundingClientRect();
+        requestAnimationFrame(() => switchSlider.style.removeProperty('transition'));
       }
     }
   }

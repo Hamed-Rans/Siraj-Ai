@@ -1564,53 +1564,54 @@
 
     var _libCat='all';
     var _libState='learned';
-    var _activeLibraryItems=[];
     var _libraryMobileMode=false;
-    var LIBRARY_PRESETS=[
-      {title:'مکالمه آزاد در کافه (لهجه عراقی)',skill:'speaking',minutes:12},
-      {title:'شنیدار اخبار آرام و تشخیص ذ/ز',skill:'listening',minutes:8},
-      {title:'کالبدشکافی متن کوتاه «نور و اراده»',skill:'reading',minutes:10},
-      {title:'مرور ۱۵ واژه‌ی ریشه‌ی «ک·ت·ب»',skill:'vocab',minutes:6},
-      {title:'بازنویسی ۳ جمله بدون فارسی‌زدگی',skill:'writing',minutes:9}
-    ];
-    var LIBRARY_SKILLS={speaking:'هم‌سخن',listening:'پژواک',reading:'واکاو',vocab:'رَگه',writing:'نگاشت'};
-    function normalizeLibraryItem(x){
-      var it=x.item||x;
-      var title=it.title||(it.words?'مرور '+it.words.join('، '):(it.text||'تمرین یادگیری'));
-      var skill=it.skill||it.skillId||'';
-      if(skill==='vocabulary') skill='vocab';
-      if(!skill){
-        if(it.words||it.type==='کلمه') skill='vocab';
-        else if(/مکالمه|گفتگو|لهجه/.test(title)) skill='speaking';
-        else if(/شنید|صوت|پادکست/.test(title)) skill='listening';
-        else if(/بازنویسی|نگارش|جمله/.test(title)) skill='writing';
-        else skill='reading';
-      }
-      if(!LIBRARY_SKILLS[skill]) skill='reading';
-      var minutes=Number(it.minutes||it.min)||({speaking:12,listening:8,reading:10,vocab:6,writing:9}[skill]||10);
-      return {title:String(title).slice(0,100),skill:skill,minutes:minutes,dateKey:x.dateKey||''};
+    function getPlannerPdfBooks(){
+      return loadStudyBooks().filter(function(book){return book&&(book.type==='application/pdf'||/\.pdf$/i.test(book.name||''));});
     }
-    function addLibraryItemToToday(item){
-      if(!item) return;
-      var pl=window.loadPlannerNew();
-      var dayKey=window.dateKey(new Date());
-      var dd=window.getDayData(pl,dayKey);
-      dd.tasks=dd.tasks||[];
-      dd.tasks.push({id:'lib_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),title:item.title,skill:item.skill,minutes:item.minutes,mins:item.minutes,time:'',priority:'med',done:false,createdAt:Date.now()});
-      window.savePlanner(pl);
-      if(typeof window.__refreshPlannerBarnameh==='function') window.__refreshPlannerBarnameh();
-      if(typeof refreshBody==='function') refreshBody('left');
-      if(window.toast) window.toast('به صف امروز اضافه شد ✓','success');
+    function savePlannerPdfBooks(books){
+      try{localStorage.setItem('siraj-study-books',JSON.stringify(books));return true;}
+      catch(_){if(window.toast)window.toast('فضای ذخیره‌سازی برای این PDF کافی نیست','error');return false;}
+    }
+    function handlePlannerPdfUpload(input){
+      var files=Array.prototype.slice.call(input.files||[]);
+      if(!files.length)return;
+      input.value='';
+      var index=0;
+      function readNext(){
+        if(index>=files.length){renderLibList();return;}
+        var file=files[index++];
+        if(!/\.pdf$/i.test(file.name)&&file.type!=='application/pdf'){
+          if(window.toast)window.toast('فقط فایل PDF قابل افزودن است','error');readNext();return;
+        }
+        if(file.size>10*1024*1024){
+          if(window.toast)window.toast('حجم هر کتاب PDF حداکثر ۱۰ مگابایت است','error');readNext();return;
+        }
+        var reader=new FileReader();
+        reader.onload=function(event){
+          var books=loadStudyBooks();
+          books.push({id:'book_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),name:file.name,size:file.size,type:file.type||'application/pdf',data:event.target.result,ts:Date.now()});
+          if(savePlannerPdfBooks(books)&&window.toast)window.toast('کتاب PDF به کتابخانه اضافه شد ✓','success');
+          readNext();
+        };
+        reader.onerror=function(){if(window.toast)window.toast('خواندن فایل PDF ناموفق بود','error');readNext();};
+        reader.readAsDataURL(file);
+      }
+      readNext();
+    }
+    function removePlannerPdfBook(id){
+      savePlannerPdfBooks(loadStudyBooks().filter(function(book){return book.id!==id;}));
+      renderLibList();
+    }
+    function openPlannerPdfBook(id){
+      var book=getPlannerPdfBooks().find(function(item){return item.id===id;});
+      if(!book)return;
       closeLibrary();
+      if(typeof window.__openZharfaPdf==='function') setTimeout(function(){window.__openZharfaPdf(book);},430);
+      else if(window.toast)window.toast('اتاق ژرفا در حال بارگذاری است...','info');
     }
 
-      window.__openLibrary=function(){
-      /* ★ فقط در صفحه planner باز بشه */
-      var activeView = document.querySelector('.view.active');
-      if (!activeView || activeView.id !== 'view-planner') {
-        if (window.toast) window.toast('کتابخانه فقط در بخش برنامه‌ریز در دسترسه','info');
-        return;
-      }
+      window.__openLibrary=function(userInitiated){
+      if (userInitiated !== true) return;
       var old=document.getElementById('learnLibrary');if(old) old.remove();
       _libCat='all';
       var learned=getAllLearned();
@@ -1618,28 +1619,20 @@
       var el=document.createElement('div');el.id='learnLibrary';el.className='learn-library-overlay';
       _libraryMobileMode=!!(window.matchMedia&&window.matchMedia('(max-width: 600px)').matches);
       if(_libraryMobileMode){
-        var saved=learned.concat(practice).map(normalizeLibraryItem);
-        _activeLibraryItems=LIBRARY_PRESETS.slice().concat(saved.filter(function(item){return !LIBRARY_PRESETS.some(function(preset){return preset.title===item.title;});}));
         el.innerHTML='<div class="learn-library-box">'
           +'<div class="ll-drag-handle" id="libDragHandle" aria-label="کشیدن برای باز کردن کتابخانه"></div>'
           +'<div class="learn-library-header">'
-          +'<div class="learn-library-title"><svg class="ll-book-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M4 5.5v14A2.5 2.5 0 0 1 6.5 17H20"/><path d="M8 7h8M8 10h7"/></svg><span class="ll-title-copy"><strong>کتابخانه یادگیری</strong><small>یادگرفته‌ها و تمرین‌ها</small></span></div>'
-          +'<button class="learn-library-close" id="libClose" aria-label="بستن کتابخانه">×</button>'
+          +'<div class="learn-library-title"><svg class="ll-book-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M4 5.5v14A2.5 2.5 0 0 1 6.5 17H20"/><path d="M8 7h8M8 10h7"/></svg><strong>کتابخانه</strong></div>'
+          +'<button type="button" class="learn-library-close" id="libClose" aria-label="بستن کتابخانه"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>'
           +'</div>'
-          +'<div class="learn-library-filters"><div class="ll-filter-group">'
-          +'<button class="ll-filter'+(_libCat==='all'?' active':'')+'" data-cat="all">همه</button>'
-          +'<button class="ll-filter'+(_libCat==='speaking'?' active':'')+'" data-cat="speaking">هم‌سخن</button>'
-          +'<button class="ll-filter'+(_libCat==='listening'?' active':'')+'" data-cat="listening">پژواک</button>'
-          +'<button class="ll-filter'+(_libCat==='reading'?' active':'')+'" data-cat="reading">واکاو</button>'
-          +'<button class="ll-filter'+(_libCat==='vocab'?' active':'')+'" data-cat="vocab">رَگه</button>'
-          +'</div></div>'
+          +'<div class="ll-upload-row"><label class="ll-upload-pdf" for="libPdfInput"><span aria-hidden="true">＋</span> افزودن کتاب PDF</label><input id="libPdfInput" type="file" accept=".pdf,application/pdf" multiple></div>'
           +'<div class="learn-library-list" id="libList"></div>'
           +'</div>';
       } else {
         el.innerHTML='<div class="learn-library-box">'
           +'<div class="learn-library-header">'
           +'<div class="learn-library-title"><svg class="ll-book-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M4 5.5v14A2.5 2.5 0 0 1 6.5 17H20"/><path d="M8 7h8M8 10h7"/></svg> کتابخانه یادگیری</div>'
-          +'<button class="learn-library-close" id="libClose">✕</button>'
+          +'<button type="button" class="learn-library-close" id="libClose" aria-label="بستن کتابخانه"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>'
           +'</div>'
           +'<div class="learn-library-stats">'
           +'<div class="ll-stat"><div class="ll-stat-num">'+toFa(learned.length)+'</div><div class="ll-stat-lbl">یادگرفته</div></div>'
@@ -1664,6 +1657,7 @@
           +'</div>';
       }
       document.body.appendChild(el);
+      el.getBoundingClientRect();
       requestAnimationFrame(function(){
         requestAnimationFrame(function(){el.classList.add('open');});
       });
@@ -1689,6 +1683,8 @@
           libBox.classList.toggle('expanded');
         });
       }
+      var pdfInput=el.querySelector('#libPdfInput');
+      if(pdfInput) pdfInput.addEventListener('change',function(){handlePlannerPdfUpload(pdfInput);});
       var studyButton=el.querySelector('#libStudyBtn');
       if(studyButton) studyButton.onclick=function(){
         var catName = _libCat==='all'?'همه':_libCat;
@@ -1712,6 +1708,12 @@
       });
       renderLibList();
     };
+
+    // Do not preserve an open library panel when the browser restores/reloads the page.
+    window.addEventListener('pageshow', function(){
+      var restoredLibrary = document.getElementById('learnLibrary');
+      if(restoredLibrary) restoredLibrary.remove();
+    });
 
       function closeLibrary(){
       var el=document.getElementById('learnLibrary');if(!el) return;
@@ -1753,25 +1755,25 @@
         }).join('');
         return;
       }
-      var items=_activeLibraryItems.filter(function(item){return _libCat==='all'||item.skill===_libCat;});
-      if(items.length===0){
-        listEl.innerHTML='<div class="ll-empty">برای این دسته تمرینی در کتابخانه نیست.</div>';
+      var books=getPlannerPdfBooks();
+      if(books.length===0){
+        listEl.innerHTML='<div class="ll-empty ll-pdf-empty"><span class="ll-empty-icon" aria-hidden="true">＋</span><strong>کتابی اضافه نشده</strong><span>برای افزودن کتاب، یک فایل PDF انتخاب کن.</span></div>';
         return;
       }
-      listEl.innerHTML=items.map(function(item,index){
-        var skillName=LIBRARY_SKILLS[item.skill]||LIBRARY_SKILLS.reading;
-        return '<article class="ll-item ll-mobile-item">'
-          +'<div class="ll-mobile-copy">'
-          +'<strong class="ll-mobile-title">'+esc(item.title)+'</strong>'
-          +'<div class="ll-mobile-meta">'
-          +'<span class="ll-mobile-skill ll-skill-'+esc(item.skill)+'">'+skillName+'</span>'
-          +'<span class="ll-mobile-duration">'+toFa(item.minutes)+' دقیقه</span>'
-          +'</div></div>'
-          +'<button type="button" class="ll-add-today" data-lib-index="'+index+'">+ افزودن به امروز</button>'
+      listEl.innerHTML=books.map(function(book){
+        var size=book.size?toFa((book.size/(1024*1024)).toFixed(1))+' مگابایت':'PDF';
+        return '<article class="ll-pdf-book">'
+          +'<span class="ll-pdf-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 2h8l4 4v16H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M14 2v5h5M8 13h8M8 17h8"/></svg></span>'
+          +'<div class="ll-pdf-info"><strong>'+esc(book.name||'کتاب PDF')+'</strong><small>'+size+'</small></div>'
+          +'<button type="button" class="ll-pdf-open" data-open-book="'+esc(book.id)+'">باز کردن</button>'
+          +'<button type="button" class="ll-pdf-remove" aria-label="حذف '+esc(book.name||'کتاب')+'" data-remove-book="'+esc(book.id)+'">×</button>'
           +'</article>';
       }).join('');
-      listEl.querySelectorAll('.ll-add-today').forEach(function(button){
-        button.onclick=function(){addLibraryItemToToday(items[Number(button.dataset.libIndex)]);};
+      listEl.querySelectorAll('[data-open-book]').forEach(function(button){
+        button.onclick=function(){openPlannerPdfBook(button.dataset.openBook);};
+      });
+      listEl.querySelectorAll('[data-remove-book]').forEach(function(button){
+        button.onclick=function(){removePlannerPdfBook(button.dataset.removeBook);};
       });
     }
 
@@ -2491,7 +2493,7 @@
         +'<span class="panel-btn-icon">'+SI_ICONS.lamp+'</span>'
         +'<div style="text-align:right;flex:1"><div>حالت مطالعه</div><div style="font-size:11px;opacity:.85;font-weight:600;margin-top:3px">با تایمر و تمرکز</div></div>'
         +'</button>'
-        +'<button onclick="window.__openLibrary()" class="panel-library-btn">'
+        +'<button onclick="window.__openLibrary(true)" class="panel-library-btn">'
         +'<span class="panel-btn-icon">'+SI_ICONS.library+'</span>'
         +'<div style="text-align:right;flex:1"><div>کتابخانه یادگیری</div><div style="font-size:11px;opacity:.85;font-weight:600;margin-top:3px">یادگرفته‌ها و تمرین‌ها'+(lc+pc>0?' · '+toFa(lc+pc)+' آیتم':'')+'</div></div>'
         +'</button>'
