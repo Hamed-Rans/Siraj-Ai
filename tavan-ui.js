@@ -154,7 +154,9 @@
 
         if (modeBtn && modeLbl) {
             modeBtn.classList.toggle('hold-active', state.talkMode === 'hold');
-            modeLbl.textContent = state.talkMode === 'hold' ? 'شیوه: نگهداشتنی (Push-to-Talk)' : 'شیوه: کلیکی (گفتگوی پیوسته)';
+            const mobileLbl = window.matchMedia && window.matchMedia('(max-width: 900px)').matches;
+            if (mobileLbl) modeLbl.textContent = state.talkMode === 'hold' ? 'نگه‌داری' : 'کلیکی';
+            else modeLbl.textContent = state.talkMode === 'hold' ? 'شیوه: نگهداشتنی (Push-to-Talk)' : 'شیوه: کلیکی (گفتگوی پیوسته)';
         }
 
         if (primaryBtn && primaryLbl) {
@@ -347,6 +349,7 @@
             if (window.SerajOrb && typeof window.SerajOrb.resume === 'function') {
                 window.SerajOrb.resume();
             }
+            if (typeof window.__tmOnLiveRender === 'function') window.__tmOnLiveRender();
             return;
         }
         state.rendered = true;
@@ -368,8 +371,17 @@
 
         container.innerHTML =
             '<div class="hamsokhan-page hamsokhan-solo hs-hub-wrap">' +
+                '<div class="tm-hub" id="tmHub" aria-label="پنل توان"></div>' +
                 '<div class="hs-skills-viewport">' +
                     '<div class="hs-skill-pane hs-skill-speaking' + (state.activeSkill === 'speaking' ? ' active' : '') + '" id="hsSkillPane-speaking" data-skill="speaking">' +
+                '<div class="tm-mobile-backbar">' +
+                    '<button type="button" class="tm-back-btn" onclick="window.__tmBackToHub && window.__tmBackToHub()">' +
+                        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>' +
+                        '<span>مهارت‌ها</span>' +
+                    '</button>' +
+                    '<strong class="tm-backbar-title">هم‌سخن · مکالمه زنده</strong>' +
+                    '<span class="tm-backbar-spacer" aria-hidden="true"></span>' +
+                '</div>' +
                 '<div class="hs-stage" id="hsStage" data-state="idle">' +
                     '<div class="hs-stage-aura" aria-hidden="true"></div>' +
                     '<div class="hs-top-bar">' +
@@ -442,17 +454,19 @@
                                 '<h3 class="hs-scaffold-title">مهارت ' + sk.name + '</h3>' +
                                 '<p class="hs-scaffold-sub">' + sk.sub + '</p>' +
                                 '<div class="hs-scaffold-badge">بخش توان — آماده افزودن تمرین‌ها</div>' +
-                                '<button type="button" class="hs-scaffold-back" onclick="window.__switchLiveSkill(\'speaking\')">بازگشت به مکالمه (هم‌سخن)</button>' +
+                                '<button type="button" class="hs-scaffold-back" onclick="(window.__tmScaffoldBack ? window.__tmScaffoldBack() : window.__switchLiveSkill(\'speaking\'))">بازگشت به مهارت‌ها</button>' +
                             '</div>' +
                         '</div>'
                     ).join('') +
                 '</div>' +
+                '<div class="tm-vakav" id="tmVakav" aria-label="واکاو"></div>' +
             '</div>';
 
         renderTranscriptIntoPanel();
         bindTalkButtonEvents();
         bindOrbInteractions();
         updateControlsUI();
+        if (typeof window.__tmOnLiveRender === 'function') window.__tmOnLiveRender();
     }
 
     document.addEventListener('click', function (e) {
