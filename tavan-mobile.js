@@ -160,26 +160,25 @@
   function getStatsModel() {
     const scores = getScores();
     const sci = getSciences(scores);
-    const rows = ui.statsTab === 'skills'
-      ? [
-          ['listening', 'شنیدار (پژواک)', scores.listening, 'var(--tm-sky)'],
-          ['reading', 'خوانش (واکاو)', scores.reading, 'var(--tm-emerald-hi)'],
-          ['vocabulary', 'واژگان (رَگه)', scores.vocabulary, 'var(--tm-amber-hi)'],
-          ['writing', 'نگارش (نِگاشت)', scores.writing, 'var(--tm-violet)'],
-          ['speaking', 'مکالمه (هم‌سخن)', scores.speaking, 'var(--tm-sky)']
-        ]
-      : [
-          ['sarf', 'صَرف (ریشه و وزن)', sci.sarf, 'var(--tm-emerald-hi)'],
-          ['nahw', 'نَحو (ساختار جمله)', sci.nahw, 'var(--tm-sky)'],
-          ['balaghah', 'بلاغت (آرایه و فصاحت)', sci.balaghah, 'var(--tm-amber-hi)']
-        ];
-    return { rows, meta: getStatsMeta() };
+    const skills = [
+      ['listening', 'شنیدار (پژواک)', scores.listening, 'var(--tm-sky)'],
+      ['reading', 'خوانش (واکاو)', scores.reading, 'var(--tm-emerald-hi)'],
+      ['vocabulary', 'واژگان (رَگه)', scores.vocabulary, 'var(--tm-amber-hi)'],
+      ['writing', 'نگارش (نِگاشت)', scores.writing, 'var(--tm-violet)'],
+      ['speaking', 'مکالمه (هم‌سخن)', scores.speaking, 'var(--tm-sky)']
+    ];
+    const sciences = [
+      ['sarf', 'صَرف (ریشه و وزن)', sci.sarf, 'var(--tm-emerald-hi)'],
+      ['nahw', 'نَحو (ساختار جمله)', sci.nahw, 'var(--tm-sky)'],
+      ['balaghah', 'بلاغت (آرایه و فصاحت)', sci.balaghah, 'var(--tm-amber-hi)']
+    ];
+    return { skills: skills, sciences: sciences, meta: getStatsMeta() };
   }
 
   function rowsToHtml(rows) {
     return rows.map((r, i) =>
-      '<div class="tm-stat-row" data-tm-row="' + r[0] + '" style="animation-delay:' + (i * 45) + 'ms;">' +
-        '<div class="tm-stat-row-top"><span>' + r[1] + '</span><strong style="color:' + r[3] + ';">' + toFa(r[2]) + '٪</strong></div>' +
+      '<div class="tm-stat-row" data-tm-row="' + r[0] + '" style="--tm-row-i:' + i + ';">' +
+        '<div class="tm-stat-row-top"><span>' + r[1] + '</span><strong style="color:var(--tm-text1,#F8FAFC);">' + toFa(r[2]) + '٪</strong></div>' +
         '<div class="tm-bar-bg"><div class="tm-bar-fill" style="width:' + r[2] + '%;background:' + r[3] + ';"></div></div>' +
       '</div>'
     ).join('');
@@ -187,8 +186,8 @@
 
   function footToHtml(meta) {
     return (
-      '<span class="tm-foot-chip">🔥 ' + toFa(meta.streak) + ' روز پیوسته</span>' +
-      '<span class="tm-foot-chip">📚 ' + toFa(meta.mastered) + ' واژه تثبیت‌شده</span>'
+      '<span class="tm-foot-chip">' + toFa(meta.streak) + ' روز پیوسته</span>' +
+      '<span class="tm-foot-chip">' + toFa(meta.mastered) + ' واژه تثبیت‌شده</span>'
     );
   }
 
@@ -201,7 +200,12 @@
         '<button type="button" class="tm-seg2-btn' + (ui.statsTab === 'skills' ? ' active' : '') + '" data-tm-stab="skills">مهارت‌ها</button>' +
         '<button type="button" class="tm-seg2-btn' + (ui.statsTab === 'sciences' ? ' active' : '') + '" data-tm-stab="sciences">علوم ادبی</button>' +
       '</div>' +
-      '<div class="tm-stats-rows">' + rowsToHtml(m.rows) + '</div>' +
+      '<div class="tm-stats-viewport' + (ui.statsTab === 'sciences' ? ' sciences' : '') + '">' +
+        '<div class="tm-stats-track">' +
+          '<div class="tm-stats-rows" data-tm-panel="sciences">' + rowsToHtml(m.sciences) + '</div>' +
+          '<div class="tm-stats-rows" data-tm-panel="skills">' + rowsToHtml(m.skills) + '</div>' +
+        '</div>' +
+      '</div>' +
       '<div class="tm-stats-foot">' + footToHtml(m.meta) + '</div>'
     );
   }
@@ -212,8 +216,9 @@
     ui.savedWords = getSavedWords();
     const cardsHtml = SKILL_CARDS.map((c, i) => {
       let badge = '';
-      if (c.isRageh) badge = '<span class="tm-open-pill emerald" data-tm-rageh-count>' + toFa(ui.savedWords.length) + ' واژه</span>';
+      if (c.isRageh) badge = '<span class="tm-open-pill amber" data-tm-rageh-count>' + toFa(ui.savedWords.length) + ' واژه</span>';
       if (c.rec) badge = '<span class="tm-start-pill">' + PLAY_ICON + '<span>پیشنهاد شروع</span></span>';
+      if (!badge) badge = '<span class="tm-card-chev" aria-hidden="true">‹</span>';
       const interactive = (c.vakav || c.interactive) ? ' tm-interactive' : '';
       const tone = c.tone ? ' tm-tone-' + c.tone : '';
       return (
@@ -235,26 +240,33 @@
       cardsHtml +
       '<div class="tm-card-l1" id="tmStatsCard">' + buildStatsInner() + '</div>';
     lastStatsSig = ui.statsTab + '|' + JSON.stringify(getStatsModel());
+    syncStatsViewportHeight($('tmStatsCard'));
   }
 
-  function animateCardHeight(el, oldH) {
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    el.classList.add('tm-resizing');
-    el.style.transition = 'none';
-    el.style.height = oldH + 'px';
-    void el.offsetHeight;
-    el.style.height = 'auto';
-    const newH = el.offsetHeight;
-    el.style.height = oldH + 'px';
-    void el.offsetHeight;
-    el.style.transition = 'height 0.38s cubic-bezier(0.22, 1, 0.36, 1)';
-    el.style.height = newH + 'px';
-    clearTimeout(el.__tmHtT);
-    el.__tmHtT = setTimeout(function () {
-      el.style.transition = '';
-      el.style.height = '';
-      el.classList.remove('tm-resizing');
-    }, 420);
+  function syncHeaderSpace() {
+    const vl = $('view-live');
+    if (!vl) return;
+    const h = document.querySelector('.siraj-global-header');
+    let space = 68;
+    if (h) {
+      const r = h.getBoundingClientRect();
+      if (r.height > 0) space = Math.max(64, Math.round(r.bottom + 17));
+    }
+    if (vl.__tmSpace === space) return;
+    vl.__tmSpace = space;
+    vl.style.setProperty('--tm-header-space', space + 'px');
+  }
+
+  function syncStatsViewportHeight(card) {
+    const el = card || $('tmStatsCard');
+    if (!el) return;
+    const view = el.querySelector('.tm-stats-viewport');
+    if (!view) return;
+    const panel = view.querySelector('[data-tm-panel="' + ui.statsTab + '"]');
+    if (!panel) return;
+    const h = panel.offsetHeight;
+    if (!h) return;
+    view.style.height = h + 'px';
   }
 
   function refreshStats() {
@@ -265,7 +277,7 @@
     if (sig === lastStatsSig) return;
     lastStatsSig = sig;
     const seg = el.querySelector('.tm-seg2');
-    const rowsEl = el.querySelector('.tm-stats-rows');
+    const view = el.querySelector('.tm-stats-viewport');
     const footEl = el.querySelector('.tm-stats-foot');
     if (seg) {
       seg.classList.toggle('sciences', ui.statsTab === 'sciences');
@@ -273,13 +285,15 @@
         b.classList.toggle('active', b.getAttribute('data-tm-stab') === ui.statsTab);
       });
     }
-    if (!rowsEl) { el.innerHTML = buildStatsInner(); return; }
     if (footEl) footEl.innerHTML = footToHtml(m.meta);
-    const oldKeys = Array.from(rowsEl.children).map(function (c) { return c.getAttribute('data-tm-row'); }).join(',');
-    const newKeys = m.rows.map(function (r) { return r[0]; }).join(',');
-    if (oldKeys === newKeys) {
-      m.rows.forEach(function (r) {
-        const row = rowsEl.querySelector('[data-tm-row="' + r[0] + '"]');
+    if (!view) { el.innerHTML = buildStatsInner(); syncStatsViewportHeight(el); return; }
+    // Both tab panels stay mounted; the track slides between them and the viewport height follows.
+    view.classList.toggle('sciences', ui.statsTab === 'sciences');
+    [['skills', m.skills], ['sciences', m.sciences]].forEach(function (pair) {
+      const panel = view.querySelector('[data-tm-panel="' + pair[0] + '"]');
+      if (!panel) return;
+      pair[1].forEach(function (r) {
+        const row = panel.querySelector('[data-tm-row="' + r[0] + '"]');
         if (!row) return;
         const strong = row.querySelector('strong');
         const fill = row.querySelector('.tm-bar-fill');
@@ -292,11 +306,8 @@
         }
         if (fill) fill.style.width = r[2] + '%';
       });
-      return;
-    }
-    const oldH = el.offsetHeight;
-    rowsEl.innerHTML = rowsToHtml(m.rows);
-    animateCardHeight(el, oldH);
+    });
+    syncStatsViewportHeight(el);
   }
 
   function refreshHubLive() {
@@ -304,7 +315,9 @@
     ui.savedWords = getSavedWords();
     const cnt = document.querySelector('#tmHub [data-tm-rageh-count]');
     if (cnt) cnt.textContent = toFa(ui.savedWords.length) + ' واژه';
+    syncHeaderSpace();
     refreshStats();
+    syncStatsViewportHeight();
   }
 
   function hookAdaptive() {
@@ -573,7 +586,7 @@
     const prev = window.switchView;
     const wrapped = function (view) {
       const r = prev.apply(this, arguments);
-      if (view === 'live') setTimeout(function () { resetToHub(); refreshHubLive(); }, 0);
+      if (view === 'live') setTimeout(function () { syncHeaderSpace(); resetToHub(); refreshHubLive(); }, 0);
       return r;
     };
     wrapped.__tmHooked = true;
@@ -586,6 +599,15 @@
   setTimeout(hookSwitchView, 600);
   setTimeout(hookAdaptive, 300);
   setTimeout(refreshHubLive, 1200);
+  syncHeaderSpace();
+  window.addEventListener('load', syncHeaderSpace);
+  window.addEventListener('resize', function () { syncHeaderSpace(); syncStatsViewportHeight(); });
+  window.addEventListener('orientationchange', function () {
+    setTimeout(syncHeaderSpace, 250);
+  });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(syncHeaderSpace);
+  }
 
   /* Live sync with the rest of the app (planner, chat, live voice, vocab) */
   window.addEventListener('siraj:progress', refreshHubLive);
