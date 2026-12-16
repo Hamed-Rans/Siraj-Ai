@@ -312,6 +312,7 @@
     compLoading: false,
     dragId: null,
     openMobMenuId: null,
+    mobileQueueMode: 'today',
     diffMessage: '',
     pmSkill: null,
     pmTaskId: null,
@@ -369,6 +370,26 @@
     }
   }
 
+  function updateBudgetSlider(seg) {
+    if (!seg) return;
+    const slider = seg.querySelector('.pb-seg-slider');
+    const active = seg.querySelector('.pb-seg-opt.active');
+    if (!slider || !active) return;
+    const segRect = seg.getBoundingClientRect();
+    const activeRect = active.getBoundingClientRect();
+    const needsInitialPosition = !slider.classList.contains('ready');
+    if (needsInitialPosition) slider.style.transition = 'none';
+    slider.style.width = `${activeRect.width}px`;
+    slider.style.transform = `translateX(${activeRect.left - segRect.left}px)`;
+    if (needsInitialPosition) {
+      slider.getBoundingClientRect();
+      requestAnimationFrame(() => {
+        slider.style.removeProperty('transition');
+        slider.classList.add('ready');
+      });
+    }
+  }
+
   /* 5. RIGHT COMMAND SLOT RENDERER (Desktop #panelContent + Mobile Sheet) */
   function buildSlotNode() {
     const root = el('div', { className: 'pb-slot-root' });
@@ -376,15 +397,28 @@
     // STATE A: هدایت‌گر سراج + Styled «حالت مطالعه» Launch Bar
     const stateA = el('div', { className: `pb-slot-state${ui.slotState === 'A' ? ' active' : ''}` });
 
+    let replanBtn = null;
     const bSeg = el('div', { className: 'pb-seg-4' });
+    bSeg.appendChild(el('span', { className: 'pb-seg-slider', 'aria-hidden': 'true' }));
+    const budgetLivePill = el('span', { className: 'pb-chip pb-num', text: `${toFa(store.budgetMin)} دقیقه` });
     [10, 20, 30, 45].forEach((m) => {
       bSeg.appendChild(el('button', {
         type: 'button',
         className: `pb-seg-opt pb-num${store.budgetMin === m ? ' active' : ''}`,
         text: `${toFa(m)} دق`,
-        onClick: () => { store.budgetMin = m; savePrefs(); renderSlotEverywhere(); }
+        onClick: () => {
+          store.budgetMin = m;
+          savePrefs();
+          bSeg.querySelectorAll('.pb-seg-opt').forEach((button) => button.classList.toggle('active', button === bSeg.querySelector(`[data-budget-value="${m}"]`)));
+          budgetLivePill.textContent = `${toFa(m)} دقیقه`;
+          const ctaLabel = replanBtn && replanBtn.querySelector('.pbm-replan-label');
+          if (ctaLabel && !ui.coachLoading) ctaLabel.textContent = `✦ بازچینی صف (${toFa(m)} دقیقه)`;
+          updateBudgetSlider(bSeg);
+        },
+        'data-budget-value': m
       }));
     });
+    requestAnimationFrame(() => updateBudgetSlider(bSeg));
 
     const fGrid = el('div', { className: 'pb-focus-grid' });
     [['adaptive', 'تطبیقی'], ['speaking', 'هم‌سخن'], ['reading', 'خواندن'], ['writing', 'نوشتن'], ['listening', 'شنیدن'], ['vocab', 'واژگان']].forEach(([k, lbl]) => {
@@ -392,7 +426,12 @@
         type: 'button',
         className: `pb-focus-pill${store.focus === k ? ' active' : ''}`,
         text: lbl,
-        onClick: () => { store.focus = k; savePrefs(); renderSlotEverywhere(); }
+        onClick: () => {
+          store.focus = k;
+          savePrefs();
+          fGrid.querySelectorAll('.pb-focus-pill').forEach((button) => button.classList.toggle('active', button === fGrid.querySelector(`[data-focus-key="${k}"]`)));
+        },
+        'data-focus-key': k
       }));
     });
 
@@ -407,30 +446,79 @@
     });
     promptInput.value = ui.coachPromptText;
 
+    const quickChips = el('div', { className: 'pbm-guide-quickchips' }, [
+      ['آمادگی امتحان', '۲۵ دقیقه آمادگی امتحان'],
+      ['مرور سریع قبل خواب', '۱۲ دقیقه مرور سریع قبل خواب'],
+      ['۱۵ دق مکالمه عراقی', '۱۵ دقیقه مکالمه عراقی']
+    ].map(([label, prompt]) => el('button', {
+      type: 'button', className: 'pbm-guide-chip', text: label,
+      onClick: () => {
+        promptInput.value = prompt;
+        promptInput.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    })));
+
     const diffBar = el('div', { className: `pb-diff-bar${ui.diffMessage ? ' show' : ''}` }, [
+
       el('span', { className: 'pb-num', text: ui.diffMessage }),
       el('button', { type: 'button', className: 'pb-btn-ghost accent', style: { height: '24px', fontSize: '11px' }, text: 'بازگشت', onClick: undoLast })
     ]);
 
-    const replanBtn = el('button', {
+    replanBtn = el('button', {
       type: 'button',
       className: 'pb-btn-primary',
       style: { width: '100%' },
       onClick: () => runCoachReplan(promptInput.value)
-    }, [el('span', { text: ui.coachLoading ? 'در حال چیدن برنامه با سراج...' : '✦ بازچینی صف با سراج' })]);
+    }, [el('span', { className: 'pbm-replan-label', text: ui.coachLoading ? 'در حال چیدن برنامه با سراج...' : `✦ بازچینی صف (${toFa(store.budgetMin)} دقیقه)` })]);
     if (ui.coachLoading) replanBtn.disabled = true;
 
+    const guideTabs = el('div', { className: 'pbm-guide-tabs', role: 'tablist', 'aria-label': 'نمایش صف تمرین' });
+    guideTabs.appendChild(el('span', { className: 'pbm-guide-mode-slider', 'aria-hidden': 'true' }));
+    [['today', 'امروز'], ['yesterday', 'نیمه‌تمام دیروز'], ['combined', 'ترکیبی']].forEach(([mode, label]) => {
+      guideTabs.appendChild(el('button', {
+        type: 'button', role: 'tab', 'data-queue-mode': mode,
+        className: `pbm-guide-mode${ui.mobileQueueMode === mode ? ' active' : ''}`,
+        'aria-selected': ui.mobileQueueMode === mode ? 'true' : 'false',
+        text: label,
+        onClick: () => setMobileQueueMode(mode)
+      }));
+    });
+    const mobileGuideHead = el('div', { className: 'pbm-guide-sheet-head' }, [
+      el('span', { className: 'pbm-guide-handle', 'aria-label': 'کشیدن برای باز یا بستن هدایت‌گر' }),
+      el('div', { className: 'pbm-guide-toprow' }, [
+        el('strong', { className: 'pbm-guide-heading' }, [
+          el('span', { text: '✦' }), el('span', { text: 'هدایت‌گر سراج' })
+        ]),
+        guideTabs
+      ])
+    ]);
+    const guideHandle = mobileGuideHead.querySelector('.pbm-guide-handle');
+    let guideTouchStartY = 0;
+    guideHandle.addEventListener('touchstart', (event) => { guideTouchStartY = event.touches[0].clientY; }, { passive: true });
+    guideHandle.addEventListener('touchend', (event) => {
+      const delta = event.changedTouches[0].clientY - guideTouchStartY;
+      const mobileSheet = $('pbMobileSheet');
+      if (delta < -35) mobileSheet?.classList.add('expanded');
+      else if (delta > 55) {
+        if (mobileSheet?.classList.contains('expanded')) mobileSheet.classList.remove('expanded');
+        else closeMobileSheet();
+      }
+    }, { passive: true });
+    requestAnimationFrame(() => updateGuideModeSlider(guideTabs));
+
     const coachCard = el('section', { className: 'pb-glass-card pb-coach-card', 'aria-label': 'هدایت‌گر سراج' }, [
+
       el('div', { className: 'pb-card-head' }, [
         el('span', { className: 'pb-card-title-row' }, [
           el('span', { style: { color: 'var(--pb-accent)' }, text: '✦' }),
           el('span', { text: 'هدایت‌گر سراج' })
         ]),
-        el('span', { className: 'pb-chip pb-num', text: `${toFa(store.budgetMin)} دقیقه` })
+        budgetLivePill
       ]),
       el('div', {}, [el('span', { className: 'pb-field-label', text: 'بودجه‌ی زمانی' }), bSeg]),
       el('div', {}, [el('span', { className: 'pb-field-label', text: 'تمرکز دلخواه' }), fGrid]),
       promptInput,
+      quickChips,
       replanBtn,
       diffBar
     ]);
@@ -478,7 +566,7 @@
       el('span', { style: { fontSize: '11px', color: 'var(--pb-text-3)' }, text: 'یادگرفته‌ها و تمرین‌ها' })
     ]);
 
-    stateA.append(coachCard, studyBar, libBtn);
+    stateA.append(mobileGuideHead, coachCard, studyBar, libBtn);
 
     // STATE C: هم‌نشین سراج (Real AI Chat + Dynamic Quick Tools)
     const stateC = el('div', { className: `pb-slot-state${ui.slotState === 'C' ? ' active' : ''}` });
@@ -607,8 +695,12 @@
       const ms = $('pbMobileSheet');
       clearEl(ms);
       ms.appendChild(buildSlotNode());
-      ms.classList.add('open');
-      $('pbSheetScrim').classList.add('open');
+      ms.classList.remove('open', 'expanded');
+      ms.getBoundingClientRect();
+      requestAnimationFrame(() => {
+        ms.classList.add('open');
+        $('pbSheetScrim').classList.add('open');
+      });
     }
     if (next === 'C') {
       setTimeout(() => {
@@ -750,10 +842,277 @@
   }
 
   /* 6. MAIN COLUMN RENDERER («صفِ اجرای امروز» INSIDE #view-planner) */
+  function updateGuideModeSlider(tabs) {
+    if (!tabs) return;
+    const slider = tabs.querySelector('.pbm-guide-mode-slider');
+    const active = tabs.querySelector('.pbm-guide-mode.active');
+    if (!slider || !active) return;
+    const tr = tabs.getBoundingClientRect();
+    const ar = active.getBoundingClientRect();
+    const x = ar.left - tr.left;
+    const initial = !slider.classList.contains('ready');
+    if (initial) slider.style.transition = 'none';
+    slider.style.width = `${ar.width}px`;
+    slider.style.transform = `translateX(${x}px)`;
+    if (initial) {
+      slider.getBoundingClientRect();
+      requestAnimationFrame(() => {
+        slider.style.removeProperty('transition');
+        slider.classList.add('ready');
+      });
+    }
+  }
+
+  function setMobileQueueMode(mode) {
+    const days = buildWeekDays();
+    if (mode === 'today') store.selectedDay = store.todayKey;
+    else if (mode === 'yesterday') {
+      const yesterday = days.find((day) => day.isYesterday);
+      if (yesterday) store.selectedDay = yesterday.key;
+    }
+    ui.mobileQueueMode = mode;
+    renderMainQueue();
+    document.querySelectorAll('.pbm-switch-btn, .pbm-guide-mode').forEach((button) => {
+      const active = button.dataset.queueMode === mode;
+      button.classList.toggle('active', active);
+      if (button.hasAttribute('aria-selected')) button.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    updateGuideModeSlider(document.querySelector('.pbm-guide-tabs'));
+  }
+
+  function renderMobilePlanner(view, previousSlider = null, previousModeSlider = null, previousScrollTop = 0) {
+    const days = buildWeekDays();
+    const selected = days.find((d) => d.key === store.selectedDay) || days.find((d) => d.isToday) || days[0];
+    store.selectedDay = selected.key;
+    const tasks = getDayTasks(selected.key);
+    const totalMin = tasks.reduce((sum, task) => sum + task.minutes, 0);
+    const doneMin = tasks.reduce((sum, task) => sum + (task.done ? task.minutes : 0), 0);
+    const doneCount = tasks.filter((task) => task.done).length;
+    const pct = totalMin ? Math.round(doneMin / totalMin * 100) : 0;
+    const skillClass = { speaking: 'hamsokhan', reading: 'vakav', listening: 'pezhvak', writing: 'negasht', vocab: 'rageh' };
+
+    const scroll = el('div', { className: 'pbm-scroll' });
+    const page = el('div', { className: 'pbm-page' });
+    const head = el('header', { className: 'pbm-head' }, [
+      el('div', { className: 'pbm-head-row' }, [
+        el('div', {}, [
+          el('h1', { className: 'pbm-title', text: 'برنامه‌ی امروز' }),
+          el('p', { className: 'pbm-date', text: selected.full })
+        ]),
+        el('span', { className: 'pbm-streak', text: `🔥 ${toFa(getStreakDays())} روز` })
+      ]),
+      el('div', { className: 'pbm-head-actions' }, [
+        el('button', { type: 'button', className: 'pbm-action pbm-guide', onClick: () => setSlotState('A', true) }, [
+          el('span', { className: 'pbm-spark', text: '✦' }), el('span', { text: 'هدایت‌گر سراج' })
+        ]),
+        el('button', { type: 'button', className: 'pbm-action', onClick: () => {
+          if (typeof window.__openLibrary === 'function') window.__openLibrary();
+          else showToast('کتابخانه در حال بارگذاری است...');
+        } }, [
+          (() => {
+            const icon = svgEl('svg', { class: 'pbm-library-icon', viewBox: '0 0 24 24', 'aria-hidden': 'true' });
+            icon.append(svgEl('path', { d: 'M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z' }), svgEl('path', { d: 'M4 5.5v14A2.5 2.5 0 0 1 6.5 17H20' }), svgEl('path', { d: 'M8 7h8M8 10h7' }));
+            return icon;
+          })(),
+          el('span', { text: 'کتابخانه' })
+        ])
+      ])
+    ]);
+
+    const week = el('nav', { className: 'pbm-week', 'aria-label': 'انتخاب روز هفته' });
+    const slider = previousSlider || el('span', { className: 'pbm-week-slider', 'aria-hidden': 'true' });
+    week.appendChild(slider);
+    days.forEach((day) => {
+      const dayTasks = getDayTasks(day.key);
+      const dayBtn = el('button', {
+        type: 'button',
+        className: `pbm-day${day.key === selected.key ? ' active' : ''}`,
+        'aria-label': day.full,
+        'aria-pressed': day.key === selected.key ? 'true' : 'false',
+        onClick: () => {
+          store.selectedDay = day.key;
+          if (day.key === store.todayKey) ui.mobileQueueMode = 'today';
+          else if (ui.mobileQueueMode === 'today' || ui.mobileQueueMode === 'yesterday') ui.mobileQueueMode = 'combined';
+          renderMainQueue();
+        }
+      }, [
+        el('span', { className: 'pbm-day-short', text: day.short }),
+        el('span', { className: 'pbm-day-num', text: toFa(day.num) }),
+        el('span', { className: 'pbm-day-dots', 'aria-hidden': 'true' }, dayTasks.slice(0, 4).map((task) => el('i', { className: `pbm-dot${task.done ? ' done' : ''}` })))
+      ]);
+      week.appendChild(dayBtn);
+    });
+
+    const stats = el('section', { className: 'pbm-stats', 'aria-label': 'آمار پیشرفت امروز' });
+    const ring = el('div', { className: `pbm-ring${pct === 100 && tasks.length ? ' complete' : ''}` });
+    const svg = svgEl('svg', { viewBox: '0 0 86 86', 'aria-hidden': 'true' });
+    const defs = svgEl('defs');
+    const grad = svgEl('linearGradient', { id: 'pbmRingGradient', x1: '0%', y1: '0%', x2: '100%', y2: '100%' });
+    grad.append(svgEl('stop', { offset: '0%', 'stop-color': '#2563EB' }), svgEl('stop', { offset: '100%', 'stop-color': '#38BDF8' }));
+    const goldGrad = svgEl('linearGradient', { id: 'pbmRingGold', x1: '0%', y1: '0%', x2: '100%', y2: '100%' });
+    goldGrad.append(svgEl('stop', { offset: '0%', 'stop-color': '#F5C26B' }), svgEl('stop', { offset: '100%', 'stop-color': '#FDE68A' }));
+    defs.append(grad, goldGrad);
+    svg.append(defs, svgEl('circle', { class: 'pbm-ring-track', cx: '43', cy: '43', r: '36' }), svgEl('circle', { class: 'pbm-ring-progress', cx: '43', cy: '43', r: '36', 'stroke-dasharray': '226.19', 'stroke-dashoffset': String(226.19 - 226.19 * pct / 100) }));
+    ring.append(svg, el('span', { className: 'pbm-orbit', style: { transform: `rotate(${pct * 3.6}deg)`, opacity: pct ? '1' : '0' } }, el('i', {})), el('span', { className: 'pbm-percent', text: `${toFa(pct)}٪` }));
+
+    const nextTask = tasks.find((task) => !task.done);
+    const statsBody = el('div', { className: 'pbm-stats-body' }, [
+      el('div', { className: 'pbm-stats-heading' }, [
+        el('strong', { text: 'پیشرفت امروز' }),
+        el('span', { className: `pbm-status${pct === 100 && tasks.length ? ' done' : ''}`, text: pct === 100 && tasks.length ? 'تکمیل شد ✦' : 'در مسیر' })
+      ]),
+      el('div', { className: 'pbm-metrics' }, [
+        el('div', { className: 'pbm-metric' }, [el('span', { text: 'گام‌ها' }), el('strong', { text: `${toFa(doneCount)} از ${toFa(tasks.length)}` })]),
+        el('div', { className: 'pbm-metric' }, [el('span', { text: 'زمان' }), el('strong', { text: `${toFa(doneMin)} از ${toFa(totalMin)} دق` })])
+      ]),
+      el('p', { className: 'pbm-next', text: nextTask ? `گام بعدی: ${store.skills[nextTask.skill]?.label || 'تمرین'} · ${toFa(nextTask.minutes)} دقیقه` : (tasks.length ? 'مسیر امروز تکمیل شد ✦' : 'برای این روز تمرینی ثبت نشده است.') })
+    ]);
+    stats.append(ring, statsBody);
+
+    const zharfaBtn = el('button', { type: 'button', className: 'pbm-zharfa', 'aria-label': 'ورود به اتاق تمرکز ژرفا', onClick: () => openZharfaRoom(nextTask ? nextTask.title : undefined) }, [
+      el('span', { className: 'pbm-zharfa-orb', 'aria-hidden': 'true' }, el('i', {})),
+      el('span', { className: 'pbm-zharfa-text' }, [
+        el('span', { className: 'pbm-zharfa-title-row' }, [el('strong', { text: 'ژَرفا' }), el('span', { text: 'اتاق تمرکز' })]),
+        el('span', { className: 'pbm-zharfa-sub', text: 'مطالعه با PDF، تایمر و سراج' })
+      ]),
+      el('span', { className: 'pbm-zharfa-divider', 'aria-hidden': 'true' }),
+      el('span', { className: 'pbm-play', 'aria-hidden': 'true', text: '▶' })
+    ]);
+
+    const queueSection = el('section', { className: 'pbm-queue', 'aria-label': 'صف تمرین‌های امروز' });
+    const selectedDayTasks = tasks.map((task) => ({ ...task, dayKey: selected.key }));
+    const weekPendingTasks = days
+      .filter((day) => day.key !== selected.key)
+      .flatMap((day) => getDayTasks(day.key)
+        .filter((task) => !task.done)
+        .map((task) => ({ ...task, dayKey: day.key, dayLabel: day.full })));
+    const visibleTasks = ui.mobileQueueMode === 'yesterday'
+      ? selectedDayTasks.filter((task) => !task.done)
+      : (ui.mobileQueueMode === 'combined' ? [...selectedDayTasks, ...weekPendingTasks] : selectedDayTasks);
+    const queueTitle = ui.mobileQueueMode === 'yesterday'
+      ? 'نیمه‌تمام‌های دیروز'
+      : (ui.mobileQueueMode === 'combined' ? 'صف ترکیبی تمرین‌ها' : 'صف تمرین‌های امروز');
+    const modeSwitch = el('div', { className: 'pbm-queue-switch', role: 'tablist', 'aria-label': 'نمایش صف تمرین' });
+    const switchSlider = previousModeSlider || el('span', { className: 'pbm-switch-slider', 'aria-hidden': 'true' });
+    modeSwitch.appendChild(switchSlider);
+    [['today', 'امروز'], ['yesterday', 'نیمه‌تمام دیروز'], ['combined', 'ترکیبی']].forEach(([mode, label]) => {
+      modeSwitch.appendChild(el('button', {
+        type: 'button', role: 'tab', 'data-queue-mode': mode,
+        className: `pbm-switch-btn${ui.mobileQueueMode === mode ? ' active' : ''}`,
+        'aria-selected': ui.mobileQueueMode === mode ? 'true' : 'false',
+        onClick: () => setMobileQueueMode(mode)
+      }, el('span', { text: label })));
+    });
+    queueSection.appendChild(el('div', { className: 'pbm-queue-head' }, [
+      el('h2', { text: queueTitle }), modeSwitch
+    ]));
+    const list = el('div', { className: 'pbm-task-list' });
+    if (!visibleTasks.length) {
+      const emptyText = ui.mobileQueueMode === 'yesterday'
+        ? 'گام نیمه‌تمامی از دیروز باقی نمانده؛ آفرین!'
+        : 'گامی در صف این روز نیست؛ از هدایت‌گر سراج کمک بگیر.';
+      list.appendChild(el('div', { className: 'pbm-empty', text: emptyText }));
+    }
+    visibleTasks.forEach((task) => {
+      const skill = store.skills[task.skill] || store.skills.writing;
+      const taskDayKey = task.dayKey || selected.key;
+      const taskIsPast = taskDayKey < store.todayKey;
+      const card = el('article', { className: `pbm-task${task.done ? ' done' : ''}` });
+      const check = el('button', {
+        type: 'button', className: 'pbm-check',
+        'aria-label': task.done ? `لغو تکمیل ${task.title}` : `تکمیل ${task.title}`,
+        'aria-pressed': task.done ? 'true' : 'false',
+        disabled: taskIsPast,
+        onClick: () => {
+          if (taskIsPast) return;
+          pushUndo();
+          const current = getDayTasks(taskDayKey);
+          const target = current.find((item) => item.id === task.id);
+          if (!target) return;
+          target.done = !target.done;
+          store.skills[target.skill].pct = Math.max(10, Math.min(100, store.skills[target.skill].pct + (target.done ? 4 : -4)));
+          savePrefs();
+          setDayTasks(taskDayKey, current);
+          renderAll();
+        }
+      }, el('span', { className: 'pbm-check-circle' }, task.done ? checkSvg() : null));
+      const body = el('div', { className: 'pbm-task-body' }, [
+        el('strong', { className: 'pbm-task-title', text: task.title }),
+        el('span', { className: 'pbm-task-meta' }, [
+          el('span', { className: `pbm-skill ${skillClass[task.skill] || 'negasht'}`, text: skill.label }),
+          el('span', { text: `${toFa(task.minutes)} دقیقه` }),
+          task.dayLabel ? el('span', { className: 'pbm-task-day', text: task.dayLabel }) : null
+        ])
+      ]);
+      const play = el('button', { type: 'button', className: 'pbm-task-play', title: 'تمرکز در ژَرفا', 'aria-label': `تمرکز در ژَرفا: ${task.title}`, disabled: taskIsPast, onClick: () => { if (!taskIsPast) openZharfaRoom(task.title); } }, el('span', { text: '▶' }));
+      card.append(check, body, play);
+      list.appendChild(card);
+    });
+
+    page.append(head, week, stats, zharfaBtn, queueSection);
+    queueSection.appendChild(list);
+    scroll.appendChild(page);
+    view.appendChild(scroll);
+    scroll.scrollTop = previousScrollTop;
+    const active = week.querySelector('.pbm-day.active');
+    if (active && slider) {
+      const wr = week.getBoundingClientRect();
+      const ar = active.getBoundingClientRect();
+      const targetX = ar.left - wr.left;
+      if (previousSlider) {
+        slider.getBoundingClientRect();
+        requestAnimationFrame(() => {
+          slider.style.width = `${ar.width}px`;
+          slider.style.transform = `translateX(${targetX}px)`;
+        });
+      } else {
+        slider.style.width = `${ar.width}px`;
+        slider.style.transform = `translateX(${targetX}px)`;
+      }
+    }
+    const activeMode = modeSwitch.querySelector('.pbm-switch-btn.active');
+    if (activeMode && switchSlider) {
+      const mr = modeSwitch.getBoundingClientRect();
+      const br = activeMode.getBoundingClientRect();
+      const targetX = br.left - mr.left;
+      if (previousModeSlider) {
+        switchSlider.getBoundingClientRect();
+        requestAnimationFrame(() => {
+          switchSlider.style.width = `${br.width}px`;
+          switchSlider.style.transform = `translateX(${targetX}px)`;
+        });
+      } else {
+        switchSlider.style.width = `${br.width}px`;
+        switchSlider.style.transform = `translateX(${targetX}px)`;
+      }
+    }
+  }
+
+  function freezePillAtCurrentPosition(pill) {
+    if (!pill) return;
+    const computed = window.getComputedStyle(pill);
+    pill.style.transition = 'none';
+    pill.style.width = computed.width;
+    pill.style.transform = computed.transform;
+    pill.getBoundingClientRect();
+    pill.style.removeProperty('transition');
+    pill.remove();
+  }
+
   function renderMainQueue() {
     const view = $('view-planner');
     if (!view) return;
+    const mobileLayout = !!(window.matchMedia && window.matchMedia('(max-width: 600px)').matches);
+    const oldMobileSlider = mobileLayout ? view.querySelector('.pbm-week-slider') : null;
+    const oldModeSlider = mobileLayout ? view.querySelector('.pbm-switch-slider') : null;
+    const previousScrollTop = view.querySelector('.pbm-scroll')?.scrollTop || 0;
+    freezePillAtCurrentPosition(oldMobileSlider);
+    freezePillAtCurrentPosition(oldModeSlider);
     clearEl(view);
+    if (mobileLayout) {
+      renderMobilePlanner(view, oldMobileSlider, oldModeSlider, previousScrollTop);
+      return;
+    }
 
     const scroll = el('div', { className: 'pb-view-scroll' });
     const wrap = el('div', { className: 'pb-main-wrap' });
@@ -1343,6 +1702,15 @@
   /* 9. GLOBAL HOOKS INTO SIRAJ-AI SHELL */
   function installHooks() {
     cleanupLegacyDemoSeed();
+
+    let plannerMobileMode = !!(window.matchMedia && window.matchMedia('(max-width: 600px)').matches);
+    window.addEventListener('resize', () => {
+      const nextMode = !!(window.matchMedia && window.matchMedia('(max-width: 600px)').matches);
+      if (nextMode !== plannerMobileMode && isPlannerActive()) {
+        plannerMobileMode = nextMode;
+        renderMainQueue();
+      }
+    }, { passive: true });
 
     window.__mountPlannerRightPanel = function (mountEl) {
       if (!mountEl) return;
