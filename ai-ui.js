@@ -163,9 +163,8 @@
 
         function clearStyles() {
             ws.classList.remove('ai-dragging');
-            ['height', 'bottom', 'left', 'right', 'border-radius', 'transform', 'opacity'].forEach(function (p) {
-                ws.style.removeProperty(p);
-            });
+            ws.style.removeProperty('transform');
+            ws.style.removeProperty('opacity');
         }
 
         function applyFrame() {
@@ -173,36 +172,15 @@
             if (!dragging || !startRect) return;
             const dy = lastDy;
             if (startStage === 'docked') {
-                if (dy < 0) {
-                    const maxExpand = Math.max(40, window.innerHeight - startRect.height);
-                    const up = Math.min(maxExpand, -dy);
-                    const p = Math.min(1, up / maxExpand);
-                    const side = Math.round(10 * (1 - p));
-                    const rTop = Math.round(28 * (1 - p));
-                    ws.style.removeProperty('transform');
-                    ws.style.removeProperty('opacity');
-                    ws.style.setProperty('left', side + 'px', 'important');
-                    ws.style.setProperty('right', side + 'px', 'important');
-                    ws.style.setProperty('bottom', side + 'px', 'important');
-                    ws.style.setProperty('height', Math.round(startRect.height + up) + 'px', 'important');
-                    ws.style.setProperty('border-radius', rTop + 'px', 'important');
-                } else {
-                    ws.style.removeProperty('height');
-                    ws.style.removeProperty('left');
-                    ws.style.removeProperty('right');
-                    ws.style.removeProperty('bottom');
-                    ws.style.removeProperty('border-radius');
-                    ws.style.setProperty('transform', 'translateY(' + Math.round(dy) + 'px)', 'important');
+                const ty = dy < 0 ? Math.round(dy * 0.55) : Math.round(dy);
+                ws.style.setProperty('transform', 'translate3d(0, ' + ty + 'px, 0)', 'important');
+                if (dy > 0) {
                     ws.style.setProperty('opacity', String(Math.max(0.45, 1 - dy / 300).toFixed(2)), 'important');
+                } else {
+                    ws.style.removeProperty('opacity');
                 }
             } else if (startStage === 'fullscreen' && dy > 0) {
-                const p = Math.min(1, dy / 220);
-                const side = Math.round(p * 10);
-                const rad = Math.round(p * 28);
-                ws.style.setProperty('transform', 'translateY(' + Math.round(dy * 0.72) + 'px)', 'important');
-                ws.style.setProperty('left', side + 'px', 'important');
-                ws.style.setProperty('right', side + 'px', 'important');
-                ws.style.setProperty('border-radius', rad + 'px', 'important');
+                ws.style.setProperty('transform', 'translate3d(0, ' + Math.round(dy * 0.65) + 'px, 0)', 'important');
             }
         }
 
@@ -244,13 +222,13 @@
 
             if (typeof window.setAiStage !== 'function') return;
             if (st === 'docked') {
-                if (dy < -36 || (dy < -16 && vel < -0.24)) {
+                if (dy < -28 || (dy < -12 && vel < -0.22)) {
                     window.setAiStage('fullscreen');
                 } else if (dy > 68 || (dy > 28 && vel > 0.32)) {
                     window.setAiStage('island');
                 }
             } else if (st === 'fullscreen') {
-                if (dy > 60 || (dy > 26 && vel > 0.28)) {
+                if (dy > 56 || (dy > 24 && vel > 0.25)) {
                     window.setAiStage('docked');
                 }
             }
