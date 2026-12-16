@@ -361,11 +361,113 @@
         document.addEventListener('click', function () { setTimeout(syncHistoryGuard, 60); }, { passive: true });
     }
 
+    /* ── 5) Mobile Hold-to-Keyboard Smooth Focus + Keyboard-Top Minimal Send Button ── */
+    function syncMobileKbSendBtn() {
+        const btn = document.getElementById('aiMobileKbSendBtn');
+        const di = document.getElementById('aiDynamicIsland');
+        const inp = document.getElementById('aiIslandInput');
+        if (!btn) return;
+        const show = !!(
+            isMobileVp() &&
+            di && di.classList.contains('expanded') &&
+            !di.classList.contains('adi-closing') &&
+            inp && (inp.value || '').trim().length > 0
+        );
+        btn.classList.toggle('visible', show);
+    }
+
+    function updateVisualViewportKb() {
+        if (!isMobileVp()) {
+            document.documentElement.classList.remove('ai-kb-open');
+            document.documentElement.style.removeProperty('--ai-kb-bottom');
+            return;
+        }
+        const vv = window.visualViewport;
+        if (!vv) return;
+        const kbH = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+        document.documentElement.style.setProperty('--ai-kb-bottom', kbH + 'px');
+        const inp = document.getElementById('aiIslandInput');
+        const isTypingFocused = !!(inp && document.activeElement === inp);
+        document.documentElement.classList.toggle('ai-kb-open', kbH > 80 || isTypingFocused);
+    }
+
+    function bindMobileKbAndHoldFocus() {
+        const sendBtn = document.getElementById('aiMobileKbSendBtn');
+        const inp = document.getElementById('aiIslandInput');
+        const di = document.getElementById('aiDynamicIsland');
+
+        if (sendBtn && !sendBtn.dataset.boundKbSend) {
+            sendBtn.dataset.boundKbSend = '1';
+            sendBtn.addEventListener('pointerdown', function (e) { e.preventDefault(); });
+            sendBtn.addEventListener('touchstart', function (e) { e.preventDefault(); }, { passive: false });
+            sendBtn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                if (typeof window.sendDynamicIsland === 'function') {
+                    window.sendDynamicIsland(e);
+                }
+                syncMobileKbSendBtn();
+            });
+        }
+
+        if (inp && !inp.dataset.boundKbInput) {
+            inp.dataset.boundKbInput = '1';
+            inp.addEventListener('input', syncMobileKbSendBtn);
+            inp.addEventListener('focus', function () {
+                updateVisualViewportKb();
+                syncMobileKbSendBtn();
+            });
+            inp.addEventListener('blur', function () {
+                setTimeout(function () {
+                    updateVisualViewportKb();
+                    syncMobileKbSendBtn();
+                }, 90);
+            });
+        }
+
+        if (di && window.MutationObserver) {
+            new MutationObserver(function () {
+                syncMobileKbSendBtn();
+                updateVisualViewportKb();
+            }).observe(di, { attributes: true, attributeFilter: ['class'] });
+        }
+
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', updateVisualViewportKb, { passive: true });
+            window.visualViewport.addEventListener('scroll', updateVisualViewportKb, { passive: true });
+        }
+
+        /* Ensure OS soft keyboard opens reliably on mobile touch release after holding "نما" */
+        function ensureFocusAfterNamaHold() {
+            if (!isMobileVp()) return;
+            const island = document.getElementById('aiDynamicIsland');
+            const input = document.getElementById('aiIslandInput');
+            if (island && island.classList.contains('expanded') && input) {
+                island.classList.add('ai-hold-kb-entering');
+                setTimeout(function () { island.classList.remove('ai-hold-kb-entering'); }, 360);
+                try { input.focus({ preventScroll: true }); } catch (_) { try { input.focus(); } catch (_) {} }
+                updateVisualViewportKb();
+                syncMobileKbSendBtn();
+            }
+        }
+
+        document.addEventListener('touchend', function (e) {
+            if (e.target && e.target.closest && e.target.closest('.nav-btn-chat')) {
+                ensureFocusAfterNamaHold();
+            }
+        }, true);
+        document.addEventListener('pointerup', function (e) {
+            if (e.target && e.target.closest && e.target.closest('.nav-btn-chat')) {
+                ensureFocusAfterNamaHold();
+            }
+        }, true);
+    }
+
     function init() {
         patchStageHandlers();
         observePillLabelForMobile();
         bindRobustMobileDrag();
         bindBackButtonGuard();
+        bindMobileKbAndHoldFocus();
     }
 
     if (document.readyState === 'loading') {
