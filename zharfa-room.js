@@ -262,17 +262,15 @@
             </button>
             <div class="zh-src-card${state.sourceMode === 'custom' ? ' active' : ''}" data-zh-src="custom" role="button" tabindex="0">
               <strong>بارگذاری PDF یا متن دلخواه</strong><span class="zh-source-note">انتخاب فایل PDF کتاب/جزوه یا فایل متنی (.txt/.md)</span>
-              <div class="zh-upload-row"><label for="zhFileInput" class="zh-file-label">+ فایل PDF / متن</label><input id="zhFileInput" type="file" accept=".pdf,.txt,.md,application/pdf,text/plain,text/markdown" /></div>
+              <div class="zh-upload-row"><label for="zhFileInput" class="zh-file-label">+ فایل PDF / متن</label><button class="zh-paste-toggle" type="button" id="btnToggleZhPaste">چسباندن متن</button><input id="zhFileInput" type="file" accept=".pdf,.txt,.md,application/pdf,text/plain,text/markdown" /></div>
               ${state.pasteOpen ? `<div class="zh-paste-box"><input class="zh-input" id="zhPasteTitle" type="text" value="${escapeHtml(state.customTitle)}" placeholder="عنوان جزوه یا متن..." /><textarea class="zh-textarea" id="zhPasteBody" placeholder="متن مطالعه خود را اینجا بچسبانید...">${escapeHtml(state.customBody)}</textarea><div class="zh-paste-actions"><button type="button" class="zh-pill" id="btnCancelZhPaste">انصراف</button><button type="button" class="zh-pill zh-pill-gold" id="btnSaveZhPaste">ذخیره و انتخاب ✓</button></div></div>` : ''}
-              <button class="zh-paste-toggle" type="button" id="btnToggleZhPaste">چسباندن متن</button>
             </div>
           </div>
         </section>
         <section class="zh-section"><div class="zh-sec-head"><span class="zh-sec-title">۲. مدت تمرکز</span><span class="zh-sec-hint">خط‌کش را بکش یا لمس کن</span></div>
           <div class="zh-timer-card">
-            <div class="zh-time-hero"><div class="zh-nudge-group"><button class="zh-nudge-btn num" data-zh-delta="-5" type="button">−۵</button><button class="zh-nudge-btn num" data-zh-delta="-1" type="button">−۱</button></div>
+            <div class="zh-time-hero">
               <div class="zh-readout-center"><div class="zh-big-min"><strong class="num" id="zhBigMinNum">${toFa(state.minutes)}</strong><span>دقیقه</span></div><span class="zh-eta-pill num" id="zhEtaPill">پایان حدود ${getEndTimeFa(state.minutes)} · ${getCyclesText(state.minutes)}</span></div>
-              <div class="zh-nudge-group"><button class="zh-nudge-btn num" data-zh-delta="1" type="button">+۱</button><button class="zh-nudge-btn num" data-zh-delta="5" type="button">+۵</button></div>
             </div>
             <div class="zh-ruler-box"><div class="zh-ruler-needle" aria-hidden="true"></div><div class="zh-ruler-viewport" id="zhRulerViewport" aria-label="خط‌کش تنظیم زمان"><div class="zh-ruler-spacer"></div>${ticks}<div class="zh-ruler-spacer"></div></div></div>
             <div class="zh-presets-row">${presets.map(([minutes, tag]) => `<button type="button" class="zh-preset-pill${state.minutes === minutes ? ' active' : ''}" data-zh-preset="${minutes}"><strong class="num">${toFa(minutes)} دق</strong><span>${tag}</span></button>`).join('')}</div>
@@ -417,8 +415,6 @@
       showToast(`متن «${title}» ذخیره شد ✓`);
       return;
     }
-    const delta = target.closest('[data-zh-delta]');
-    if (delta) { setZharfaMinutes(state.minutes + Number(delta.dataset.zhDelta), true); return; }
     const preset = target.closest('[data-zh-preset]');
     if (preset) { setZharfaMinutes(Number(preset.dataset.zhPreset), true); return; }
     const rhythm = target.closest('[data-zh-rhythm]');
