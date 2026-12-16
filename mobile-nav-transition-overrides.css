@@ -1,0 +1,242 @@
+/* Mobile-only refinements: preserve the existing nav design while making it
+   slightly easier to tap, and give view changes a softer settle. */
+@media (max-width: 760px) {
+  html:is([data-nav-position="bottom"], :not([data-nav-position])) body #bottomNav {
+    transform: scale(1.08) !important;
+    transform-origin: center center !important;
+  }
+
+  html body .view.active.view-in-from-left {
+    animation: mobileViewInLeft 0.42s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  }
+  html body .view.active.view-in-from-right {
+    animation: mobileViewInRight 0.42s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  }
+  html body .view.leaving.view-out-left {
+    animation: mobileViewOutLeft 0.26s cubic-bezier(0.4, 0, 0.2, 1) forwards !important;
+  }
+  html body .view.leaving.view-out-right {
+    animation: mobileViewOutRight 0.26s cubic-bezier(0.4, 0, 0.2, 1) forwards !important;
+  }
+}
+
+@keyframes mobileViewInLeft {
+  from { opacity: 0; transform: translate3d(-18px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes mobileViewInRight {
+  from { opacity: 0; transform: translate3d(18px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes mobileViewOutLeft {
+  from { opacity: 1; transform: translate3d(0, 0, 0); }
+  to { opacity: 0; transform: translate3d(-12px, 0, 0); }
+}
+@keyframes mobileViewOutRight {
+  from { opacity: 1; transform: translate3d(0, 0, 0); }
+  to { opacity: 0; transform: translate3d(12px, 0, 0); }
+}
+
+/* Mobile header sizing and Persian descender clearance. Keep the same capsule
+   styling, but give the title, quick island and profile tap target a little room. */
+@media (max-width: 760px) {
+  html body #sirajGlobalHeader .gh-title-island#ghTitleIsland {
+    height: 50px !important;
+    min-height: 50px !important;
+    padding: 5px 10px !important;
+    overflow: visible !important;
+  }
+  html body #ghTitleIsland .gh-title-stack { gap: 6px !important; }
+  html body #ghTitleIsland .gh-emblem,
+  html body #ghTitleIsland .gh-emblem img {
+    width: 30px !important;
+    height: 30px !important;
+  }
+  html body #ghTitleIsland .gh-title {
+    overflow: visible !important;
+    line-height: 1.35 !important;
+    font-size: 16px !important;
+    text-overflow: clip !important;
+  }
+
+  html body #ghLeftIslands #ghProfileIsland .main-top-avatar {
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    max-width: 38px !important;
+  }
+  html body #ghLeftIslands #notifBtn {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    min-height: 36px !important;
+  }
+  html body #ghLeftIslands #notifBtn svg {
+    width: 19px !important;
+    height: 19px !important;
+  }
+
+  html body #aiDynamicIsland.ai-dynamic-island {
+    width: 196px !important;
+    max-width: calc(100vw - 182px) !important;
+    height: 45px !important;
+    min-height: 45px !important;
+    padding: 7px 14px !important;
+  }
+  html body #aiDynamicIsland.ai-dynamic-island .adi-pill-label {
+    font-size: 11.5px !important;
+    max-width: 104px !important;
+  }
+  html body #aiDynamicIsland.ai-dynamic-island.expanded {
+    width: min(340px, calc(100vw - 28px)) !important;
+    max-width: calc(100vw - 28px) !important;
+    min-height: 50px !important;
+    padding: 5px 6px !important;
+  }
+  html body #aiDynamicIsland.ai-dynamic-island.expanded .adi-morph-btn,
+  html body #aiDynamicIsland.ai-dynamic-island.expanded .adi-plus-btn,
+  html body #aiDynamicIsland.ai-dynamic-island.expanded .adi-expand-panel-btn {
+    width: 34px !important;
+    height: 34px !important;
+  }
+
+  /* Prevent Android/WebView tap focus from drawing a square around the round نما button. */
+  html body #bottomNav .bottom-nav-btn.nav-btn-chat,
+  html body #bottomNav .bottom-nav-btn.nav-btn-chat:hover,
+  html body #bottomNav .bottom-nav-btn.nav-btn-chat:active,
+  html body #bottomNav .bottom-nav-btn.nav-btn-chat:focus,
+  html body #bottomNav .bottom-nav-btn.nav-btn-chat:focus-visible {
+    -webkit-tap-highlight-color: transparent !important;
+    appearance: none !important;
+    outline: none !important;
+    border: 0 !important;
+    border-radius: 50% !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+}
+
+/* Remove the overshoot and ease both directions so the colored nav surface
+   grows and recedes as one calm, continuous motion. */
+/* Give the left-side oval enough height for its larger profile + utility buttons. */
+@media (max-width: 760px) {
+  html body #ghLeftIslands.gh-left-islands {
+    box-sizing: border-box !important;
+    height: 50px !important;
+    min-height: 50px !important;
+    padding: 4px 7px !important;
+    overflow: visible !important;
+  }
+  html body #ghLeftIslands #ghProfileIsland {
+    height: 40px !important;
+    min-height: 40px !important;
+    display: flex !important;
+    align-items: center !important;
+  }
+
+  /* Suppress any touch/focus ripple pseudo-element on نما, not just its outline. */
+  html body #bottomNav .bottom-nav-btn.nav-btn-chat:active::before,
+  html body #bottomNav .bottom-nav-btn.nav-btn-chat:active::after,
+  html body #bottomNav .bottom-nav-btn.nav-btn-chat:focus::before,
+  html body #bottomNav .bottom-nav-btn.nav-btn-chat:focus::after,
+  html body #bottomNav .bottom-nav-btn.nav-btn-chat:focus-visible::before,
+  html body #bottomNav .bottom-nav-btn.nav-btn-chat:focus-visible::after {
+    content: none !important;
+    display: none !important;
+    opacity: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    outline: none !important;
+  }
+}
+
+/* Keep the pill on the compositor and avoid the previous overshoot; short,
+   immediate ease-out motion feels responsive without a late/bouncy finish. */
+@keyframes tgPillGrowIn {
+  0% { transform: scale(0.72); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes tgPillGrowOut {
+  0% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(0.72); opacity: 0; }
+}
+html body #bottomNav .bottom-nav-btn .tg-nav-pill {
+  will-change: transform, opacity !important;
+  backface-visibility: hidden !important;
+}
+html body #bottomNav .bottom-nav-btn.active .tg-nav-pill {
+  animation: tgPillGrowIn 0.34s cubic-bezier(0.16, 1, 0.3, 1) 0s both !important;
+}
+html body #bottomNav .bottom-nav-btn.tg-leaving .tg-nav-pill {
+  animation: tgPillGrowOut 0.3s cubic-bezier(0.4, 0, 0.2, 1) 0s forwards !important;
+}
+
+/* Android WebView's pressed-state ripple was authored as a button ::after;
+   suppress that source directly, regardless of viewport or focus state. */
+html body #bottomNav button.bottom-nav-btn.nav-btn-chat::before,
+html body #bottomNav button.bottom-nav-btn.nav-btn-chat::after,
+html body #bottomNav button.bottom-nav-btn.nav-btn-chat:active::before,
+html body #bottomNav button.bottom-nav-btn.nav-btn-chat:active::after,
+html body #bottomNav button.bottom-nav-btn.nav-btn-chat:focus::before,
+html body #bottomNav button.bottom-nav-btn.nav-btn-chat:focus::after,
+html body #bottomNav button.bottom-nav-btn.nav-btn-chat:focus-visible::before,
+html body #bottomNav button.bottom-nav-btn.nav-btn-chat:focus-visible::after {
+  content: none !important;
+  display: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+html body #bottomNav button.bottom-nav-btn.nav-btn-chat,
+html body #bottomNav button.bottom-nav-btn.nav-btn-chat:active,
+html body #bottomNav button.bottom-nav-btn.nav-btn-chat:focus,
+html body #bottomNav button.bottom-nav-btn.nav-btn-chat:focus-visible {
+  -webkit-tap-highlight-color: transparent !important;
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Match the left controls island to the title island's frosted glass surface. */
+@media (max-width: 760px) {
+  html[data-header-style="glass"] body #ghLeftIslands.gh-left-islands {
+    background: color-mix(in srgb, var(--panel-bg) 78%, rgba(16, 24, 44, 0.14) 22%) !important;
+    border: none !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 12px 28px -12px rgba(2, 6, 23, 0.58) !important;
+    backdrop-filter: blur(54px) saturate(195%) !important;
+    -webkit-backdrop-filter: blur(54px) saturate(195%) !important;
+  }
+  html[data-theme^="light"][data-header-style="glass"] body #ghLeftIslands.gh-left-islands {
+    background: rgba(255, 255, 255, 0.8) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 10px 26px -12px rgba(15, 23, 42, 0.15) !important;
+  }
+  html[data-header-style="solid"] body #ghLeftIslands.gh-left-islands {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--panel-bg) 88%, rgba(255, 255, 255, 0.1) 12%) 0%, var(--panel-bg) 100%) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 10px 26px -12px rgba(2, 6, 23, 0.56) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  html[data-theme^="light"][data-header-style="solid"] body #ghLeftIslands.gh-left-islands {
+    background: linear-gradient(180deg, #FFFFFF 0%, #F6F9FE 100%) !important;
+    box-shadow: inset 0 1px 0 #FFFFFF, 0 8px 22px -12px rgba(15, 23, 42, 0.12) !important;
+  }
+
+  /* No idle pulse: the circular highlight appears only after a real long-press. */
+  body.nav-hold-hint-on #bottomNav .nav-btn-chat .nav-hold-ring,
+  #bottomNav .nav-btn-chat.nav-hold-pending .nav-hold-ring {
+    display: none !important;
+    animation: none !important;
+  }
+  html body #bottomNav .nav-btn-chat .nav-hold-ring {
+    inset: 1px !important;
+    border-radius: 50% !important;
+    opacity: 0;
+    transform: scale(0.78);
+    background: transparent !important;
+    z-index: 1 !important;
+  }
+  html body #bottomNav .nav-btn-chat.nav-hold-pressing .nav-hold-ring {
+    display: block !important;
+    animation: navHoldRingFill 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+  }
+}
