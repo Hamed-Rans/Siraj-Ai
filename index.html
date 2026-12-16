@@ -20,7 +20,9 @@
 <link rel="preload" href="fonts/DastkhatBarDots-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css?v=2.6.8">
 <link rel="stylesheet" href="style-v2.css?v=2.6.8">
-<link rel="stylesheet" href="dahept-unified.css?v=5.9.5">
+<link rel="stylesheet" href="dahept-unified.css?v=6.0.1">
+<link rel="stylesheet" href="tavan-hamsokhan.css?v=1.0.0">
+<link rel="stylesheet" href="tavan-orb.css?v=1.0.0">
 <link rel="stylesheet" href="planner-barnameh.css?v=1.1.0">
 <link rel="stylesheet" href="zharfa-room.css?v=1.0.0">
 </head>
@@ -204,6 +206,7 @@
       <div class="pattern-layer" id="patternLayer"></div>
 
       <header class="siraj-global-header" id="sirajGlobalHeader">
+        <div class="ai-dim-scrim" id="aiDimScrim" aria-hidden="true"></div>
         <div class="gh-island gh-title-island" id="ghTitleIsland">
           <div class="gh-title-stack" id="ghTitleStack">
             <div class="gh-emblem" id="ghEmblem">
@@ -224,7 +227,7 @@
         <div class="ai-dynamic-island" id="aiDynamicIsland" role="region" aria-label="دستیار سریع سراج" onclick="handleDynamicIslandClick(event)">
           <div class="adi-pill-view" id="adiPillView">
             <span class="adi-orb" id="adiOrb"></span>
-            <span class="adi-pill-label" id="adiPillLabel">از هوشواره سراج بپرس...</span>
+            <span class="adi-pill-label" id="adiPillLabel">از سراج بپرس...</span>
             <span class="adi-pill-caret" id="adiPillCaret" aria-hidden="true"></span>
             <span class="adi-wait-wave" id="adiWaitWave" aria-hidden="true"><span></span><span></span><span></span></span>
             <span class="adi-pill-badge" id="adiPillBadge">AI</span>
@@ -301,6 +304,7 @@
             <div class="adi-answer-body" id="adiAnswerBody"></div>
           </div>
         </div>
+        <div class="adi-fast-tip" id="adiFastTip" role="note" aria-hidden="true">ترفند سریع: نگه داشتنِ نِما هم سراج رو باز می‌کنه ✦</div>
         <div class="gh-left-islands" id="ghLeftIslands">
           <div class="gh-island gh-utils-island" id="ghUtilsIsland"></div>
           <div class="gh-island gh-profile-island" id="ghProfileIsland" onclick="toggleProfileMenu(event)">
@@ -313,6 +317,14 @@
               <button type="button" class="pm-item" onclick="closeProfileMenu();openSettings()">
                 <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                 <span>سامان</span>
+              </button>
+              <button type="button" class="pm-item pm-mobile-only" id="pmNotifBtn" onclick="closeProfileMenu();if(typeof window.__toggleNotifPanel==='function')window.__toggleNotifPanel()">
+                <svg viewBox="0 0 24 24"><path d="M18 8.5a6 6 0 1 0-12 0c0 4.5-2 6-2 6h16s-2-1.5-2-6z"/><path d="M10.5 17a1.5 1.5 0 0 0 3 0"/></svg>
+                <span>اعلان‌ها</span>
+              </button>
+              <button type="button" class="pm-item pm-mobile-only" id="pmLockBtn" onclick="closeProfileMenu();if(typeof window.lockNow==='function')window.lockNow()">
+                <svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1.5" fill="currentColor" stroke="none"/></svg>
+                <span>قفل کردن سایت</span>
               </button>
               <div class="pm-divider"></div>
               <button type="button" class="pm-item pm-sub-btn" onclick="handleSubscriptionClick()">
@@ -389,6 +401,7 @@
           <path d="M16.8 12.6l.95 2.55 2.55.95-2.55.95-.95 2.55-.95-2.55-2.55-.95 2.55-.95z" fill="currentColor" stroke="none"/>
         </svg>
         <span class="nav-chat-lbl">نما</span>
+        <span class="nav-hold-ring" aria-hidden="true"></span>
       </button>
 
       <button class="bottom-nav-btn nav-btn-live" data-view="live" onclick="switchView('live')" title="توان">
@@ -401,6 +414,10 @@
       </button>
     </div>
   </div>
+</div>
+<div class="nav-ai-hold-tip" id="navAiHoldTip" role="note" aria-hidden="true">
+  <span class="nai-tip-dot" aria-hidden="true"></span>
+  <span class="nai-tip-txt">نگه دار تا سراج باز شود</span>
 </div>
 <div class="toast-container" id="toastContainer"></div>
 
@@ -460,10 +477,12 @@
   </div>
 </div>
 
-<script src="script.js?v=5.7.9"></script>
+<script src="script.js?v=5.8.3"></script>
 <script src="nama-home.js?v=1.1.0"></script>
-<script src="live-voice.js?v=3.0.0"></script>
-<script src="planner-v2.js?v=4.3.2"></script>
+<script src="tavan-orb.js?v=1.0.0"></script>
+<script src="tavan-ui.js?v=1.0.0"></script>
+<script src="live-voice.js?v=3.1.0"></script>
+<script src="planner-v2.js?v=4.3.3"></script>
 <script src="planner-barnameh.js?v=1.2.0"></script>
 <script src="zharfa-room.js?v=1.0.0"></script>
 </body>
