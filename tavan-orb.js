@@ -28,6 +28,52 @@
         reducedMotion: false
     };
 
+    const HAND_SVG_L =
+        '<svg viewBox="0 0 44 54" fill="none" aria-hidden="true">' +
+            '<defs>' +
+                '<radialGradient id="serajHandBodyL" cx="38%" cy="30%" r="70%">' +
+                    '<stop offset="0%" stop-color="#0B2259"/>' +
+                    '<stop offset="52%" stop-color="#061028"/>' +
+                    '<stop offset="86%" stop-color="#1D4ED8"/>' +
+                    '<stop offset="100%" stop-color="#38BDF8"/>' +
+                '</radialGradient>' +
+                '<linearGradient id="serajHandRimL" x1="0" y1="0" x2="1" y2="1">' +
+                    '<stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.9"/>' +
+                    '<stop offset="55%" stop-color="#38BDF8" stop-opacity="0.65"/>' +
+                    '<stop offset="100%" stop-color="#2563EB" stop-opacity="0.4"/>' +
+                '</linearGradient>' +
+                '<linearGradient id="serajHandSpecL" x1="0.5" y1="0" x2="0.5" y2="1">' +
+                    '<stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.42"/>' +
+                    '<stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>' +
+                '</linearGradient>' +
+            '</defs>' +
+            '<path d="M22 4C30.5 4 36 10.5 36 19.5V33C36 42.2 29.8 49 21.5 49C13.2 49 8 42.2 8 33V21.5C8 14.5 11.5 8 17 5.2C18.6 4.4 20.3 4 22 4Z" fill="url(#serajHandBodyL)" stroke="url(#serajHandRimL)" stroke-width="1.4"/>' +
+            '<ellipse cx="21" cy="14" rx="8.5" ry="5.5" fill="url(#serajHandSpecL)"/>' +
+        '</svg>';
+
+    const HAND_SVG_R =
+        '<svg viewBox="0 0 44 54" fill="none" aria-hidden="true">' +
+            '<defs>' +
+                '<radialGradient id="serajHandBodyR" cx="62%" cy="30%" r="70%">' +
+                    '<stop offset="0%" stop-color="#0B2259"/>' +
+                    '<stop offset="52%" stop-color="#061028"/>' +
+                    '<stop offset="86%" stop-color="#1D4ED8"/>' +
+                    '<stop offset="100%" stop-color="#38BDF8"/>' +
+                '</radialGradient>' +
+                '<linearGradient id="serajHandRimR" x1="1" y1="0" x2="0" y2="1">' +
+                    '<stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.9"/>' +
+                    '<stop offset="55%" stop-color="#38BDF8" stop-opacity="0.65"/>' +
+                    '<stop offset="100%" stop-color="#2563EB" stop-opacity="0.4"/>' +
+                '</linearGradient>' +
+                '<linearGradient id="serajHandSpecR" x1="0.5" y1="0" x2="0.5" y2="1">' +
+                    '<stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.42"/>' +
+                    '<stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>' +
+                '</linearGradient>' +
+            '</defs>' +
+            '<path d="M22 4C13.5 4 8 10.5 8 19.5V33C8 42.2 14.2 49 22.5 49C30.8 49 36 42.2 36 33V21.5C36 14.5 32.5 8 27 5.2C25.4 4.4 23.7 4 22 4Z" fill="url(#serajHandBodyR)" stroke="url(#serajHandRimR)" stroke-width="1.4"/>' +
+            '<ellipse cx="23" cy="14" rx="8.5" ry="5.5" fill="url(#serajHandSpecR)"/>' +
+        '</svg>';
+
     const ORB_MARKUP =
         '<div class="seraj-orb" id="serajOrb" data-state="idle" data-audio-fallback="true" role="img" aria-label="اخترک نور سراج">' +
             '<div class="seraj-orb-halo" aria-hidden="true"></div>' +
@@ -47,7 +93,11 @@
                         '<span class="seraj-orb-orbit-glint"></span>' +
                     '</div>' +
                 '</div>' +
-                '<svg class="seraj-orb-svg" viewBox="0 0 200 200" fill="none" aria-hidden="true">' +
+                '<div class="seraj-think-spark" aria-hidden="true">' +
+                    '<svg viewBox="0 0 24 24"><path d="M12 2L14.2 9.8L22 12L14.2 14.2L12 22L9.8 14.2L2 12L9.8 9.8Z" fill="#F5C26B"/></svg>' +
+                '</div>' +
+                '<div class="seraj-orb-head">' +
+                    '<svg class="seraj-orb-svg" viewBox="0 0 200 200" fill="none" aria-hidden="true">' +
                     '<defs>' +
                         '<radialGradient id="serajSphereBody" cx="50%" cy="46%" r="54%">' +
                             '<stop offset="0%" stop-color="#030816"/>' +
@@ -121,6 +171,9 @@
                         '<rect class="seraj-wave-bar seraj-wave-bar--5" x="122.4" y="131" width="3.6" height="10" rx="1.8" fill="#BAE6FD"/>' +
                     '</g>' +
                 '</svg>' +
+                '</div>' +
+                '<div class="seraj-hand seraj-hand--left" aria-hidden="true"><div class="seraj-hand-inner">' + HAND_SVG_L + '</div></div>' +
+                '<div class="seraj-hand seraj-hand--right" aria-hidden="true"><div class="seraj-hand-inner">' + HAND_SVG_R + '</div></div>' +
             '</div>' +
             '<div class="seraj-sparkles" aria-hidden="true">' +
                 '<span class="seraj-sparkle seraj-sparkle--1"><svg viewBox="0 0 24 24"><path d="M12 2L14.3 9.7L22 12L14.3 14.3L12 22L9.7 14.3L2 12L9.7 9.7Z" fill="#F5C26B"/></svg></span>' +
