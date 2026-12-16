@@ -378,7 +378,7 @@
                         '</button>' +
                     '</div>' +
 
-                    '<div class="hs-avatar-wrap" id="hsAvatarWrap" title="اخترک نور سراج"></div>' +
+                    '<div class="hs-avatar-wrap" id="hsAvatarWrap" aria-label="اخترک نور سراج"></div>' +
 
                     '<div class="hs-studio-dock">' +
                         '<div class="hs-controls-row">' +

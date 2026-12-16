@@ -49,43 +49,50 @@
                 '</div>' +
                 '<svg class="seraj-orb-svg" viewBox="0 0 200 200" fill="none" aria-hidden="true">' +
                     '<defs>' +
-                        '<radialGradient id="serajSphereBody" cx="44%" cy="38%" r="64%">' +
-                            '<stop offset="0%" stop-color="#07132B"/>' +
-                            '<stop offset="48%" stop-color="#11307C"/>' +
-                            '<stop offset="80%" stop-color="#1D4ED8"/>' +
+                        '<radialGradient id="serajSphereBody" cx="50%" cy="46%" r="54%">' +
+                            '<stop offset="0%" stop-color="#030816"/>' +
+                            '<stop offset="46%" stop-color="#061028"/>' +
+                            '<stop offset="72%" stop-color="#0B2259"/>' +
+                            '<stop offset="88%" stop-color="#1D4ED8"/>' +
                             '<stop offset="96%" stop-color="#2563EB"/>' +
                             '<stop offset="100%" stop-color="#38BDF8"/>' +
                         '</radialGradient>' +
                         '<radialGradient id="serajCoreGlow" cx="50%" cy="50%" r="50%">' +
-                            '<stop offset="0%" stop-color="#38BDF8" stop-opacity="0.72"/>' +
-                            '<stop offset="45%" stop-color="#2563EB" stop-opacity="0.34"/>' +
-                            '<stop offset="100%" stop-color="#07132B" stop-opacity="0"/>' +
+                            '<stop offset="0%" stop-color="#38BDF8" stop-opacity="0.45"/>' +
+                            '<stop offset="48%" stop-color="#1D4ED8" stop-opacity="0.22"/>' +
+                            '<stop offset="100%" stop-color="#030816" stop-opacity="0"/>' +
+                        '</radialGradient>' +
+                        '<radialGradient id="serajEdgeBloom" cx="50%" cy="50%" r="50%">' +
+                            '<stop offset="76%" stop-color="#38BDF8" stop-opacity="0"/>' +
+                            '<stop offset="93%" stop-color="#38BDF8" stop-opacity="0.24"/>' +
+                            '<stop offset="100%" stop-color="#BAE6FD" stop-opacity="0.52"/>' +
                         '</radialGradient>' +
                         '<linearGradient id="serajRimStroke" x1="0.18" y1="0.06" x2="0.82" y2="0.94">' +
-                            '<stop offset="0%" stop-color="#BAE6FD" stop-opacity="0.88"/>' +
-                            '<stop offset="48%" stop-color="#38BDF8" stop-opacity="0.62"/>' +
-                            '<stop offset="100%" stop-color="#2563EB" stop-opacity="0.48"/>' +
+                            '<stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.92"/>' +
+                            '<stop offset="48%" stop-color="#38BDF8" stop-opacity="0.68"/>' +
+                            '<stop offset="100%" stop-color="#2563EB" stop-opacity="0.52"/>' +
                         '</linearGradient>' +
                         '<linearGradient id="serajSpecularTop" x1="0.5" y1="0" x2="0.5" y2="1">' +
-                            '<stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.54"/>' +
-                            '<stop offset="55%" stop-color="#BAE6FD" stop-opacity="0.16"/>' +
+                            '<stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.34"/>' +
+                            '<stop offset="52%" stop-color="#BAE6FD" stop-opacity="0.09"/>' +
                             '<stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>' +
                         '</linearGradient>' +
                         '<linearGradient id="serajSpecularBottom" x1="0.5" y1="1" x2="0.5" y2="0">' +
-                            '<stop offset="0%" stop-color="#38BDF8" stop-opacity="0.34"/>' +
+                            '<stop offset="0%" stop-color="#38BDF8" stop-opacity="0.26"/>' +
                             '<stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>' +
                         '</linearGradient>' +
                     '</defs>' +
 
-                    '<!-- Main Glass Sphere Body -->' +
+                    '<!-- Main Glass Sphere Body (Deep Eclipse Core + Luminous Rim) -->' +
                     '<circle cx="100" cy="100" r="84" fill="url(#serajSphereBody)"/>' +
-                    '<circle class="seraj-orb-core-pulse" cx="100" cy="100" r="76" fill="url(#serajCoreGlow)"/>' +
+                    '<circle cx="100" cy="100" r="84" fill="url(#serajEdgeBloom)"/>' +
+                    '<circle class="seraj-orb-core-pulse" cx="100" cy="100" r="68" fill="url(#serajCoreGlow)"/>' +
                     '<circle cx="100" cy="100" r="83.2" stroke="url(#serajRimStroke)" stroke-width="1.6"/>' +
 
                     '<!-- Polished Glass Specular Highlights -->' +
-                    '<ellipse cx="100" cy="54" rx="58" ry="30" fill="url(#serajSpecularTop)"/>' +
-                    '<path d="M56 54 A54 54 0 0 1 144 54" stroke="#E8FAFF" stroke-opacity="0.42" stroke-width="1.8" stroke-linecap="round"/>' +
-                    '<ellipse cx="100" cy="158" rx="44" ry="14" fill="url(#serajSpecularBottom)"/>' +
+                    '<ellipse cx="100" cy="50" rx="54" ry="24" fill="url(#serajSpecularTop)"/>' +
+                    '<path d="M58 51 A52 52 0 0 1 142 51" stroke="#E8FAFF" stroke-opacity="0.32" stroke-width="1.4" stroke-linecap="round"/>' +
+                    '<ellipse cx="100" cy="160" rx="42" ry="12" fill="url(#serajSpecularBottom)"/>' +
 
                     '<!-- Intelligent Geometric Capsule Eyes & Success Smile Arcs -->' +
                     '<g class="seraj-eyes-rig" id="serajEyesRig">' +
