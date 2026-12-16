@@ -23,10 +23,10 @@
 <link rel="stylesheet" href="dahept-unified.css?v=6.0.4">
 <link rel="stylesheet" href="tavan-hamsokhan.css?v=1.0.0">
 <link rel="stylesheet" href="tavan-orb.css?v=1.2.0">
-<link rel="stylesheet" href="tavan-mobile.css?v=1.1.0">
+<link rel="stylesheet" href="tavan-mobile.css?v=1.2.0">
 <link rel="stylesheet" href="planner-barnameh.css?v=1.1.0">
 <link rel="stylesheet" href="zharfa-room.css?v=1.0.0">
-<link rel="stylesheet" href="ai-ui.css?v=1.3.0">
+<link rel="stylesheet" href="ai-ui.css?v=1.4.0">
 </head>
 <body>
    
@@ -254,6 +254,9 @@
             <span class="adi-pill-badge" id="adiPillBadge">AI</span>
           </div>
           <div class="adi-expanded-view adi-capsule-shell" id="adiExpandedView" onclick="event.stopPropagation()">
+            <button type="button" class="adi-expand-panel-btn" onclick="openAiDockedFromIsland(event)" title="باز کردن پنل هوش مصنوعی در سمت راست">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+            </button>
             <div class="adi-input-col" id="adiInputCol">
               <div class="adi-file-chip" id="adiFileChip" style="display:none"></div>
               <textarea class="adi-input" id="aiIslandInput" rows="1" placeholder="پیام..." onkeydown="handleDynamicIslandKeydown(event)" oninput="adiIslandInputChanged(this)"></textarea>
@@ -305,9 +308,6 @@
                   </div>
                 </div>
               </div>
-              <button type="button" class="adi-expand-panel-btn" onclick="openAiDockedFromIsland(event)" title="باز کردن پنل هوش مصنوعی در سمت راست">
-                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
-              </button>
             </div>
           </div>
 
@@ -499,11 +499,11 @@
 </div>
 
 <script src="script.js?v=5.8.3"></script>
-<script src="ai-ui.js?v=1.3.0"></script>
+<script src="ai-ui.js?v=1.4.0"></script>
 <script src="nama-home.js?v=1.1.0"></script>
 <script src="tavan-orb.js?v=1.2.0"></script>
-<script src="tavan-ui.js?v=1.2.0"></script>
-<script src="tavan-mobile.js?v=1.1.0"></script>
+<script src="tavan-ui.js?v=1.2.1"></script>
+<script src="tavan-mobile.js?v=1.2.0"></script>
 <script src="live-voice.js?v=3.1.0"></script>
 <script src="planner-v2.js?v=4.3.3"></script>
 <script src="planner-barnameh.js?v=1.2.0"></script>

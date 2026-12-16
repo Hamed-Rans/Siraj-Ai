@@ -8,6 +8,7 @@
 (function () {
     'use strict';
     window.__aiUiCssSlide = true;
+    window.__aiUiCleanFs = true;
 
     function isMobileVp() {
         return window.matchMedia ? window.matchMedia('(max-width: 760px)').matches : window.innerWidth <= 760;

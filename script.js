@@ -1234,7 +1234,7 @@ function setAiStage(stage) {
     const isMobile = isMobileAiViewport();
     const morphingStage = !!(ws && prev !== valid && prev !== 'island' && valid !== 'island');
 
-    if (prev === 'fullscreen' && valid === 'docked' && document.body && !isMobile) {
+    if (prev === 'fullscreen' && valid === 'docked' && document.body && !isMobile && !window.__aiUiCleanFs) {
         const veil = document.createElement('div');
         veil.className = 'ai-fs-exit-veil';
         document.body.appendChild(veil);

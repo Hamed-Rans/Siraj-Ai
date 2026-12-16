@@ -1,10 +1,10 @@
 /* ==========================================================================
    AI-UI.CSS — Dedicated Modular AI Assistant UI & Animations (Mobile + Desktop)
-   - Background palette: #0B173D (no near-black surfaces)
-   - Minimal, airy, softly elevated buttons & slim input capsule (pre-DI charm)
-   - GPU-only smooth open/close for Desktop #sidePanel & #ghTitleIsland (0 stretch)
-   - Exact horizontal centering of Dynamic Island across all panel states
-   - Mobile: clean close animation, lag-free 60fps Grok sheet drag, slim composer
+   - Dynamic Island: icon-only borderless controls, dock-panel button on right,
+     borderless #0B173D input pill inside #132660 capsule (color-separated)
+   - Desktop: slow silky #sidePanel & #ghTitleIsland concrete-width animations,
+     unified theme composer in right panel & fullscreen, calm unified fullscreen
+   - Fullscreen history cards un-squished (flex-shrink: 0, crisp spacing)
    ========================================================================== */
 
 /* ── 1) Global Touch & Android WebView Blue Tap-Box Removal ── */
@@ -80,7 +80,7 @@ html[data-theme^="light"] #aiChatPane::before {
   );
 }
 
-/* ── 3) Clean #0B173D Background + Minimal Softly Elevated AI Controls ── */
+/* ── 3) #0B173D Surfaces, Borderless Dynamic Island Icons & Theme Composer ── */
 #aiWorkspace.ai-workspace {
   background: #0B173D !important;
   border: 1px solid rgba(255, 255, 255, 0.13) !important;
@@ -93,100 +93,104 @@ html[data-theme^="light"] #aiWorkspace.ai-workspace {
 }
 
 #aiDynamicIsland.ai-dynamic-island {
-  background: color-mix(in srgb, #0B173D 86%, #172B6B 14%) !important;
+  background: #0B173D !important;
 }
 html[data-theme^="light"] #aiDynamicIsland.ai-dynamic-island {
-  background: rgba(255, 255, 255, 0.92) !important;
+  background: rgba(255, 255, 255, 0.94) !important;
 }
 
-/* Minimal elevated buttons (airy, crisp border, clean soft shadow — zero heavy bevel clutter) */
+/* Expanded Dynamic Island: lighter outer pill (#142866) + borderless #0B173D inner input + icon-only buttons! */
+#aiDynamicIsland.ai-dynamic-island.expanded {
+  background: color-mix(in srgb, #142866 86%, var(--accent) 14%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.13) !important;
+  box-shadow: 0 16px 38px -14px rgba(3, 8, 28, 0.74), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+}
+html[data-theme^="light"] #aiDynamicIsland.ai-dynamic-island.expanded {
+  background: #E8EFFC !important;
+  border-color: rgba(11, 23, 61, 0.08) !important;
+}
+#aiDynamicIsland.expanded .adi-expanded-view {
+  gap: 5px !important;
+}
+#aiDynamicIsland.expanded .adi-expand-panel-btn {
+  order: 0 !important;
+  flex-shrink: 0 !important;
+}
+#aiDynamicIsland.expanded .adi-input-col {
+  order: 1 !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  background: #0B173D !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+html[data-theme^="light"] #aiDynamicIsland.expanded .adi-input-col {
+  background: #FFFFFF !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+#aiDynamicIsland.expanded .adi-left-tools {
+  order: 2 !important;
+  gap: 2px !important;
+}
+
+/* Strip ALL boxes/borders/backgrounds from Dynamic Island buttons — ONLY icons remain! */
+html body #aiDynamicIsland .adi-morph-btn,
+html body #aiDynamicIsland .adi-plus-btn,
+html body #aiDynamicIsland .adi-expand-panel-btn,
+html body #aiDynamicIsland .adi-morph-btn:hover,
+html body #aiDynamicIsland .adi-plus-btn:hover,
+html body #aiDynamicIsland .adi-expand-panel-btn:hover,
+html[data-theme^="light"] body #aiDynamicIsland .adi-morph-btn,
+html[data-theme^="light"] body #aiDynamicIsland .adi-plus-btn,
+html[data-theme^="light"] body #aiDynamicIsland .adi-expand-panel-btn {
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  color: var(--text-main) !important;
+  width: 34px !important;
+  height: 34px !important;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease, opacity 0.18s ease !important;
+}
+html body #aiDynamicIsland .adi-morph-btn.has-text,
+html body #aiDynamicIsland .adi-plus-wrap.open .adi-plus-btn {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: var(--accent-light) !important;
+}
+html[data-theme^="light"] body #aiDynamicIsland .adi-morph-btn.has-text,
+html[data-theme^="light"] body #aiDynamicIsland .adi-plus-wrap.open .adi-plus-btn {
+  color: var(--accent-dark) !important;
+}
+html body #aiDynamicIsland .adi-morph-btn:active,
+html body #aiDynamicIsland .adi-plus-btn:active,
+html body #aiDynamicIsland .adi-expand-panel-btn:active {
+  transform: scale(0.88) !important;
+}
+
+/* AI Panel Header Controls & Composer Buttons: minimal softly elevated theme pills */
 #aiWorkspace .ai-ws-btn,
-#ghTitleIsland .gh-ai-inline-controls .ai-ws-btn,
-#aiWorkspace .composer-plus-btn,
-#aiWorkspace .composer-mob-mic-btn,
-#aiWorkspace .send-btn.smart-morph-btn:not(.has-content):not(.pause-mode):not(.stt-listening),
-#aiDynamicIsland .adi-plus-btn,
-#aiDynamicIsland .adi-expand-panel-btn,
-#aiDynamicIsland .adi-morph-btn:not(.has-text):not(.stt-listening) {
+#ghTitleIsland .gh-ai-inline-controls .ai-ws-btn {
   background: rgba(255, 255, 255, 0.08) !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  box-shadow: 0 6px 14px -6px rgba(3, 8, 28, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+  border: 1px solid rgba(255, 255, 255, 0.13) !important;
+  box-shadow: 0 4px 12px -6px rgba(3, 8, 28, 0.55) !important;
   color: var(--text-main) !important;
   transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 html[data-theme^="light"] #aiWorkspace .ai-ws-btn,
-html[data-theme^="light"] #ghTitleIsland .gh-ai-inline-controls .ai-ws-btn,
-html[data-theme^="light"] #aiWorkspace .composer-plus-btn,
-html[data-theme^="light"] #aiWorkspace .composer-mob-mic-btn,
-html[data-theme^="light"] #aiWorkspace .send-btn.smart-morph-btn:not(.has-content):not(.pause-mode):not(.stt-listening),
-html[data-theme^="light"] #aiDynamicIsland .adi-plus-btn,
-html[data-theme^="light"] #aiDynamicIsland .adi-expand-panel-btn,
-html[data-theme^="light"] #aiDynamicIsland .adi-morph-btn:not(.has-text):not(.stt-listening) {
+html[data-theme^="light"] #ghTitleIsland .gh-ai-inline-controls .ai-ws-btn {
   background: rgba(255, 255, 255, 0.92) !important;
   border-color: rgba(11, 23, 61, 0.1) !important;
-  box-shadow: 0 5px 12px -6px rgba(11, 23, 61, 0.18), inset 0 1px 0 #FFFFFF !important;
+  box-shadow: 0 4px 12px -6px rgba(11, 23, 61, 0.16) !important;
   color: #0B173D !important;
 }
 #aiWorkspace .ai-ws-btn:hover,
-#ghTitleIsland .gh-ai-inline-controls .ai-ws-btn:hover,
-#aiWorkspace .composer-plus-btn:hover,
-#aiWorkspace .composer-mob-mic-btn:hover {
+#ghTitleIsland .gh-ai-inline-controls .ai-ws-btn:hover {
   background: var(--accent-soft) !important;
-  border-color: rgba(var(--accent-rgb), 0.32) !important;
-}
-#aiWorkspace .ai-ws-btn:active,
-#ghTitleIsland .gh-ai-inline-controls .ai-ws-btn:active,
-#aiWorkspace .composer-plus-btn:active,
-#aiWorkspace .composer-mob-mic-btn:active,
-#aiWorkspace .send-btn:active,
-#aiDynamicIsland .adi-plus-btn:active,
-#aiDynamicIsland .adi-expand-panel-btn:active,
-#aiDynamicIsland .adi-morph-btn:active {
-  transform: scale(0.93) !important;
-}
-
-/* Clean Minimal Accent Send Button */
-#aiWorkspace .send-btn.smart-morph-btn.has-content,
-#aiDynamicIsland .adi-morph-btn.has-text,
-#aiWorkspace .composer-plus-wrap.open .composer-plus-btn,
-#aiDynamicIsland .adi-plus-wrap.open .adi-plus-btn {
-  background: linear-gradient(145deg, var(--accent-light), var(--accent-dark)) !important;
-  border: 1px solid rgba(255, 255, 255, 0.24) !important;
-  box-shadow: 0 8px 18px -6px rgba(var(--accent-rgb), 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.34) !important;
-  color: #FFFFFF !important;
-}
-
-/* Minimal Slim Elevated Message Input Capsule */
-#aiWorkspace .composer-bottom-bar .input-bar {
-  background: color-mix(in srgb, #0B173D 72%, #172B6B 28%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.16) !important;
-  border-radius: 999px !important;
-  padding: 5px 14px !important;
-  box-shadow: 0 10px 24px -10px rgba(3, 8, 28, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
-}
-html[data-theme^="light"] #aiWorkspace .composer-bottom-bar .input-bar {
-  background: #FFFFFF !important;
-  border-color: rgba(11, 23, 61, 0.1) !important;
-  box-shadow: 0 8px 20px -10px rgba(11, 23, 61, 0.16), inset 0 1px 0 #FFFFFF !important;
-}
-#aiWorkspace .composer-bottom-bar .input-bar-shell {
-  border-radius: 999px !important;
-}
-#aiWorkspace .composer-bottom-bar .input-bar-shell::before {
-  border-radius: 999px !important;
-}
-#aiWorkspace .composer-bottom-bar .input-bar-shell::after {
-  border-radius: 999px !important;
-}
-
-#aiDynamicIsland.expanded .adi-input-col {
-  background: #0B173D !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  box-shadow: 0 4px 12px -6px rgba(3, 8, 28, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
-}
-html[data-theme^="light"] #aiDynamicIsland.expanded .adi-input-col {
-  background: #FFFFFF !important;
-  border-color: rgba(11, 23, 61, 0.08) !important;
+  border-color: rgba(var(--accent-rgb), 0.34) !important;
 }
 
 /* Hide Thinking Glowing Orb Dot (keep ONLY AI wave loader when thinking) */
@@ -210,24 +214,45 @@ html[data-theme^="light"] #aiDynamicIsland.adi-answering.adi-prominent .adi-answ
   background: rgba(255, 255, 255, 0.96) !important;
 }
 
+/* Fix Squished History Cards in Fullscreen & Docked Sidebar */
+#aiFsHistoryList {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  padding-bottom: 10px !important;
+}
+#aiFsHistoryList .history-item {
+  flex: 0 0 auto !important;
+  flex-shrink: 0 !important;
+  min-height: 62px !important;
+  padding: 11px 13px !important;
+  margin-bottom: 0 !important;
+  border-radius: 16px !important;
+  background: color-mix(in srgb, #132660 72%, rgba(255, 255, 255, 0.04) 28%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+html[data-theme^="light"] #aiFsHistoryList .history-item {
+  background: rgba(255, 255, 255, 0.88) !important;
+  border-color: rgba(11, 23, 61, 0.09) !important;
+}
+#aiFsHistoryList .history-item.active {
+  background: var(--accent-soft) !important;
+  border-color: rgba(var(--accent-rgb), 0.44) !important;
+}
+
 /* Inline Desktop Merged AI Controls inside #ghTitleIsland */
 .gh-ai-inline-controls {
   display: none;
   align-items: center;
   gap: 5px;
   flex-shrink: 0;
-  animation: ghInlineIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-@keyframes ghInlineIn {
-  0% { opacity: 0; transform: translateX(-8px); }
-  100% { opacity: 1; transform: none; }
 }
 
 /* ── 4) Desktop (>= 761px):
-      - Zero width-animation lag! #sidePanel stays 346px fixed & opens/closes via pure GPU slide + opacity
-      - #ghTitleIsland stays crisp, merges seamlessly as AI header in docked mode
-      - Dynamic Island centers mathematically across visible canvas (never left-skewed)
-      - Zero page blur on Dynamic Island hover/open ── */
+      - #ghTitleIsland concrete-width 0.54s silky glide (no auto->px snap!)
+      - Slower plush 0.54s #sidePanel open & close + pure opacity inner fade (no stretch)
+      - Unified theme-matched dock composer in BOTH docked & fullscreen
+      - Clean, calm, unified Fullscreen <-> Docked transitions (no chaos!) ── */
 @media (min-width: 761px) {
   html body .siraj-global-header .ai-dim-scrim {
     display: none !important;
@@ -250,12 +275,12 @@ html[data-theme^="light"] #aiDynamicIsland.adi-answering.adi-prominent .adi-answ
     right: auto !important;
     transform: translateX(-50%) !important;
     margin: 0 !important;
-    transition: left 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-                width 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-                min-height 0.3s ease,
+    transition: left 0.54s cubic-bezier(0.22, 1, 0.36, 1),
+                width 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                min-height 0.32s ease,
                 padding 0.3s ease,
                 border-radius 0.3s ease,
-                opacity 0.22s ease !important;
+                opacity 0.24s ease !important;
   }
   html body:not(.negah-view-active):not(.panel-collapsed):not(:has(#sidePanel.minimized)) #appContainer[data-ai-stage="island"] #sirajGlobalHeader #aiDynamicIsland.ai-dynamic-island {
     left: calc((100vw - 360px) / 2) !important;
@@ -264,26 +289,37 @@ html[data-theme^="light"] #aiDynamicIsland.adi-answering.adi-prominent .adi-answ
     left: calc((100vw - min(426px, 43vw) - 14px) / 2) !important;
   }
 
-  /* #ghTitleIsland: crisp anchored header on right, NO heavy width lag on نما <-> توان! */
+  /* #ghTitleIsland: concrete numeric widths in ALL states so Chrome animates width silkily! */
   html body #ghTitleIsland,
   html body .siraj-global-header > .gh-title-island {
     position: fixed !important;
     top: 14px !important;
     right: 14px !important;
     left: auto !important;
-    width: auto !important;
-    min-width: 244px !important;
-    max-width: min(426px, 43vw) !important;
+    width: 248px !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    overflow: hidden !important;
     z-index: 95 !important;
-    transition: opacity 0.24s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), background 0.24s ease !important;
+    transition: width 0.54s cubic-bezier(0.22, 1, 0.36, 1),
+                padding 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+                border-radius 0.4s ease,
+                opacity 0.28s ease,
+                background 0.28s ease !important;
   }
-  html body:not(.negah-view-active) #ghTitleIsland,
-  html body:not(.negah-view-active) .siraj-global-header > .gh-title-island {
-    min-width: 346px !important;
+  html body #ghTitleIsland .gh-title-stack {
+    flex: 0 1 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    white-space: nowrap !important;
+  }
+  html body:not(.negah-view-active):not(.panel-collapsed) #ghTitleIsland,
+  html body:not(.negah-view-active):not(.panel-collapsed) .siraj-global-header > .gh-title-island {
+    width: 346px !important;
   }
   html body.panel-collapsed:not(.negah-view-active) #ghTitleIsland,
   html body.panel-collapsed:not(.negah-view-active) .siraj-global-header > .gh-title-island {
-    min-width: 278px !important;
+    width: 280px !important;
   }
 
   /* Docked AI merges seamlessly into #ghTitleIsland at right: 14px */
@@ -291,7 +327,6 @@ html[data-theme^="light"] #aiDynamicIsland.adi-answering.adi-prominent .adi-answ
   html body #appContainer[data-ai-stage="docked"] .siraj-global-header > .gh-title-island {
     right: 14px !important;
     width: min(426px, 43vw) !important;
-    min-width: min(426px, 43vw) !important;
     padding: 8px 12px 8px 14px !important;
     border-radius: 26px !important;
   }
@@ -312,14 +347,13 @@ html[data-theme^="light"] #aiDynamicIsland.adi-answering.adi-prominent .adi-answ
     display: none !important;
   }
   html body #appContainer[data-ai-stage="docked"] #aiWorkspace #box {
-    padding: 18px 16px 120px !important;
+    padding: 18px 16px 94px !important;
   }
   html body #appContainer[data-ai-stage="docked"] #aiWorkspace .ai-fs-sidebar {
     top: 12px !important;
   }
 
-  /* Default Right Panel (#sidePanel): ALWAYS 346px fixed width -> pure GPU slide + opacity open/close!
-     Zero item stretching ("کش نمیاد") and identical silky feel opening & closing */
+  /* Default Right Panel (#sidePanel): ALWAYS 346px fixed -> calm, plush 0.54s GPU slide + pure opacity content fade */
   html:is([data-nav-position="bottom"], :not([data-nav-position])) body #sidePanel {
     position: fixed !important;
     top: 86px !important;
@@ -338,24 +372,24 @@ html[data-theme^="light"] #aiDynamicIsland.adi-answering.adi-prominent .adi-answ
     opacity: 1 !important;
     transform: translateX(0) scale(1) !important;
     pointer-events: auto !important;
-    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-                opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    transition: transform 0.54s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.44s cubic-bezier(0.22, 1, 0.36, 1) !important;
   }
   html:is([data-nav-position="bottom"], :not([data-nav-position])) body #sidePanel .panel-content {
     width: 100%;
     opacity: 1;
-    transition: opacity 0.28s ease;
+    transition: opacity 0.44s cubic-bezier(0.22, 1, 0.36, 1) !important;
   }
   html:is([data-nav-position="bottom"], :not([data-nav-position])) body.negah-view-active #sidePanel,
   html:is([data-nav-position="bottom"], :not([data-nav-position])) body.panel-collapsed:not(.negah-view-active) #sidePanel,
   html:is([data-nav-position="bottom"], :not([data-nav-position])) body #sidePanel.minimized {
     opacity: 0 !important;
-    transform: translateX(26px) scale(0.985) !important;
+    transform: translateX(28px) scale(0.985) !important;
     pointer-events: none !important;
   }
   html:is([data-nav-position="bottom"], :not([data-nav-position])) body.negah-view-active #sidePanel .panel-content,
   html:is([data-nav-position="bottom"], :not([data-nav-position])) body.panel-collapsed:not(.negah-view-active) #sidePanel .panel-content {
-    opacity: 0;
+    opacity: 0 !important;
   }
 
   /* When AI opens in docked mode: default #sidePanel fades out in place with gentle grow */
@@ -366,10 +400,10 @@ html[data-theme^="light"] #aiDynamicIsland.adi-answering.adi-prominent .adi-answ
     pointer-events: none !important;
   }
 
-  /* Main canvas reserves space cleanly on the right when #sidePanel or AI panel is open */
+  /* Main canvas shifts harmoniously at the exact same 0.54s easing */
   html body #mainChat {
     margin-inline-start: 0 !important;
-    transition: margin-inline-start 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease !important;
+    transition: margin-inline-start 0.54s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease !important;
   }
   html body:not(.negah-view-active):not(.panel-collapsed):not(:has(#sidePanel.minimized)) #appContainer[data-ai-stage="island"] #mainChat {
     margin-inline-start: 360px !important;
@@ -378,7 +412,7 @@ html[data-theme^="light"] #aiDynamicIsland.adi-answering.adi-prominent .adi-answ
     margin-inline-start: calc(min(426px, 43vw) + 14px) !important;
   }
 
-  /* AI Panel right below merged #ghTitleIsland: pure GPU slide from right (zero rubber stretching) */
+  /* AI Panel right below merged #ghTitleIsland: pure GPU slide from right (zero width stretching) */
   html body #appContainer #aiWorkspace.ai-workspace,
   html body #appContainer[data-ai-stage] #aiWorkspace.ai-workspace {
     position: fixed !important;
@@ -395,8 +429,8 @@ html[data-theme^="light"] #aiDynamicIsland.adi-answering.adi-prominent .adi-answ
     border-radius: 28px !important;
     z-index: 65 !important;
     transform-origin: center right !important;
-    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-                opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1) !important;
   }
   html body #appContainer[data-ai-stage="island"] #aiWorkspace.ai-workspace {
     transform: translateX(calc(100% + 36px)) !important;
@@ -410,7 +444,104 @@ html[data-theme^="light"] #aiDynamicIsland.adi-answering.adi-prominent .adi-answ
     pointer-events: auto !important;
   }
 
-  /* Fullscreen opens minimally from the right panel */
+  /* Desktop Unified Theme-Matched Composer Dock (in BOTH Docked & Fullscreen) */
+  #aiWorkspace .input-wrapper {
+    padding: 10px 14px 14px !important;
+  }
+  #aiWorkspace .composer-inner {
+    width: 100% !important;
+    margin: 0 auto !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 6px 8px !important;
+    border-radius: 28px !important;
+    background: color-mix(in srgb, #132660 88%, var(--accent) 12%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.13) !important;
+    box-shadow: 0 16px 36px -14px rgba(3, 8, 28, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+  }
+  html[data-theme^="light"] #aiWorkspace .composer-inner {
+    background: #EAEEFA !important;
+    border-color: rgba(11, 23, 61, 0.09) !important;
+    box-shadow: 0 14px 32px -14px rgba(11, 23, 61, 0.18), inset 0 1px 0 #FFFFFF !important;
+  }
+  #aiWorkspace .image-preview-wrap {
+    display: none;
+  }
+  #aiWorkspace .image-preview-wrap.has-img,
+  #aiWorkspace .image-preview-wrap:not(:empty) {
+    display: flex;
+    position: absolute;
+    bottom: 72px;
+    left: 16px;
+    right: 16px;
+  }
+  #aiWorkspace .composer-bottom-bar {
+    order: 0 !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+  #aiWorkspace .composer-top-controls {
+    order: 1 !important;
+    width: auto !important;
+    flex: 0 0 auto !important;
+    justify-content: flex-end !important;
+  }
+  #aiWorkspace .composer-bottom-bar .input-bar {
+    background: #0B173D !important;
+    border: none !important;
+    border-radius: 22px !important;
+    padding: 6px 14px !important;
+    box-shadow: none !important;
+  }
+  html[data-theme^="light"] #aiWorkspace .composer-bottom-bar .input-bar {
+    background: #FFFFFF !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  #aiWorkspace .composer-bottom-bar .input-bar-shell,
+  #aiWorkspace .composer-bottom-bar .input-bar-shell::before,
+  #aiWorkspace .composer-bottom-bar .input-bar-shell::after {
+    border-radius: 22px !important;
+  }
+  #aiWorkspace .send-btn.smart-morph-btn,
+  #aiWorkspace .composer-plus-btn {
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: 50% !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    box-shadow: none !important;
+  }
+  html[data-theme^="light"] #aiWorkspace .send-btn.smart-morph-btn:not(.has-content):not(.pause-mode):not(.stt-listening),
+  html[data-theme^="light"] #aiWorkspace .composer-plus-btn:not(.open) {
+    background: #FFFFFF !important;
+    border-color: rgba(11, 23, 61, 0.08) !important;
+    color: #0B173D !important;
+  }
+  #aiWorkspace .send-btn.smart-morph-btn.has-content,
+  #aiWorkspace .composer-plus-wrap.open .composer-plus-btn {
+    background: linear-gradient(145deg, var(--accent-light), var(--accent-dark)) !important;
+    border-color: transparent !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 8px 18px -6px rgba(var(--accent-rgb), 0.72) !important;
+  }
+  #appContainer[data-ai-stage="fullscreen"] #aiWorkspace .composer-inner {
+    max-width: min(680px, 88%) !important;
+    padding: 7px 10px !important;
+    border-radius: 30px !important;
+  }
+  #appContainer[data-ai-stage="fullscreen"] #aiWorkspace .send-btn.smart-morph-btn,
+  #appContainer[data-ai-stage="fullscreen"] #aiWorkspace .composer-plus-btn {
+    width: 42px !important;
+    height: 42px !important;
+  }
+  #appContainer[data-ai-stage="fullscreen"] #aiWorkspace #box {
+    padding: 76px 24px 98px !important;
+  }
+
+  /* Calm Unified Fullscreen <-> Docked Transitions (kill mismatched child bounce!) */
   html body #appContainer[data-ai-stage="fullscreen"] #aiWorkspace.ai-workspace {
     top: 14px !important;
     right: 14px !important;
@@ -426,27 +557,40 @@ html[data-theme^="light"] #aiDynamicIsland.adi-answering.adi-prominent .adi-answ
     z-index: 560 !important;
     transform-origin: center right !important;
   }
+  html body #appContainer[data-ai-stage="fullscreen"] .ai-fs-sidebar,
+  html body #appContainer[data-ai-stage="fullscreen"] .ai-chat-pane {
+    animation: none !important;
+  }
+  html body #appContainer[data-ai-stage="fullscreen"] .ai-fs-sidebar {
+    background: color-mix(in srgb, #132660 72%, #0B173D 28%) !important;
+  }
+  html[data-theme^="light"] body #appContainer[data-ai-stage="fullscreen"] .ai-fs-sidebar {
+    background: rgba(255, 255, 255, 0.92) !important;
+  }
   @keyframes aiFsMinimalIn {
-    0% { opacity: 0.55; transform: scale(0.96) translateX(28px); }
-    100% { opacity: 1; transform: none; }
+    0% { opacity: 0.76; transform: scale(0.968); }
+    100% { opacity: 1; transform: scale(1); }
   }
   @keyframes aiDockMinimalIn {
-    0% { opacity: 0.45; transform: scale(1.03) translateX(-26px); }
+    0% { opacity: 0.72; transform: scale(1.018); }
     100% { opacity: 1; transform: none; }
   }
+  @keyframes aiMainMinimalIn {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+  }
   html body #appContainer[data-ai-stage="fullscreen"] .ai-workspace.ai-fs-minimal-in {
-    animation: aiFsMinimalIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+    animation: aiFsMinimalIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both !important;
   }
   html body #appContainer[data-ai-stage="docked"] .ai-workspace.ai-dock-minimal-in {
-    animation: aiDockMinimalIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+    animation: aiDockMinimalIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  }
+  html body #mainChat.ai-main-minimal-in {
+    animation: aiMainMinimalIn 0.34s ease both !important;
   }
 }
 
-/* ── 5) Mobile (<= 760px):
-      - #0B173D clean colors, comfortable 42px headers, top Telegram blur
-      - Dynamic Island centered across resting/expanded/closing (never jumps over "سراج"!)
-      - 60fps Grok bottom sheet (no heavy scrim re-blur during drag)
-      - Slim inline composer: [Send RIGHT] [Slim Input] [Mic + Plus LEFT] ── */
+/* ── 5) Mobile (<= 760px) ── */
 @media (max-width: 760px) {
   html, body {
     max-width: 100vw !important;
@@ -464,10 +608,8 @@ html[data-theme^="light"] #aiDynamicIsland.adi-answering.adi-prominent .adi-answ
   }
 
   .siraj-header-top-fade { height: 68px !important; }
-
   html body .ai-mobile-fab { display: none !important; }
 
-  /* Mobile Header */
   html body .siraj-global-header {
     display: flex !important;
     flex-wrap: nowrap !important;
@@ -569,7 +711,7 @@ html[data-theme^="light"] #aiDynamicIsland.adi-answering.adi-prominent .adi-answ
     pointer-events: none !important;
   }
 
-  /* Mobile Dynamic Island: ALWAYS centered via left: 50% + translateX(-50%) across resting, expanded, closing! */
+  /* Mobile Dynamic Island: ALWAYS centered across resting, expanded, closing! */
   html body #aiDynamicIsland.ai-dynamic-island {
     display: flex !important;
     position: fixed !important;
@@ -629,7 +771,6 @@ html[data-theme^="light"] #aiDynamicIsland.adi-answering.adi-prominent .adi-answ
     animation: adiMobExpandCenter 0.34s cubic-bezier(0.22, 1, 0.36, 1) both !important;
   }
 
-  /* Fix close animation so it NEVER shifts sideways onto #ghTitleIsland & smoothly shrinks in place */
   html body #aiDynamicIsland.ai-dynamic-island.adi-closing,
   html body #aiDynamicIsland.ai-dynamic-island.adi-just-closed {
     top: 9px !important;
@@ -705,7 +846,6 @@ html[data-theme^="light"] #aiDynamicIsland.adi-answering.adi-prominent .adi-answ
     display: none !important;
   }
 
-  /* Fast lightweight dim scrim (no full-screen blur recompute during sheet drag) */
   html body .ai-mobile-sheet-scrim {
     display: block !important;
     position: fixed !important;
@@ -818,15 +958,21 @@ html[data-theme^="light"] #aiDynamicIsland.adi-answering.adi-prominent .adi-answ
     align-items: center !important;
     gap: 6px !important;
     max-width: 100% !important;
+    padding: 4px 6px !important;
+    border-radius: 26px !important;
+    background: color-mix(in srgb, #132660 88%, var(--accent) 12%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
   }
-  #aiWorkspace .image-preview-wrap {
-    display: none;
+  html[data-theme^="light"] #aiWorkspace .composer-inner {
+    background: #EAEEFA !important;
+    border-color: rgba(11, 23, 61, 0.08) !important;
   }
+  #aiWorkspace .image-preview-wrap { display: none; }
   #aiWorkspace .image-preview-wrap.has-img,
   #aiWorkspace .image-preview-wrap:not(:empty) {
     display: flex;
     position: absolute;
-    bottom: 58px;
+    bottom: 62px;
     left: 10px;
     right: 10px;
   }
@@ -840,7 +986,6 @@ html[data-theme^="light"] #aiDynamicIsland.adi-answering.adi-prominent .adi-answ
     height: 34px !important;
     flex-shrink: 0 !important;
   }
-  /* Mobile dedicated Send button always shows Send arrow (unless paused during generation) */
   #aiWorkspace #sendBtn:not(.pause-mode) .morph-mic-svg {
     opacity: 0 !important;
     transform: scale(0.5) !important;
@@ -856,8 +1001,14 @@ html[data-theme^="light"] #aiDynamicIsland.adi-answering.adi-prominent .adi-answ
   }
   #aiWorkspace .composer-bottom-bar .input-bar {
     padding: 3px 12px !important;
-    min-height: 36px !important;
+    min-height: 34px !important;
     border-radius: 999px !important;
+    background: #0B173D !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  html[data-theme^="light"] #aiWorkspace .composer-bottom-bar .input-bar {
+    background: #FFFFFF !important;
   }
   #aiWorkspace textarea#q,
   #aiWorkspace .input-wrapper textarea#q {
@@ -878,6 +1029,9 @@ html[data-theme^="light"] #aiDynamicIsland.adi-answering.adi-prominent .adi-answ
     border-radius: 50% !important;
     flex-shrink: 0 !important;
     cursor: pointer !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    color: var(--text-main) !important;
   }
   #aiWorkspace .composer-mob-mic-btn svg {
     width: 16px !important;
@@ -895,10 +1049,16 @@ html[data-theme^="light"] #aiDynamicIsland.adi-answering.adi-prominent .adi-answ
   #aiWorkspace #composerPlusBtn.composer-plus-btn {
     width: 34px !important;
     height: 34px !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
   }
-  #aiWorkspace #box {
-    padding: 76px 12px 74px !important;
+  html[data-theme^="light"] #aiWorkspace .composer-mob-mic-btn,
+  html[data-theme^="light"] #aiWorkspace #composerPlusBtn.composer-plus-btn {
+    background: #FFFFFF !important;
+    border-color: rgba(11, 23, 61, 0.08) !important;
+    color: #0B173D !important;
   }
+  #aiWorkspace #box,
   html body #appContainer[data-ai-stage="fullscreen"] #aiWorkspace #box {
     padding: 76px 12px 74px !important;
   }
