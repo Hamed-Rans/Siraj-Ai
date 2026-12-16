@@ -1140,7 +1140,7 @@ function switchView(view) {
             b.classList.remove('active');
             b.classList.add('tg-leaving');
             clearTimeout(b.__tgLeaveTimer);
-            b.__tgLeaveTimer = setTimeout(() => b.classList.remove('tg-leaving'), 360);
+            b.__tgLeaveTimer = setTimeout(() => b.classList.remove('tg-leaving'), 350);
         } else {
             b.classList.remove('active');
         }
@@ -1164,7 +1164,7 @@ function switchView(view) {
         window.__viewSlideTimer = setTimeout(() => {
             oldEl.classList.remove('leaving', outClass);
             target.classList.remove(inClass);
-        }, 300);
+        }, 460);
     } else if (target) {
         target.classList.add('active');
     }
@@ -1425,11 +1425,16 @@ window.adiShowFastTip = function () {
     function clearPress() {
         clearTimeout(timer);
         timer = null;
-        if (boundBtn) boundBtn.classList.remove('nav-hold-pressing');
+        if (boundBtn) boundBtn.classList.remove('nav-hold-pending', 'nav-hold-pressing');
     }
     function fireHold() {
         fired = true;
-        clearPress();
+        clearTimeout(timer);
+        timer = null;
+        if (boundBtn) {
+            boundBtn.classList.remove('nav-hold-pending');
+            boundBtn.classList.add('nav-hold-pressing');
+        }
         try { if (navigator.vibrate) navigator.vibrate(14); } catch (_) {}
         try { localStorage.setItem(HINT_KEY, '1'); } catch (_) {}
         setHint(false);
@@ -1462,7 +1467,7 @@ window.adiShowFastTip = function () {
         startX = e.clientX || 0;
         startY = e.clientY || 0;
         clearPress();
-        if (boundBtn) boundBtn.classList.add('nav-hold-pressing');
+        if (boundBtn) boundBtn.classList.add('nav-hold-pending');
         timer = setTimeout(fireHold, 360);
     }
     function onMove(e) {
