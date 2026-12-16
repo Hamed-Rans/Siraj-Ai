@@ -1251,7 +1251,7 @@ function setAiStage(stage) {
         }
     }
 
-    if (prev !== valid && valid === 'island' && ws && ws.animate && !skipGenie && !isMobile) {
+    if (prev !== valid && valid === 'island' && ws && ws.animate && !skipGenie && !isMobile && !window.__aiUiCssSlide) {
         const exitRect = ws.getBoundingClientRect();
         if (exitRect.width > 120) {
             const ghost = ws.cloneNode(true);
@@ -1321,6 +1321,10 @@ function setAiStage(stage) {
 window.setAiStage = setAiStage;
 
 window.toggleAiFullscreen = function () {
+    if (isMobileAiViewport()) {
+        setAiStage(getAiStage() === 'fullscreen' ? 'island' : 'fullscreen');
+        return;
+    }
     setAiStage(getAiStage() === 'fullscreen' ? 'docked' : 'fullscreen');
 };
 
@@ -1374,15 +1378,12 @@ window.handleDynamicIslandClick = function (ev) {
     const di = document.getElementById('aiDynamicIsland');
     if (!di) return;
     if (di.classList.contains('adi-answering') || di.classList.contains('adi-answer-out')) return;
-    if (isMobileAiViewport()) {
-        setAiStage('docked');
-        return;
-    }
     if (!di.classList.contains('expanded')) {
         clearTimeout(window.__adiCloseT);
         di.classList.remove('adi-closing', 'adi-just-closed');
         if (typeof window.adiPillTypeStop === 'function') window.adiPillTypeStop(false);
         di.classList.add('expanded');
+        if (typeof window.adiShowFastTip === 'function') window.adiShowFastTip();
         if (typeof syncAllAiUi === 'function') syncAllAiUi();
         if (typeof window.adiRenderFileChip === 'function') window.adiRenderFileChip();
         if (typeof window.adiSyncMorphBtn === 'function') window.adiSyncMorphBtn();
@@ -1393,8 +1394,116 @@ window.handleDynamicIslandClick = function (ev) {
     }
 };
 
+window.adiShowFastTip = function () {
+    if (!window.matchMedia || !window.matchMedia('(max-width: 760px)').matches) return;
+    const KEY = 'siraj_adi_fast_tip_v1';
+    let seen = false;
+    try { seen = localStorage.getItem(KEY) === '1'; } catch (_) {}
+    if (seen) return;
+    const tip = document.getElementById('adiFastTip');
+    if (!tip) return;
+    try { localStorage.setItem(KEY, '1'); } catch (_) {}
+    tip.classList.add('show');
+    clearTimeout(window.__adiFastTipT);
+    window.__adiFastTipT = setTimeout(function () { tip.classList.remove('show'); }, 5600);
+};
+
+/* ── Mobile: hold the "نما" nav button to open the top AI island + keyboard ── */
+(function initNamaHoldAi() {
+    const HINT_KEY = 'siraj_nama_hold_hint_v1';
+    let boundBtn = null, timer = null, fired = false, startX = 0, startY = 0;
+    function isMobile() {
+        return window.matchMedia ? window.matchMedia('(max-width: 760px)').matches : window.innerWidth <= 760;
+    }
+    function hintSeen() {
+        try { return localStorage.getItem(HINT_KEY) === '1'; } catch (_) { return false; }
+    }
+    function setHint(on) {
+        if (!document.body) return;
+        document.body.classList.toggle('nav-hold-hint-on', !!on && isMobile() && !hintSeen());
+    }
+    function clearPress() {
+        clearTimeout(timer);
+        timer = null;
+        if (boundBtn) boundBtn.classList.remove('nav-hold-pressing');
+    }
+    function fireHold() {
+        fired = true;
+        clearPress();
+        try { if (navigator.vibrate) navigator.vibrate(14); } catch (_) {}
+        try { localStorage.setItem(HINT_KEY, '1'); } catch (_) {}
+        setHint(false);
+        if (typeof switchView === 'function' && typeof currentView !== 'undefined' && currentView !== 'chat') switchView('chat');
+        setAiStage('island');
+        const di = document.getElementById('aiDynamicIsland');
+        if (!di) return;
+        clearTimeout(window.__adiCloseT);
+        if (di.classList.contains('adi-answering') && typeof adiResetAnswer === 'function') adiResetAnswer();
+        if (typeof window.adiPillTypeStop === 'function') window.adiPillTypeStop(false);
+        di.classList.remove('adi-closing', 'adi-just-closed', 'adi-answering', 'adi-prominent', 'adi-answer-out', 'adi-done', 'ai-busy', 'ai-waiting');
+        di.classList.add('expanded');
+        if (typeof window.adiShowFastTip === 'function') window.adiShowFastTip();
+        if (typeof syncAllAiUi === 'function') syncAllAiUi();
+        if (typeof window.adiRenderFileChip === 'function') window.adiRenderFileChip();
+        if (typeof window.adiSyncMorphBtn === 'function') window.adiSyncMorphBtn();
+        const inp = document.getElementById('aiIslandInput');
+        if (inp) { try { inp.focus({ preventScroll: true }); } catch (_) { try { inp.focus(); } catch (_) {} } }
+        setTimeout(function () {
+            const inp2 = document.getElementById('aiIslandInput');
+            if (inp2 && document.activeElement !== inp2) {
+                try { inp2.focus({ preventScroll: true }); } catch (_) { try { inp2.focus(); } catch (_) {} }
+            }
+        }, 160);
+    }
+    function onDown(e) {
+        if (!isMobile()) return;
+        if (e.button !== undefined && e.button !== 0) return;
+        fired = false;
+        startX = e.clientX || 0;
+        startY = e.clientY || 0;
+        clearPress();
+        if (boundBtn) boundBtn.classList.add('nav-hold-pressing');
+        timer = setTimeout(fireHold, 360);
+    }
+    function onMove(e) {
+        if (!timer) return;
+        if (Math.abs((e.clientX || 0) - startX) > 12 || Math.abs((e.clientY || 0) - startY) > 12) clearPress();
+    }
+    function onUp() { clearPress(); }
+    function bind() {
+        const btn = document.querySelector('#bottomNav .bottom-nav-btn.nav-btn-chat');
+        if (btn && btn !== boundBtn) {
+            boundBtn = btn;
+            btn.addEventListener('pointerdown', onDown);
+            btn.addEventListener('pointermove', onMove);
+            btn.addEventListener('pointerup', onUp);
+            btn.addEventListener('pointercancel', onUp);
+            btn.addEventListener('pointerleave', onUp);
+            btn.addEventListener('contextmenu', function (e) {
+                if (timer || fired) { e.preventDefault(); e.stopPropagation(); }
+            });
+            btn.addEventListener('click', function (e) {
+                if (fired) {
+                    fired = false;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    e.stopImmediatePropagation();
+                }
+            }, true);
+        }
+        setHint(true);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
+    else bind();
+    setTimeout(bind, 700);
+    setTimeout(bind, 2000);
+    window.addEventListener('resize', function () {
+        if (document.body) document.body.classList.toggle('nav-hold-hint-on', isMobile() && !hintSeen());
+    });
+})();
+
 function initMobileAiSheetDrag() {
-    if (window.__mobileAiDragBound) return;
+    if (window.__mobileAiDragBound || document.querySelector('script[src*="ai-ui.js"]')) return;
     const ws = document.getElementById('aiWorkspace');
     const handle = document.getElementById('aiMobileDragHandle');
     const header = document.getElementById('aiWsHeader');
@@ -1863,8 +1972,57 @@ document.addEventListener('click', function (ev) {
 window.handleAdiAnswerCardClick = function (ev) {
     if (ev) ev.stopPropagation();
     if (!ADI.prominent) return;
+    const _fsCard = document.getElementById('adiAnswerView');
+    const _fsCardRect = (isMobileAiViewport() && _fsCard) ? _fsCard.getBoundingClientRect() : null;
     window.adiDockAnswer(ev);
+    if (_fsCardRect) adiPlayMobileFsMorph(_fsCardRect);
 };
+
+/* Mobile: fullscreen AI grows out of the answer rectangle with a smooth morph */
+function adiPlayMobileFsMorph(rect) {
+    const ws = document.getElementById('aiWorkspace');
+    if (!ws || !rect) return;
+    const vw = window.innerWidth || document.documentElement.clientWidth || 0;
+    const vh = window.innerHeight || document.documentElement.clientHeight || 0;
+    const left = Math.max(0, Math.min(rect.left, vw));
+    const top = Math.max(0, Math.min(rect.top, vh));
+    const right = Math.max(0, vw - Math.min(rect.right, vw));
+    const bottom = Math.max(0, vh - Math.min(rect.bottom, vh));
+    const w = Math.max(0, rect.width);
+    const h = Math.max(0, rect.height);
+    ws.style.setProperty('--adi-fs-top', top + 'px');
+    ws.style.setProperty('--adi-fs-right', right + 'px');
+    ws.style.setProperty('--adi-fs-bottom', bottom + 'px');
+    ws.style.setProperty('--adi-fs-left', left + 'px');
+    ws.classList.remove('adi-fs-morph');
+    void ws.offsetWidth;
+    ws.classList.add('adi-fs-morph');
+    clearTimeout(window.__adiFsMorphT);
+    window.__adiFsMorphT = setTimeout(function () {
+        ws.classList.remove('adi-fs-morph');
+    }, 780);
+    const oldFlare = document.querySelector('.adi-fs-flare');
+    if (oldFlare) oldFlare.remove();
+    const flare = document.createElement('div');
+    flare.className = 'adi-fs-flare';
+    flare.style.left = left + 'px';
+    flare.style.top = top + 'px';
+    flare.style.width = w + 'px';
+    flare.style.height = h + 'px';
+    document.body.appendChild(flare);
+    const rmFlare = function () { if (flare.parentNode) flare.parentNode.removeChild(flare); };
+    if (flare.animate) {
+        const anim = flare.animate([
+            { left: left + 'px', top: top + 'px', width: w + 'px', height: h + 'px', borderRadius: '32px', opacity: 0.85 },
+            { left: '0px', top: '0px', width: vw + 'px', height: vh + 'px', borderRadius: '0px', opacity: 0 }
+        ], { duration: 580, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+        anim.onfinish = rmFlare;
+        setTimeout(rmFlare, 740);
+    } else {
+        setTimeout(rmFlare, 20);
+    }
+}
+window.adiPlayMobileFsMorph = adiPlayMobileFsMorph;
 
 /* ── 2-Beat Top Streaming Answer (Compact Thinking -> Elevated Answer Card) ── */
 function adiBotMessages() {
@@ -2031,18 +2189,20 @@ window.adiDockAnswer = function (ev) {
     } else {
         window.collapseDynamicIsland(true);
     }
-    setAiStage('docked');
+    setAiStage(isMobileAiViewport() ? 'fullscreen' : 'docked');
 };
 
-/* ── living pill: the closed island types its own hint ── */
+/* ── living pill: closed island cycles hints with a soft vertical cross-fade ── */
 const ADI_PILL_PHRASES = [
-    'از هوشواره سراج بپرس...',
-    'ترجمه کن، بنویس، خلاصه کن...',
-    'برنامه مطالعاتی امروزت را با سراج بچین...'
+    'از سراج بپرس...',
+    'معنی یه واژه رو بپرس...',
+    'یه جمله رو عربی کن...'
 ];
+const ADI_PILL_INTERVAL = 5500;
 let _pillT = null;
 let _pillPhrase = 0;
-let _pillChar = 0;
+let _pillHover = false;
+let _pillSwitching = false;
 
 function adiPillSetText(t) {
     const el = document.getElementById('adiPillLabel');
@@ -2055,46 +2215,98 @@ function adiPillBusy() {
     return di.classList.contains('expanded') || di.classList.contains('adi-answering') || di.classList.contains('adi-closing');
 }
 
-function adiPillTick() {
+function adiPillInStudyRoom() {
+    if (document.getElementById('studyOverlay')) return true;
+    const zf = document.getElementById('zharfaRoot');
+    if (zf && zf.classList.contains('open')) return true;
+    return !!(document.body && document.body.classList.contains('study-active'));
+}
+
+function adiPillPaused() {
+    return _pillHover || adiPillInStudyRoom();
+}
+
+function adiPillSchedule(ms) {
+    clearTimeout(_pillT);
     _pillT = null;
     if (adiPillBusy()) return;
-    const phrase = ADI_PILL_PHRASES[_pillPhrase];
-    _pillChar++;
-    adiPillSetText(phrase.slice(0, _pillChar));
-    const caret = document.getElementById('adiPillCaret');
-    if (caret) caret.classList.add('typing');
-    if (_pillChar >= phrase.length) {
-        _pillT = setTimeout(function () {
-            _pillPhrase = (_pillPhrase + 1) % ADI_PILL_PHRASES.length;
-            _pillChar = 0;
-            adiPillSetText('');
-            _pillT = setTimeout(adiPillTick, 260);
-        }, 2400);
-    } else {
-        _pillT = setTimeout(adiPillTick, 62);
-    }
+    _pillT = setTimeout(adiPillCycle, typeof ms === 'number' ? ms : ADI_PILL_INTERVAL);
+}
+
+function adiPillResume() {
+    if (_pillSwitching || _pillT || adiPillBusy()) return;
+    adiPillSchedule(ADI_PILL_INTERVAL);
+}
+
+function adiPillCycle() {
+    _pillT = null;
+    if (adiPillBusy()) return;
+    if (adiPillPaused()) { adiPillSchedule(900); return; }
+    const el = document.getElementById('adiPillLabel');
+    if (!el) return;
+    _pillSwitching = true;
+    el.classList.remove('adi-phrase-in');
+    el.classList.add('adi-phrase-out');
+    setTimeout(function () {
+        _pillPhrase = (_pillPhrase + 1) % ADI_PILL_PHRASES.length;
+        el.textContent = ADI_PILL_PHRASES[_pillPhrase];
+        el.classList.remove('adi-phrase-out');
+        void el.offsetWidth;
+        el.classList.add('adi-phrase-in');
+        _pillSwitching = false;
+        setTimeout(function () { el.classList.remove('adi-phrase-in'); }, 500);
+        adiPillSchedule(ADI_PILL_INTERVAL);
+    }, 460);
 }
 
 window.adiPillTypeStart = function () {
     clearTimeout(_pillT);
     _pillT = null;
+    _pillSwitching = false;
+    const el = document.getElementById('adiPillLabel');
+    if (el) el.classList.remove('adi-phrase-in', 'adi-phrase-out');
     if (adiPillBusy()) return;
-    _pillChar = 0;
-    adiPillSetText('');
-    _pillT = setTimeout(adiPillTick, 420);
+    adiPillSetText(ADI_PILL_PHRASES[_pillPhrase]);
+    const caret = document.getElementById('adiPillCaret');
+    if (caret) caret.classList.remove('typing');
+    adiPillSchedule(ADI_PILL_INTERVAL);
 };
 
 window.adiPillTypeStop = function (reset) {
     clearTimeout(_pillT);
     _pillT = null;
+    _pillSwitching = false;
     const caret = document.getElementById('adiPillCaret');
     if (caret) caret.classList.remove('typing');
+    const el = document.getElementById('adiPillLabel');
+    if (el) el.classList.remove('adi-phrase-in', 'adi-phrase-out');
     if (reset) {
         _pillPhrase = 0;
-        _pillChar = 0;
         adiPillSetText(ADI_PILL_PHRASES[0]);
     }
 };
+
+(function initAdiPillPause() {
+    function bindHover() {
+        const di = document.getElementById('aiDynamicIsland');
+        if (!di || di.dataset.pillHoverBound) return;
+        di.dataset.pillHoverBound = '1';
+        di.addEventListener('pointerenter', function (e) {
+            if (e.pointerType === 'touch') return;
+            _pillHover = true;
+            clearTimeout(_pillT);
+            _pillT = null;
+        });
+        di.addEventListener('pointerleave', function () {
+            if (!_pillHover) return;
+            _pillHover = false;
+            adiPillResume();
+        });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindHover);
+    else bindHover();
+    setTimeout(bindHover, 300);
+})();
 
 function adiInitUi() {
     ['adiModelChip', 'adiThinkChip'].forEach(function (id) {
@@ -2331,8 +2543,11 @@ window.openAiDockedFromIsland = function (ev) {
         }
         if (islInp) { islInp.value = ''; islInp.style.height = 'auto'; }
     }
+    const _capEl = document.getElementById('aiDynamicIsland');
+    const _capRect = (isMobileAiViewport() && _capEl) ? _capEl.getBoundingClientRect() : null;
     window.collapseDynamicIsland();
-    setAiStage(getAiStage() === 'fullscreen' ? 'fullscreen' : 'docked');
+    setAiStage(isMobileAiViewport() ? 'fullscreen' : (getAiStage() === 'fullscreen' ? 'fullscreen' : 'docked'));
+    if (_capRect) adiPlayMobileFsMorph(_capRect);
     if (typeof updateSmartActionBtn === 'function') updateSmartActionBtn();
 };
 
