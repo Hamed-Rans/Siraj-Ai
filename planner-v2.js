@@ -1662,9 +1662,8 @@
           +'</div>';
       }
       document.body.appendChild(el);
-      requestAnimationFrame(function(){
-        requestAnimationFrame(function(){el.classList.add('open');});
-      });
+      el.getBoundingClientRect();
+      requestAnimationFrame(function(){el.classList.add('open');});
       el.querySelector('#libClose').onclick=closeLibrary;
       el.addEventListener('click',function(e){if(e.target===el) closeLibrary();});
       var libBox=el.querySelector('.learn-library-box');
