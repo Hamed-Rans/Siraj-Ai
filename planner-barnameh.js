@@ -87,6 +87,9 @@
     return JSON.parse(match ? match[0] : cleaned);
   }
 
+  // Shared by the Zharfa reading room so its questions use the app's active Siraj model/config.
+  window.__callSirajAI = callSirajAI;
+
   /* 3. DATA & SYNC LAYER */
   const SKILLS_META = {
     speaking:  { label: 'هم‌سخن', cefr: 'B1', faLevel: 'میانه', pct: 62 },
