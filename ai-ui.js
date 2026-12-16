@@ -1,7 +1,9 @@
 /* ==========================================================================
    AI-UI.JS — Dedicated Modular AI UX Controller (Mobile + Desktop)
-   Isolates Dynamic Island mobile phrases, Grok bottom sheet answer-tap flow,
-   smooth Touch+Pointer drag-to-fullscreen, History sync, & Android Back guard.
+   - Syncs Desktop merged header controls (#ghAiInlineControls <-> #aiWorkspace)
+   - Mobile Dynamic Island short unclipped phrases + Nama hold direct keyboard focus
+   - Grok bottom sheet answer-tap flow & smooth Touch+Pointer drag-to-fullscreen
+   - Android / Mobile hardware Back button overlay guard
    ========================================================================== */
 (function () {
     'use strict';
@@ -11,7 +13,7 @@
         return window.matchMedia ? window.matchMedia('(max-width: 760px)').matches : window.innerWidth <= 760;
     }
 
-    /* ── 1) Short Unclipped Pill Phrases on Mobile + Sync Immediately ── */
+    /* ── 1) Short Unclipped Pill Phrases on Mobile ── */
     const MOBILE_PILL_PHRASES = [
         'از سراج بپرس',
         'معنی واژه؟',
@@ -35,18 +37,54 @@
         const lbl = document.getElementById('adiPillLabel');
         if (!lbl || !window.MutationObserver) return;
         syncMobilePillLabel();
-        const obs = new MutationObserver(function () {
+        new MutationObserver(function () {
             if (!isMobileVp()) return;
             const cur = (lbl.textContent || '').trim();
             if (!MOBILE_PILL_PHRASES.includes(cur)) {
                 _mobIdx = (_mobIdx + 1) % MOBILE_PILL_PHRASES.length;
                 lbl.textContent = MOBILE_PILL_PHRASES[_mobIdx];
             }
-        });
-        obs.observe(lbl, { childList: true, characterData: true, subtree: true });
+        }).observe(lbl, { childList: true, characterData: true, subtree: true });
     }
 
-    /* ── 2) Answer Card Click: Mobile opens Grok Half-Sheet ('docked'), Desktop opens Right Panel ── */
+    /* ── 2) Sync Merged Desktop Header Model Badge & History Button State ── */
+    function syncMergedHeaderBadge() {
+        const src = document.getElementById('aiWsModelPill');
+        const dst = document.getElementById('ghAiModelPill');
+        if (src && dst && dst.textContent !== src.textContent) {
+            dst.textContent = src.textContent;
+        }
+    }
+
+    function bindMergedHeaderSync() {
+        const src = document.getElementById('aiWsModelPill');
+        syncMergedHeaderBadge();
+        if (src && window.MutationObserver) {
+            new MutationObserver(syncMergedHeaderBadge).observe(src, { childList: true, characterData: true, subtree: true });
+        }
+        const origSync = window.syncAllAiUi;
+        if (typeof origSync === 'function' && !origSync.__aiUiWrapped) {
+            const wrapped = function () {
+                const res = origSync.apply(this, arguments);
+                syncMergedHeaderBadge();
+                return res;
+            };
+            wrapped.__aiUiWrapped = true;
+            window.syncAllAiUi = wrapped;
+        }
+    }
+
+    /* ── 3) Stage & History Handlers (Grok Sheet on Mobile, Merged Panel on Desktop) ── */
+    function setHistoryBtnsActive(on) {
+        ['aiDockedHistoryBtn', 'ghAiHistoryBtn'].forEach(function (id) {
+            const btn = document.getElementById(id);
+            if (btn) {
+                btn.classList.toggle('active', !!on);
+                btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+            }
+        });
+    }
+
     function patchStageHandlers() {
         window.adiDockAnswer = function (ev) {
             if (ev) ev.stopPropagation();
@@ -80,7 +118,6 @@
         window.toggleAiDockedHistory = function (ev) {
             if (ev) ev.stopPropagation();
             const ws = document.getElementById('aiWorkspace');
-            const btn = document.getElementById('aiDockedHistoryBtn');
             const sb = document.getElementById('aiFsSidebar');
             if (!ws) return;
             const stage = typeof window.getAiStage === 'function' ? window.getAiStage() : 'island';
@@ -92,28 +129,21 @@
                 willOpen = !ws.classList.contains('history-open');
                 ws.classList.toggle('history-open', willOpen);
             }
-            if (btn) {
-                btn.classList.toggle('active', willOpen);
-                btn.setAttribute('aria-pressed', willOpen ? 'true' : 'false');
-            }
+            setHistoryBtnsActive(willOpen);
             if (willOpen && typeof renderHistory === 'function') renderHistory();
             syncHistoryGuard();
         };
 
         window.closeAiDockedHistory = function () {
             const ws = document.getElementById('aiWorkspace');
-            const btn = document.getElementById('aiDockedHistoryBtn');
             const sb = document.getElementById('aiFsSidebar');
             if (ws) ws.classList.remove('history-open');
             if (sb) sb.classList.remove('mobile-open');
-            if (btn) {
-                btn.classList.remove('active');
-                btn.setAttribute('aria-pressed', 'false');
-            }
+            setHistoryBtnsActive(false);
         };
     }
 
-    /* ── 3) Silky Touch + Pointer Drag-Up / Drag-Down for Mobile Grok Sheet ── */
+    /* ── 4) Silky Touch + Pointer Drag-Up / Drag-Down for Mobile Grok Sheet ── */
     function bindRobustMobileDrag() {
         const ws = document.getElementById('aiWorkspace');
         const handle = document.getElementById('aiMobileDragHandle');
@@ -230,9 +260,7 @@
             if (!el) return;
             el.addEventListener('touchstart', function (e) {
                 if (!e.touches || !e.touches.length) return;
-                if (beginDrag(e.touches[0].clientY, e.target)) {
-                    isTouchMode = true;
-                }
+                if (beginDrag(e.touches[0].clientY, e.target)) isTouchMode = true;
             }, { passive: true });
             el.addEventListener('touchmove', function (e) {
                 if (!dragging || !isTouchMode || !e.touches || !e.touches.length) return;
@@ -265,9 +293,28 @@
         });
     }
 
-    /* ── 4) Android / Mobile Back Button Guard (closes overlays instead of exiting app) ── */
+    /* ── 5) Hold "نما" Reliable Synchronous Soft-Keyboard Focus ── */
+    function bindMobileHoldFocus() {
+        function ensureFocusAfterNamaHold() {
+            if (!isMobileVp()) return;
+            const island = document.getElementById('aiDynamicIsland');
+            const input = document.getElementById('aiIslandInput');
+            if (island && island.classList.contains('expanded') && input) {
+                island.classList.add('ai-hold-kb-entering');
+                setTimeout(function () { island.classList.remove('ai-hold-kb-entering'); }, 360);
+                try { input.focus({ preventScroll: true }); } catch (_) { try { input.focus(); } catch (_) {} }
+            }
+        }
+        document.addEventListener('touchend', function (e) {
+            if (e.target && e.target.closest && e.target.closest('.nav-btn-chat')) ensureFocusAfterNamaHold();
+        }, true);
+        document.addEventListener('pointerup', function (e) {
+            if (e.target && e.target.closest && e.target.closest('.nav-btn-chat')) ensureFocusAfterNamaHold();
+        }, true);
+    }
+
+    /* ── 6) Android / Mobile Back Button Guard ── */
     let _backDepth = 0;
-    let _ignoringPop = false;
 
     function hasOpenOverlay() {
         const st = typeof window.getAiStage === 'function' ? window.getAiStage() : 'island';
@@ -298,13 +345,13 @@
         const sb = document.getElementById('aiFsSidebar');
         const st = typeof window.getAiStage === 'function' ? window.getAiStage() : 'island';
 
-        if (ws && ws.classList.contains('history-open') || (sb && sb.classList.contains('mobile-open'))) {
+        if ((ws && ws.classList.contains('history-open')) || (sb && sb.classList.contains('mobile-open'))) {
             if (typeof window.closeAiDockedHistory === 'function') window.closeAiDockedHistory();
             syncHistoryGuard();
             return true;
         }
         if (st === 'fullscreen') {
-            window.setAiStage(isMobileVp() ? 'docked' : 'docked');
+            window.setAiStage('docked');
             syncHistoryGuard();
             return true;
         }
@@ -341,13 +388,11 @@
 
     function bindBackButtonGuard() {
         window.addEventListener('popstate', function () {
-            if (_ignoringPop) { _ignoringPop = false; return; }
             _backDepth = 0;
             if (closeTopmostOverlayOnBack() && hasOpenOverlay()) {
                 syncHistoryGuard();
             }
         });
-
         const app = document.getElementById('appContainer');
         const di = document.getElementById('aiDynamicIsland');
         const sm = document.getElementById('settingsModal');
@@ -361,113 +406,13 @@
         document.addEventListener('click', function () { setTimeout(syncHistoryGuard, 60); }, { passive: true });
     }
 
-    /* ── 5) Mobile Hold-to-Keyboard Smooth Focus + Keyboard-Top Minimal Send Button ── */
-    function syncMobileKbSendBtn() {
-        const btn = document.getElementById('aiMobileKbSendBtn');
-        const di = document.getElementById('aiDynamicIsland');
-        const inp = document.getElementById('aiIslandInput');
-        if (!btn) return;
-        const show = !!(
-            isMobileVp() &&
-            di && di.classList.contains('expanded') &&
-            !di.classList.contains('adi-closing') &&
-            inp && (inp.value || '').trim().length > 0
-        );
-        btn.classList.toggle('visible', show);
-    }
-
-    function updateVisualViewportKb() {
-        if (!isMobileVp()) {
-            document.documentElement.classList.remove('ai-kb-open');
-            document.documentElement.style.removeProperty('--ai-kb-bottom');
-            return;
-        }
-        const vv = window.visualViewport;
-        if (!vv) return;
-        const kbH = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
-        document.documentElement.style.setProperty('--ai-kb-bottom', kbH + 'px');
-        const inp = document.getElementById('aiIslandInput');
-        const isTypingFocused = !!(inp && document.activeElement === inp);
-        document.documentElement.classList.toggle('ai-kb-open', kbH > 80 || isTypingFocused);
-    }
-
-    function bindMobileKbAndHoldFocus() {
-        const sendBtn = document.getElementById('aiMobileKbSendBtn');
-        const inp = document.getElementById('aiIslandInput');
-        const di = document.getElementById('aiDynamicIsland');
-
-        if (sendBtn && !sendBtn.dataset.boundKbSend) {
-            sendBtn.dataset.boundKbSend = '1';
-            sendBtn.addEventListener('pointerdown', function (e) { e.preventDefault(); });
-            sendBtn.addEventListener('touchstart', function (e) { e.preventDefault(); }, { passive: false });
-            sendBtn.addEventListener('click', function (e) {
-                e.stopPropagation();
-                if (typeof window.sendDynamicIsland === 'function') {
-                    window.sendDynamicIsland(e);
-                }
-                syncMobileKbSendBtn();
-            });
-        }
-
-        if (inp && !inp.dataset.boundKbInput) {
-            inp.dataset.boundKbInput = '1';
-            inp.addEventListener('input', syncMobileKbSendBtn);
-            inp.addEventListener('focus', function () {
-                updateVisualViewportKb();
-                syncMobileKbSendBtn();
-            });
-            inp.addEventListener('blur', function () {
-                setTimeout(function () {
-                    updateVisualViewportKb();
-                    syncMobileKbSendBtn();
-                }, 90);
-            });
-        }
-
-        if (di && window.MutationObserver) {
-            new MutationObserver(function () {
-                syncMobileKbSendBtn();
-                updateVisualViewportKb();
-            }).observe(di, { attributes: true, attributeFilter: ['class'] });
-        }
-
-        if (window.visualViewport) {
-            window.visualViewport.addEventListener('resize', updateVisualViewportKb, { passive: true });
-            window.visualViewport.addEventListener('scroll', updateVisualViewportKb, { passive: true });
-        }
-
-        /* Ensure OS soft keyboard opens reliably on mobile touch release after holding "نما" */
-        function ensureFocusAfterNamaHold() {
-            if (!isMobileVp()) return;
-            const island = document.getElementById('aiDynamicIsland');
-            const input = document.getElementById('aiIslandInput');
-            if (island && island.classList.contains('expanded') && input) {
-                island.classList.add('ai-hold-kb-entering');
-                setTimeout(function () { island.classList.remove('ai-hold-kb-entering'); }, 360);
-                try { input.focus({ preventScroll: true }); } catch (_) { try { input.focus(); } catch (_) {} }
-                updateVisualViewportKb();
-                syncMobileKbSendBtn();
-            }
-        }
-
-        document.addEventListener('touchend', function (e) {
-            if (e.target && e.target.closest && e.target.closest('.nav-btn-chat')) {
-                ensureFocusAfterNamaHold();
-            }
-        }, true);
-        document.addEventListener('pointerup', function (e) {
-            if (e.target && e.target.closest && e.target.closest('.nav-btn-chat')) {
-                ensureFocusAfterNamaHold();
-            }
-        }, true);
-    }
-
     function init() {
         patchStageHandlers();
+        bindMergedHeaderSync();
         observePillLabelForMobile();
         bindRobustMobileDrag();
+        bindMobileHoldFocus();
         bindBackButtonGuard();
-        bindMobileKbAndHoldFocus();
     }
 
     if (document.readyState === 'loading') {

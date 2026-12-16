@@ -25,7 +25,7 @@
 <link rel="stylesheet" href="tavan-orb.css?v=1.2.0">
 <link rel="stylesheet" href="planner-barnameh.css?v=1.1.0">
 <link rel="stylesheet" href="zharfa-room.css?v=1.0.0">
-<link rel="stylesheet" href="ai-ui.css?v=1.1.0">
+<link rel="stylesheet" href="ai-ui.css?v=1.2.0">
 </head>
 <body>
    
@@ -205,6 +205,7 @@
 
     <div class="main-chat" id="mainChat">
       <div class="pattern-layer" id="patternLayer"></div>
+      <div class="siraj-header-top-fade" aria-hidden="true"></div>
 
       <header class="siraj-global-header" id="sirajGlobalHeader">
         <div class="ai-dim-scrim" id="aiDimScrim" aria-hidden="true"></div>
@@ -224,6 +225,21 @@
               <polyline points="9 9 12 12 9 15"/>
             </svg>
           </button>
+          <div class="gh-ai-inline-controls" id="ghAiInlineControls" onclick="event.stopPropagation()">
+            <span class="ai-ws-model-pill" id="ghAiModelPill">حکیم</span>
+            <button type="button" class="ai-ws-btn ai-ws-history-btn" id="ghAiHistoryBtn" onclick="toggleAiDockedHistory(event)" title="تاریخچه گفتگوها" aria-pressed="false">
+              <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+            </button>
+            <button type="button" class="ai-ws-btn" onclick="createNewChat()" title="گفتگوی جدید">
+              <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+            <button type="button" class="ai-ws-btn" onclick="toggleAiFullscreen()" title="تمام‌صفحه">
+              <svg viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+            </button>
+            <button type="button" class="ai-ws-btn ai-ws-min-btn" onclick="minimizeAiToIsland()" title="بستن هوش مصنوعی">
+              <svg viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg>
+            </button>
+          </div>
         </div>
         <div class="ai-dynamic-island" id="aiDynamicIsland" role="region" aria-label="دستیار سریع سراج" onclick="handleDynamicIslandClick(event)">
           <div class="adi-pill-view" id="adiPillView">
@@ -374,10 +390,6 @@
     </svg>
   </button>
 
-  <button type="button" class="ai-mob-kb-send" id="aiMobileKbSendBtn" aria-label="ارسال پیام" title="ارسال">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22 11 13 2 9 22 2Z"/></svg>
-  </button>
-
   <div class="nav-row" id="navRow">
     <div class="bottom-nav" id="bottomNav">
       <div class="nav-glass-union" aria-hidden="true"></div>
@@ -483,7 +495,7 @@
 </div>
 
 <script src="script.js?v=5.8.3"></script>
-<script src="ai-ui.js?v=1.1.0"></script>
+<script src="ai-ui.js?v=1.2.0"></script>
 <script src="nama-home.js?v=1.1.0"></script>
 <script src="tavan-orb.js?v=1.2.0"></script>
 <script src="tavan-ui.js?v=1.2.0"></script>
