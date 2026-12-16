@@ -1,16 +1,14 @@
 /* ═══════════════════════════════════════════════════════════════
-   SERAJ LUMINOUS ORB (اخترکِ نورِ سراج) — Pure CSS + Inline SVG
-   • 60fps GPU-accelerated (transform & opacity only)
-   • 5 Interactive States: idle | listening | thinking | speaking | success
-   • Reactive to --audio-level (0..1) + built-in fallback wave
-   • Full prefers-reduced-motion support & responsive clamp sizing
+   SERAJ LUMINOUS ORB (اخترکِ نورِ سراج) — 60fps Living Spring Engine CSS
+   • Breathing = upward oval stretch (zero laggy vertical bobbing)
+   • 3D perspective lean-forward in listening
+   • Zero heavy SVG drop-shadow filters on moving layers -> locked 60fps
+   • Full prefers-reduced-motion & responsive clamp(135px, 34vw, 190px)
    ═══════════════════════════════════════════════════════════════ */
 
 .seraj-orb {
   --orb-size: clamp(135px, 34vw, 190px);
   --audio-level: 0;
-  --orb-gaze-x: 0;
-  --orb-gaze-y: 0;
   --orb-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   position: relative;
@@ -20,18 +18,29 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  perspective: 680px;
   user-select: none;
   -webkit-user-select: none;
   touch-action: manipulation;
   transform: translate3d(0, 0, 0);
-  transition: transform 0.45s var(--orb-ease);
 }
 
-.seraj-orb:hover {
-  transform: scale(1.03);
+/* Soft static ground shadow (replaces expensive SVG filter drop-shadow) */
+.seraj-orb-ground-shadow {
+  position: absolute;
+  bottom: -14%;
+  left: 16%;
+  right: 16%;
+  height: 16%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(2, 6, 23, 0.48) 0%, transparent 72%);
+  opacity: 0.72;
+  will-change: transform, opacity;
 }
-.seraj-orb:active {
-  transform: scale(0.96);
+
+html[data-theme^="light"] .seraj-orb-ground-shadow {
+  background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.22) 0%, transparent 72%);
 }
 
 /* ── 1. Ambient Halo (پس‌زمینه‌ی نوری شناور) ── */
@@ -43,14 +52,13 @@
   background: radial-gradient(
     circle at 50% 50%,
     rgba(56, 189, 248, 0.34) 0%,
-    rgba(37, 99, 235, 0.24) 42%,
-    rgba(37, 99, 235, 0.06) 66%,
+    rgba(37, 99, 235, 0.22) 44%,
+    rgba(37, 99, 235, 0.05) 66%,
     transparent 76%
   );
-  opacity: 0.68;
-  transform: scale(1);
+  opacity: 0.66;
   will-change: transform, opacity;
-  transition: opacity 0.48s var(--orb-ease), transform 0.48s var(--orb-ease);
+  transition: opacity 0.35s var(--orb-ease);
 }
 
 .seraj-orb-halo-react {
@@ -60,58 +68,93 @@
   pointer-events: none;
   background: radial-gradient(
     circle at 50% 50%,
-    rgba(56, 189, 248, 0.42) 0%,
+    rgba(56, 189, 248, 0.44) 0%,
     rgba(37, 99, 235, 0.22) 48%,
     transparent 74%
   );
   opacity: 0;
-  transform: scale(0.92);
   will-change: transform, opacity;
-  transition: opacity 0.16s linear, transform 0.16s linear;
 }
 
-/* Light theme crispness for ambient halo */
+/* Subtle emotional rim tint overlays (no filter repaints) */
+.seraj-orb-emotion-tint {
+  position: absolute;
+  inset: -14%;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  will-change: opacity, transform;
+  transition: opacity 0.24s ease;
+}
+
+.seraj-orb[data-state="hurt"] .seraj-orb-emotion-tint {
+  background: radial-gradient(circle at 50% 50%, rgba(251, 113, 133, 0.36) 0%, rgba(245, 158, 11, 0.14) 54%, transparent 74%);
+  opacity: 0.9;
+}
+
+.seraj-orb[data-state="sad"] .seraj-orb-emotion-tint {
+  background: radial-gradient(circle at 50% 50%, rgba(96, 165, 250, 0.16) 0%, rgba(30, 58, 138, 0.24) 60%, transparent 76%);
+  opacity: 0.85;
+}
+
+.seraj-orb[data-state="scared"] .seraj-orb-emotion-tint {
+  background: radial-gradient(circle at 50% 50%, rgba(224, 242, 254, 0.34) 0%, rgba(56, 189, 248, 0.18) 54%, transparent 74%);
+  opacity: 0.85;
+}
+
 html[data-theme^="light"] .seraj-orb-halo {
   background: radial-gradient(
     circle at 50% 50%,
-    rgba(56, 189, 248, 0.26) 0%,
-    rgba(37, 99, 235, 0.16) 44%,
+    rgba(56, 189, 248, 0.25) 0%,
+    rgba(37, 99, 235, 0.15) 44%,
     transparent 74%
   );
 }
 
-/* ── 2. Listening Sound-Wave Ripples (امواج صوتی ظریف هنگام گوش دادن) ── */
+/* ── 2. Listening Sound-Wave Ripples ── */
 .seraj-orb-ripples {
   position: absolute;
   inset: -12%;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.36s var(--orb-ease);
+  transition: opacity 0.32s var(--orb-ease);
 }
 
 .seraj-orb-ripple {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  border: 1.5px solid rgba(56, 189, 248, 0.58);
+  border: 1.5px solid rgba(56, 189, 248, 0.56);
   opacity: 0;
   transform: scale(0.84);
   will-change: transform, opacity;
 }
 
-/* ── 3. Float Rig Wrapper (شناوری نرم) ── */
-.seraj-orb-float {
+.seraj-orb[data-state="listening"] .seraj-orb-ripples {
+  opacity: 1;
+}
+
+.seraj-orb[data-state="listening"] .seraj-orb-ripple--1 {
+  animation: serajListenRipple 2.1s var(--orb-ease) infinite;
+}
+
+.seraj-orb[data-state="listening"] .seraj-orb-ripple--2 {
+  animation: serajListenRipple 2.1s var(--orb-ease) 1.05s infinite;
+}
+
+/* ── 3. Main 3D Rig Stage (Driven smoothly at 60fps by tavan-orb.js) ── */
+.seraj-orb-stage-rig {
   position: relative;
   width: 100%;
   height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
+  transform-style: preserve-3d;
   will-change: transform;
-  animation: serajOrbFloat 4.8s ease-in-out infinite;
 }
 
-/* ── 4. Delicate Tilted Glass Orbital Rings (حلقه‌های مداریِ شیشه‌ای) ── */
+/* ── 4. Delicate Faded Glass Orbital Rings ── */
 .seraj-orb-orbit-plane {
   position: absolute;
   inset: -18%;
@@ -140,7 +183,6 @@ html[data-theme^="light"] .seraj-orb-halo {
   height: 100%;
   border-radius: 50%;
   border: 1px solid rgba(125, 211, 252, 0.45);
-  box-shadow: none;
   -webkit-mask-image: conic-gradient(from 0deg, rgba(0, 0, 0, 1) 0deg, rgba(0, 0, 0, 0.48) 100deg, rgba(0, 0, 0, 0.08) 195deg, rgba(0, 0, 0, 0) 255deg, rgba(0, 0, 0, 0.18) 325deg, rgba(0, 0, 0, 1) 360deg);
   mask-image: conic-gradient(from 0deg, rgba(0, 0, 0, 1) 0deg, rgba(0, 0, 0, 0.48) 100deg, rgba(0, 0, 0, 0.08) 195deg, rgba(0, 0, 0, 0) 255deg, rgba(0, 0, 0, 0.18) 325deg, rgba(0, 0, 0, 1) 360deg);
   will-change: transform;
@@ -158,6 +200,12 @@ html[data-theme^="light"] .seraj-orb-halo {
   animation: serajOrbitSpinReverse 23s linear infinite;
 }
 
+.seraj-orb[data-state="thinking"] .seraj-orb-orbit-ring--a { animation-duration: 5.5s; }
+.seraj-orb[data-state="thinking"] .seraj-orb-orbit-ring--b { animation-duration: 8.5s; }
+.seraj-orb[data-state="speaking"] .seraj-orb-orbit-ring--a { animation-duration: 11s; }
+.seraj-orb[data-state="sad"] .seraj-orb-orbit-plane--a { opacity: 0.45; }
+.seraj-orb[data-state="sad"] .seraj-orb-orbit-plane--b { opacity: 0.22; }
+
 .seraj-orb-orbit-glint {
   position: absolute;
   top: -2.5px;
@@ -167,7 +215,6 @@ html[data-theme^="light"] .seraj-orb-halo {
   margin-left: -2.5px;
   border-radius: 50%;
   background: #E8FAFF;
-  box-shadow: 0 0 8px 2px rgba(56, 189, 248, 0.85);
 }
 
 .seraj-orb-orbit-ring--b .seraj-orb-orbit-glint {
@@ -179,15 +226,14 @@ html[data-theme^="light"] .seraj-orb-halo {
   opacity: 0.72;
 }
 
-/* ── 5. Main Glass Sphere Head & SVG ── */
+/* ── 5. Main Glass Sphere Head & SVG (Zero filter drop-shadow for 60fps!) ── */
 .seraj-orb-head {
   position: relative;
   z-index: 2;
   width: 100%;
   height: 100%;
-  transform-origin: 50% 52%;
+  transform-origin: 50% 82%;
   will-change: transform;
-  transition: transform 0.48s var(--orb-ease);
 }
 
 .seraj-orb-svg {
@@ -196,7 +242,18 @@ html[data-theme^="light"] .seraj-orb-halo {
   width: 100%;
   height: 100%;
   overflow: visible;
-  filter: drop-shadow(0 16px 26px rgba(2, 6, 23, 0.45));
+}
+
+.seraj-orb-core-pulse {
+  transform-origin: 100px 100px;
+  opacity: 0.06;
+  transform: scale(0.84);
+  will-change: transform, opacity;
+  transition: opacity 0.4s var(--orb-ease);
+}
+
+.seraj-orb[data-state="thinking"] .seraj-orb-core-pulse {
+  animation: serajCorePulse 1.85s ease-in-out infinite;
 }
 
 /* ── 5b. Floating Luminous Glass Hands (EVE / Rayman Style — No Arms) ── */
@@ -208,41 +265,22 @@ html[data-theme^="light"] .seraj-orb-halo {
   z-index: 3;
   pointer-events: none;
   will-change: transform, opacity;
-  transition: transform 0.48s var(--orb-ease), opacity 0.34s var(--orb-ease);
 }
 
-.seraj-hand--left {
-  left: -14%;
-  transform: translate3d(0, 0, 0) rotate(10deg);
-}
+.seraj-hand--left { left: -14%; }
+.seraj-hand--right { right: -14%; }
 
-.seraj-hand--right {
-  right: -14%;
-  transform: translate3d(0, 0, 0) rotate(-10deg);
-}
-
-.seraj-hand-inner {
-  width: 100%;
-  height: 100%;
-  will-change: transform;
-}
-
-.seraj-hand-inner svg {
+.seraj-hand svg {
   width: 100%;
   height: 100%;
   display: block;
   overflow: visible;
-  filter: drop-shadow(0 8px 14px rgba(2, 6, 23, 0.42));
-}
-
-html[data-theme^="light"] .seraj-hand-inner svg {
-  filter: drop-shadow(0 8px 14px rgba(15, 23, 42, 0.2));
 }
 
 /* ── 5c. Thinking Golden Sparkle Above Head ── */
 .seraj-think-spark {
   position: absolute;
-  top: -11%;
+  top: -12%;
   left: 50%;
   width: 16px;
   height: 16px;
@@ -250,90 +288,58 @@ html[data-theme^="light"] .seraj-hand-inner svg {
   z-index: 4;
   pointer-events: none;
   opacity: 0;
-  transform: translate3d(0, 8px, 0) scale(0.3);
   will-change: transform, opacity;
-  transition: opacity 0.36s var(--orb-ease), transform 0.36s var(--orb-ease);
+  transition: opacity 0.3s var(--orb-ease);
 }
 
-.seraj-think-spark svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-  filter: drop-shadow(0 0 7px rgba(245, 194, 107, 0.9));
+.seraj-think-spark svg { width: 100%; height: 100%; display: block; }
+
+.seraj-orb[data-state="thinking"] .seraj-think-spark {
+  opacity: 1;
+  animation: serajThinkSparkOrbit 2.4s ease-in-out infinite;
 }
 
-html[data-theme^="light"] .seraj-orb-svg {
-  filter: drop-shadow(0 16px 26px rgba(15, 23, 42, 0.24));
-}
-
-.seraj-orb-core-pulse {
-  transform-origin: 100px 100px;
-  opacity: 0.06;
-  transform: scale(0.84);
-  will-change: transform, opacity;
-  transition: opacity 0.45s var(--orb-ease), transform 0.45s var(--orb-ease);
-}
-
-/* ── 6. Intelligent Geometric Eyes (چشم‌های هوشمند) ── */
+/* ── 6. Eyes & Voice Wave (Driven cleanly by JS transforms + opacity) ── */
 .seraj-eyes-rig {
   transform-origin: 100px 96px;
-  transform: translate3d(
-    calc(var(--orb-gaze-x, 0) * 4.5px),
-    calc(var(--orb-gaze-y, 0) * 3.2px),
-    0
-  );
   will-change: transform;
-  transition: transform 0.28s var(--orb-ease);
-}
-
-.seraj-eyes-glow {
-  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.92));
 }
 
 .seraj-eye-unit {
   transform-origin: 0px 0px;
   will-change: transform, opacity;
-  transition: transform 0.34s var(--orb-ease), opacity 0.26s var(--orb-ease);
 }
 
 .seraj-eye-capsule {
   transform-origin: 0px 0px;
   will-change: transform, opacity;
-  transition: transform 0.12s var(--orb-ease), opacity 0.24s var(--orb-ease);
 }
 
 .seraj-eye-smile {
   opacity: 0;
   transform-origin: 0px 0px;
-  transform: scale(0.7) translateY(3px);
   will-change: transform, opacity;
-  transition: transform 0.36s var(--orb-ease), opacity 0.28s var(--orb-ease);
 }
 
-/* Natural Blink (controlled by JS via .is-blinking) */
-.seraj-orb.is-blinking .seraj-eye-capsule {
-  transform: scaleY(0.08) scaleX(1.08);
-  transition: transform 0.085s ease-in;
-}
-
-/* ── 7. Minimal Voice Wave (موج صوتیِ نوری در حالت speaking) ── */
 .seraj-voice-wave {
   opacity: 0;
   transform-origin: 100px 136px;
-  transform: scale(0.82);
   will-change: transform, opacity;
-  transition: opacity 0.32s var(--orb-ease), transform 0.36s var(--orb-ease);
+  transition: opacity 0.25s var(--orb-ease), transform 0.25s var(--orb-ease);
+}
+
+.seraj-orb[data-state="speaking"] .seraj-voice-wave {
+  opacity: 1;
+  transform: scale(1);
 }
 
 .seraj-wave-bar {
   transform-box: fill-box;
   transform-origin: center center;
   will-change: transform, opacity;
-  transform: scaleY(0.35);
-  transition: transform 0.09s linear, opacity 0.14s linear;
 }
 
-/* ── 8. Success Champagne-Gold Sparkles (#F5C26B) ── */
+/* ── 7. Champagne-Gold Sparkles (#F5C26B) ── */
 .seraj-sparkles {
   position: absolute;
   inset: -14%;
@@ -350,357 +356,35 @@ html[data-theme^="light"] .seraj-orb-svg {
   will-change: transform, opacity;
 }
 
-.seraj-sparkle svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-  filter: drop-shadow(0 0 6px rgba(245, 194, 107, 0.85));
-}
-
+.seraj-sparkle svg { width: 100%; height: 100%; display: block; }
 .seraj-sparkle--1 { top: 8%; right: 12%; width: 16px; height: 16px; }
 .seraj-sparkle--2 { top: 18%; left: 7%; width: 12px; height: 12px; }
 .seraj-sparkle--3 { bottom: 16%; right: 8%; width: 13px; height: 13px; }
 .seraj-sparkle--4 { bottom: 12%; left: 16%; width: 11px; height: 11px; }
 
-/* ═══════════════════════════════════════════════════════════════
-   STATE MACHINE: data-state = idle | listening | thinking | speaking | success
-   ═══════════════════════════════════════════════════════════════ */
-
-/* 1) IDLE */
-.seraj-orb[data-state="idle"] .seraj-orb-halo {
-  animation: serajHaloBreathe 4.8s ease-in-out infinite;
-}
-
-.seraj-orb[data-state="idle"] .seraj-hand--left .seraj-hand-inner {
-  animation: serajHandIdleL 4.8s ease-in-out infinite;
-}
-
-.seraj-orb[data-state="idle"] .seraj-hand--right .seraj-hand-inner {
-  animation: serajHandIdleR 4.8s ease-in-out 0.35s infinite;
-}
-
-/* 2) LISTENING */
-.seraj-orb[data-state="listening"] .seraj-orb-float {
-  animation: serajOrbFloatListen 3.6s ease-in-out infinite;
-}
-
-.seraj-orb[data-state="listening"] .seraj-orb-head {
-  transform: rotate(-5deg) translate3d(-2px, 1px, 0);
-}
-
-.seraj-orb[data-state="listening"] .seraj-orb-halo {
-  opacity: calc(0.55 + var(--audio-level, 0) * 0.45);
-  transform: scale(calc(1 + var(--audio-level, 0) * 0.14));
-}
-
-.seraj-orb[data-state="listening"] .seraj-orb-halo-react {
-  opacity: calc(0.22 + var(--audio-level, 0) * 0.72);
-  transform: scale(calc(0.95 + var(--audio-level, 0) * 0.34));
-}
-
-.seraj-orb[data-state="listening"] .seraj-orb-ripples {
-  opacity: 1;
-}
-
-.seraj-orb[data-state="listening"] .seraj-orb-ripple--1 {
-  animation: serajListenRipple 2.2s var(--orb-ease) infinite;
-}
-
-.seraj-orb[data-state="listening"] .seraj-orb-ripple--2 {
-  animation: serajListenRipple 2.2s var(--orb-ease) 1.1s infinite;
-}
-
-.seraj-orb[data-state="listening"] .seraj-eyes-rig {
-  transform: translate3d(
-    calc(var(--orb-gaze-x, 0) * 3.5px - 1.5px),
-    calc(var(--orb-gaze-y, 0) * 2.5px - 2px),
-    0
-  );
-}
-
-.seraj-orb[data-state="listening"] .seraj-eye-unit {
-  transform: scale(1.07, 1.16);
-}
-
-.seraj-orb[data-state="listening"] .seraj-hand--right {
-  transform: translate3d(-15%, -105%, 0) rotate(-28deg) scale(1.04);
-}
-
-.seraj-orb[data-state="listening"] .seraj-hand--right .seraj-hand-inner {
-  animation: serajHandListenEar 2.4s ease-in-out infinite;
-}
-
-.seraj-orb[data-state="listening"] .seraj-hand--left {
-  transform: translate3d(-4%, 14%, 0) rotate(14deg);
-}
-
-.seraj-orb[data-state="listening"] .seraj-hand--left .seraj-hand-inner {
-  animation: serajHandIdleL 3.8s ease-in-out infinite;
-}
-
-/* Fallback wave in CSS when audio input is disconnected */
-.seraj-orb[data-state="listening"][data-audio-fallback="true"] .seraj-orb-halo-react {
-  animation: serajFallbackHalo 2.2s ease-in-out infinite;
-}
-
-/* 3) THINKING */
-.seraj-orb[data-state="thinking"] .seraj-orb-float {
-  animation: serajOrbFloatThink 3.1s ease-in-out infinite;
-}
-
-.seraj-orb[data-state="thinking"] .seraj-orb-head {
-  transform: rotate(6deg) translate3d(0, -2px, 0);
-}
-
-.seraj-orb[data-state="thinking"] .seraj-orb-orbit-ring--a {
-  animation-duration: 5.5s;
-}
-
-.seraj-orb[data-state="thinking"] .seraj-orb-orbit-ring--b {
-  animation-duration: 8.5s;
-}
-
-.seraj-orb[data-state="thinking"] .seraj-orb-orbit-plane--a {
-  opacity: 0.95;
-}
-
-.seraj-orb[data-state="thinking"] .seraj-orb-orbit-plane--b {
-  opacity: 0.7;
-}
-
-.seraj-orb[data-state="thinking"] .seraj-orb-core-pulse {
-  animation: serajCorePulse 1.9s ease-in-out infinite;
-}
-
-.seraj-orb[data-state="thinking"] .seraj-orb-halo {
-  opacity: 0.78;
-  animation: serajHaloThink 2.2s ease-in-out infinite;
-}
-
-.seraj-orb[data-state="thinking"] .seraj-eyes-rig {
-  transform: translate3d(6.5px, -6px, 0);
-}
-
-.seraj-orb[data-state="thinking"] .seraj-eye-unit {
-  transform: scale(1.06, 0.58);
-}
-
-.seraj-orb[data-state="thinking"] .seraj-hand--right {
-  transform: translate3d(-245%, 72%, 0) rotate(36deg);
-}
-
-.seraj-orb[data-state="thinking"] .seraj-hand--right .seraj-hand-inner {
-  animation: serajHandChinTap 1.45s ease-in-out infinite;
-}
-
-.seraj-orb[data-state="thinking"] .seraj-hand--left {
-  transform: translate3d(10%, 24%, 0) rotate(6deg);
-}
-
-.seraj-orb[data-state="thinking"] .seraj-think-spark {
-  opacity: 1;
-  animation: serajThinkSparkOrbit 2.6s ease-in-out infinite;
-}
-
-/* 4) SPEAKING */
-.seraj-orb[data-state="speaking"] .seraj-orb-float {
-  animation: serajOrbFloatSpeak 2.4s ease-in-out infinite;
-}
-
-.seraj-orb[data-state="speaking"] .seraj-orb-head {
-  transform: rotate(0deg) translate3d(0, calc(var(--audio-level, 0) * -2.5px), 0);
-}
-
-.seraj-orb[data-state="speaking"] .seraj-orb-halo {
-  opacity: calc(0.62 + var(--audio-level, 0) * 0.38);
-  transform: scale(calc(1.02 + var(--audio-level, 0) * 0.16));
-}
-
-.seraj-orb[data-state="speaking"] .seraj-orb-halo-react {
-  opacity: calc(0.24 + var(--audio-level, 0) * 0.74);
-  transform: scale(calc(0.96 + var(--audio-level, 0) * 0.36));
-}
-
-.seraj-orb[data-state="speaking"] .seraj-orb-orbit-ring--a {
-  animation-duration: 11s;
-}
-
-.seraj-orb[data-state="speaking"] .seraj-eyes-rig {
-  transform: translate3d(
-    calc(var(--orb-gaze-x, 0) * 2.5px),
-    calc(-3.5px + var(--audio-level, 0) * -2px),
-    0
-  );
-}
-
-.seraj-orb[data-state="speaking"] .seraj-eye-unit {
-  transform: scale(
-    calc(1.03 + var(--audio-level, 0) * 0.04),
-    calc(0.96 + var(--audio-level, 0) * 0.16)
-  );
-}
-
-.seraj-orb[data-state="speaking"] .seraj-hand--left {
-  transform: translate3d(-12%, calc(-24% - var(--audio-level, 0) * 26%), 0) rotate(22deg);
-}
-
-.seraj-orb[data-state="speaking"] .seraj-hand--right {
-  transform: translate3d(12%, calc(-20% - var(--audio-level, 0) * 26%), 0) rotate(-22deg);
-}
-
-.seraj-orb[data-state="speaking"] .seraj-hand--left .seraj-hand-inner {
-  animation: serajHandSpeakL 1.35s ease-in-out infinite;
-}
-
-.seraj-orb[data-state="speaking"] .seraj-hand--right .seraj-hand-inner {
-  animation: serajHandSpeakR 1.35s ease-in-out 0.22s infinite;
-}
-
-.seraj-orb[data-state="speaking"] .seraj-voice-wave {
-  opacity: 1;
-  transform: scale(1);
-}
-
-.seraj-orb[data-state="speaking"] .seraj-wave-bar--1,
-.seraj-orb[data-state="speaking"] .seraj-wave-bar--5 {
-  transform: scaleY(calc(0.32 + var(--audio-level, 0) * 0.72));
-  opacity: calc(0.55 + var(--audio-level, 0) * 0.42);
-}
-
-.seraj-orb[data-state="speaking"] .seraj-wave-bar--2,
-.seraj-orb[data-state="speaking"] .seraj-wave-bar--4 {
-  transform: scaleY(calc(0.42 + var(--audio-level, 0) * 1.05));
-  opacity: calc(0.7 + var(--audio-level, 0) * 0.3);
-}
-
-.seraj-orb[data-state="speaking"] .seraj-wave-bar--3 {
-  transform: scaleY(calc(0.48 + var(--audio-level, 0) * 1.32));
-  opacity: calc(0.8 + var(--audio-level, 0) * 0.2);
-}
-
-/* Fallback animated wave in speaking when no audio level feed is connected */
-.seraj-orb[data-state="speaking"][data-audio-fallback="true"] .seraj-wave-bar--1 {
-  animation: serajSpeakWave 0.72s ease-in-out 0s infinite alternate;
-}
-.seraj-orb[data-state="speaking"][data-audio-fallback="true"] .seraj-wave-bar--2 {
-  animation: serajSpeakWave 0.58s ease-in-out 0.14s infinite alternate;
-}
-.seraj-orb[data-state="speaking"][data-audio-fallback="true"] .seraj-wave-bar--3 {
-  animation: serajSpeakWaveTall 0.48s ease-in-out 0.06s infinite alternate;
-}
-.seraj-orb[data-state="speaking"][data-audio-fallback="true"] .seraj-wave-bar--4 {
-  animation: serajSpeakWave 0.62s ease-in-out 0.22s infinite alternate;
-}
-.seraj-orb[data-state="speaking"][data-audio-fallback="true"] .seraj-wave-bar--5 {
-  animation: serajSpeakWave 0.76s ease-in-out 0.3s infinite alternate;
-}
-.seraj-orb[data-state="speaking"][data-audio-fallback="true"] .seraj-orb-halo-react {
-  animation: serajFallbackHalo 1.2s ease-in-out infinite;
-}
-
-/* 5) SUCCESS */
-.seraj-orb[data-state="success"] .seraj-orb-float {
-  animation: serajOrbSuccessHop 1.5s var(--orb-ease) 1;
-}
-
-.seraj-orb[data-state="success"] .seraj-orb-halo {
-  opacity: 0.92;
-  transform: scale(1.12);
-}
-
-.seraj-orb[data-state="success"] .seraj-eyes-rig {
-  transform: translate3d(0, -1px, 0);
-}
-
-.seraj-orb[data-state="success"] .seraj-eye-capsule {
-  opacity: 0;
-  transform: scale(0.85, 0.22);
-}
-
-.seraj-orb[data-state="success"] .seraj-eye-smile {
-  opacity: 1;
-  transform: scale(1) translateY(0);
-}
-
-.seraj-orb[data-state="success"] .seraj-hand--left {
-  transform: translate3d(-16%, -124%, 0) rotate(-26deg) scale(1.06);
-}
-
-.seraj-orb[data-state="success"] .seraj-hand--right {
-  transform: translate3d(16%, -124%, 0) rotate(26deg) scale(1.06);
-}
-
-.seraj-orb[data-state="success"] .seraj-hand--left .seraj-hand-inner {
-  animation: serajHandCelebrateL 0.72s var(--orb-ease) 2 alternate;
-}
-
-.seraj-orb[data-state="success"] .seraj-hand--right .seraj-hand-inner {
-  animation: serajHandCelebrateR 0.72s var(--orb-ease) 2 alternate;
-}
-
-.seraj-orb[data-state="success"] .seraj-sparkle--1 {
-  animation: serajSparklePop 1.35s var(--orb-ease) 0.04s 1 forwards;
-}
-.seraj-orb[data-state="success"] .seraj-sparkle--2 {
-  animation: serajSparklePop 1.3s var(--orb-ease) 0.16s 1 forwards;
-}
-.seraj-orb[data-state="success"] .seraj-sparkle--3 {
-  animation: serajSparklePop 1.35s var(--orb-ease) 0.24s 1 forwards;
-}
-.seraj-orb[data-state="success"] .seraj-sparkle--4 {
-  animation: serajSparklePop 1.25s var(--orb-ease) 0.1s 1 forwards;
+.seraj-orb[data-state="success"] .seraj-sparkle--1,
+.seraj-orb[data-state="laugh"] .seraj-sparkle--1,
+.seraj-orb[data-state="tickle"] .seraj-sparkle--1 {
+  animation: serajSparklePop 1.3s var(--orb-ease) 0.04s 1 forwards;
+}
+.seraj-orb[data-state="success"] .seraj-sparkle--2,
+.seraj-orb[data-state="laugh"] .seraj-sparkle--2,
+.seraj-orb[data-state="tickle"] .seraj-sparkle--2 {
+  animation: serajSparklePop 1.25s var(--orb-ease) 0.14s 1 forwards;
+}
+.seraj-orb[data-state="success"] .seraj-sparkle--3,
+.seraj-orb[data-state="laugh"] .seraj-sparkle--3 {
+  animation: serajSparklePop 1.3s var(--orb-ease) 0.22s 1 forwards;
+}
+.seraj-orb[data-state="success"] .seraj-sparkle--4,
+.seraj-orb[data-state="laugh"] .seraj-sparkle--4,
+.seraj-orb[data-state="tickle"] .seraj-sparkle--4 {
+  animation: serajSparklePop 1.2s var(--orb-ease) 0.1s 1 forwards;
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   KEYFRAMES (Strictly GPU transform & opacity)
+   KEYFRAMES (Lightweight GPU transform & opacity only)
    ═══════════════════════════════════════════════════════════════ */
-@keyframes serajOrbFloat {
-  0%, 100% { transform: translate3d(0, 0px, 0); }
-  50% { transform: translate3d(0, -6px, 0); }
-}
-
-@keyframes serajOrbFloatListen {
-  0%, 100% { transform: translate3d(0, 0px, 0) scale(1.015); }
-  50% { transform: translate3d(0, -4px, 0) scale(1.03); }
-}
-
-@keyframes serajOrbFloatThink {
-  0%, 100% { transform: translate3d(0, -2px, 0); }
-  50% { transform: translate3d(0, -7px, 0); }
-}
-
-@keyframes serajOrbFloatSpeak {
-  0%, 100% { transform: translate3d(0, -1px, 0) scale(1.01); }
-  50% { transform: translate3d(0, -5px, 0) scale(1.028); }
-}
-
-@keyframes serajOrbSuccessHop {
-  0% { transform: translate3d(0, 0, 0) scale(1); }
-  22% { transform: translate3d(0, -9px, 0) scale(1.055); }
-  55% { transform: translate3d(0, -3px, 0) scale(1.02); }
-  100% { transform: translate3d(0, 0, 0) scale(1); }
-}
-
-@keyframes serajHaloBreathe {
-  0%, 100% { opacity: 0.54; transform: scale(0.96); }
-  50% { opacity: 0.78; transform: scale(1.06); }
-}
-
-@keyframes serajHaloThink {
-  0%, 100% { opacity: 0.58; transform: scale(0.97); }
-  50% { opacity: 0.9; transform: scale(1.09); }
-}
-
-@keyframes serajFallbackHalo {
-  0%, 100% { opacity: 0.28; transform: scale(0.98); }
-  50% { opacity: 0.74; transform: scale(1.22); }
-}
-
-@keyframes serajCorePulse {
-  0%, 100% { opacity: 0.24; transform: scale(0.82); }
-  50% { opacity: 0.85; transform: scale(1.08); }
-}
-
 @keyframes serajOrbitSpin {
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
@@ -716,14 +400,14 @@ html[data-theme^="light"] .seraj-orb-svg {
   100% { opacity: 0; transform: scale(1.42); }
 }
 
-@keyframes serajSpeakWave {
-  0% { transform: scaleY(0.36); opacity: 0.62; }
-  100% { transform: scaleY(1.18); opacity: 0.98; }
+@keyframes serajCorePulse {
+  0%, 100% { opacity: 0.16; transform: scale(0.84); }
+  50% { opacity: 0.85; transform: scale(1.08); }
 }
 
-@keyframes serajSpeakWaveTall {
-  0% { transform: scaleY(0.46); opacity: 0.72; }
-  100% { transform: scaleY(1.48); opacity: 1; }
+@keyframes serajThinkSparkOrbit {
+  0%, 100% { transform: translate3d(-11px, 2px, 0) scale(0.85) rotate(-12deg); opacity: 0.72; }
+  50% { transform: translate3d(11px, -4px, 0) scale(1.12) rotate(22deg); opacity: 1; }
 }
 
 @keyframes serajSparklePop {
@@ -733,74 +417,22 @@ html[data-theme^="light"] .seraj-orb-svg {
   100% { opacity: 0; transform: scale(0.35) rotate(55deg); }
 }
 
-@keyframes serajHandIdleL {
-  0%, 100% { transform: translate3d(0, 0px, 0) rotate(0deg); }
-  50% { transform: translate3d(0, -5px, 0) rotate(-3deg); }
-}
-
-@keyframes serajHandIdleR {
-  0%, 100% { transform: translate3d(0, 0px, 0) rotate(0deg); }
-  50% { transform: translate3d(0, -5px, 0) rotate(3deg); }
-}
-
-@keyframes serajHandListenEar {
-  0%, 100% { transform: translate3d(0, 0px, 0) rotate(0deg); }
-  50% { transform: translate3d(-2px, -3px, 0) rotate(-4deg); }
-}
-
-@keyframes serajHandChinTap {
-  0%, 100% { transform: translate3d(0, 0px, 0) rotate(0deg); }
-  45% { transform: translate3d(1px, -4px, 0) rotate(-6deg); }
-  70% { transform: translate3d(0, 1px, 0) rotate(2deg); }
-}
-
-@keyframes serajHandSpeakL {
-  0%, 100% { transform: translate3d(0, 2px, 0) rotate(4deg); }
-  50% { transform: translate3d(-3px, -7px, 0) rotate(-10deg); }
-}
-
-@keyframes serajHandSpeakR {
-  0%, 100% { transform: translate3d(0, 2px, 0) rotate(-4deg); }
-  50% { transform: translate3d(3px, -7px, 0) rotate(10deg); }
-}
-
-@keyframes serajHandCelebrateL {
-  0% { transform: translate3d(0, 4px, 0) rotate(6deg); }
-  100% { transform: translate3d(-3px, -10px, 0) rotate(-12deg); }
-}
-
-@keyframes serajHandCelebrateR {
-  0% { transform: translate3d(0, 4px, 0) rotate(-6deg); }
-  100% { transform: translate3d(3px, -10px, 0) rotate(12deg); }
-}
-
-@keyframes serajThinkSparkOrbit {
-  0%, 100% { transform: translate3d(-10px, 2px, 0) scale(0.85) rotate(-12deg); opacity: 0.72; }
-  50% { transform: translate3d(10px, -4px, 0) scale(1.12) rotate(22deg); opacity: 1; }
-}
-
 /* ── Reduced Motion Support ── */
 @media (prefers-reduced-motion: reduce) {
   .seraj-orb,
-  .seraj-orb-head,
-  .seraj-orb-float,
-  .seraj-orb-halo,
-  .seraj-orb-halo-react,
   .seraj-orb-orbit-ring--a,
   .seraj-orb-orbit-ring--b,
   .seraj-orb-ripple--1,
   .seraj-orb-ripple--2,
   .seraj-orb-core-pulse,
-  .seraj-hand,
-  .seraj-hand-inner,
   .seraj-think-spark,
-  .seraj-wave-bar,
   .seraj-sparkle {
     animation: none !important;
     transition-duration: 0.01ms !important;
   }
 
-  .seraj-orb[data-state="success"] .seraj-sparkle {
+  .seraj-orb[data-state="success"] .seraj-sparkle,
+  .seraj-orb[data-state="laugh"] .seraj-sparkle {
     opacity: 0.95;
     transform: scale(1) rotate(0deg);
   }

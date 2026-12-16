@@ -91,10 +91,15 @@
     function $(id) { return document.getElementById(id); }
 
     function mapModeToOrbState(mode) {
-        if (mode === 'listening' || mode === 'thinking' || mode === 'speaking' || mode === 'success') {
+        if (
+            mode === 'listening' || mode === 'thinking' || mode === 'speaking' ||
+            mode === 'success' || mode === 'sad' || mode === 'scared' ||
+            mode === 'hurt' || mode === 'tickle' || mode === 'laugh'
+        ) {
             return mode;
         }
         if (mode === 'reconnecting') return 'thinking';
+        if (mode === 'error') return 'sad';
         return 'idle';
     }
 
@@ -280,9 +285,6 @@
             if (actions && typeof actions.ensurePlayCtxUnlocked === 'function') {
                 actions.ensurePlayCtxUnlocked(true);
             }
-            if (!state.connected && !state.connecting && !state.reconnecting && !state.testingVoice) {
-                window.SerajOrb.setState('success');
-            }
         });
     }
 
@@ -342,6 +344,9 @@
             state.model = normalizeLiveModel(localStorage.getItem('siraj_live_model') || state.model);
             state.talkMode = localStorage.getItem('siraj_live_talk_mode') || state.talkMode || 'tap';
             updateControlsUI();
+            if (window.SerajOrb && typeof window.SerajOrb.resume === 'function') {
+                window.SerajOrb.resume();
+            }
             return;
         }
         state.rendered = true;
