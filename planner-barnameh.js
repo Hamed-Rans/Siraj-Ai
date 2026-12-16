@@ -564,7 +564,7 @@
       style: { width: '100%', justifyContent: 'space-between', height: '36px' },
       onClick: () => {
         closeMobileSheet();
-        if (typeof window.__openLibrary === 'function') window.__openLibrary();
+        if (typeof window.__openLibrary === 'function') window.__openLibrary(true);
       }
     }, [
       el('span', { text: '📚 کتابخانه یادگیری' }),
@@ -911,7 +911,7 @@
           el('span', { className: 'pbm-spark', text: '✦' }), el('span', { text: 'هدایت‌گر سراج' })
         ]),
         el('button', { type: 'button', className: 'pbm-action', onClick: () => {
-          if (typeof window.__openLibrary === 'function') window.__openLibrary();
+          if (typeof window.__openLibrary === 'function') window.__openLibrary(true);
           else showToast('کتابخانه در حال بارگذاری است...');
         } }, [
           (() => {
@@ -964,7 +964,6 @@
     const statsBody = el('div', { className: 'pbm-stats-body' }, [
       el('div', { className: 'pbm-stats-heading' }, [
         el('strong', { text: 'پیشرفت امروز' }),
-        el('span', { className: `pbm-status${pct === 100 && tasks.length ? ' done' : ''}`, text: pct === 100 && tasks.length ? 'تکمیل شد ✦' : 'در مسیر' })
       ]),
       el('div', { className: 'pbm-metrics' }, [
         el('div', { className: 'pbm-metric' }, [el('span', { text: 'گام‌ها' }), el('strong', { text: `${toFa(doneCount)} از ${toFa(tasks.length)}` })]),
@@ -1073,8 +1072,11 @@
           slider.style.transform = `translateX(${targetX}px)`;
         });
       } else {
+        slider.style.transition = 'none';
         slider.style.width = `${ar.width}px`;
         slider.style.transform = `translateX(${targetX}px)`;
+        slider.getBoundingClientRect();
+        requestAnimationFrame(() => slider.style.removeProperty('transition'));
       }
     }
     const activeMode = modeSwitch.querySelector('.pbm-switch-btn.active');
@@ -1089,8 +1091,11 @@
           switchSlider.style.transform = `translateX(${targetX}px)`;
         });
       } else {
+        switchSlider.style.transition = 'none';
         switchSlider.style.width = `${br.width}px`;
         switchSlider.style.transform = `translateX(${targetX}px)`;
+        switchSlider.getBoundingClientRect();
+        requestAnimationFrame(() => switchSlider.style.removeProperty('transition'));
       }
     }
   }

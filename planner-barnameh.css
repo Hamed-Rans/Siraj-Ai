@@ -1331,7 +1331,7 @@ html[data-theme^="light"] .pb-zo-side { background: rgba(255, 255, 255, 0.65); }
     min-height: 0;
     overflow-y: auto;
     overflow-x: hidden;
-    padding: 58px 14px 28px;
+    padding: 58px 14px max(120px, calc(var(--nav-height, 74px) + 46px + env(safe-area-inset-bottom)));
     -webkit-overflow-scrolling: touch;
     color: #F8FAFC;
     font-family: 'Vazirmatn', 'IBM Plex Sans Arabic', system-ui, sans-serif;
@@ -1517,14 +1517,14 @@ html[data-theme^="light"] .pb-zo-side { background: rgba(255, 255, 255, 0.65); }
 
 /* Half-open mobile sheets with a full-screen drag expansion state. */
 @media (max-width: 600px) {
-  .pb-mobile-sheet { height:56dvh; max-height:calc(100dvh - 58px); min-height:280px; transition:transform .38s cubic-bezier(.22,1,.36,1),height .34s cubic-bezier(.22,1,.36,1); }
+  .pb-mobile-sheet { height:70dvh; max-height:calc(100dvh - 58px); min-height:280px; transition:transform .38s cubic-bezier(.22,1,.36,1),height .34s cubic-bezier(.22,1,.36,1); }
   .pb-mobile-sheet.expanded { height:calc(100dvh - 58px); max-height:calc(100dvh - 58px); border-radius:24px 24px 0 0; }
 }
 
 /* Mobile library — compact glass list, opened as a half-height bottom sheet. */
 @media (max-width: 600px) {
   body #learnLibrary.learn-library-overlay { transition:opacity .22s ease,visibility .22s ease!important; align-items:flex-end!important; justify-content:center!important; padding:0!important; background:rgba(3,8,22,.68)!important; backdrop-filter:blur(6px)!important; -webkit-backdrop-filter:blur(6px)!important; }
-  body #learnLibrary.learn-library-overlay .learn-library-box { position:relative!important; width:100%!important; max-width:none!important; height:56dvh!important; max-height:calc(100dvh - 58px)!important; min-height:280px!important; margin:0!important; padding:0!important; display:flex!important; flex-direction:column!important; overflow:hidden!important; border:1px solid rgba(148,197,255,.2)!important; border-bottom:0!important; border-radius:24px 24px 0 0!important; background:#0B173D!important; box-shadow:0 -18px 50px rgba(0,0,0,.58)!important; opacity:1!important; filter:none!important; transform:translateY(106%)!important; transition:transform .38s cubic-bezier(.22,1,.36,1),height .34s cubic-bezier(.22,1,.36,1)!important; }
+  body #learnLibrary.learn-library-overlay .learn-library-box { position:relative!important; width:100%!important; max-width:none!important; height:70dvh!important; max-height:calc(100dvh - 58px)!important; min-height:280px!important; margin:0!important; padding:0!important; display:flex!important; flex-direction:column!important; overflow:hidden!important; border:1px solid rgba(148,197,255,.2)!important; border-bottom:0!important; border-radius:24px 24px 0 0!important; background:#0B173D!important; box-shadow:0 -18px 50px rgba(0,0,0,.58)!important; opacity:1!important; filter:none!important; transform:translateY(106%)!important; transition:transform .38s cubic-bezier(.22,1,.36,1),height .34s cubic-bezier(.22,1,.36,1)!important; }
   body #learnLibrary.learn-library-overlay.open .learn-library-box { opacity:1!important; filter:none!important; transform:translateY(0)!important; }
   body #learnLibrary.learn-library-overlay:not(.open) .learn-library-box { opacity:1!important; filter:none!important; transform:translateY(106%)!important; }
   body #learnLibrary.learn-library-overlay.closing .learn-library-box { animation:none!important; transform:translateY(106%)!important; }
@@ -1608,4 +1608,83 @@ html[data-theme^="light"] .pb-zo-side { background: rgba(255, 255, 255, 0.65); }
   #view-planner .pbm-check { cursor:pointer; touch-action:manipulation; }
   #view-planner .pbm-check:disabled { opacity:.5; }
   #view-planner .pbm-check-circle { pointer-events:none; }
+}
+
+/* Slightly rounder radius for the two requested panel buttons and Zharfa cards. */
+.panel-study-btn,
+.panel-library-btn { border-radius: 34px !important; }
+.pb-zharfa-launch-bar { border-radius: 18px; }
+#view-planner .pbm-zharfa { border-radius: 21px !important; }
+
+/* Match the study overlay's calm scale/fade entrance on desktop. */
+@media (min-width: 601px) {
+  body #learnLibrary.learn-library-overlay .learn-library-box {
+    animation: none !important;
+    opacity: 0 !important;
+    transform: scale(.94) translateY(24px) !important;
+    filter: blur(4px) !important;
+    transition: opacity .5s cubic-bezier(.22,1,.36,1),
+                transform .58s cubic-bezier(.34,1.4,.64,1),
+                filter .5s cubic-bezier(.22,1,.36,1) !important;
+  }
+  body #learnLibrary.learn-library-overlay.open .learn-library-box {
+    opacity: 1 !important;
+    transform: scale(1) translateY(0) !important;
+    filter: blur(0) !important;
+  }
+  body #learnLibrary.learn-library-overlay.closing .learn-library-box {
+    animation: none !important;
+  }
+}
+
+/* On mobile the sheet should slide up, not inherit the desktop keyframe animation. */
+@media (max-width: 600px) {
+  body #learnLibrary.learn-library-overlay.open .learn-library-box {
+    animation: none !important;
+  }
+  body #learnLibrary.learn-library-overlay .learn-library-close {
+    top: 14px !important;
+    left: 14px !important;
+  }
+}
+
+body #learnLibrary.learn-library-overlay .learn-library-close {
+  box-sizing: border-box !important;
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  padding: 0 !important;
+  display: grid !important;
+  place-items: center !important;
+  border: 1px solid rgba(148, 197, 255, .2) !important;
+  border-radius: 50% !important;
+  background: rgba(148, 197, 255, .08) !important;
+  color: #CBD5E1 !important;
+  font-size: 0 !important;
+  line-height: 1 !important;
+  box-shadow: none !important;
+  cursor: pointer !important;
+  transition: transform .2s ease, background .2s ease, border-color .2s ease, color .2s ease !important;
+}
+body #learnLibrary.learn-library-overlay .learn-library-close svg {
+  width: 14px !important;
+  height: 14px !important;
+  fill: none !important;
+  stroke: currentColor !important;
+  stroke-width: 2 !important;
+  stroke-linecap: round !important;
+  pointer-events: none !important;
+}
+body #learnLibrary.learn-library-overlay .learn-library-close:hover {
+  transform: none !important;
+  border-color: rgba(248, 113, 113, .38) !important;
+  background: rgba(248, 113, 113, .12) !important;
+  color: #FCA5A5 !important;
+}
+
+
+/* Slightly rounder mobile planner action cards and week strip. */
+@media (max-width: 600px) {
+  #view-planner .pbm-head-actions .pbm-action { border-radius: 20px !important; }
+  #view-planner .pbm-week { border-radius: 22px !important; }
 }

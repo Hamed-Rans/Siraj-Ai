@@ -1610,13 +1610,8 @@
       else if(window.toast)window.toast('اتاق ژرفا در حال بارگذاری است...','info');
     }
 
-      window.__openLibrary=function(){
-      /* ★ فقط در صفحه planner باز بشه */
-      var activeView = document.querySelector('.view.active');
-      if (!activeView || activeView.id !== 'view-planner') {
-        if (window.toast) window.toast('کتابخانه فقط در بخش برنامه‌ریز در دسترسه','info');
-        return;
-      }
+      window.__openLibrary=function(userInitiated){
+      if (userInitiated !== true) return;
       var old=document.getElementById('learnLibrary');if(old) old.remove();
       _libCat='all';
       var learned=getAllLearned();
@@ -1628,7 +1623,7 @@
           +'<div class="ll-drag-handle" id="libDragHandle" aria-label="کشیدن برای باز کردن کتابخانه"></div>'
           +'<div class="learn-library-header">'
           +'<div class="learn-library-title"><svg class="ll-book-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M4 5.5v14A2.5 2.5 0 0 1 6.5 17H20"/><path d="M8 7h8M8 10h7"/></svg><strong>کتابخانه</strong></div>'
-          +'<button class="learn-library-close" id="libClose" aria-label="بستن کتابخانه">×</button>'
+          +'<button type="button" class="learn-library-close" id="libClose" aria-label="بستن کتابخانه"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>'
           +'</div>'
           +'<div class="ll-upload-row"><label class="ll-upload-pdf" for="libPdfInput"><span aria-hidden="true">＋</span> افزودن کتاب PDF</label><input id="libPdfInput" type="file" accept=".pdf,application/pdf" multiple></div>'
           +'<div class="learn-library-list" id="libList"></div>'
@@ -1637,7 +1632,7 @@
         el.innerHTML='<div class="learn-library-box">'
           +'<div class="learn-library-header">'
           +'<div class="learn-library-title"><svg class="ll-book-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M4 5.5v14A2.5 2.5 0 0 1 6.5 17H20"/><path d="M8 7h8M8 10h7"/></svg> کتابخانه یادگیری</div>'
-          +'<button class="learn-library-close" id="libClose">✕</button>'
+          +'<button type="button" class="learn-library-close" id="libClose" aria-label="بستن کتابخانه"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>'
           +'</div>'
           +'<div class="learn-library-stats">'
           +'<div class="ll-stat"><div class="ll-stat-num">'+toFa(learned.length)+'</div><div class="ll-stat-lbl">یادگرفته</div></div>'
@@ -1663,7 +1658,9 @@
       }
       document.body.appendChild(el);
       el.getBoundingClientRect();
-      requestAnimationFrame(function(){el.classList.add('open');});
+      requestAnimationFrame(function(){
+        requestAnimationFrame(function(){el.classList.add('open');});
+      });
       el.querySelector('#libClose').onclick=closeLibrary;
       el.addEventListener('click',function(e){if(e.target===el) closeLibrary();});
       var libBox=el.querySelector('.learn-library-box');
@@ -1712,6 +1709,12 @@
       renderLibList();
     };
 
+    // Do not preserve an open library panel when the browser restores/reloads the page.
+    window.addEventListener('pageshow', function(){
+      var restoredLibrary = document.getElementById('learnLibrary');
+      if(restoredLibrary) restoredLibrary.remove();
+    });
+
       function closeLibrary(){
       var el=document.getElementById('learnLibrary');if(!el) return;
       if(el.dataset.closing==='1') return;
@@ -1720,7 +1723,7 @@
       el.classList.remove('open');
       setTimeout(function(){
         if(el.parentNode) el.remove();
-      },420);
+      },560);
     }
 
     function renderLibList(){
@@ -2490,7 +2493,7 @@
         +'<span class="panel-btn-icon">'+SI_ICONS.lamp+'</span>'
         +'<div style="text-align:right;flex:1"><div>حالت مطالعه</div><div style="font-size:11px;opacity:.85;font-weight:600;margin-top:3px">با تایمر و تمرکز</div></div>'
         +'</button>'
-        +'<button onclick="window.__openLibrary()" class="panel-library-btn">'
+        +'<button onclick="window.__openLibrary(true)" class="panel-library-btn">'
         +'<span class="panel-btn-icon">'+SI_ICONS.library+'</span>'
         +'<div style="text-align:right;flex:1"><div>کتابخانه یادگیری</div><div style="font-size:11px;opacity:.85;font-weight:600;margin-top:3px">یادگرفته‌ها و تمرین‌ها'+(lc+pc>0?' · '+toFa(lc+pc)+' آیتم':'')+'</div></div>'
         +'</button>'
