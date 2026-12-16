@@ -10396,10 +10396,10 @@ html body .gh-left-islands .gh-utils-island {
 }
 
 /* ==========================================================================
-   SECTION 34: THEME-HARMONIZED TRANSLUCENT SURFACE FOR HEADERS & BOTTOM NAV
+   SECTION 34: THEME-TINTED COLOR FOR HEADERS & BOTTOM NAV (SAME OPACITY/BLUR)
    ========================================================================== */
 
-/* Dark & Midnight themes: accent-tinted translucent glass clearly separated from background */
+/* Dark & Midnight themes: shift only the surface color within the active theme */
 html:is([data-nav-position="bottom"], :not([data-nav-position])) .nav-glass-union,
 .nav-chat-resting-bg,
 html body .gh-island:not(.gh-profile-island),
@@ -10408,28 +10408,10 @@ html body .gh-left-islands .gh-utils-island,
 html body .gh-left-islands .gh-profile-island::before,
 html body .siraj-global-header .ai-dynamic-island:not(.expanded):not(.adi-answering),
 html body #sidePanel .panel-header {
-  background: color-mix(in srgb, color-mix(in srgb, var(--panel-bg) 82%, var(--accent) 18%) 72%, transparent) !important;
-  backdrop-filter: blur(28px) saturate(190%) !important;
-  -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 10px 26px -12px rgba(2, 6, 23, 0.56) !important;
+  background: color-mix(in srgb, var(--panel-bg) 84%, var(--accent) 16%) !important;
 }
 
-html body .gh-island:not(.gh-profile-island),
-html body #ghTitleIsland,
-html body .gh-left-islands .gh-utils-island,
-html body .gh-left-islands .gh-profile-island::before,
-html body .siraj-global-header .ai-dynamic-island:not(.expanded):not(.adi-answering),
-html body #sidePanel .panel-header,
-.nav-chat-resting-bg {
-  border: 1px solid color-mix(in srgb, var(--accent-light) 22%, rgba(255, 255, 255, 0.10)) !important;
-}
-
-.nav-glass-rim path {
-  stroke: color-mix(in srgb, var(--accent-light) 26%, rgba(255, 255, 255, 0.12)) !important;
-  stroke-width: 1.2 !important;
-}
-
-/* Light themes: airy theme-tinted frosted glass distinct from white cards & page background */
+/* Light themes: shift only the surface color within the active light theme */
 html[data-theme^="light"]:is([data-nav-position="bottom"], :not([data-nav-position])) .nav-glass-union,
 html[data-theme^="light"] .nav-chat-resting-bg,
 html[data-theme^="light"] body .gh-island:not(.gh-profile-island),
@@ -10438,22 +10420,5 @@ html[data-theme^="light"] body .gh-left-islands .gh-utils-island,
 html[data-theme^="light"] body .gh-left-islands .gh-profile-island::before,
 html[data-theme^="light"] body .siraj-global-header .ai-dynamic-island:not(.expanded):not(.adi-answering),
 html[data-theme^="light"] body #sidePanel .panel-header {
-  background: color-mix(in srgb, color-mix(in srgb, #FFFFFF 84%, var(--accent) 16%) 76%, transparent) !important;
-  backdrop-filter: blur(28px) saturate(185%) !important;
-  -webkit-backdrop-filter: blur(28px) saturate(185%) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 10px 26px -12px color-mix(in srgb, var(--accent-dark) 22%, rgba(15, 23, 42, 0.14)) !important;
-}
-
-html[data-theme^="light"] body .gh-island:not(.gh-profile-island),
-html[data-theme^="light"] body #ghTitleIsland,
-html[data-theme^="light"] body .gh-left-islands .gh-utils-island,
-html[data-theme^="light"] body .gh-left-islands .gh-profile-island::before,
-html[data-theme^="light"] body .siraj-global-header .ai-dynamic-island:not(.expanded):not(.adi-answering),
-html[data-theme^="light"] body #sidePanel .panel-header,
-html[data-theme^="light"] .nav-chat-resting-bg {
-  border: 1px solid color-mix(in srgb, var(--accent) 22%, rgba(11, 23, 61, 0.08)) !important;
-}
-
-html[data-theme^="light"] .nav-glass-rim path {
-  stroke: color-mix(in srgb, var(--accent) 24%, rgba(11, 23, 61, 0.10)) !important;
+  background: color-mix(in srgb, #FFFFFF 88%, var(--accent) 12%) !important;
 }
