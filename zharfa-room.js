@@ -1667,4 +1667,18 @@
   };
 
   window.__openStudy = window.__openZharfa;
+  window.__openZharfaPdf = async function (book) {
+    if (!book || !book.data) return false;
+    window.__openZharfa();
+    try {
+      const response = await fetch(book.data);
+      const blob = await response.blob();
+      const file = new File([blob], book.name || 'کتاب.pdf', { type: 'application/pdf' });
+      await openPdfFile(file);
+      return true;
+    } catch (_) {
+      showToast('باز کردن فایل PDF ناموفق بود.');
+      return false;
+    }
+  };
 })();

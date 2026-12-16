@@ -271,7 +271,12 @@
   function getDayTasks(key = store.selectedDay) {
     const pl = getPlannerObj();
     const dd = (pl.days && pl.days[key]) || { tasks: [] };
-    return (Array.isArray(dd.tasks) ? dd.tasks : []).map(toStorageTask);
+    return (Array.isArray(dd.tasks) ? dd.tasks : []).map((task, index) => {
+      const normalized = toStorageTask(task);
+      // Keep a stable id for legacy tasks without one so their checkbox can find them on update.
+      if (!task.id) normalized.id = `legacy-${key}-${index}`;
+      return normalized;
+    });
   }
 
   function setDayTasks(key, tasks) {
@@ -1027,10 +1032,12 @@
           if (taskIsPast) return;
           pushUndo();
           const current = getDayTasks(taskDayKey);
-          const target = current.find((item) => item.id === task.id);
-          if (!target) return;
+          const targetIndex = current.findIndex((item) => String(item.id) === String(task.id));
+          if (targetIndex < 0) return;
+          const target = current[targetIndex];
           target.done = !target.done;
-          store.skills[target.skill].pct = Math.max(10, Math.min(100, store.skills[target.skill].pct + (target.done ? 4 : -4)));
+          const skillProgress = store.skills[target.skill];
+          if (skillProgress) skillProgress.pct = Math.max(10, Math.min(100, skillProgress.pct + (target.done ? 4 : -4)));
           savePrefs();
           setDayTasks(taskDayKey, current);
           renderAll();

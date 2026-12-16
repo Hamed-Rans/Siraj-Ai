@@ -1581,3 +1581,31 @@ html[data-theme^="light"] .pb-zo-side { background: rgba(255, 255, 255, 0.65); }
   .pb-mobile-sheet .pbm-guide-mode.active { color:#041024; background:transparent; box-shadow:none; }
   .pbm-queue-switch { position:relative; isolation:isolate; }
 }
+
+/* Mobile PDF library: real saved books only, with the guide sheet's spring timing. */
+@media (max-width: 600px) {
+  body #learnLibrary.learn-library-overlay .learn-library-box {
+    transition: transform .38s cubic-bezier(.22,1,.36,1), height .34s cubic-bezier(.22,1,.36,1) !important;
+  }
+  #learnLibrary .learn-library-title { gap:9px!important; }
+  #learnLibrary .learn-library-title strong { color:#F8FAFC!important; font-size:15px!important; font-weight:800!important; }
+  #learnLibrary .ll-upload-row { flex:0 0 auto!important; padding:5px 16px 12px!important; }
+  #learnLibrary #libPdfInput { position:absolute!important; width:1px!important; height:1px!important; overflow:hidden!important; opacity:0!important; pointer-events:none!important; }
+  #learnLibrary .ll-upload-pdf { width:100%!important; height:46px!important; display:flex!important; align-items:center!important; justify-content:center!important; gap:8px!important; border:1px solid rgba(56,189,248,.42)!important; border-radius:15px!important; background:linear-gradient(135deg,rgba(56,189,248,.17),rgba(37,99,235,.12))!important; color:#7DD3FC!important; font-family:inherit!important; font-size:12px!important; font-weight:800!important; cursor:pointer!important; }
+  #learnLibrary .ll-upload-pdf span { font-size:20px!important; line-height:1!important; }
+  #learnLibrary .ll-pdf-empty { flex:1 1 auto!important; display:flex!important; flex-direction:column!important; align-items:center!important; justify-content:center!important; gap:8px!important; padding:24px!important; text-align:center!important; }
+  #learnLibrary .ll-empty-icon { width:42px!important; height:42px!important; display:grid!important; place-items:center!important; border:1px solid rgba(56,189,248,.24)!important; border-radius:14px!important; background:rgba(56,189,248,.1)!important; color:#38BDF8!important; font-size:23px!important; }
+  #learnLibrary .ll-pdf-empty strong { color:#E2E8F0!important; font-size:13px!important; }
+  #learnLibrary .ll-pdf-empty > span:last-child { color:#94A3B8!important; font-size:11px!important; }
+  #learnLibrary .ll-pdf-book { min-width:0!important; flex:0 0 auto!important; padding:11px!important; display:flex!important; align-items:center!important; gap:9px!important; border:1px solid rgba(148,197,255,.14)!important; border-radius:16px!important; background:rgba(15,31,68,.72)!important; }
+  #learnLibrary .ll-pdf-icon { width:34px!important; height:38px!important; flex:0 0 34px!important; display:grid!important; place-items:center!important; border-radius:10px!important; background:rgba(56,189,248,.12)!important; color:#38BDF8!important; }
+  #learnLibrary .ll-pdf-icon svg { width:19px!important; height:19px!important; fill:none!important; stroke:currentColor!important; stroke-width:1.6!important; stroke-linecap:round!important; stroke-linejoin:round!important; }
+  #learnLibrary .ll-pdf-info { min-width:0!important; flex:1 1 auto!important; display:flex!important; flex-direction:column!important; gap:3px!important; }
+  #learnLibrary .ll-pdf-info strong { overflow:hidden!important; color:#F8FAFC!important; font-size:11.5px!important; line-height:1.4!important; text-overflow:ellipsis!important; white-space:nowrap!important; }
+  #learnLibrary .ll-pdf-info small { color:#94A3B8!important; font-size:10px!important; }
+  #learnLibrary .ll-pdf-open { height:34px!important; flex:0 0 auto!important; padding:0 10px!important; border:1px solid rgba(56,189,248,.3)!important; border-radius:11px!important; background:rgba(56,189,248,.12)!important; color:#7DD3FC!important; font-family:inherit!important; font-size:10px!important; font-weight:800!important; }
+  #learnLibrary .ll-pdf-remove { width:28px!important; height:30px!important; flex:0 0 28px!important; border:0!important; border-radius:9px!important; background:rgba(251,113,133,.1)!important; color:#FB7185!important; font-size:17px!important; }
+  #view-planner .pbm-check { cursor:pointer; touch-action:manipulation; }
+  #view-planner .pbm-check:disabled { opacity:.5; }
+  #view-planner .pbm-check-circle { pointer-events:none; }
+}
