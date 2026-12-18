@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════
    Siraj SW — Minimal (فقط برای نصب PWA بدون تداخل با fetch)
    ═══════════════════════════════════════════════════════════════ */
-const VERSION = '2.6.2';
+const VERSION = '2.6.3';
 const CACHE = 'siraj-v' + VERSION;
 
 self.addEventListener('install', () => {
