@@ -41,44 +41,63 @@
    styling, but give the title, quick island and profile tap target a little room. */
 @media (max-width: 760px) {
   html body #sirajGlobalHeader .gh-title-island#ghTitleIsland {
-    height: 50px !important;
-    min-height: 50px !important;
-    padding: 5px 10px !important;
+    width: auto !important;
+    min-width: 50px !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 6px 8px !important;
+    border-radius: 22px !important;
     overflow: visible !important;
   }
-  html body #ghTitleIsland .gh-title-stack { gap: 6px !important; }
+  html body #ghTitleIsland .gh-title-stack {
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 2px !important;
+  }
   html body #ghTitleIsland .gh-emblem,
   html body #ghTitleIsland .gh-emblem img {
-    width: 30px !important;
-    height: 30px !important;
+    width: 26px !important;
+    height: 26px !important;
   }
   html body #ghTitleIsland .gh-title {
     overflow: visible !important;
-    line-height: 1.35 !important;
-    font-size: 16px !important;
+    line-height: 1.2 !important;
+    font-size: 11px !important;
+    text-align: center !important;
     text-overflow: clip !important;
   }
 
   html body #ghLeftIslands #ghProfileIsland .main-top-avatar {
-    width: 38px !important;
-    height: 38px !important;
-    min-width: 38px !important;
-    max-width: 38px !important;
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    max-width: 34px !important;
+  }
+  html body #ghLeftIslands .gh-utils-island {
+    display: flex !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  html body #ghLeftIslands #headerLockBtn {
+    display: none !important;
   }
   html body #ghLeftIslands #notifBtn {
-    width: 36px !important;
-    height: 36px !important;
-    min-width: 36px !important;
-    min-height: 36px !important;
+    width: 30px !important;
+    height: 30px !important;
+    min-width: 30px !important;
+    min-height: 30px !important;
   }
   html body #ghLeftIslands #notifBtn svg {
-    width: 19px !important;
-    height: 19px !important;
+    width: 17px !important;
+    height: 17px !important;
   }
 
   html body #aiDynamicIsland.ai-dynamic-island {
     width: 196px !important;
-    max-width: calc(100vw - 182px) !important;
+    max-width: calc(100vw - 136px) !important;
     height: 45px !important;
     min-height: 45px !important;
     padding: 7px 14px !important;
@@ -121,17 +140,27 @@
 /* Give the left-side oval enough height for its larger profile + utility buttons. */
 @media (max-width: 760px) {
   html body #ghLeftIslands.gh-left-islands {
+    display: flex !important;
+    flex-direction: column-reverse !important;
+    align-items: center !important;
+    justify-content: center !important;
     box-sizing: border-box !important;
-    height: 50px !important;
-    min-height: 50px !important;
-    padding: 4px 7px !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 5px 5px !important;
+    gap: 4px !important;
+    border-radius: 22px !important;
     overflow: visible !important;
   }
   html body #ghLeftIslands #ghProfileIsland {
-    height: 40px !important;
-    min-height: 40px !important;
+    width: 34px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 0 !important;
     display: flex !important;
     align-items: center !important;
+    justify-content: center !important;
   }
 
   /* Suppress any touch/focus ripple pseudo-element on نما, not just its outline. */
