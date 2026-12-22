@@ -1,6 +1,6 @@
 ﻿<!DOCTYPE html>
 <!-- Siraj v2.5 -->
-<html lang="fa" dir="rtl" data-theme="dark-navy" data-bubble-shape="modern" data-anim="normal" data-pattern="boteh" data-input-style="solid" data-header-style="glass" data-element-style="solid" data-font="dastkhat" data-lang="fa" data-nav-position="bottom" data-nav-style="default">
+<html lang="fa" dir="rtl" data-theme="lapis-dark" data-bubble-shape="modern" data-anim="normal" data-pattern="boteh" data-input-style="solid" data-header-style="glass" data-element-style="solid" data-font="dastkhat" data-lang="fa" data-nav-position="bottom" data-nav-style="default">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -20,14 +20,15 @@
 <link rel="preload" href="fonts/DastkhatBarDots-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css?v=2.6.8">
 <link rel="stylesheet" href="style-v2.css?v=2.6.8">
-<link rel="stylesheet" href="dahept-unified.css?v=6.0.5">
+<link rel="stylesheet" href="dahept-unified.css?v=6.0.8">
 <link rel="stylesheet" href="tavan-hamsokhan.css?v=1.0.0">
 <link rel="stylesheet" href="tavan-orb.css?v=1.2.0">
 <link rel="stylesheet" href="tavan-mobile.css?v=1.5.7">
 <link rel="stylesheet" href="planner-barnameh.css?v=1.2.9">
 <link rel="stylesheet" href="zharfa-room.css?v=2.0.11">
-<link rel="stylesheet" href="ai-ui.css?v=1.4.0">
-<link rel="stylesheet" href="mobile-nav-transition-overrides.css?v=1.5.0">
+<link rel="stylesheet" href="ai-ui.css?v=1.4.1">
+<link rel="stylesheet" href="mobile-nav-transition-overrides.css?v=1.5.1">
+<link rel="stylesheet" href="saman-desktop.css?v=1.1.2">
 </head>
 <body>
    
@@ -460,46 +461,143 @@
           </div>
         </div>
         <div class="settings-tabs" id="settingsTabs"></div>
+        <div class="saman-sb-footer">
+          <div class="site-credit">
+            <img src="assets/dahpat-mark-dark.svg" alt="Studio Dahpat" class="sc-logo-dark">
+            <img src="assets/dahpat-mark-light.svg" alt="Studio Dahpat" class="sc-logo-light">
+            <span>created by Studio Dahpat</span>
+            <span class="site-version" id="versionBadge">v1.0</span>
+          </div>
+        </div>
       </div>
       <div class="settings-left">
+        <header class="saman-dt-header" id="samanDtHeader">
+          <div class="saman-dth-right">
+            <span class="saman-sq sq-lapis" id="samanHeaderSq"></span>
+            <div class="saman-dth-texts">
+              <span class="saman-dth-title" id="samanHeaderTitle">سیما و چیدمان</span>
+              <span class="saman-dth-sub" id="samanHeaderSub">تم، بافت پس‌زمینه، برجستگی و خوانایی</span>
+            </div>
+          </div>
+          <button type="button" class="saman-circle-btn saman-dth-close" onclick="closeSettings()" aria-label="بستن تنظیمات" title="بستن">
+            <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </header>
         <div class="settings-content-wrap" id="settingsContentWrap"></div>
       </div>
-      <div class="settings-preview" id="settingsPreviewPanel">
-        <div class="preview-title"><svg viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg><span>پیش‌نمایش زنده</span></div>
-        <div class="preview-zone" id="previewZone" data-theme="dark-navy" data-header-style="glass" data-input-style="solid" data-element-style="solid" data-nav-position="bottom" data-nav-style="default">
+      <div class="settings-preview" id="settingsPreviewPanel" data-pv-screen="chat">
+        <div class="preview-title">
+          <span class="pv-title-lead">
+            <svg viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span>پیش‌نمایش واقعی سراج</span>
+            <span class="pv-live-badge"><i class="pv-live-dot"></i>زنده</span>
+          </span>
+          <div class="saman-seg pv-screen-seg" data-seg-key="pv-screen">
+            <div class="saman-seg-thumb"></div>
+            <button type="button" class="saman-seg-btn active" onclick="samanSwitchPvScreen(this,'chat')">چت سراج</button>
+            <button type="button" class="saman-seg-btn" onclick="samanSwitchPvScreen(this,'home')">صفحه اصلی (نما)</button>
+            <button type="button" class="saman-seg-btn" onclick="samanSwitchPvScreen(this,'tavan')">توان (هم‌سخن)</button>
+          </div>
+        </div>
+        <div class="preview-zone" id="previewZone" data-theme="lapis-dark" data-header-style="glass" data-input-style="solid" data-element-style="solid" data-nav-position="bottom" data-nav-style="default">
           <div class="pv-bg-img" id="pvBgImg"></div>
           <div class="pattern-layer" id="previewPatternLayer"></div>
-          <div class="pv-header">
-            <div class="pv-header-logo"><img src="siraj-logo.png" alt="سراج" onerror="this.style.opacity=0.15"></div>
-            <div class="pv-header-text">هوشواره <span>سراج</span></div>
+
+          <!-- Screen 1: Real Siraj Chat -->
+          <div class="pv-screen pv-screen-chat">
+            <div class="pv-header">
+              <div class="pv-header-logo"><img src="siraj-logo.png" alt="سراج" onerror="this.style.opacity=0.15"></div>
+              <div class="pv-header-copy">
+                <div class="pv-header-text">هوشواره <span>سراج</span></div>
+                <div class="pv-header-sub">دستیار هوشمند زبان و ادبیات عربی</div>
+              </div>
+              <span class="pv-header-pill">حکیم</span>
+            </div>
+            <div class="pv-chat-stream">
+              <div class="pv-msg-row pv-row-user">
+                <div class="pv-msg user">معنی «إِنَّ مَعَ الْعُسْرِ يُسْرًا» چیه؟</div>
+              </div>
+              <div class="pv-msg-row pv-row-bot">
+                <div class="pv-msg bot">
+                  <b>سراج:</b> همانا با هر دشواری، آسانی هست. «ال» عهد بر عُسْر و نکره‌ی یُسْر نشانه‌ی گشایش دوچندان است.
+                </div>
+              </div>
+            </div>
+            <div class="pv-input-bar">
+              <span>با سراج حرف بزن...</span>
+              <span class="pv-send-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg></span>
+            </div>
           </div>
-          <div class="pv-msg user">سلام! یه بیت تحلیل کن</div>
-          <div class="pv-msg bot">بیت رو بفرست تا بررسی کنیم</div>
-          <div class="pv-input-bar-zone"><div class="pv-input-bar">با سراج حرف بزن...</div></div>
+
+          <!-- Screen 2: Real Home Dashboard (نما) -->
+          <div class="pv-screen pv-screen-home">
+            <div class="pv-home-top">
+              <div>
+                <div class="pv-home-hi">سلام، خوش برگشتی</div>
+                <div class="pv-home-sub">برنامه‌ی امروزت آماده است</div>
+              </div>
+              <span class="pv-header-pill">۱۴ روز پیوسته</span>
+            </div>
+            <div class="pv-home-bento">
+              <div class="pv-bento-card pv-bento-accent">
+                <span class="pv-b-lbl">هدف روزانه</span>
+                <strong class="pv-b-val">۲۲ / ۳۰ دقیقه</strong>
+                <div class="pv-b-bar"><i style="width:73%"></i></div>
+              </div>
+              <div class="pv-bento-card">
+                <span class="pv-b-lbl">مرور واژگان</span>
+                <strong class="pv-b-val" id="pvDynamicTasks">۱۸ کارت جدید</strong>
+                <span class="pv-b-sub">آماده یادگیری</span>
+              </div>
+              <div class="pv-bento-card">
+                <span class="pv-b-lbl">تمرین شنیدار</span>
+                <strong class="pv-b-val">توان · درس ۵</strong>
+                <span class="pv-b-sub">لهجه‌ی فصیح</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Screen 3: Real Voice Studio (توان / هم‌سخن) -->
+          <div class="pv-screen pv-screen-tavan">
+            <div class="pv-tavan-orb">
+              <div class="pv-orb-ring"></div>
+              <div class="pv-orb-core"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 10v4M8 6v12M12 3v18M16 6v12M20 10v4"/></svg></div>
+            </div>
+            <div class="pv-tavan-info">
+              <div class="pv-home-hi">اتاق تمرین هم‌سخن</div>
+              <div class="pv-home-sub">«مَرْحَبًا بِكَ فِي جَلْسَةِ الْمُحَادَثَةِ» — روی میکروفون بزن و پاسخ بده</div>
+              <div class="pv-tavan-pills">
+                <span class="pv-header-pill" id="pvDynamicVoice">گوینده: مهتاب</span>
+                <span class="pv-header-pill">سرعت ۱×</span>
+              </div>
+            </div>
+          </div>
+
           <div class="pv-nav-preview" id="pvNavPreview">
-            <div class="pv-nav-preview-item">🪶</div>
-            <div class="pv-nav-preview-item">📅</div>
-            <div class="pv-nav-preview-item fab">❖</div>
-            <div class="pv-nav-preview-item">📊</div>
-            <div class="pv-nav-preview-item active">📖</div>
+            <button type="button" class="pv-nav-preview-item" data-pv-go="home" onclick="samanSwitchPvScreen(null,'home')" title="برنامه">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+              <span>برنامه</span>
+            </button>
+            <button type="button" class="pv-nav-preview-item pv-nav-center active" data-pv-go="chat" onclick="samanSwitchPvScreen(null,'chat')" title="نما">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3.5" y="3.5" width="7.5" height="9.5" rx="2"/><rect x="13.5" y="3.5" width="6.5" height="6.5" rx="2"/><rect x="3.5" y="15.5" width="7.5" height="4.5" rx="2"/><path d="M16.8 12.6l.95 2.55 2.55.95-2.55.95-.95 2.55-.95-2.55-2.55-.95 2.55-.95z" fill="currentColor" stroke="none"/></svg>
+              <span>نما</span>
+            </button>
+            <button type="button" class="pv-nav-preview-item" data-pv-go="tavan" onclick="samanSwitchPvScreen(null,'tavan')" title="توان">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M19.3 10.2A7.6 7.6 0 1 1 14.6 4.9"/><circle cx="18.2" cy="6.4" r="1.5" fill="currentColor" stroke="none"/><polyline points="9.3 13.4 12 10.6 14.7 13.4"/></svg>
+              <span>توان</span>
+            </button>
           </div>
         </div>
         <div class="sfp-sidebar-actions">
           <button class="pv-apply-btn" onclick="applySettings()"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>ذخیره تغییرات</button>
           <button class="pv-cancel-btn" onclick="closeSettings()"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>انصراف</button>
         </div>
-        <div class="site-credit">
-          <img src="assets/dahpat-mark-dark.svg" alt="Studio Dahpat" class="sc-logo-dark">
-          <img src="assets/dahpat-mark-light.svg" alt="Studio Dahpat" class="sc-logo-light">
-          <span>created by Studio Dahpat</span>
-          <span class="site-version" id="versionBadge">v1.0</span>
-        </div>
       </div>
     </div>
   </div>
 </div>
 
-<script src="script.js?v=5.8.3"></script>
+<script src="script.js?v=5.9.4"></script>
 <script src="ai-ui.js?v=1.4.0"></script>
 <script src="nama-home.js?v=1.1.0"></script>
 <script src="tavan-orb.js?v=1.2.0"></script>

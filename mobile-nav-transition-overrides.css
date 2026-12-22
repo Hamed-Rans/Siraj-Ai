@@ -2,7 +2,7 @@
    slightly easier to tap, and give view changes a softer settle. */
 @media (max-width: 760px) {
   html:is([data-nav-position="bottom"], :not([data-nav-position])) body #bottomNav {
-    transform: scale(1.08) !important;
+    transform: scale(1.04) !important;
     transform-origin: center center !important;
   }
 
@@ -153,22 +153,23 @@
 /* Keep the pill on the compositor and avoid the previous overshoot; short,
    immediate ease-out motion feels responsive without a late/bouncy finish. */
 @keyframes tgPillGrowIn {
-  0% { transform: scale(0.72); opacity: 0; }
+  0% { transform: scale(0.36); opacity: 0; }
+  68% { transform: scale(1.05); opacity: 1; }
   100% { transform: scale(1); opacity: 1; }
 }
 @keyframes tgPillGrowOut {
   0% { transform: scale(1); opacity: 1; }
-  100% { transform: scale(0.72); opacity: 0; }
+  100% { transform: scale(0.36); opacity: 0; }
 }
 html body #bottomNav .bottom-nav-btn .tg-nav-pill {
   will-change: transform, opacity !important;
   backface-visibility: hidden !important;
 }
 html body #bottomNav .bottom-nav-btn.active .tg-nav-pill {
-  animation: tgPillGrowIn 0.34s cubic-bezier(0.16, 1, 0.3, 1) 0s both !important;
+  animation: tgPillGrowIn 0.44s cubic-bezier(0.22, 1, 0.36, 1) 0s both !important;
 }
 html body #bottomNav .bottom-nav-btn.tg-leaving .tg-nav-pill {
-  animation: tgPillGrowOut 0.3s cubic-bezier(0.4, 0, 0.2, 1) 0s forwards !important;
+  animation: tgPillGrowOut 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0s forwards !important;
 }
 
 /* Android WebView's pressed-state ripple was authored as a button ::after;
