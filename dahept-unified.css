@@ -5482,27 +5482,20 @@ html[data-nav-position="right"] .nav-center-dome {
 }
 
 /* Fixed-size column buttons for side tabs: zero shrink-then-expand jump on slide */
-html:is([data-nav-position="bottom"], [data-nav-position="top"], :not([data-nav-position])) body #bottomNav .bottom-nav-btn:not(.nav-btn-chat) {
-  width: 64px !important;
-  min-width: 64px !important;
-  max-width: 64px !important;
-  height: 50px !important;
-  min-height: 50px !important;
-  max-height: 50px !important;
+html:is([data-nav-position="bottom"], [data-nav-position="top"], :not([data-nav-position])) body #bottomNav .bottom-nav-btn:not(.nav-btn-chat),
+html:is([data-nav-position="bottom"], [data-nav-position="top"], :not([data-nav-position])) body #bottomNav .bottom-nav-btn:not(.nav-btn-chat).active {
+  width: 82px !important;
+  min-width: 82px !important;
+  max-width: 82px !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  max-height: 48px !important;
   flex-direction: column !important;
   align-items: center !important;
   justify-content: center !important;
   padding: 4px 6px !important;
   gap: 2px !important;
-  border-radius: 18px !important;
-  transition: color 0.22s ease, transform 0.2s ease !important;
-}
-html:is([data-nav-position="bottom"], [data-nav-position="top"], :not([data-nav-position])) body #bottomNav .bottom-nav-btn:not(.nav-btn-chat).active {
-  width: 64px !important;
-  min-width: 64px !important;
-  max-width: 64px !important;
-  padding: 4px 6px !important;
-  gap: 2px !important;
+  border-radius: 999px !important;
   transition: color 0.22s ease !important;
 }
 html:is([data-nav-position="bottom"], [data-nav-position="top"], :not([data-nav-position])) body #bottomNav .bottom-nav-btn:not(.nav-btn-chat) svg {
@@ -9787,7 +9780,9 @@ html:is([data-nav-position="bottom"], :not([data-nav-position])) body #bottomNav
   width: 56px !important;
   height: 56px !important;
 }
-html:is([data-nav-position="bottom"], :not([data-nav-position])) body #bottomNav .bottom-nav-btn:not(.nav-btn-chat) {
+html:is([data-nav-position="bottom"], :not([data-nav-position])) body #bottomNav .bottom-nav-btn:not(.nav-btn-chat),
+html:is([data-nav-position="bottom"], :not([data-nav-position])) body #bottomNav .bottom-nav-btn:not(.nav-btn-chat).active,
+html:is([data-nav-position="bottom"], :not([data-nav-position])) body #bottomNav .bottom-nav-btn:not(.nav-btn-chat).tg-leaving {
   width: 82px !important;
   min-width: 82px !important;
   max-width: 82px !important;
