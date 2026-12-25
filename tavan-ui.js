@@ -190,14 +190,19 @@
         }
 
         if (secBtn && secLbl) {
+            const isMobileUi = window.matchMedia && window.matchMedia('(max-width: 900px)').matches;
             if (state.talkMode === 'hold') {
                 secBtn.disabled = !state.connected && !state.connecting && !state.reconnecting;
                 secBtn.classList.toggle('muted', false);
-                secLbl.textContent = (state.connected || state.connecting) ? 'قطع اتصال' : 'میکروفون آماده';
+                secLbl.textContent = (state.connected || state.connecting)
+                    ? (isMobileUi ? 'قطع' : 'قطع اتصال')
+                    : (isMobileUi ? 'میکروفون' : 'میکروفون آماده');
             } else {
                 secBtn.disabled = !state.connected;
                 secBtn.classList.toggle('muted', state.muted);
-                secLbl.textContent = state.muted ? 'میکروفون بسته' : 'میکروفون باز';
+                secLbl.textContent = state.muted
+                    ? (isMobileUi ? 'بی‌صدا' : 'میکروفون بسته')
+                    : (isMobileUi ? 'میکروفون' : 'میکروفون باز');
             }
         }
 
@@ -443,6 +448,11 @@
                     '</div>' +
 
                     '<div class="hs-studio-dock">' +
+                        '<button type="button" class="hs-ctrl-btn primary tm-hs-fab-talk" id="hsConnectBtn" aria-label="شروع هم‌صحبتی">' +
+                            '<svg class="hs-conn-ico-wave" viewBox="0 0 24 24"><line x1="4" y1="10" x2="4" y2="14"/><line x1="8" y1="7" x2="8" y2="17"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="16" y1="7" x2="16" y2="17"/><line x1="20" y1="10" x2="20" y2="14"/></svg>' +
+                            '<svg class="hs-conn-ico-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>' +
+                            '<span id="hsConnectLabel">شروع هم‌صحبتی</span>' +
+                        '</button>' +
                         '<div class="hs-controls-row">' +
                             '<button type="button" class="hs-ctrl-btn mute" id="hsMuteBtn" onclick="window.__handleSecondaryLiveBtn()" disabled title="میکروفون / قطع اتصال">' +
                                 '<svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg>' +
@@ -453,18 +463,11 @@
                                 '<span>متن و دستیار</span>' +
                                 '<span class="tm-hs-count-pill" id="tmHsChatCount">۰</span>' +
                             '</button>' +
-                            '<button type="button" class="hs-ctrl-btn primary" id="hsConnectBtn" aria-label="شروع هم‌صحبتی">' +
-                                '<svg class="hs-conn-ico-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg>' +
-                                '<svg class="hs-conn-ico-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>' +
-                                '<span id="hsConnectLabel">شروع هم‌صحبتی</span>' +
-                            '</button>' +
                             '<button type="button" class="tm-hs-sec-btn tm-hs-settings-trigger" data-tm-hs-sheet="settings" title="صدا و مدل">' +
                                 '<svg class="tm-hs-ico" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>' +
                                 '<span>صدا و مدل</span>' +
                             '</button>' +
                         '</div>' +
-
-                        '<div class="tm-hs-sheet-scrim" id="tmHsSheetScrim" onclick="window.__tmCloseHsSheet && window.__tmCloseHsSheet()"></div>' +
 
                         '<div class="hs-config-pills hs-config-redesigned" id="hsConfigPills">' +
                             '<div class="tm-hs-sheet-handle" aria-hidden="true"></div>' +

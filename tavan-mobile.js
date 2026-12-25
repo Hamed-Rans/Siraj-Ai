@@ -342,11 +342,35 @@
     wrap.querySelectorAll('.hs-skills-viewport.tm-open, .tm-vakav.tm-open').forEach((el) => el.classList.remove('tm-open'));
   }
 
-  function setSubpageChrome(active) {
+  function ensureHsBodyChrome() {
+    if (!$('tmHsBodyScrim')) {
+      const scrim = document.createElement('div');
+      scrim.className = 'tm-hs-body-scrim';
+      scrim.id = 'tmHsBodyScrim';
+      scrim.addEventListener('click', closeHsSheet);
+      document.body.appendChild(scrim);
+    }
+    if (!$('tmHsBodyHeader')) {
+      const hdr = document.createElement('div');
+      hdr.className = 'tm-hs-body-header';
+      hdr.id = 'tmHsBodyHeader';
+      hdr.innerHTML =
+        '<button type="button" class="tm-hs-body-back" onclick="window.__tmBackToHub && window.__tmBackToHub()" aria-label="بازگشت به مهارت‌ها" title="بازگشت به مهارت‌ها">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>' +
+        '</button>' +
+        '<strong class="tm-hs-body-title">هم‌سخن</strong>';
+      document.body.appendChild(hdr);
+    }
+  }
+
+  function setSubpageChrome(active, cardId) {
+    ensureHsBodyChrome();
     if (isMobileTavan() && active) {
       document.body.classList.add('tm-in-subpage');
+      document.body.classList.toggle('tm-in-hamsokhan', cardId === 'speaking');
     } else {
       document.body.classList.remove('tm-in-subpage');
+      document.body.classList.remove('tm-in-hamsokhan');
     }
   }
 
@@ -355,7 +379,7 @@
     if (!wrap) return;
     closeSheetUi();
     closeAllLayers(wrap);
-    setSubpageChrome(true);
+    setSubpageChrome(true, id);
     if (id === 'reading') {
       renderVakav();
       const vk = $('tmVakav');
@@ -381,14 +405,36 @@
   }
 
   /* ── هم‌سخن mobile bottom sheets (chat & settings) ── */
+  const hsSheetPortals = new Map();
+  function portalToBody(el) {
+    if (!el || hsSheetPortals.has(el)) return;
+    const marker = document.createComment('tm-hs-portal');
+    if (el.parentNode) el.parentNode.insertBefore(marker, el);
+    hsSheetPortals.set(el, marker);
+    document.body.appendChild(el);
+  }
+  function restoreFromBody(el) {
+    if (!el || !hsSheetPortals.has(el)) return;
+    const marker = hsSheetPortals.get(el);
+    if (marker && marker.parentNode) {
+      marker.parentNode.insertBefore(el, marker);
+      marker.parentNode.removeChild(marker);
+    }
+    hsSheetPortals.delete(el);
+  }
+
   function openHsSheet(kind) {
     if (!isMobileTavan()) return;
+    ensureHsBodyChrome();
     closeHsSheet();
-    const scrim = $('tmHsSheetScrim');
+    const scrim = $('tmHsBodyScrim');
     const target = kind === 'settings' ? $('hsConfigPills') : $('hsSpeakingChat');
     if (!target) return;
+    portalToBody(target);
     if (scrim) scrim.classList.add('open');
-    target.classList.add('tm-as-sheet');
+    requestAnimationFrame(() => {
+      target.classList.add('tm-as-sheet');
+    });
     if (kind === 'chat') {
       const box = $('hsTranscriptBox');
       if (box) setTimeout(() => { box.scrollTop = box.scrollHeight; }, 40);
@@ -396,7 +442,7 @@
   }
 
   function closeHsSheet() {
-    const scrim = $('tmHsSheetScrim');
+    const scrim = $('tmHsBodyScrim');
     const chat = $('hsSpeakingChat');
     const cfg = $('hsConfigPills');
     if (scrim) scrim.classList.remove('open');
@@ -405,6 +451,10 @@
     if (window.__SirajTavan && typeof window.__SirajTavan.closeAllLiveDropdowns === 'function') {
       window.__SirajTavan.closeAllLiveDropdowns();
     }
+    setTimeout(() => {
+      if (chat && !chat.classList.contains('tm-as-sheet')) restoreFromBody(chat);
+      if (cfg && !cfg.classList.contains('tm-as-sheet')) restoreFromBody(cfg);
+    }, 300);
   }
 
   window.__tmOpenHsSheet = openHsSheet;
