@@ -42,7 +42,9 @@
 
   function svgEl(tag, attrs = {}) {
     const n = document.createElementNS(SVG_NS, tag);
-    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+    for (const [k, v] of Object.entries(attrs)) {
+      n.setAttribute(k === 'className' ? 'class' : k, String(v));
+    }
     return n;
   }
 
