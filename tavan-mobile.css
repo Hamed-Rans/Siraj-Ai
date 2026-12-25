@@ -83,12 +83,13 @@
   .tm-hs-body-back:active { transform: scale(0.92); }
   .tm-hs-body-back svg { width: 18px; height: 18px; }
   .tm-hs-body-title {
-    font-size: 16px;
-    font-weight: 800;
+    font-size: 13px;
+    font-weight: 700;
     color: var(--text-main, #F8FAFC);
+    opacity: 0.92;
     white-space: nowrap;
     padding: 0 4px;
-    text-shadow: 0 2px 12px rgba(2, 6, 18, 0.45);
+    text-shadow: 0 2px 10px rgba(2, 6, 18, 0.4);
   }
   html[data-theme^="light"] .tm-hs-body-back {
     background: rgba(255, 255, 255, 0.9);
@@ -1168,9 +1169,9 @@
   #view-live #hsSkillPane-speaking .hs-status-pill {
     flex: 0 1 auto;
     min-width: 0;
-    max-width: 90%;
-    height: 30px;
-    padding: 0 14px;
+    max-width: 86%;
+    height: 26px;
+    padding: 0 11px;
     justify-content: center;
     border-radius: 999px;
     background: rgba(8, 15, 32, 0.86);
@@ -1179,9 +1180,9 @@
     backdrop-filter: blur(14px);
     box-shadow: 0 8px 20px -10px rgba(2, 6, 18, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06);
     color: var(--tm-text2);
-    font-size: 11px;
-    font-weight: 700;
-    gap: 7px;
+    font-size: 10px;
+    font-weight: 600;
+    gap: 6px;
     overflow: hidden;
   }
   html[data-theme^="light"] #view-live #hsSkillPane-speaking .hs-status-pill {
@@ -1195,7 +1196,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  #view-live #hsSkillPane-speaking .hs-status-dot { width: 7px; height: 7px; flex-shrink: 0; }
+  #view-live #hsSkillPane-speaking .hs-status-dot { width: 6px; height: 6px; flex-shrink: 0; }
   #view-live #hsSkillPane-speaking .hs-talkmode-btn { display: none !important; }
 
   /* Existing SerajOrb character — slightly lower for better visual balance */
@@ -1216,33 +1217,44 @@
   #view-live #hsSkillPane-speaking .hs-avatar-wrap::after { content: none !important; display: none !important; }
   #view-live #hsSkillPane-speaking .seraj-orb { --orb-size: clamp(182px, 50vw, 224px); }
 
-  /* Live caption wrapper (higher up, with hide/show toggle) */
+  /* Live caption wrapper (lower spacing, smooth expand/collapse, elevated rounded tint) */
   #view-live #hsSkillPane-speaking .tm-hs-caption-wrap {
     display: flex;
     flex-direction: column;
     align-items: center;
     width: 100%;
-    margin-top: 6px;
+    margin-top: clamp(20px, 4.5vh, 42px);
     flex-shrink: 0;
+    position: relative;
   }
   #view-live #hsSkillPane-speaking .tm-hs-caption-box {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 5px;
     width: 100%;
-    padding: 10px 13px 12px;
-    border-radius: 18px;
-    background: color-mix(in srgb, var(--panel-bg, #0D1526) 72%, transparent);
-    border: 1px solid var(--border, var(--tm-border));
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
+    padding: 12px 16px 14px;
+    border-radius: 26px;
+    background: linear-gradient(155deg, rgba(30, 52, 98, 0.44), rgba(14, 26, 54, 0.56));
+    border: 1px solid rgba(148, 185, 255, 0.22);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    box-shadow: 0 14px 32px -16px rgba(2, 6, 18, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.12);
     text-align: center;
-    max-height: 112px;
-    overflow-y: auto;
+    max-height: 140px;
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    overflow: hidden;
+    transition:
+      max-height 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+      padding 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.24s ease,
+      transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.24s ease;
   }
   html[data-theme^="light"] #view-live #hsSkillPane-speaking .tm-hs-caption-box {
-    background: rgba(255, 255, 255, 0.85);
-    border-color: rgba(15, 23, 42, 0.1);
+    background: rgba(255, 255, 255, 0.92);
+    border-color: rgba(15, 23, 42, 0.12);
+    box-shadow: 0 12px 26px -14px rgba(15, 23, 42, 0.16), inset 0 1px 0 #FFFFFF;
   }
   #view-live #hsSkillPane-speaking .tm-hs-caption-head {
     display: flex;
@@ -1260,14 +1272,16 @@
     height: 26px;
     border-radius: 50%;
     border: none;
-    background: rgba(148, 185, 255, 0.08);
-    color: var(--tm-text3);
+    background: rgba(148, 185, 255, 0.12);
+    color: var(--tm-text2);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     padding: 0;
+    transition: transform 0.16s ease, background-color 0.2s ease;
   }
+  #view-live #hsSkillPane-speaking .tm-hs-caption-eye:active { transform: scale(0.9); }
   #view-live #hsSkillPane-speaking .tm-hs-caption-eye svg {
     width: 14px;
     height: 14px;
@@ -1280,17 +1294,41 @@
   #view-live #hsSkillPane-speaking .tm-hs-caption-eye .tm-hs-ico-show { display: none; }
   #view-live #hsSkillPane-speaking .tm-hs-caption-txt {
     font-size: 12.5px;
-    line-height: 1.8;
+    line-height: 1.85;
+    min-height: 24px;
     color: var(--tm-text1);
     word-break: break-word;
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #view-live #hsSkillPane-speaking .tm-hs-caption-txt.is-fading {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  /* Subtle live streaming cursor while AI is speaking/typing */
+  #view-live #hsSkillPane-speaking .tm-hs-caption-box.is-streaming .tm-hs-caption-txt::after {
+    content: '';
+    display: inline-block;
+    width: 2px;
+    height: 13px;
+    margin-right: 4px;
+    border-radius: 2px;
+    background: var(--tm-sky);
+    vertical-align: middle;
+    animation: tmCaretBlink 0.78s ease-in-out infinite;
+  }
+  @keyframes tmCaretBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.15; }
   }
   #view-live #hsSkillPane-speaking .tm-hs-caption-reveal {
-    display: none;
-    height: 32px;
-    padding: 0 13px;
+    display: inline-flex;
+    height: 34px;
+    padding: 0 14px;
     border-radius: 999px;
-    background: color-mix(in srgb, var(--panel-bg, #0D1526) 72%, transparent);
-    border: 1px solid var(--border, var(--tm-border));
+    background: linear-gradient(155deg, rgba(30, 52, 98, 0.44), rgba(14, 26, 54, 0.56));
+    border: 1px solid rgba(148, 185, 255, 0.22);
     color: var(--tm-text2);
     font-family: var(--font-text);
     font-size: 11px;
@@ -1298,9 +1336,34 @@
     align-items: center;
     gap: 6px;
     cursor: pointer;
+    max-height: 0;
+    opacity: 0;
+    margin-top: 0;
+    overflow: hidden;
+    pointer-events: none;
+    transform: scale(0.92);
+    transition:
+      max-height 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.22s ease,
+      transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.2s ease;
   }
-  #view-live #hsSkillPane-speaking .tm-hs-caption-wrap.is-hidden .tm-hs-caption-box { display: none; }
-  #view-live #hsSkillPane-speaking .tm-hs-caption-wrap.is-hidden .tm-hs-caption-reveal { display: inline-flex; }
+  #view-live #hsSkillPane-speaking .tm-hs-caption-wrap.is-hidden .tm-hs-caption-box {
+    max-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    opacity: 0;
+    border-color: transparent;
+    transform: translate3d(0, 8px, 0) scale(0.95);
+    pointer-events: none;
+  }
+  #view-live #hsSkillPane-speaking .tm-hs-caption-wrap.is-hidden .tm-hs-caption-reveal {
+    max-height: 38px;
+    opacity: 1;
+    pointer-events: auto;
+    transform: scale(1);
+    margin-top: 4px;
+  }
 
   /* ── Elevated talk button ABOVE the equal 3-button bottom row ── */
   #view-live #hsSkillPane-speaking .hs-studio-dock {

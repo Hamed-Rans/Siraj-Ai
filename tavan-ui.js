@@ -238,12 +238,12 @@
         });
     }
 
-    function renderTranscriptIntoPanel() {
+    function renderTranscriptIntoPanel(isNewTurn) {
         const box = $('hsTranscriptBox');
         if (!box) return;
         if (!state.transcriptTurns.length) {
             box.innerHTML = '<div class="hs-transcript-empty">متن گفتگوی زنده اینجا ظاهر می‌شود.<br>در حالت «کلیکی» پیوسته صحبت کن یا در حالت «نگهداشتنی» هنگام صحبت دکمه را نگه دار.</div>';
-            updateMobileHsCaptionAndCount();
+            updateMobileHsCaptionAndCount(false);
             return;
         }
         box.innerHTML = '';
@@ -261,38 +261,152 @@
             box.appendChild(turnEl);
         });
         box.scrollTop = box.scrollHeight;
-        updateMobileHsCaptionAndCount();
+        updateMobileHsCaptionAndCount(!!isNewTurn);
     }
 
-    function updateMobileHsCaptionAndCount() {
+    /* ── Live streaming caption controller (mobile subtitle feel) ── */
+    const captionStream = {
+        role: '',
+        fullText: '',
+        pageStart: 0,
+        shownLen: 0,
+        timer: null,
+        fading: false,
+        PAGE_MAX: 105
+    };
+
+    function clearCaptionTimer() {
+        if (captionStream.timer) {
+            clearTimeout(captionStream.timer);
+            captionStream.timer = null;
+        }
+    }
+
+    function setCaptionCursor(active) {
+        const box = $('tmHsCaptionBox');
+        if (box) box.classList.toggle('is-streaming', !!active);
+    }
+
+    function findWordBreakBack(str, idx) {
+        const sp = str.lastIndexOf(' ', idx);
+        return sp > captionStream.pageStart + 16 ? sp + 1 : idx;
+    }
+
+    function stepCaptionStream() {
+        captionStream.timer = null;
+        const txtEl = $('tmHsCaptionTxt');
+        const whoEl = $('tmHsCaptionWho');
+        if (!txtEl || captionStream.fading) return;
+
+        if (!captionStream.fullText) {
+            if (whoEl) whoEl.textContent = 'سراج';
+            txtEl.textContent = 'آماده هم‌صحبتی هستم! برای شروع صحبت، دکمه‌ی پایین را بزن.';
+            setCaptionCursor(false);
+            return;
+        }
+
+        if (whoEl) whoEl.textContent = captionStream.role === 'user' ? 'شما' : 'سراج';
+
+        const visibleTotal = captionStream.fullText.length - captionStream.pageStart;
+        const currentlyShown = captionStream.shownLen - captionStream.pageStart;
+
+        // If the current page is getting long and more text exists, fade out gently and flip to fresh text
+        if (currentlyShown >= captionStream.PAGE_MAX && captionStream.shownLen < captionStream.fullText.length) {
+            captionStream.fading = true;
+            txtEl.classList.add('is-fading');
+            captionStream.timer = setTimeout(function () {
+                const nextStart = findWordBreakBack(captionStream.fullText, captionStream.shownLen);
+                captionStream.pageStart = nextStart;
+                captionStream.shownLen = Math.max(captionStream.shownLen, nextStart);
+                txtEl.textContent = captionStream.fullText.slice(captionStream.pageStart, captionStream.shownLen);
+                txtEl.classList.remove('is-fading');
+                captionStream.fading = false;
+                stepCaptionStream();
+            }, 220);
+            return;
+        }
+
+        if (captionStream.shownLen < captionStream.fullText.length) {
+            const behind = captionStream.fullText.length - captionStream.shownLen;
+            // Adaptive step so typing stays locked to real speech without lagging
+            const step = behind > 24 ? 3 : (behind > 10 ? 2 : 1);
+            captionStream.shownLen = Math.min(captionStream.fullText.length, captionStream.shownLen + step);
+            txtEl.textContent = captionStream.fullText.slice(captionStream.pageStart, captionStream.shownLen);
+            setCaptionCursor(true);
+            const delay = behind > 16 ? 12 : 20;
+            captionStream.timer = setTimeout(stepCaptionStream, delay);
+        } else {
+            // Caught up with incoming stream; keep visible text crisp
+            if (visibleTotal >= 0) {
+                txtEl.textContent = captionStream.fullText.slice(captionStream.pageStart);
+            }
+            setCaptionCursor(state.charMode === 'speaking');
+        }
+    }
+
+    function updateMobileHsCaptionAndCount(isNewTurn) {
         const cntEl = $('tmHsChatCount');
         if (cntEl) {
             cntEl.textContent = String(state.transcriptTurns.length).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
         }
-        const whoEl = $('tmHsCaptionWho');
         const txtEl = $('tmHsCaptionTxt');
-        if (!txtEl) return;
         const last = state.transcriptTurns[state.transcriptTurns.length - 1];
         if (!last || !last.text) {
-            if (whoEl) whoEl.textContent = 'سراج';
-            txtEl.textContent = 'آماده هم‌صحبتی هستم! برای شروع صحبت، دکمه‌ی پایین را بزن.';
+            clearCaptionTimer();
+            captionStream.role = '';
+            captionStream.fullText = '';
+            captionStream.pageStart = 0;
+            captionStream.shownLen = 0;
+            captionStream.fading = false;
+            if (txtEl) txtEl.classList.remove('is-fading');
+            stepCaptionStream();
             return;
         }
-        if (whoEl) whoEl.textContent = last.role === 'user' ? 'شما' : 'سراج';
-        txtEl.textContent = last.text;
+
+        const roleChanged = captionStream.role !== last.role;
+        const textReset = isNewTurn || roleChanged || !last.text.startsWith(captionStream.fullText.slice(0, Math.min(8, captionStream.fullText.length)));
+
+        if (textReset) {
+            clearCaptionTimer();
+            captionStream.role = last.role;
+            captionStream.fullText = last.text;
+            captionStream.pageStart = 0;
+            captionStream.shownLen = 0;
+            captionStream.fading = false;
+            if (txtEl && txtEl.textContent && txtEl.textContent.trim().length > 0 && captionStream.role) {
+                captionStream.fading = true;
+                txtEl.classList.add('is-fading');
+                captionStream.timer = setTimeout(function () {
+                    txtEl.textContent = '';
+                    txtEl.classList.remove('is-fading');
+                    captionStream.fading = false;
+                    stepCaptionStream();
+                }, 190);
+            } else {
+                stepCaptionStream();
+            }
+            return;
+        }
+
+        captionStream.fullText = last.text;
+        if (!captionStream.timer && !captionStream.fading) {
+            stepCaptionStream();
+        }
     }
 
     function appendTranscript(role, chunk) {
         if (!chunk) return;
         const last = state.transcriptTurns[state.transcriptTurns.length - 1];
+        let isNewTurn = false;
         if (last && last.role === role && !last.closed) {
             last.text += chunk;
         } else {
             if (last) last.closed = true;
             state.transcriptTurns.push({ role: role === 'user' ? 'user' : 'bot', text: chunk, closed: false });
             if (state.transcriptTurns.length > 60) state.transcriptTurns.shift();
+            isNewTurn = true;
         }
-        renderTranscriptIntoPanel();
+        renderTranscriptIntoPanel(isNewTurn);
     }
 
     function closeTranscriptTurn(role) {
