@@ -221,12 +221,10 @@
 
         updateNavLiveIndicator();
 
-        const livePill = $('tmHsTopLivePill');
-        if (livePill) {
-            const isLive = !!(state.connected || state.connecting || state.reconnecting);
-            livePill.classList.toggle('is-live', isLive);
-            livePill.textContent = isLive ? '● زنده' : '● آماده';
-        }
+        // Sync talk-mode pills inside mobile Settings bottom sheet
+        document.querySelectorAll('[data-tm-talkmode]').forEach(function (btn) {
+            btn.classList.toggle('active', btn.getAttribute('data-tm-talkmode') === state.talkMode);
+        });
     }
 
     function closeAllLiveDropdowns(exceptId) {
@@ -407,13 +405,10 @@
                 '<div class="hs-skills-viewport">' +
                     '<div class="hs-skill-pane hs-skill-speaking' + (state.activeSkill === 'speaking' ? ' active' : '') + '" id="hsSkillPane-speaking" data-skill="speaking">' +
                 '<div class="tm-mobile-backbar">' +
-                    '<button type="button" class="tm-back-btn" onclick="window.__tmBackToHub && window.__tmBackToHub()">' +
-                        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>' +
-                        '<span>مهارت‌ها</span>' +
+                    '<button type="button" class="tm-back-btn" onclick="window.__tmBackToHub && window.__tmBackToHub()" aria-label="بازگشت به مهارت‌ها" title="بازگشت به مهارت‌ها">' +
+                        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>' +
                     '</button>' +
-                    '<strong class="tm-backbar-title">هم‌سخن · مکالمه زنده</strong>' +
-                    '<span class="tm-hs-live-pill" id="tmHsTopLivePill">● آماده</span>' +
-                    '<span class="tm-backbar-spacer" aria-hidden="true"></span>' +
+                    '<strong class="tm-backbar-title">هم‌سخن</strong>' +
                 '</div>' +
                 '<div class="hs-stage" id="hsStage" data-state="idle">' +
                     '<div class="hs-stage-aura" aria-hidden="true"></div>' +
@@ -430,30 +425,40 @@
 
                     '<div class="hs-avatar-wrap" id="hsAvatarWrap" aria-label="اخترک نور سراج"></div>' +
 
-                    '<div class="tm-hs-caption-box" id="tmHsCaptionBox">' +
-                        '<span class="tm-hs-caption-who" id="tmHsCaptionWho">سراج</span>' +
-                        '<div class="tm-hs-caption-txt" id="tmHsCaptionTxt">آماده هم‌صحبتی هستم! برای شروع صحبت، دکمه‌ی پایین را بزن.</div>' +
+                    '<div class="tm-hs-caption-wrap" id="tmHsCaptionWrap">' +
+                        '<div class="tm-hs-caption-box" id="tmHsCaptionBox">' +
+                            '<div class="tm-hs-caption-head">' +
+                                '<span class="tm-hs-caption-who" id="tmHsCaptionWho">سراج</span>' +
+                                '<button type="button" class="tm-hs-caption-eye" id="tmHsCaptionToggle" onclick="window.__tmToggleHsCaption && window.__tmToggleHsCaption()" title="مخفی کردن متن" aria-label="مخفی کردن متن">' +
+                                    '<svg class="tm-hs-ico-hide" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>' +
+                                    '<svg class="tm-hs-ico-show" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>' +
+                                '</button>' +
+                            '</div>' +
+                            '<div class="tm-hs-caption-txt" id="tmHsCaptionTxt">آماده هم‌صحبتی هستم! برای شروع صحبت، دکمه‌ی پایین را بزن.</div>' +
+                        '</div>' +
+                        '<button type="button" class="tm-hs-caption-reveal" onclick="window.__tmToggleHsCaption && window.__tmToggleHsCaption()">' +
+                            '<svg class="tm-hs-ico" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>' +
+                            '<span>نمایش متن</span>' +
+                        '</button>' +
                     '</div>' +
 
                     '<div class="hs-studio-dock">' +
                         '<div class="hs-controls-row">' +
-                            '<button type="button" class="hs-ctrl-btn mute" id="hsMuteBtn" onclick="window.__handleSecondaryLiveBtn()" disabled>' +
+                            '<button type="button" class="hs-ctrl-btn mute" id="hsMuteBtn" onclick="window.__handleSecondaryLiveBtn()" disabled title="میکروفون / قطع اتصال">' +
                                 '<svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg>' +
                                 '<span id="hsMuteLabel">میکروفون باز</span>' +
                             '</button>' +
-                            '<button type="button" class="hs-ctrl-btn primary" id="hsConnectBtn">' +
-                                '<svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>' +
-                                '<span id="hsConnectLabel">شروع هم‌صحبتی</span>' +
-                            '</button>' +
-                        '</div>' +
-
-                        '<div class="tm-hs-dock-secondary">' +
-                            '<button type="button" class="tm-hs-sec-btn" data-tm-hs-sheet="chat">' +
+                            '<button type="button" class="tm-hs-sec-btn tm-hs-chat-trigger" data-tm-hs-sheet="chat" title="متن و دستیار">' +
                                 '<svg class="tm-hs-ico" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' +
                                 '<span>متن و دستیار</span>' +
                                 '<span class="tm-hs-count-pill" id="tmHsChatCount">۰</span>' +
                             '</button>' +
-                            '<button type="button" class="tm-hs-sec-btn" data-tm-hs-sheet="settings">' +
+                            '<button type="button" class="hs-ctrl-btn primary" id="hsConnectBtn" aria-label="شروع هم‌صحبتی">' +
+                                '<svg class="hs-conn-ico-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg>' +
+                                '<svg class="hs-conn-ico-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>' +
+                                '<span id="hsConnectLabel">شروع هم‌صحبتی</span>' +
+                            '</button>' +
+                            '<button type="button" class="tm-hs-sec-btn tm-hs-settings-trigger" data-tm-hs-sheet="settings" title="صدا و مدل">' +
                                 '<svg class="tm-hs-ico" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>' +
                                 '<span>صدا و مدل</span>' +
                             '</button>' +
@@ -466,6 +471,13 @@
                             '<div class="tm-hs-sheet-head">' +
                                 '<strong class="tm-hs-sheet-title"><svg class="tm-hs-ico" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg><span>تنظیمات صدا و مدل گفتگو</span></strong>' +
                                 '<button type="button" class="tm-hs-sheet-close" onclick="window.__tmCloseHsSheet && window.__tmCloseHsSheet()">بستن</button>' +
+                            '</div>' +
+                            '<div class="tm-hs-mode-group">' +
+                                '<span class="tm-hs-mode-lbl">شیوه صحبت:</span>' +
+                                '<div class="tm-hs-mode-pills">' +
+                                    '<button type="button" class="tm-hs-mode-pill' + (state.talkMode === 'tap' ? ' active' : '') + '" data-tm-talkmode="tap" onclick="window.__tmSetTalkMode && window.__tmSetTalkMode(\'tap\')">کلیکی (پیوسته)</button>' +
+                                    '<button type="button" class="tm-hs-mode-pill' + (state.talkMode === 'hold' ? ' active' : '') + '" data-tm-talkmode="hold" onclick="window.__tmSetTalkMode && window.__tmSetTalkMode(\'hold\')">نگه‌داشتنی (PTT)</button>' +
+                                '</div>' +
                             '</div>' +
                             '<div class="hs-dd-with-test">' +
                                 '<div class="hs-dd" id="hsVoiceDD">' +

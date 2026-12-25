@@ -410,6 +410,38 @@
   window.__tmOpenHsSheet = openHsSheet;
   window.__tmCloseHsSheet = closeHsSheet;
 
+  /* ── Caption hide/show toggle ── */
+  const CAPTION_HIDE_KEY = 'siraj_hs_caption_hidden_v1';
+  function applyCaptionVisibility() {
+    const wrap = $('tmHsCaptionWrap');
+    if (!wrap) return;
+    const hidden = localStorage.getItem(CAPTION_HIDE_KEY) === '1';
+    wrap.classList.toggle('is-hidden', hidden);
+  }
+  window.__tmToggleHsCaption = function () {
+    const hidden = localStorage.getItem(CAPTION_HIDE_KEY) === '1';
+    try { localStorage.setItem(CAPTION_HIDE_KEY, hidden ? '0' : '1'); } catch (_) {}
+    applyCaptionVisibility();
+  };
+
+  /* ── Talk mode switch inside Settings sheet ── */
+  window.__tmSetTalkMode = function (mode) {
+    if (mode !== 'tap' && mode !== 'hold') return;
+    const T = window.__SirajTavan;
+    if (!T || !T.state) return;
+    if (T.state.talkMode === mode) return;
+    if (typeof window.__toggleLiveTalkMode === 'function') {
+      window.__toggleLiveTalkMode();
+    } else {
+      T.state.talkMode = mode;
+      try { localStorage.setItem('siraj_live_talk_mode', mode); } catch (_) {}
+      if (typeof T.updateControlsUI === 'function') T.updateControlsUI();
+    }
+    document.querySelectorAll('[data-tm-talkmode]').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-tm-talkmode') === mode);
+    });
+  };
+
   /* ── واکاو ── */
   function renderVakav() {
     const el = $('tmVakav');
@@ -608,6 +640,7 @@
   window.__tmOnLiveRender = function () {
     ensureSheetEls();
     renderHub();
+    applyCaptionVisibility();
     if ($('tmVakav') && $('tmVakav').classList.contains('tm-open')) renderVakav();
     resetToHub();
   };
