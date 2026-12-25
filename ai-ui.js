@@ -114,7 +114,7 @@
                                 transform: 'scale3d(1, 1, 1)',
                                 opacity: 1
                             }
-                        ], { duration: 380, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+                        ], { duration: 520, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' });
                     } catch (_) {}
                 }
                 return res;
@@ -154,7 +154,7 @@
                                 transform: 'translate3d(0, 0, 0) scale(1, 1)',
                                 opacity: 1
                             }
-                        ], { duration: 480, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+                        ], { duration: 520, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' });
                     } catch (_) {}
                 }
                 return res;
