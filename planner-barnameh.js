@@ -574,7 +574,7 @@
       el('span', { style: { fontSize: '11px', color: 'var(--pb-text-3)' }, text: 'یادگرفته‌ها و تمرین‌ها' })
     ]);
 
-    stateA.append(mobileGuideHead, coachCard, studyBar, libBtn);
+    stateA.append(mobileGuideHead, studyBar, coachCard, libBtn);
 
     // STATE C: هم‌نشین سراج (Real AI Chat + Dynamic Quick Tools)
     const stateC = el('div', { className: `pb-slot-state${ui.slotState === 'C' ? ' active' : ''}` });
@@ -1130,9 +1130,9 @@
     }
 
     const scroll = el('div', { className: 'pb-view-scroll' });
-    const wrap = el('div', { className: 'pb-main-wrap' });
+    const wrap = el('div', { className: 'pbd-wrap' });
 
-    // Mobile 2-button command bar (<900px)
+    // Mobile 2-button command bar (601px-900px where side-panel is hidden)
     const mobBar = el('div', { className: 'pb-mobile-cmd-bar' }, [
       el('button', { type: 'button', className: 'pb-btn-outline', style: { flex: '1', height: '42px' }, text: '✦ هدایت‌گر', onClick: () => setSlotState('A', true) }),
       el('div', { style: { flex: '1.15', display: 'flex', borderRadius: '12px', overflow: 'hidden', border: '1px solid var(--pb-copper-border)', background: 'var(--pb-copper-soft)' } }, [
@@ -1141,12 +1141,12 @@
       ])
     ]);
 
-    // 7-day Week Strip + Progress Readout
+    // 7-day Week Strip Card + Progress Ring Card («پیشرفت امروز»)
     const days = buildWeekDays();
     const curDayObj = days.find((d) => d.key === store.selectedDay) || days.find((d) => d.isToday) || days[0];
     store.selectedDay = curDayObj.key;
 
-    const strip = el('div', { className: 'pb-week-strip', role: 'tablist', 'aria-label': 'نوار هفته' });
+    const strip = el('div', { className: 'pbd-week-strip', role: 'tablist', 'aria-label': 'نوار هفته' });
     days.forEach((d) => {
       const dt = getDayTasks(d.key);
       const total = dt.length;
@@ -1159,35 +1159,91 @@
 
       strip.appendChild(el('button', {
         type: 'button',
-        className: `pb-day-btn${d.key === store.selectedDay ? ' active' : ''}`,
+        className: `pbd-day-btn${d.key === store.selectedDay ? ' active' : ''}`,
         onClick: () => { store.selectedDay = d.key; renderMainQueue(); }
       }, [
-        el('span', { className: 'pb-day-lbl', text: d.isToday ? 'امروز' : d.short }),
-        el('span', { className: 'pb-day-num pb-num', text: toFa(d.num) }),
-        el('span', { className: `pb-day-dot ${dot}` })
+        el('span', { className: 'pbd-day-lbl', text: d.isToday ? 'امروز' : d.short }),
+        el('span', { className: 'pbd-day-num pb-num', text: toFa(d.num) }),
+        el('span', { className: `pbd-day-dot ${dot}` })
       ]));
     });
 
     const curTasks = getDayTasks(store.selectedDay);
     const totalMin = curTasks.reduce((a, b) => a + b.minutes, 0);
     const doneMin = curTasks.reduce((a, b) => a + (b.done ? b.minutes : 0), 0);
+    const doneCount = curTasks.filter((t) => t.done).length;
     const pct = totalMin > 0 ? Math.round((doneMin / totalMin) * 100) : 0;
+    const nextTask = curTasks.find((t) => !t.done);
+    const isPast = curDayObj.key < store.todayKey;
 
-    const topbar = el('div', { className: 'pb-glass-card pb-queue-topbar' }, [
-      strip,
-      el('div', { className: 'pb-progress-readout' }, [
-        el('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', fontSize: '12px' } }, [
-          el('span', { className: 'pb-num' }, [
-            el('strong', { text: `${toFa(doneMin)} از ${toFa(totalMin)} دقیقه` }),
-            el('span', { style: { color: 'var(--pb-text-3)' }, text: ` · ${toFa(curTasks.length)} گام` })
-          ]),
-          el('span', { className: 'pb-copper-badge pb-num', text: `${toFa(getStreakDays())} روز` })
+    const weekCard = el('section', { className: 'pbd-card pbd-week-card', 'aria-label': 'تقویم هفته' }, [
+      el('div', { className: 'pbd-week-head' }, [
+        el('div', {}, [
+          el('h1', { className: 'pbd-day-title', text: curDayObj.isToday ? 'برنامه‌ی امروز' : (isPast ? `گزارش ${toFa(curDayObj.full)}` : `برنامه‌ی ${toFa(curDayObj.full)}`) }),
+          el('p', { className: 'pbd-day-sub', text: toFa(curDayObj.full) })
         ]),
-        el('div', { className: 'pb-progress-track' }, el('div', { className: `pb-progress-fill${totalMin > 0 && doneMin === totalMin ? ' complete' : ''}`, style: { width: `${pct}%` } }))
+        el('span', { className: 'pbd-streak-pill pb-num', text: `🔥 ${toFa(getStreakDays())} روز` })
+      ]),
+      strip
+    ]);
+
+    // Circular Progress Ring Card (brought from mobile design)
+    const ring = el('div', { className: `pbd-ring${pct === 100 && curTasks.length ? ' complete' : ''}` });
+    const ringSvg = svgEl('svg', { viewBox: '0 0 96 96', 'aria-hidden': 'true' });
+    const ringDefs = svgEl('defs');
+    const ringGrad = svgEl('linearGradient', { id: 'pbdRingGradient', x1: '0%', y1: '0%', x2: '100%', y2: '100%' });
+    ringGrad.append(svgEl('stop', { offset: '0%', 'stop-color': '#2563EB' }), svgEl('stop', { offset: '100%', 'stop-color': '#38BDF8' }));
+    const ringGold = svgEl('linearGradient', { id: 'pbdRingGold', x1: '0%', y1: '0%', x2: '100%', y2: '100%' });
+    ringGold.append(svgEl('stop', { offset: '0%', 'stop-color': '#F5C26B' }), svgEl('stop', { offset: '100%', 'stop-color': '#FDE68A' }));
+    ringDefs.append(ringGrad, ringGold);
+    const circ = 2 * Math.PI * 40;
+    ringSvg.append(
+      ringDefs,
+      svgEl('circle', { className: 'pbd-ring-track', cx: '48', cy: '48', r: '40' }),
+      svgEl('circle', {
+        className: 'pbd-ring-progress',
+        cx: '48', cy: '48', r: '40',
+        'stroke-dasharray': circ.toFixed(2),
+        'stroke-dashoffset': (circ - circ * pct / 100).toFixed(2)
+      })
+    );
+    ring.append(
+      ringSvg,
+      el('span', { className: 'pbd-orbit', style: { transform: `rotate(${pct * 3.6}deg)`, opacity: pct ? '1' : '0' } }, el('i', {})),
+      el('span', { className: 'pbd-percent pb-num', text: `${toFa(pct)}٪` })
+    );
+
+    const progressCard = el('section', { className: 'pbd-card pbd-progress-card', 'aria-label': 'پیشرفت امروز' }, [
+      ring,
+      el('div', { className: 'pbd-progress-body' }, [
+        el('div', { className: 'pbd-progress-head' }, [
+          el('strong', { text: curDayObj.isToday ? 'پیشرفت امروز' : 'خلاصه این روز' }),
+          curTasks.length && pct === 100 ? el('span', { className: 'pbd-ready-badge', text: 'تکمیل ✓' }) : null
+        ]),
+        el('div', { className: 'pbd-metrics' }, [
+          el('div', { className: 'pbd-metric' }, [
+            el('span', { text: 'گام‌ها' }),
+            el('strong', { className: 'pb-num', text: `${toFa(doneCount)} از ${toFa(curTasks.length)}` })
+          ]),
+          el('div', { className: 'pbd-metric' }, [
+            el('span', { text: 'زمان' }),
+            el('strong', { className: 'pb-num', text: `${toFa(doneMin)} از ${toFa(totalMin)} دق` })
+          ])
+        ]),
+        el('p', {
+          className: 'pbd-next-hint',
+          text: nextTask
+            ? `گام بعدی: ${store.skills[nextTask.skill]?.label || 'تمرین'} · ${toFa(nextTask.minutes)} دقیقه`
+            : (curTasks.length ? 'مسیر این روز کامل شد ✦' : 'برای این روز تمرینی ثبت نشده است.')
+        })
       ])
     ]);
 
-    wrap.append(mobBar, topbar);
+    const topGrid = el('div', { className: 'pbd-top-grid' }, [weekCard, progressCard]);
+    wrap.append(mobBar, topGrid);
+
+    // Structured Queue Frame Card
+    const queueCard = el('section', { className: 'pbd-card pbd-queue-card', 'aria-label': 'صف تمرین‌ها' });
 
     // Conditional Yesterday Carryover Banner (only if yesterday truly has unfinished tasks)
     const yestObj = days.find((d) => d.isYesterday);
@@ -1195,7 +1251,7 @@
       const yTasks = getDayTasks(yestObj.key);
       const pending = yTasks.find((t) => !t.done);
       if (pending) {
-        wrap.appendChild(el('div', { className: 'pb-carryover-banner' }, [
+        queueCard.appendChild(el('div', { className: 'pb-carryover-banner' }, [
           el('span', { className: 'pb-num', text: `۱ گام از دیروز ناتمام مانده: ${pending.title} (${toFa(pending.minutes)} دقیقه)` }),
           el('div', { style: { display: 'inline-flex', gap: '6px' } }, [
             el('button', {
@@ -1223,10 +1279,12 @@
     }
 
     // Queue Heading
-    const isPast = curDayObj.key < store.todayKey;
     const headingTxt = curDayObj.isToday ? 'صفِ اجرای امروز' : (isPast ? `گزارش ${toFa(curDayObj.full)} — فقط خواندنی` : `صفِ ${toFa(curDayObj.full)}`);
-    wrap.appendChild(el('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 4px', gap: '8px', flexWrap: 'wrap' } }, [
-      el('h2', { style: { fontSize: '15.5px', fontWeight: '800', margin: '0' }, text: headingTxt }),
+    queueCard.appendChild(el('div', { className: 'pbd-queue-head' }, [
+      el('div', { className: 'pbd-queue-title-wrap' }, [
+        el('h2', { text: headingTxt }),
+        !isPast && nextTask ? el('span', { className: 'pbd-ready-badge', text: 'آماده اجرا' }) : null
+      ]),
       el('div', { style: { display: 'inline-flex', alignItems: 'center', gap: '6px' } }, [
         store.undoStack.length ? el('button', { type: 'button', className: 'pb-btn-ghost accent', text: '↶ بازگشت', onClick: undoLast }) : null,
         el('button', {
@@ -1393,7 +1451,7 @@
       }
     }
 
-    wrap.appendChild(list);
+    queueCard.appendChild(list);
 
     // Quick-Add Bar (Hidden on past days)
     if (!isPast) {
@@ -1441,13 +1499,11 @@
           showToast(`گام «${title}» اضافه شد.`, true);
         }
       }, [qaSelect, durGroup, qaTitle, el('button', { type: 'submit', className: 'pb-btn-outline', text: '+ افزودن' })]);
-      wrap.appendChild(qaForm);
+      queueCard.appendChild(qaForm);
     }
 
     // Utility Row
-    wrap.appendChild(el('div', {
-      style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 4px 0', borderTop: '1px solid var(--pb-border)', fontSize: '12px', color: 'var(--pb-text-3)', flexWrap: 'wrap', gap: '8px' }
-    }, [
+    queueCard.appendChild(el('div', { className: 'pbd-queue-footer' }, [
       el('span', { text: 'صفِ تمرین امروزت همگام با نِما و تَوان است.' }),
       el('button', {
         type: 'button',
@@ -1470,6 +1526,7 @@
       })
     ]));
 
+    wrap.appendChild(queueCard);
     scroll.appendChild(wrap);
     view.appendChild(scroll);
   }
