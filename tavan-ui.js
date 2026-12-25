@@ -328,12 +328,29 @@
 
         if (captionStream.shownLen < captionStream.fullText.length) {
             const behind = captionStream.fullText.length - captionStream.shownLen;
-            // Adaptive step so typing stays locked to real speech without lagging
-            const step = behind > 24 ? 3 : (behind > 10 ? 2 : 1);
+            // Pace bot speech caption against the live Web Audio playback queue (nextPlayTime - currentTime)
+            let delay = 22;
+            let step = 1;
+            if (captionStream.role === 'bot' && state.playCtx && Number.isFinite(state.nextPlayTime)) {
+                const remainMs = Math.max(0, (state.nextPlayTime - state.playCtx.currentTime) * 1000);
+                if (remainMs > 180) {
+                    // Spread remaining characters across the queued audio duration for natural sync
+                    const targetDelay = remainMs / Math.max(1, behind);
+                    delay = Math.max(42, Math.min(98, Math.round(targetDelay)));
+                    step = 1;
+                } else {
+                    // Audio is almost done; gently catch up so caption finishes right with the voice
+                    delay = behind > 18 ? 16 : 28;
+                    step = behind > 28 ? 2 : 1;
+                }
+            } else {
+                // User transcription: keep crisp and responsive
+                step = behind > 24 ? 3 : (behind > 10 ? 2 : 1);
+                delay = behind > 16 ? 14 : 24;
+            }
             captionStream.shownLen = Math.min(captionStream.fullText.length, captionStream.shownLen + step);
             txtEl.textContent = captionStream.fullText.slice(captionStream.pageStart, captionStream.shownLen);
             setCaptionCursor(true);
-            const delay = behind > 16 ? 12 : 20;
             captionStream.timer = setTimeout(stepCaptionStream, delay);
         } else {
             // Caught up with incoming stream; keep visible text crisp
