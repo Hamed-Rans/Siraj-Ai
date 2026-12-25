@@ -82,25 +82,38 @@
   }
   .tm-hs-body-back:active { transform: scale(0.92); }
   .tm-hs-body-back svg { width: 18px; height: 18px; }
-  .tm-hs-body-title {
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--text-main, #F8FAFC);
-    opacity: 0.92;
-    white-space: nowrap;
-    padding: 0 4px;
-    text-shadow: 0 2px 10px rgba(2, 6, 18, 0.4);
+  .tm-hs-body-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--border-strong, rgba(148, 185, 255, 0.2));
+    background: var(--glass, rgba(16, 28, 54, 0.85));
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 8px 22px -8px rgba(2, 6, 18, 0.55);
+    color: var(--tm-sky, #38BDF8);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
   }
-  html[data-theme^="light"] .tm-hs-body-back {
+  .tm-hs-body-icon svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  html[data-theme^="light"] .tm-hs-body-back,
+  html[data-theme^="light"] .tm-hs-body-icon {
     background: rgba(255, 255, 255, 0.9);
     color: #0F172A;
     border-color: rgba(15, 23, 42, 0.12);
     box-shadow: 0 8px 18px -10px rgba(15, 23, 42, 0.2);
   }
-  html[data-theme^="light"] .tm-hs-body-title {
-    color: #0F172A;
-    text-shadow: none;
-  }
+  html[data-theme^="light"] .tm-hs-body-icon { color: #0284C7; }
 
   /* ── Hide top-right & top-left header islands + bottom nav while inside any Tavan subpage ── */
   body.tm-in-subpage #ghTitleIsland,
@@ -1169,20 +1182,20 @@
   #view-live #hsSkillPane-speaking .hs-status-pill {
     flex: 0 1 auto;
     min-width: 0;
-    max-width: 86%;
-    height: 26px;
-    padding: 0 11px;
+    max-width: 82%;
+    height: 22px;
+    padding: 0 9px;
     justify-content: center;
     border-radius: 999px;
     background: rgba(8, 15, 32, 0.86);
     border: 1px solid rgba(148, 185, 255, 0.14);
     -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
-    box-shadow: 0 8px 20px -10px rgba(2, 6, 18, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    box-shadow: 0 8px 18px -10px rgba(2, 6, 18, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06);
     color: var(--tm-text2);
-    font-size: 10px;
+    font-size: 9.2px;
     font-weight: 600;
-    gap: 6px;
+    gap: 5px;
     overflow: hidden;
   }
   html[data-theme^="light"] #view-live #hsSkillPane-speaking .hs-status-pill {
@@ -1196,7 +1209,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  #view-live #hsSkillPane-speaking .hs-status-dot { width: 6px; height: 6px; flex-shrink: 0; }
+  #view-live #hsSkillPane-speaking .hs-status-dot { width: 5px; height: 5px; flex-shrink: 0; }
   #view-live #hsSkillPane-speaking .hs-talkmode-btn { display: none !important; }
 
   /* Existing SerajOrb character — slightly lower for better visual balance */
@@ -1365,24 +1378,26 @@
     margin-top: 4px;
   }
 
-  /* ── Elevated talk button ABOVE the equal 3-button bottom row ── */
+  /* ── Talk button centered EQUALLY between caption box and bottom 3-button row ── */
   #view-live #hsSkillPane-speaking .hs-studio-dock {
     width: 100%;
     max-width: none;
-    margin-top: auto;
+    flex: 1 1 auto;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 14px;
-    flex-shrink: 0;
+    justify-content: space-between;
+    gap: 12px;
     padding-bottom: 2px;
+    transition: padding 0.34s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  /* Centered soft-squircle AI Voice Talk Button (icon-only waveform) */
+  /* Centered soft-squircle AI Voice Talk Button (glides smoothly up when caption hides!) */
   #view-live #hsSkillPane-speaking #hsConnectBtn {
     flex: 0 0 72px !important;
     width: 72px !important;
     height: 72px !important;
+    margin: auto 0 !important;
     padding: 0 !important;
     border-radius: 28px !important;
     display: inline-flex !important;
@@ -1392,7 +1407,10 @@
     color: #FFFFFF !important;
     border: 1px solid rgba(186, 230, 253, 0.45) !important;
     box-shadow: 0 14px 32px -8px rgba(37, 99, 235, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
-    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease !important;
+    transition:
+      transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.24s ease,
+      margin 0.34s cubic-bezier(0.22, 1, 0.36, 1) !important;
   }
   #view-live #hsSkillPane-speaking #hsConnectBtn:active { transform: scale(0.94) !important; }
   #view-live #hsSkillPane-speaking #hsConnectBtn > span { display: none !important; }
@@ -1405,6 +1423,34 @@
     stroke-width: 2.3;
     stroke-linecap: round;
     fill: none;
+  }
+  #view-live #hsSkillPane-speaking #hsConnectBtn .hs-conn-ico-wave line {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  /* Live animated waveform bars while holding PTT, listening, or speaking! */
+  #view-live #hsSkillPane-speaking #hsConnectBtn.ptt-holding .hs-conn-ico-wave line,
+  #view-live #hsSkillPane-speaking #hsStage[data-state="listening"] #hsConnectBtn .hs-conn-ico-wave line,
+  #view-live #hsSkillPane-speaking #hsStage[data-state="speaking"] #hsConnectBtn .hs-conn-ico-wave line,
+  #view-live #hsSkillPane-speaking #hsConnectBtn.connected .hs-conn-ico-wave line {
+    animation: tmWaveBar 0.85s ease-in-out infinite;
+  }
+  #view-live #hsSkillPane-speaking .hs-conn-ico-wave line:nth-child(1) { animation-delay: 0s !important; }
+  #view-live #hsSkillPane-speaking .hs-conn-ico-wave line:nth-child(2) { animation-delay: 0.14s !important; }
+  #view-live #hsSkillPane-speaking .hs-conn-ico-wave line:nth-child(3) { animation-delay: 0.28s !important; }
+  #view-live #hsSkillPane-speaking .hs-conn-ico-wave line:nth-child(4) { animation-delay: 0.18s !important; }
+  #view-live #hsSkillPane-speaking .hs-conn-ico-wave line:nth-child(5) { animation-delay: 0.06s !important; }
+  @keyframes tmWaveBar {
+    0%, 100% { transform: scaleY(0.45); opacity: 0.82; }
+    50% { transform: scaleY(1.22); opacity: 1; }
+  }
+  /* Subtle breathing idle pulse so it feels alive even before talking */
+  #view-live #hsSkillPane-speaking #hsConnectBtn:not(.ptt-holding):not(.connected) .hs-conn-ico-wave line {
+    animation: tmWaveIdle 2.2s ease-in-out infinite;
+  }
+  @keyframes tmWaveIdle {
+    0%, 100% { transform: scaleY(0.86); }
+    50% { transform: scaleY(1.08); }
   }
   #view-live #hsSkillPane-speaking #hsConnectBtn.connected {
     background: linear-gradient(135deg, #F87171, #DC2626) !important;

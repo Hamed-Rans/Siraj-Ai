@@ -358,9 +358,18 @@
         '<button type="button" class="tm-hs-body-back" onclick="window.__tmBackToHub && window.__tmBackToHub()" aria-label="بازگشت به مهارت‌ها" title="بازگشت به مهارت‌ها">' +
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>' +
         '</button>' +
-        '<strong class="tm-hs-body-title">هم‌سخن</strong>';
+        '<span class="tm-hs-body-icon" aria-label="هم‌سخن" title="هم‌سخن">' + ICONS.speaking + '</span>';
       document.body.appendChild(hdr);
     }
+  }
+
+  let hsHistoryPushed = false;
+  function pushSubpageHistory(id) {
+    if (!isMobileTavan() || hsHistoryPushed) return;
+    try {
+      history.pushState({ tmSubpage: id || 'speaking' }, '');
+      hsHistoryPushed = true;
+    } catch (_) {}
   }
 
   function setSubpageChrome(active, cardId) {
@@ -380,6 +389,7 @@
     closeSheetUi();
     closeAllLayers(wrap);
     setSubpageChrome(true, id);
+    pushSubpageHistory(id);
     if (id === 'reading') {
       renderVakav();
       const vk = $('tmVakav');
@@ -393,7 +403,7 @@
     wrap.classList.add('tm-layer-open');
   }
 
-  function closeLayer() {
+  function closeLayer(fromPopstate) {
     const wrap = getWrap();
     if (!wrap) return;
     closeHsSheet();
@@ -401,6 +411,12 @@
     wrap.classList.remove('tm-layer-open');
     setSubpageChrome(false);
     closeSheetUi();
+    if (fromPopstate) {
+      hsHistoryPushed = false;
+    } else if (hsHistoryPushed) {
+      hsHistoryPushed = false;
+      try { history.back(); } catch (_) {}
+    }
     setTimeout(refreshHubLive, 320);
   }
 
@@ -792,6 +808,30 @@
 
     const hsSheetBtn = t.closest('[data-tm-hs-sheet]');
     if (hsSheetBtn) { openHsSheet(hsSheetBtn.getAttribute('data-tm-hs-sheet')); return; }
+  });
+
+  window.addEventListener('popstate', function () {
+    const hsScrim = $('tmHsBodyScrim');
+    if (hsScrim && hsScrim.classList.contains('open')) {
+      closeHsSheet();
+      // Keep the subpage history guard intact when dismissing a sheet
+      if (document.body.classList.contains('tm-in-subpage')) {
+        try { history.pushState({ tmSubpage: 'speaking' }, ''); hsHistoryPushed = true; } catch (_) {}
+      }
+      return;
+    }
+    const wkSheet = $('tmSheet');
+    if (wkSheet && wkSheet.classList.contains('open')) {
+      closeSheetUi();
+      if (document.body.classList.contains('tm-in-subpage')) {
+        try { history.pushState({ tmSubpage: 'reading' }, ''); hsHistoryPushed = true; } catch (_) {}
+      }
+      return;
+    }
+    const wrap = getWrap();
+    if (wrap && wrap.classList.contains('tm-layer-open')) {
+      closeLayer(true);
+    }
   });
 
   document.addEventListener('keydown', function (e) {
