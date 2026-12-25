@@ -87,7 +87,7 @@
     }
 
     function patchStageHandlers() {
-        /* ── True iPhone-Grade FLIP Morph: Thinking Pill (364×54) -> Borderless Answer Card ── */
+        /* ── True GPU-only FLIP Morph (scale3d + opacity, ZERO layout thrash!): Thinking Pill -> Answer Card ── */
         const origPromote = window.adiPromoteToAnswerCard;
         if (typeof origPromote === 'function' && !origPromote.__aiUiFlip) {
             const flipPromote = function () {
@@ -96,33 +96,25 @@
                 if (!di || !view || !view.animate || di.classList.contains('adi-prominent')) {
                     return origPromote.apply(this, arguments);
                 }
-                const firstDi = di.getBoundingClientRect();
                 const firstView = view.getBoundingClientRect();
                 const res = origPromote.apply(this, arguments);
-                const lastDi = di.getBoundingClientRect();
                 const lastView = view.getBoundingClientRect();
-                if (firstView.width > 0 && lastView.width > 0 && (Math.abs(lastView.width - firstView.width) > 4 || Math.abs(lastView.height - firstView.height) > 4)) {
+                if (firstView.width > 0 && lastView.width > 0) {
+                    const sx = firstView.width / lastView.width;
+                    const sy = firstView.height / lastView.height;
                     try {
-                        di.animate([
-                            { width: firstDi.width + 'px', borderRadius: '999px' },
-                            { width: lastDi.width + 'px', borderRadius: '28px' }
-                        ], { duration: 560, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
                         view.animate([
                             {
-                                width: firstView.width + 'px',
-                                height: firstView.height + 'px',
-                                borderRadius: '999px',
-                                padding: '0px 48px',
-                                overflow: 'hidden'
+                                transformOrigin: 'top center',
+                                transform: 'scale3d(' + sx + ', ' + sy + ', 1)',
+                                opacity: 0.85
                             },
                             {
-                                width: lastView.width + 'px',
-                                height: lastView.height + 'px',
-                                borderRadius: '28px',
-                                padding: '16px 18px',
-                                overflow: 'hidden'
+                                transformOrigin: 'top center',
+                                transform: 'scale3d(1, 1, 1)',
+                                opacity: 1
                             }
-                        ], { duration: 560, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+                        ], { duration: 380, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
                     } catch (_) {}
                 }
                 return res;

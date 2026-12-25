@@ -99,11 +99,12 @@ html[data-theme^="light"] #aiWorkspace.ai-workspace {
 }
 
 #aiDynamicIsland.ai-dynamic-island {
-  background: var(--glass, var(--card-solid)) !important;
-  backdrop-filter: blur(22px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+  background: color-mix(in srgb, var(--card-solid, var(--panel-bg)) 96%, transparent) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
   border: 1px solid var(--border-strong, var(--border)) !important;
   box-shadow: var(--shadow-island, 0 16px 38px rgba(0, 0, 0, 0.45)) !important;
+  will-change: transform, opacity;
 }
 html[data-theme="lapis-light"] #aiDynamicIsland.ai-dynamic-island,
 html[data-theme="paper"] #aiDynamicIsland.ai-dynamic-island,
@@ -114,6 +115,8 @@ html[data-theme^="light"] #aiDynamicIsland.ai-dynamic-island {
 /* Expanded Dynamic Island: stays compact at initial pill size & synced with active theme */
 #aiDynamicIsland.ai-dynamic-island.expanded {
   background: color-mix(in srgb, var(--panel-bg, var(--card-solid)) 88%, var(--subtle-strong, rgba(255, 255, 255, 0.08)) 12%) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
   border: 1px solid var(--border-strong, var(--border)) !important;
   box-shadow: var(--shadow-island, 0 16px 38px rgba(0, 0, 0, 0.5)) !important;
 }
@@ -166,39 +169,36 @@ html[data-theme^="light"] #aiDynamicIsland.expanded .adi-input-col {
   line-height: 24px !important;
 }
 @keyframes adiIslandOpenMorph {
-  0% { transform: translateX(-50%) scale(0.968); }
-  58% { transform: translateX(-50%) scale(1.012); }
-  100% { transform: translateX(-50%) scale(1); }
+  0% { transform: translate3d(-50%, 0, 0) scale(0.975); }
+  100% { transform: translate3d(-50%, 0, 0) scale(1); }
 }
 @keyframes adiPillSlotIn {
-  0% { opacity: 0; transform: scaleX(0.88) scaleY(0.94); filter: blur(3px); }
-  62% { opacity: 1; filter: blur(0); }
-  100% { opacity: 1; transform: scaleX(1) scaleY(1); filter: blur(0); }
+  0% { opacity: 0; transform: scale3d(0.94, 0.96, 1); }
+  100% { opacity: 1; transform: scale3d(1, 1, 1); }
 }
 @keyframes adiToolPopIn {
-  0% { opacity: 0; transform: scale(0.68) translateY(2px); }
-  68% { opacity: 1; transform: scale(1.06) translateY(0); }
-  100% { opacity: 1; transform: scale(1) translateY(0); }
+  0% { opacity: 0; transform: scale3d(0.78, 0.78, 1); }
+  100% { opacity: 1; transform: scale3d(1, 1, 1); }
 }
 @keyframes adiThinkCrossIn {
-  0% { opacity: 0; transform: translateY(5px) scale(0.96); }
-  100% { opacity: 1; transform: translateY(0) scale(1); }
+  0% { opacity: 0; transform: translate3d(0, 4px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 @keyframes adiAnsBodyGlide {
-  0% { opacity: 0; transform: translateY(8px); }
-  100% { opacity: 1; transform: translateY(0); }
+  0% { opacity: 0; transform: translate3d(0, 6px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 #aiDynamicIsland.expanded .adi-input-col {
-  animation: adiPillSlotIn 0.44s cubic-bezier(0.19, 1, 0.22, 1) both !important;
+  animation: adiPillSlotIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both !important;
 }
 #aiDynamicIsland.expanded .adi-expand-panel-btn {
-  animation: adiToolPopIn 0.36s cubic-bezier(0.32, 1.25, 0.45, 1) 0.05s both !important;
+  animation: adiToolPopIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) 0.02s both !important;
 }
 #aiDynamicIsland.expanded .adi-left-tools .adi-morph-btn {
-  animation: adiToolPopIn 0.36s cubic-bezier(0.32, 1.25, 0.45, 1) 0.1s both !important;
+  animation: adiToolPopIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both !important;
 }
 #aiDynamicIsland.expanded .adi-left-tools .adi-plus-wrap {
-  animation: adiToolPopIn 0.36s cubic-bezier(0.32, 1.25, 0.45, 1) 0.15s both !important;
+  animation: adiToolPopIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both !important;
 }
 #aiDynamicIsland.expanded .adi-left-tools {
   order: 2 !important;
@@ -340,67 +340,61 @@ html body #aiDynamicIsland.ai-dynamic-island.adi-answering:not(.adi-prominent) .
   height: 13px !important;
 }
 
-/* Ultra-fluid elastic answer reveal & silky tuck-back into resting pill */
+/* Pure GPU compositor-only answer reveal, return-to-pill & ChatGPT/Gemini smooth fade-in streaming */
 @keyframes adiAnswerRectBloom {
-  0% { opacity: 0.72; transform: scale(0.92, 0.78) translateY(-6px); filter: blur(3px); }
-  58% { opacity: 1; transform: scale(1.008, 1.012) translateY(0); filter: blur(0); }
-  100% { opacity: 1; transform: scale(1, 1) translateY(0); filter: blur(0); }
+  0% { opacity: 0.72; transform: scale3d(0.92, 0.82, 1); }
+  100% { opacity: 1; transform: scale3d(1, 1, 1); }
 }
 @keyframes adiAnswerBackToPill {
-  0% { opacity: 1; transform: scale(1, 1) translateY(0); filter: blur(0); }
-  100% { opacity: 0; transform: scale(0.76, 0.62) translateY(-10px); filter: blur(2px); }
+  0% { opacity: 1; transform: scale3d(1, 1, 1); }
+  100% { opacity: 0; transform: scale3d(0.84, 0.72, 1) translate3d(0, -6px, 0); }
 }
-/* ChatGPT / Gemini-style blur-to-sharp streaming words */
 @keyframes sirajStreamBlurIn {
-  0% { opacity: 0; filter: blur(4px); }
-  100% { opacity: 1; filter: blur(0); }
+  0% { opacity: 0; }
+  100% { opacity: 1; }
 }
 .siraj-stream-fade {
   display: inline;
-  animation: sirajStreamBlurIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: sirajStreamBlurIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .stream-smooth-in {
-  transition: opacity 0.2s ease;
+  transition: opacity 0.18s ease;
 }
 .cursor-blink {
   display: none !important;
 }
 
-/* Completely BORDERLESS Answer Card inside Dynamic Island (soft shadow only!) */
+/* Completely BORDERLESS Answer Card inside Dynamic Island (NO backdrop-filter lag!) */
 html body #aiDynamicIsland.ai-dynamic-island.adi-answering.adi-prominent .adi-answer-view,
 html body #aiDynamicIsland.ai-dynamic-island.adi-answering.adi-prominent .adi-answer-view:hover {
   background: var(--panel-bg, var(--card-solid)) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
   border: none !important;
   outline: none !important;
   border-radius: 28px !important;
-  box-shadow: 0 26px 64px -22px rgba(0, 0, 0, 0.58) !important;
+  box-shadow: 0 22px 54px -20px rgba(0, 0, 0, 0.56) !important;
   transform-origin: top center !important;
+  will-change: transform, opacity;
   animation: none !important;
 }
 html[data-theme^="light"] body #aiDynamicIsland.ai-dynamic-island.adi-answering.adi-prominent .adi-answer-view {
-  background: rgba(255, 255, 255, 0.96) !important;
+  background: rgba(255, 255, 255, 0.98) !important;
   border: none !important;
-  box-shadow: 0 24px 56px -22px rgba(15, 27, 51, 0.22) !important;
+  box-shadow: 0 20px 48px -20px rgba(15, 27, 51, 0.2) !important;
 }
 #aiDynamicIsland.adi-answering.adi-prominent .adi-answer-body {
-  animation: adiAnsBodyGlide 0.42s cubic-bezier(0.19, 1, 0.22, 1) 0.08s both !important;
+  animation: adiAnsBodyGlide 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both !important;
 }
 #aiDynamicIsland.adi-answering.adi-answer-out {
   transform-origin: top center !important;
-  animation: adiAnswerBackToPill 0.36s cubic-bezier(0.32, 0, 0.67, 0) both !important;
+  animation: adiAnswerBackToPill 0.24s cubic-bezier(0.32, 0, 0.67, 0) both !important;
 }
-#aiDynamicIsland.adi-answering {
-  transition: width 0.54s cubic-bezier(0.19, 1, 0.22, 1),
-              max-width 0.54s cubic-bezier(0.19, 1, 0.22, 1),
-              border-radius 0.48s cubic-bezier(0.19, 1, 0.22, 1),
-              opacity 0.28s ease !important;
-}
+#aiDynamicIsland.adi-answering,
 #aiDynamicIsland.adi-answering .adi-answer-view {
-  transition: padding 0.5s cubic-bezier(0.19, 1, 0.22, 1),
-              border-radius 0.5s cubic-bezier(0.19, 1, 0.22, 1),
-              min-height 0.5s cubic-bezier(0.19, 1, 0.22, 1),
-              background 0.32s ease,
-              box-shadow 0.42s ease !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition: opacity 0.2s ease !important;
 }
 /* Fullscreen brand header emblem & subtitle (hidden in docked compact mode) */
 .ai-ws-brand-emblem,
@@ -908,13 +902,12 @@ html[data-theme^="light"] #aiFsHistoryList .history-item {
     white-space: nowrap !important;
   }
   @keyframes aiFsMinimalIn {
-    0% { opacity: 0.62; transform: scale(0.942) translateY(6px); filter: blur(4px); }
-    64% { opacity: 1; filter: blur(0); }
-    100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
+    0% { opacity: 0.72; transform: scale3d(0.96, 0.96, 1); }
+    100% { opacity: 1; transform: scale3d(1, 1, 1); }
   }
   @keyframes aiDockMinimalIn {
-    0% { opacity: 0.68; transform: scale(1.03) translateX(-10px); filter: blur(2px); }
-    100% { opacity: 1; transform: scale(1) translateX(0); filter: blur(0); }
+    0% { opacity: 0.76; transform: scale3d(1.02, 1.02, 1); }
+    100% { opacity: 1; transform: scale3d(1, 1, 1); }
   }
   @keyframes aiMainMinimalIn {
     0% { opacity: 0; }
