@@ -2,8 +2,25 @@
    slightly easier to tap, and give view changes a softer settle. */
 @media (max-width: 760px) {
   html:is([data-nav-position="bottom"], :not([data-nav-position])) body #bottomNav {
+    width: 232px !important;
+    min-width: 232px !important;
+    max-width: 232px !important;
     transform: scale(1.04) !important;
     transform-origin: center center !important;
+  }
+  html:is([data-nav-position="bottom"], :not([data-nav-position])) body #bottomNav .nav-glass-union {
+    width: 232px !important;
+    clip-path: path('M 31 0.5 L 75.5 0.5 A 10 10 0 0 1 85.5 13 A 31 31 0 0 0 146.5 13 A 10 10 0 0 1 156.5 0.5 L 201 0.5 A 30.5 30.5 0 0 1 201 61.5 L 31 61.5 A 30.5 30.5 0 0 1 31 0.5 Z') !important;
+  }
+  html:is([data-nav-position="bottom"], :not([data-nav-position])) body #bottomNav .nav-glass-rim {
+    width: 232px !important;
+  }
+  html:is([data-nav-position="bottom"], :not([data-nav-position])) body #bottomNav .bottom-nav-btn:not(.nav-btn-chat),
+  html:is([data-nav-position="bottom"], :not([data-nav-position])) body #bottomNav .bottom-nav-btn:not(.nav-btn-chat).active,
+  html:is([data-nav-position="bottom"], :not([data-nav-position])) body #bottomNav .bottom-nav-btn:not(.nav-btn-chat).tg-leaving {
+    width: 72px !important;
+    min-width: 72px !important;
+    max-width: 72px !important;
   }
 
   html body .view.active.view-in-from-left {
@@ -41,31 +58,32 @@
    styling, but give the title, quick island and profile tap target a little room. */
 @media (max-width: 760px) {
   html body #sirajGlobalHeader .gh-title-island#ghTitleIsland {
-    width: auto !important;
-    min-width: 50px !important;
-    height: auto !important;
-    min-height: 0 !important;
-    padding: 6px 8px !important;
-    border-radius: 22px !important;
-    overflow: visible !important;
-  }
-  html body #ghTitleIsland .gh-title-stack {
-    flex-direction: column !important;
+    width: 44px !important;
+    min-width: 44px !important;
+    max-width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 2px !important;
+    overflow: visible !important;
+    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, visibility 0.28s ease !important;
+  }
+  html body #ghTitleIsland .gh-title-stack {
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 0 !important;
+    width: 100% !important;
+  }
+  html body #ghTitleIsland .gh-title-copy {
+    display: none !important;
   }
   html body #ghTitleIsland .gh-emblem,
   html body #ghTitleIsland .gh-emblem img {
-    width: 26px !important;
-    height: 26px !important;
-  }
-  html body #ghTitleIsland .gh-title {
-    overflow: visible !important;
-    line-height: 1.2 !important;
-    font-size: 11px !important;
-    text-align: center !important;
-    text-overflow: clip !important;
+    width: 32px !important;
+    height: 32px !important;
   }
 
   html body #ghLeftIslands #ghProfileIsland .main-top-avatar {
@@ -73,33 +91,17 @@
     height: 34px !important;
     min-width: 34px !important;
     max-width: 34px !important;
+    border-radius: 50% !important;
   }
   html body #ghLeftIslands .gh-utils-island {
-    display: flex !important;
-    padding: 0 !important;
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-  }
-  html body #ghLeftIslands #headerLockBtn {
     display: none !important;
-  }
-  html body #ghLeftIslands #notifBtn {
-    width: 30px !important;
-    height: 30px !important;
-    min-width: 30px !important;
-    min-height: 30px !important;
-  }
-  html body #ghLeftIslands #notifBtn svg {
-    width: 17px !important;
-    height: 17px !important;
   }
 
   html body #aiDynamicIsland.ai-dynamic-island {
     width: 196px !important;
-    max-width: calc(100vw - 136px) !important;
-    height: 45px !important;
-    min-height: 45px !important;
+    max-width: calc(100vw - 124px) !important;
+    height: 44px !important;
+    min-height: 44px !important;
     padding: 7px 14px !important;
   }
   html body #aiDynamicIsland.ai-dynamic-island .adi-pill-label {
@@ -141,26 +143,43 @@
 @media (max-width: 760px) {
   html body #ghLeftIslands.gh-left-islands {
     display: flex !important;
-    flex-direction: column-reverse !important;
     align-items: center !important;
     justify-content: center !important;
     box-sizing: border-box !important;
-    width: auto !important;
-    height: auto !important;
-    min-height: 0 !important;
-    padding: 5px 5px !important;
-    gap: 4px !important;
-    border-radius: 22px !important;
+    width: 44px !important;
+    min-width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    border-radius: 50% !important;
     overflow: visible !important;
+    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, visibility 0.28s ease !important;
   }
   html body #ghLeftIslands #ghProfileIsland {
-    width: 34px !important;
-    height: 34px !important;
-    min-height: 34px !important;
+    width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
     padding: 0 !important;
+    border-radius: 50% !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
+  }
+  /* When Dynamic Island expands, push logo right and profile left with soft fade */
+  html body .siraj-global-header:has(#aiDynamicIsland.expanded) > #ghTitleIsland,
+  html body .siraj-global-header:has(#aiDynamicIsland.adi-answering) > #ghTitleIsland {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    transform: translateX(26px) scale(0.75) !important;
+    pointer-events: none !important;
+  }
+  html body .siraj-global-header:has(#aiDynamicIsland.expanded) > #ghLeftIslands,
+  html body .siraj-global-header:has(#aiDynamicIsland.adi-answering) > #ghLeftIslands {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    transform: translateX(-26px) scale(0.75) !important;
+    pointer-events: none !important;
   }
 
   /* Suppress any touch/focus ripple pseudo-element on نما, not just its outline. */
