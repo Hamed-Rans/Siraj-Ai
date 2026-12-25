@@ -235,16 +235,17 @@
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
-    padding: var(--tm-header-space, 68px) 2px 104px 12px;
+    margin-left: -12px;
+    padding: var(--tm-header-space, 68px) 2px 104px 14px;
     scrollbar-width: thin;
-    scrollbar-color: rgba(148, 185, 255, 0.28) transparent;
+    scrollbar-color: rgba(148, 185, 255, 0.22) transparent;
     transform-origin: 50% 30%;
     transition: transform 0.38s var(--tm-ease), opacity 0.3s ease;
     will-change: transform, opacity;
   }
-  .tm-hub::-webkit-scrollbar { width: 4px; }
+  .tm-hub::-webkit-scrollbar { width: 2px; }
   .tm-hub::-webkit-scrollbar-track { background: transparent; }
-  .tm-hub::-webkit-scrollbar-thumb { background: rgba(148, 185, 255, 0.28); border-radius: 99px; }
+  .tm-hub::-webkit-scrollbar-thumb { background: rgba(148, 185, 255, 0.24); border-radius: 99px; }
   html[data-theme^="light"] .tm-hub::-webkit-scrollbar-thumb { background: rgba(15, 23, 42, 0.16); }
   .hs-hub-wrap.tm-layer-open .tm-hub {
     opacity: 0 !important;
