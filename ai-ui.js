@@ -87,6 +87,90 @@
     }
 
     function patchStageHandlers() {
+        /* ── True iPhone-Grade FLIP Morph: Thinking Pill (364×54) -> Borderless Answer Card ── */
+        const origPromote = window.adiPromoteToAnswerCard;
+        if (typeof origPromote === 'function' && !origPromote.__aiUiFlip) {
+            const flipPromote = function () {
+                const di = document.getElementById('aiDynamicIsland');
+                const view = document.getElementById('adiAnswerView');
+                if (!di || !view || !view.animate || di.classList.contains('adi-prominent')) {
+                    return origPromote.apply(this, arguments);
+                }
+                const firstDi = di.getBoundingClientRect();
+                const firstView = view.getBoundingClientRect();
+                const res = origPromote.apply(this, arguments);
+                const lastDi = di.getBoundingClientRect();
+                const lastView = view.getBoundingClientRect();
+                if (firstView.width > 0 && lastView.width > 0 && (Math.abs(lastView.width - firstView.width) > 4 || Math.abs(lastView.height - firstView.height) > 4)) {
+                    try {
+                        di.animate([
+                            { width: firstDi.width + 'px', borderRadius: '999px' },
+                            { width: lastDi.width + 'px', borderRadius: '28px' }
+                        ], { duration: 560, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+                        view.animate([
+                            {
+                                width: firstView.width + 'px',
+                                height: firstView.height + 'px',
+                                borderRadius: '999px',
+                                padding: '0px 48px',
+                                overflow: 'hidden'
+                            },
+                            {
+                                width: lastView.width + 'px',
+                                height: lastView.height + 'px',
+                                borderRadius: '28px',
+                                padding: '16px 18px',
+                                overflow: 'hidden'
+                            }
+                        ], { duration: 560, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+                    } catch (_) {}
+                }
+                return res;
+            };
+            flipPromote.__aiUiFlip = true;
+            window.adiPromoteToAnswerCard = flipPromote;
+        }
+
+        /* ── True FLIP Morph: Docked Right Panel <-> Fullscreen (Desktop) ── */
+        const origSetStage = window.setAiStage;
+        if (typeof origSetStage === 'function' && !origSetStage.__aiUiFlip) {
+            const flipSetStage = function (nextStage) {
+                const ws = document.getElementById('aiWorkspace');
+                const prevStage = typeof window.getAiStage === 'function' ? window.getAiStage() : 'island';
+                const shouldFlip = !isMobileVp() && ws && ws.animate &&
+                    ((prevStage === 'docked' && nextStage === 'fullscreen') ||
+                     (prevStage === 'fullscreen' && nextStage === 'docked'));
+                if (!shouldFlip) return origSetStage.apply(this, arguments);
+                const first = ws.getBoundingClientRect();
+                const res = origSetStage.apply(this, arguments);
+                const last = ws.getBoundingClientRect();
+                if (first.width > 0 && last.width > 0) {
+                    const dx = first.left - last.left;
+                    const dy = first.top - last.top;
+                    const sx = first.width / last.width;
+                    const sy = first.height / last.height;
+                    try {
+                        ws.classList.remove('ai-fs-minimal-in', 'ai-dock-minimal-in');
+                        ws.animate([
+                            {
+                                transformOrigin: 'top left',
+                                transform: 'translate3d(' + dx + 'px, ' + dy + 'px, 0) scale(' + sx + ', ' + sy + ')',
+                                opacity: 0.92
+                            },
+                            {
+                                transformOrigin: 'top left',
+                                transform: 'translate3d(0, 0, 0) scale(1, 1)',
+                                opacity: 1
+                            }
+                        ], { duration: 480, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+                    } catch (_) {}
+                }
+                return res;
+            };
+            flipSetStage.__aiUiFlip = true;
+            window.setAiStage = flipSetStage;
+        }
+
         window.adiDockAnswer = function (ev) {
             if (ev) ev.stopPropagation();
             const di = document.getElementById('aiDynamicIsland');

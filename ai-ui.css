@@ -350,19 +350,44 @@ html body #aiDynamicIsland.ai-dynamic-island.adi-answering:not(.adi-prominent) .
   0% { opacity: 1; transform: scale(1, 1) translateY(0); filter: blur(0); }
   100% { opacity: 0; transform: scale(0.76, 0.62) translateY(-10px); filter: blur(2px); }
 }
-#aiDynamicIsland.adi-answering.adi-prominent .adi-answer-view {
+/* ChatGPT / Gemini-style blur-to-sharp streaming words */
+@keyframes sirajStreamBlurIn {
+  0% { opacity: 0; filter: blur(4px); }
+  100% { opacity: 1; filter: blur(0); }
+}
+.siraj-stream-fade {
+  display: inline;
+  animation: sirajStreamBlurIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.stream-smooth-in {
+  transition: opacity 0.2s ease;
+}
+.cursor-blink {
+  display: none !important;
+}
+
+/* Completely BORDERLESS Answer Card inside Dynamic Island (soft shadow only!) */
+html body #aiDynamicIsland.ai-dynamic-island.adi-answering.adi-prominent .adi-answer-view,
+html body #aiDynamicIsland.ai-dynamic-island.adi-answering.adi-prominent .adi-answer-view:hover {
   background: var(--panel-bg, var(--card-solid)) !important;
-  border-color: var(--border-strong, var(--border)) !important;
+  border: none !important;
+  outline: none !important;
   border-radius: 28px !important;
+  box-shadow: 0 26px 64px -22px rgba(0, 0, 0, 0.58) !important;
   transform-origin: top center !important;
-  animation: adiAnswerRectBloom 0.56s cubic-bezier(0.19, 1, 0.22, 1) both !important;
+  animation: none !important;
+}
+html[data-theme^="light"] body #aiDynamicIsland.ai-dynamic-island.adi-answering.adi-prominent .adi-answer-view {
+  background: rgba(255, 255, 255, 0.96) !important;
+  border: none !important;
+  box-shadow: 0 24px 56px -22px rgba(15, 27, 51, 0.22) !important;
 }
 #aiDynamicIsland.adi-answering.adi-prominent .adi-answer-body {
-  animation: adiAnsBodyGlide 0.46s cubic-bezier(0.19, 1, 0.22, 1) 0.14s both !important;
+  animation: adiAnsBodyGlide 0.42s cubic-bezier(0.19, 1, 0.22, 1) 0.08s both !important;
 }
 #aiDynamicIsland.adi-answering.adi-answer-out {
   transform-origin: top center !important;
-  animation: adiAnswerBackToPill 0.34s cubic-bezier(0.32, 0, 0.67, 0) both !important;
+  animation: adiAnswerBackToPill 0.36s cubic-bezier(0.32, 0, 0.67, 0) both !important;
 }
 #aiDynamicIsland.adi-answering {
   transition: width 0.54s cubic-bezier(0.19, 1, 0.22, 1),
@@ -377,13 +402,6 @@ html body #aiDynamicIsland.ai-dynamic-island.adi-answering:not(.adi-prominent) .
               background 0.32s ease,
               box-shadow 0.42s ease !important;
 }
-/* ChatGPT-style soft streaming text fade (no typewriter cursor) */
-.stream-smooth-in {
-  transition: opacity 0.2s ease;
-}
-.cursor-blink {
-  display: none !important;
-}
 /* Fullscreen brand header emblem & subtitle (hidden in docked compact mode) */
 .ai-ws-brand-emblem,
 .ai-ws-sub {
@@ -396,6 +414,7 @@ html body #aiDynamicIsland.ai-dynamic-island.adi-answering:not(.adi-prominent) .
 }
 html[data-theme^="light"] #aiDynamicIsland.adi-answering.adi-prominent .adi-answer-view {
   background: rgba(255, 255, 255, 0.96) !important;
+  border: none !important;
 }
 
 /* Fix Squished History Cards in Fullscreen & Docked Sidebar */

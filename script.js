@@ -3436,11 +3436,69 @@ function buildChatPayload(model, messages, opts) {
 window.__sirajBuildChatPayload = buildChatPayload;
 
 /* ═══════════════════════════════════════════════════════════════
-   CHATGPT-STYLE SMOOTH WORD-CHUNK STREAMING
+   CHATGPT / GEMINI-STYLE BLUR-TO-SHARP WORD STREAMING
    ═══════════════════════════════════════════════════════════════ */
+function applyStreamWordFade(el) {
+    if (!el || typeof document.createTreeWalker !== 'function') return;
+    const now = performance.now();
+    if (!el.__wordBirth) el.__wordBirth = new Map();
+    const births = el.__wordBirth;
+    const FADE_MS = 520;
+    let wIdx = 0;
+
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+    const nodes = [];
+    let n;
+    while ((n = walker.nextNode())) {
+        if (!n.nodeValue || !n.nodeValue.trim()) continue;
+        if (n.parentElement && n.parentElement.closest('pre, code, script, style')) continue;
+        nodes.push(n);
+    }
+
+    for (let i = 0; i < nodes.length; i++) {
+        const textNode = nodes[i];
+        const parts = textNode.nodeValue.split(/(\s+)/);
+        let hasFading = false;
+        for (let j = 0; j < parts.length; j++) {
+            const p = parts[j];
+            if (!p || /^\s+$/.test(p)) continue;
+            const key = wIdx++;
+            if (!births.has(key)) births.set(key, now);
+            const age = now - births.get(key);
+            if (age < FADE_MS) { hasFading = true; break; }
+        }
+        if (!hasFading) continue;
+        wIdx -= parts.filter(p => p && !/^\s+$/.test(p)).length;
+        const frag = document.createDocumentFragment();
+        for (let j = 0; j < parts.length; j++) {
+            const p = parts[j];
+            if (!p) continue;
+            if (/^\s+$/.test(p)) {
+                frag.appendChild(document.createTextNode(p));
+                continue;
+            }
+            const key = wIdx++;
+            if (!births.has(key)) births.set(key, now);
+            const age = now - births.get(key);
+            if (age < FADE_MS) {
+                const sp = document.createElement('span');
+                sp.className = 'siraj-stream-fade';
+                sp.style.animationDelay = '-' + Math.round(age) + 'ms';
+                sp.textContent = p;
+                frag.appendChild(sp);
+            } else {
+                frag.appendChild(document.createTextNode(p));
+            }
+        }
+        if (textNode.parentNode) textNode.parentNode.replaceChild(frag, textNode);
+    }
+}
+window.__sirajApplyStreamFade = applyStreamWordFade;
+
 function startTypewriter(el) {
     streamTargetEl = el;
     streamResultFull = '';
+    if (el) el.__wordBirth = new Map();
     if (streamWriting) return;
     streamWriting = true;
     (async () => {
@@ -3460,13 +3518,14 @@ function startTypewriter(el) {
                 streamResultFull += piece;
                 if (streamTargetEl) {
                     streamTargetEl.innerHTML = formatMd(streamResultFull);
+                    applyStreamWordFade(streamTargetEl);
                     if (typeof window.__updateAiPopupContent === 'function') {
                         window.__updateAiPopupContent(streamResultFull);
                     }
                     const box = document.getElementById('box');
                     if (box) box.scrollTop = box.scrollHeight;
                 }
-                const delay = streamQueue.length > 80 ? 28 : 42;
+                const delay = streamQueue.length > 80 ? 32 : 52;
                 await new Promise(r => setTimeout(r, delay));
             } else if (streamFinished) { break; }
             else await new Promise(r => setTimeout(r, 24));
