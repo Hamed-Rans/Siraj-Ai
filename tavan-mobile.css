@@ -53,14 +53,16 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    opacity: 0;
     pointer-events: none;
-    transform: translate3d(0, -10px, 0);
-    transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    visibility: hidden;
+    transform: translate3d(-100vw, 0, 0);
+    transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.48s;
+    will-change: transform;
   }
   body.tm-in-hamsokhan .tm-hs-body-header {
-    opacity: 1;
+    visibility: visible;
     transform: translate3d(0, 0, 0);
+    transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
   }
   .tm-hs-body-back {
     width: 40px;
@@ -229,7 +231,8 @@
     opacity: 0 !important;
     visibility: hidden !important;
     pointer-events: none !important;
-    transform: scale(0.965);
+    transform: translate3d(18%, 0, 0) scale(0.97);
+    transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, visibility 0s linear 0.32s;
   }
 
   .tm-flow-lbl {
@@ -440,12 +443,11 @@
     scrollbar-color: rgba(148, 185, 255, 0.28) transparent;
     border-radius: 0;
     background: transparent !important;
-    opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transform: translate3d(100%, 0, 0);
-    transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease, visibility 0s linear 0.42s;
-    will-change: transform, opacity;
+    transform: translate3d(-100vw, 0, 0);
+    transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.48s;
+    will-change: transform;
   }
   .hs-hub-wrap > .hs-skills-viewport::-webkit-scrollbar,
   .hs-hub-wrap > .tm-vakav::-webkit-scrollbar { width: 4px; }
@@ -455,11 +457,10 @@
   .hs-hub-wrap > .tm-vakav::-webkit-scrollbar-thumb { background: rgba(148, 185, 255, 0.28); border-radius: 99px; }
   .hs-hub-wrap > .hs-skills-viewport.tm-open,
   .hs-hub-wrap > .tm-vakav.tm-open {
-    opacity: 1;
     visibility: visible;
     pointer-events: auto;
     transform: translate3d(0, 0, 0);
-    transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, visibility 0s linear 0s;
+    transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
   }
   .tm-vakav {
     display: none;
