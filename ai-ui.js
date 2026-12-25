@@ -112,15 +112,20 @@
                             },
                             {
                                 transformOrigin: 'top center',
-                                transform: 'translate3d(calc(-50% + ' + shift.trim() + '), 0, 0) scale3d(1.018, 1.032, 1)',
-                                offset: 0.65
+                                transform: 'translate3d(calc(-50% + ' + shift.trim() + '), 0, 0) scale3d(1.045, 1.08, 1)',
+                                offset: 0.56
+                            },
+                            {
+                                transformOrigin: 'top center',
+                                transform: 'translate3d(calc(-50% + ' + shift.trim() + '), 0, 0) scale3d(0.99, 0.985, 1)',
+                                offset: 0.8
                             },
                             {
                                 transformOrigin: 'top center',
                                 transform: 'translate3d(calc(-50% + ' + shift.trim() + '), 0, 0) scale3d(1, 1, 1)',
                                 offset: 1
                             }
-                        ], { duration: 460, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+                        ], { duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
                     } catch (_) {}
                 }
                 return res;
@@ -177,20 +182,20 @@
                             {
                                 transformOrigin: 'top center',
                                 transform: 'scale3d(' + sx + ', ' + sy + ', 1)',
-                                opacity: 0.9,
+                                opacity: 0.88,
                                 offset: 0
                             },
                             {
                                 transformOrigin: 'top center',
-                                transform: 'scale3d(1.035, 0.965, 1)',
+                                transform: 'scale3d(1.045, 1.06, 1)',
                                 opacity: 1,
-                                offset: 0.48
+                                offset: 0.52
                             },
                             {
                                 transformOrigin: 'top center',
-                                transform: 'scale3d(0.99, 1.022, 1)',
+                                transform: 'scale3d(0.99, 0.992, 1)',
                                 opacity: 1,
-                                offset: 0.74
+                                offset: 0.78
                             },
                             {
                                 transformOrigin: 'top center',

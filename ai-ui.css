@@ -476,7 +476,19 @@ html body #aiDynamicIsland.ai-dynamic-island.adi-answering.adi-prominent.adi-ele
 }
 html body #aiDynamicIsland.ai-dynamic-island.adi-answering.adi-prominent .adi-answer-body {
   max-height: min(290px, 38vh) !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
   animation: adiAnsBodyGlide 0.42s cubic-bezier(0.32, 0.72, 0, 1) 0.1s both !important;
+}
+html body #aiDynamicIsland.ai-dynamic-island.adi-answering.adi-prominent .adi-answer-body::-webkit-scrollbar,
+#adiAnswerBody::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+#adiAnswerBody {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
 }
 html[data-theme^="light"] body #aiDynamicIsland.ai-dynamic-island.adi-answering.adi-prominent .adi-answer-view {
   background: linear-gradient(165deg, #ffffff 0%, #f5f7fc 100%) !important;
@@ -601,14 +613,14 @@ html[data-theme^="light"] #aiFsHistoryList .history-item {
     pointer-events: none !important;
   }
 
-  /* #aiDynamicIsland compact resting pill (272x48) -> FLIP expands to 382x54; shifts slightly left when right panels open */
+  /* #aiDynamicIsland compact resting pill (272x48) -> FLIP expands to 382x54; NO !important on transform so FLIP & keyframes run! */
   html body #sirajGlobalHeader #aiDynamicIsland.ai-dynamic-island {
     position: fixed !important;
     top: 14px !important;
     left: 50% !important;
     right: auto !important;
     --adi-shift-x: 0px;
-    transform: translate3d(calc(-50% + var(--adi-shift-x)), 0, 0) !important;
+    transform: translate3d(calc(-50% + var(--adi-shift-x)), 0, 0);
     margin: 0 !important;
     width: min(272px, 34vw) !important;
     min-width: 0 !important;
@@ -786,13 +798,13 @@ html[data-theme^="light"] #aiFsHistoryList .history-item {
                 opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1) !important;
   }
   html body #appContainer[data-ai-stage="island"] #aiWorkspace.ai-workspace {
-    transform: translateX(calc(100% + 36px)) !important;
+    transform: translateX(calc(100% + 36px));
     opacity: 0 !important;
     pointer-events: none !important;
     overflow: hidden !important;
   }
   html body #appContainer[data-ai-stage="docked"] #aiWorkspace.ai-workspace:not(.ai-dock-minimal-in) {
-    transform: translateX(0) !important;
+    transform: translateX(0);
     opacity: 1 !important;
     pointer-events: auto !important;
   }
