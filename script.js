@@ -2021,12 +2021,18 @@ function adiThinkingRowHTML(stageTxt) {
 window.adiPromoteToAnswerCard = function () {
     if (!ADI.active || ADI.closing || ADI.prominent) return;
     ADI.prominent = true;
+    ADI.readyForText = false;
     const di = document.getElementById('aiDynamicIsland');
     const titleEl = document.getElementById('adiAnswerTitle');
     const actBtn = document.getElementById('adiStopOrCloseBtn');
     if (di) di.classList.add('adi-prominent');
     if (titleEl) titleEl.textContent = 'پاسخ سراج';
     if (actBtn) { actBtn.title = 'بستن'; actBtn.setAttribute('aria-label', 'بستن'); }
+    clearTimeout(ADI.revealTimer);
+    ADI.revealTimer = setTimeout(function () {
+        ADI.readyForText = true;
+        adiSyncAnswerFromBox();
+    }, 280);
 };
 
 window.adiShowAnswer = function () {
@@ -2034,9 +2040,11 @@ window.adiShowAnswer = function () {
     if (!di) return;
     ADI.active = true;
     ADI.prominent = false;
+    ADI.readyForText = false;
     ADI.closing = false;
     ADI.done = false;
     ADI.startedAt = Date.now();
+    clearTimeout(ADI.revealTimer);
     const adiBotsNow = adiBotMessages();
     ADI.prevBot = adiBotsNow.length ? adiBotsNow[adiBotsNow.length - 1] : null;
     clearTimeout(window.__adiCloseT);
@@ -2100,7 +2108,7 @@ function adiSyncAnswerFromBox() {
     if (!ADI.prominent && (rawVisible.trim().length > 0 || !chatInFlight)) {
         window.adiPromoteToAnswerCard();
     }
-    if (!ADI.prominent) return;
+    if (!ADI.prominent || !ADI.readyForText) return;
     if (body.__lastHTML === msg.innerHTML) return;
     body.__lastHTML = msg.innerHTML;
     body.innerHTML = msg.innerHTML;
@@ -2129,8 +2137,10 @@ function adiResetAnswer() {
     if (ADI.observer) { try { ADI.observer.disconnect(); } catch (_) {} ADI.observer = null; }
     ADI.active = false;
     ADI.prominent = false;
+    ADI.readyForText = false;
     ADI.closing = false;
     ADI.done = false;
+    clearTimeout(ADI.revealTimer);
     const body = document.getElementById('adiAnswerBody');
     if (body) { body.innerHTML = ''; body.__lastHTML = ''; }
     const di = document.getElementById('aiDynamicIsland');
@@ -3426,7 +3436,7 @@ function buildChatPayload(model, messages, opts) {
 window.__sirajBuildChatPayload = buildChatPayload;
 
 /* ═══════════════════════════════════════════════════════════════
-   TYPEWRITER
+   CHATGPT-STYLE SMOOTH WORD-CHUNK STREAMING
    ═══════════════════════════════════════════════════════════════ */
 function startTypewriter(el) {
     streamTargetEl = el;
@@ -3436,22 +3446,30 @@ function startTypewriter(el) {
     (async () => {
         while (true) {
             if (streamQueue.length > 0) {
-                const take = streamQueue.length > 120 ? 14 : (streamQueue.length > 45 ? 7 : (streamQueue.length > 12 ? 3 : 2));
+                let take = 1;
+                if (streamQueue.length > 180) {
+                    take = 48;
+                } else if (streamQueue.length > 80) {
+                    take = 24;
+                } else {
+                    const wsMatch = streamQueue.match(/^\S*\s+/);
+                    take = wsMatch ? wsMatch[0].length : streamQueue.length;
+                }
                 const piece = streamQueue.slice(0, take);
                 streamQueue = streamQueue.slice(take);
                 streamResultFull += piece;
                 if (streamTargetEl) {
                     streamTargetEl.innerHTML = formatMd(streamResultFull);
-                                       /* ★ آپدیت پاپ‌آپ */
                     if (typeof window.__updateAiPopupContent === 'function') {
                         window.__updateAiPopupContent(streamResultFull);
                     }
                     const box = document.getElementById('box');
                     if (box) box.scrollTop = box.scrollHeight;
                 }
-                await new Promise(r => setTimeout(r, 10));
+                const delay = streamQueue.length > 80 ? 28 : 42;
+                await new Promise(r => setTimeout(r, delay));
             } else if (streamFinished) { break; }
-            else await new Promise(r => setTimeout(r, 14));
+            else await new Promise(r => setTimeout(r, 24));
         }
         streamWriting = false;
     })();
@@ -4174,7 +4192,7 @@ async function send(sendOpts) {
                 w.className = 'msg-wrap bot';
                 const m = document.createElement('div');
                 m.className = 'msg';
-                m.innerHTML = '<span class="stream-text"></span><span class="cursor-blink"></span>';
+                m.innerHTML = '<span class="stream-text stream-smooth-in"></span>';
                 w.appendChild(m);
                 box.appendChild(w);
                 box.scrollTop = box.scrollHeight;

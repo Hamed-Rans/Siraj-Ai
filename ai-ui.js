@@ -93,15 +93,20 @@
             if (di && di.classList.contains('adi-answering')) {
                 di.classList.add('adi-answer-out');
                 setTimeout(function () {
+                    if (typeof window.setAiStage === 'function') {
+                        window.setAiStage('docked');
+                    }
+                }, 40);
+                setTimeout(function () {
                     di.classList.remove('adi-answering', 'adi-done', 'adi-prominent', 'ai-busy', 'adi-answer-out', 'adi-closing');
+                    di.classList.add('adi-just-closed');
                     if (typeof adiResetAnswer === 'function') adiResetAnswer();
+                    setTimeout(function () { di.classList.remove('adi-just-closed'); }, 320);
                     if (typeof window.adiPillTypeStart === 'function') window.adiPillTypeStart();
-                }, 240);
-            } else if (typeof window.collapseDynamicIsland === 'function') {
-                window.collapseDynamicIsland(true);
-            }
-            if (typeof window.setAiStage === 'function') {
-                window.setAiStage('docked');
+                }, 260);
+            } else {
+                if (typeof window.collapseDynamicIsland === 'function') window.collapseDynamicIsland(true);
+                if (typeof window.setAiStage === 'function') window.setAiStage('docked');
             }
         };
 
