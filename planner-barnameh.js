@@ -321,6 +321,7 @@
     dragId: null,
     openMobMenuId: null,
     desktopSkillMenuOpen: false,
+    lastDesktopPct: 0,
     mobileQueueMode: 'today',
     diffMessage: '',
     pmSkill: null,
@@ -1115,6 +1116,41 @@
     pill.remove();
   }
 
+  function updateDesktopWeekSlider(strip) {
+    if (!strip) return;
+    const slider = strip.querySelector('.pbd-week-slider');
+    const active = strip.querySelector('.pbd-day-btn.active');
+    if (!slider || !active) return;
+    const sr = strip.getBoundingClientRect();
+    const ar = active.getBoundingClientRect();
+    const x = ar.left - sr.left;
+    const initial = !slider.classList.contains('ready');
+    if (initial) slider.style.transition = 'none';
+    slider.style.width = `${ar.width}px`;
+    slider.style.transform = `translateX(${x}px)`;
+    if (initial) {
+      slider.getBoundingClientRect();
+      requestAnimationFrame(() => {
+        slider.style.removeProperty('transition');
+        slider.classList.add('ready');
+      });
+    }
+  }
+
+  function animateDesktopPctCounter(node, fromVal, toVal) {
+    if (!node) return;
+    const start = performance.now();
+    const dur = 480;
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / dur);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const cur = Math.round(fromVal + (toVal - fromVal) * eased);
+      node.textContent = `${toFa(cur)}٪`;
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
   function updateDesktopModeSlider(tabs) {
     if (!tabs) return;
     const slider = tabs.querySelector('.pbd-switch-slider');
@@ -1142,10 +1178,12 @@
     const mobileLayout = !!(window.matchMedia && window.matchMedia('(max-width: 600px)').matches);
     const oldMobileSlider = mobileLayout ? view.querySelector('.pbm-week-slider') : null;
     const oldModeSlider = mobileLayout ? view.querySelector('.pbm-switch-slider') : null;
+    const oldDesktopWeekSlider = !mobileLayout ? view.querySelector('.pbd-week-slider') : null;
     const oldDesktopModeSlider = !mobileLayout ? view.querySelector('.pbd-switch-slider') : null;
     const previousScrollTop = view.querySelector('.pbm-scroll')?.scrollTop || 0;
     freezePillAtCurrentPosition(oldMobileSlider);
     freezePillAtCurrentPosition(oldModeSlider);
+    freezePillAtCurrentPosition(oldDesktopWeekSlider);
     freezePillAtCurrentPosition(oldDesktopModeSlider);
     clearEl(view);
     if (mobileLayout) {
@@ -1171,6 +1209,8 @@
     store.selectedDay = curDayObj.key;
 
     const strip = el('div', { className: 'pbd-week-strip', role: 'tablist', 'aria-label': 'نوار هفته' });
+    const dWeekSlider = oldDesktopWeekSlider || el('span', { className: 'pbd-week-slider', 'aria-hidden': 'true' });
+    strip.appendChild(dWeekSlider);
     days.forEach((d) => {
       const dt = getDayTasks(d.key);
       const total = dt.length;
@@ -1220,22 +1260,36 @@
     const ringGold = svgEl('linearGradient', { id: 'pbdRingGold', x1: '0%', y1: '0%', x2: '100%', y2: '100%' });
     ringGold.append(svgEl('stop', { offset: '0%', 'stop-color': '#F5C26B' }), svgEl('stop', { offset: '100%', 'stop-color': '#FDE68A' }));
     ringDefs.append(ringGrad, ringGold);
+    const prevPct = typeof ui.lastDesktopPct === 'number' ? ui.lastDesktopPct : 0;
     const circ = 2 * Math.PI * 40;
+    const progressCircle = svgEl('circle', {
+      className: 'pbd-ring-progress',
+      cx: '48', cy: '48', r: '40',
+      'stroke-dasharray': circ.toFixed(2),
+      'stroke-dashoffset': (circ - circ * prevPct / 100).toFixed(2)
+    });
+    const orbitEl = el('span', {
+      className: 'pbd-orbit',
+      style: { transform: `rotate(${prevPct * 3.6}deg)`, opacity: prevPct ? '1' : '0' }
+    }, el('i', {}));
+    const pctLabelEl = el('span', { className: 'pbd-percent pb-num', text: `${toFa(prevPct)}٪` });
+
     ringSvg.append(
       ringDefs,
       svgEl('circle', { className: 'pbd-ring-track', cx: '48', cy: '48', r: '40' }),
-      svgEl('circle', {
-        className: 'pbd-ring-progress',
-        cx: '48', cy: '48', r: '40',
-        'stroke-dasharray': circ.toFixed(2),
-        'stroke-dashoffset': (circ - circ * pct / 100).toFixed(2)
-      })
+      progressCircle
     );
-    ring.append(
-      ringSvg,
-      el('span', { className: 'pbd-orbit', style: { transform: `rotate(${pct * 3.6}deg)`, opacity: pct ? '1' : '0' } }, el('i', {})),
-      el('span', { className: 'pbd-percent pb-num', text: `${toFa(pct)}٪` })
-    );
+    ring.append(ringSvg, orbitEl, pctLabelEl);
+
+    ui.lastDesktopPct = pct;
+    requestAnimationFrame(() => {
+      const targetOffset = (circ - circ * pct / 100).toFixed(2);
+      progressCircle.setAttribute('stroke-dashoffset', targetOffset);
+      orbitEl.style.transform = `rotate(${pct * 3.6}deg)`;
+      orbitEl.style.opacity = pct ? '1' : '0';
+      if (prevPct !== pct) animateDesktopPctCounter(pctLabelEl, prevPct, pct);
+      else pctLabelEl.textContent = `${toFa(pct)}٪`;
+    });
 
     const progressCard = el('section', { className: 'pbd-card pbd-progress-card', 'aria-label': 'پیشرفت امروز' }, [
       ring,
@@ -1358,7 +1412,7 @@
     if (!isPast || ui.mobileQueueMode === 'combined') {
       const skillOpts = [['writing', 'نوشتن'], ['speaking', 'هم‌سخن'], ['reading', 'خواندن'], ['listening', 'شنیدن'], ['vocab', 'واژگان']];
       const curSkillLabel = (skillOpts.find(([v]) => v === ui.qaSkill) || skillOpts[0])[1];
-      const chevSvg = svgEl('svg', { className: 'pbd-skill-dd-chev', viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2.2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+      const chevSvg = svgEl('svg', { className: 'pbd-skill-dd-chev', width: '14', height: '14', viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2.2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
       chevSvg.appendChild(svgEl('polyline', { points: '6 9 12 15 18 9' }));
 
       const skillDd = el('div', { className: `pbd-skill-dd${ui.desktopSkillMenuOpen ? ' open' : ''}` }, [
@@ -1396,15 +1450,6 @@
         )
       ]);
 
-      const durGroup = el('div', { className: 'pb-dur-group' });
-      [5, 10, 15, 20].forEach((m) => {
-        durGroup.appendChild(el('button', {
-          type: 'button',
-          className: `pb-dur-opt pb-num${ui.qaDur === m ? ' active' : ''}`,
-          text: toFa(m),
-          onClick: () => { ui.qaDur = m; renderMainQueue(); }
-        }));
-      });
       const qaTitle = el('input', {
         type: 'text',
         className: 'pb-text-input',
@@ -1430,10 +1475,10 @@
           store.selectedDay = targetDay;
           ui.qaTitleText = '';
           ui.desktopSkillMenuOpen = false;
-          renderAll();
+          renderMainQueue();
           showToast(`گام «${title}» اضافه شد.`, true);
         }
-      }, [skillDd, durGroup, qaTitle, el('button', { type: 'submit', className: 'pb-btn-outline', text: '+ افزودن' })]);
+      }, [skillDd, qaTitle, el('button', { type: 'submit', className: 'pb-btn-outline', text: '+ افزودن' })]);
       queueCard.appendChild(qaForm);
     }
 
@@ -1506,23 +1551,23 @@
           const [m] = items.splice(from, 1);
           items.splice(to, 0, m);
           setDayTasks(taskDayKey, items);
-          renderAll();
+          renderMainQueue();
         });
 
         const moveUp = () => {
           const items = getDayTasks(taskDayKey);
           const pos = items.findIndex((x) => x.id === task.id);
-          if (pos > 0) { pushUndo(); const [m] = items.splice(pos, 1); items.splice(pos - 1, 0, m); setDayTasks(taskDayKey, items); renderAll(); }
+          if (pos > 0) { pushUndo(); const [m] = items.splice(pos, 1); items.splice(pos - 1, 0, m); setDayTasks(taskDayKey, items); renderMainQueue(); }
         };
         const moveDown = () => {
           const items = getDayTasks(taskDayKey);
           const pos = items.findIndex((x) => x.id === task.id);
-          if (pos >= 0 && pos < items.length - 1) { pushUndo(); const [m] = items.splice(pos, 1); items.splice(pos + 1, 0, m); setDayTasks(taskDayKey, items); renderAll(); }
+          if (pos >= 0 && pos < items.length - 1) { pushUndo(); const [m] = items.splice(pos, 1); items.splice(pos + 1, 0, m); setDayTasks(taskDayKey, items); renderMainQueue(); }
         };
         const removeTask = () => {
           const items = getDayTasks(taskDayKey);
           const pos = items.findIndex((x) => x.id === task.id);
-          if (pos >= 0) { pushUndo(); items.splice(pos, 1); setDayTasks(taskDayKey, items); renderAll(); showToast(`گام «${task.title}» حذف شد.`, true); }
+          if (pos >= 0) { pushUndo(); items.splice(pos, 1); setDayTasks(taskDayKey, items); renderMainQueue(); showToast(`گام «${task.title}» حذف شد.`, true); }
         };
 
         const right = el('div', { className: 'pb-task-right' }, [
@@ -1540,7 +1585,7 @@
                 store.skills[target.skill].pct = Math.max(10, Math.min(100, store.skills[target.skill].pct + (target.done ? 4 : -4)));
                 savePrefs();
                 setDayTasks(taskDayKey, items);
-                renderAll();
+                renderMainQueue();
               }
             }
           }, task.done ? checkSvg() : null),
@@ -1596,7 +1641,7 @@
                 const items = getDayTasks(store.selectedDay);
                 items.push(toStorageTask({ id: `t-${Date.now()}`, skill: 'vocab', title: 'مرور سبک واژگان و تله‌های فارسی', minutes: 5, done: false }));
                 setDayTasks(store.selectedDay, items);
-                renderAll();
+                renderMainQueue();
               }
             }),
             el('button', {
@@ -1638,7 +1683,10 @@
     wrap.appendChild(queueCard);
     scroll.appendChild(wrap);
     view.appendChild(scroll);
-    requestAnimationFrame(() => updateDesktopModeSlider(dModeSwitch));
+    requestAnimationFrame(() => {
+      updateDesktopWeekSlider(strip);
+      updateDesktopModeSlider(dModeSwitch);
+    });
   }
 
   /* 7. GLOBAL OVERLAYS (Practice Modal + Report Modal + Mobile Sheet + Toast) */
