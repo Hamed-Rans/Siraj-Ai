@@ -101,28 +101,27 @@
                 if (first.width > 0 && last.width > 0) {
                     const sx = first.width / last.width;
                     const sy = first.height / last.height;
-                    const shift = getComputedStyle(di).getPropertyValue('--adi-shift-x') || '0px';
                     try {
                         if (di.__pillAnim) di.__pillAnim.cancel();
                         di.__pillAnim = di.animate([
                             {
                                 transformOrigin: 'top center',
-                                transform: 'translate3d(calc(-50% + ' + shift.trim() + '), 0, 0) scale3d(' + sx + ', ' + sy + ', 1)',
+                                transform: 'scale3d(' + sx + ', ' + sy + ', 1)',
                                 offset: 0
                             },
                             {
                                 transformOrigin: 'top center',
-                                transform: 'translate3d(calc(-50% + ' + shift.trim() + '), 0, 0) scale3d(1.045, 1.08, 1)',
+                                transform: 'scale3d(1.045, 1.08, 1)',
                                 offset: 0.56
                             },
                             {
                                 transformOrigin: 'top center',
-                                transform: 'translate3d(calc(-50% + ' + shift.trim() + '), 0, 0) scale3d(0.99, 0.985, 1)',
+                                transform: 'scale3d(0.99, 0.985, 1)',
                                 offset: 0.8
                             },
                             {
                                 transformOrigin: 'top center',
-                                transform: 'translate3d(calc(-50% + ' + shift.trim() + '), 0, 0) scale3d(1, 1, 1)',
+                                transform: 'scale3d(1, 1, 1)',
                                 offset: 1
                             }
                         ], { duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
@@ -139,21 +138,29 @@
             const flipCollapse = function () {
                 const di = document.getElementById('aiDynamicIsland');
                 if (!isMobileVp() && di && di.animate && di.classList.contains('expanded') && !di.classList.contains('adi-answering')) {
-                    const shift = getComputedStyle(di).getPropertyValue('--adi-shift-x') || '0px';
                     try {
                         if (di.__pillAnim) di.__pillAnim.cancel();
                         di.__pillAnim = di.animate([
                             {
                                 transformOrigin: 'top center',
-                                transform: 'translate3d(calc(-50% + ' + shift.trim() + '), 0, 0) scale3d(1, 1, 1)',
+                                transform: 'scale3d(1, 1, 1)',
                                 offset: 0
                             },
                             {
                                 transformOrigin: 'top center',
-                                transform: 'translate3d(calc(-50% + ' + shift.trim() + '), 0, 0) scale3d(0.76, 0.90, 1)',
+                                transform: 'scale3d(0.76, 0.90, 1)',
                                 offset: 1
                             }
                         ], { duration: 220, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' });
+                        setTimeout(function () {
+                            try {
+                                di.__pillAnim = di.animate([
+                                    { transformOrigin: 'top center', transform: 'scale3d(1.08, 1.04, 1)' },
+                                    { transformOrigin: 'top center', transform: 'scale3d(0.98, 0.98, 1)' },
+                                    { transformOrigin: 'top center', transform: 'scale3d(1, 1, 1)' }
+                                ], { duration: 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+                            } catch (_) {}
+                        }, 225);
                     } catch (_) {}
                 }
                 return origCollapse.apply(this, arguments);

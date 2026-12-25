@@ -169,14 +169,14 @@ html[data-theme^="light"] #aiDynamicIsland.expanded .adi-input-col {
   line-height: 24px !important;
 }
 @keyframes adiIslandOpenMorph {
-  0% { transform: translate3d(calc(-50% + var(--adi-shift-x, 0px)), 0, 0) scale3d(0.955, 0.94, 1); }
-  64% { transform: translate3d(calc(-50% + var(--adi-shift-x, 0px)), 0, 0) scale3d(1.008, 1.01, 1); }
-  100% { transform: translate3d(calc(-50% + var(--adi-shift-x, 0px)), 0, 0) scale3d(1, 1, 1); }
+  0% { transform: scale3d(0.955, 0.94, 1); }
+  64% { transform: scale3d(1.008, 1.01, 1); }
+  100% { transform: scale3d(1, 1, 1); }
 }
 @keyframes adiIslandCloseMorph {
-  0% { transform: translate3d(calc(-50% + var(--adi-shift-x, 0px)), 0, 0) scale3d(1, 1, 1); }
-  50% { transform: translate3d(calc(-50% + var(--adi-shift-x, 0px)), 0, 0) scale3d(0.96, 0.94, 1); }
-  100% { transform: translate3d(calc(-50% + var(--adi-shift-x, 0px)), 0, 0) scale3d(1, 1, 1); }
+  0% { transform: scale3d(1, 1, 1); }
+  50% { transform: scale3d(0.96, 0.94, 1); }
+  100% { transform: scale3d(1, 1, 1); }
 }
 @keyframes adiFieldGlideIn {
   0% { opacity: 0; transform: translate3d(0, 4px, 0) scale3d(0.94, 0.94, 1); }
@@ -613,23 +613,28 @@ html[data-theme^="light"] #aiFsHistoryList .history-item {
     pointer-events: none !important;
   }
 
-  /* #aiDynamicIsland compact resting pill (272x48) -> FLIP expands to 382x54; NO !important on transform so FLIP & keyframes run! */
+  /* #aiDynamicIsland centered with PURE layout positioning (left:0; right:0; margin:0 auto)
+     so transform is 100% FREE for FLIP/jelly animations & hover can NEVER shift the pill! */
   html body #sirajGlobalHeader #aiDynamicIsland.ai-dynamic-island {
     position: fixed !important;
     top: 14px !important;
-    left: 50% !important;
-    right: auto !important;
-    --adi-shift-x: 0px;
-    transform: translate3d(calc(-50% + var(--adi-shift-x)), 0, 0);
-    margin: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    transform: none;
+    transform-origin: top center !important;
     width: min(272px, 34vw) !important;
     min-width: 0 !important;
     max-width: min(272px, calc(100vw - 32px)) !important;
     min-height: 48px !important;
     padding: 5px 14px !important;
     border-radius: 999px !important;
-    transition: transform 0.56s cubic-bezier(0.32, 0.72, 0, 1),
+    transition: right 0.54s cubic-bezier(0.32, 0.72, 0, 1),
                 opacity 0.28s cubic-bezier(0.32, 0.72, 0, 1) !important;
+  }
+  html body #sirajGlobalHeader #aiDynamicIsland.ai-dynamic-island:hover {
+    transform: none;
   }
   html body #sirajGlobalHeader #aiDynamicIsland.ai-dynamic-island.expanded {
     width: min(382px, 44vw) !important;
@@ -648,10 +653,10 @@ html[data-theme^="light"] #aiFsHistoryList .history-item {
     animation: none !important;
   }
   html body:not(.negah-view-active):not(.panel-collapsed):not(:has(#sidePanel.minimized)) #appContainer[data-ai-stage="island"] #sirajGlobalHeader #aiDynamicIsland.ai-dynamic-island {
-    --adi-shift-x: -30px;
+    right: 60px !important;
   }
   html body #appContainer[data-ai-stage="docked"] #sirajGlobalHeader #aiDynamicIsland.ai-dynamic-island {
-    --adi-shift-x: -54px;
+    right: 108px !important;
   }
 
   /* #ghTitleIsland: concrete numeric widths in ALL states so Chrome animates width silkily! */
