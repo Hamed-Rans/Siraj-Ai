@@ -320,6 +320,7 @@
     compLoading: false,
     dragId: null,
     openMobMenuId: null,
+    desktopSkillMenuOpen: false,
     mobileQueueMode: 'today',
     diffMessage: '',
     pmSkill: null,
@@ -1114,15 +1115,38 @@
     pill.remove();
   }
 
+  function updateDesktopModeSlider(tabs) {
+    if (!tabs) return;
+    const slider = tabs.querySelector('.pbd-switch-slider');
+    const active = tabs.querySelector('.pbd-switch-btn.active');
+    if (!slider || !active) return;
+    const tr = tabs.getBoundingClientRect();
+    const ar = active.getBoundingClientRect();
+    const x = ar.left - tr.left;
+    const initial = !slider.classList.contains('ready');
+    if (initial) slider.style.transition = 'none';
+    slider.style.width = `${ar.width}px`;
+    slider.style.transform = `translateX(${x}px)`;
+    if (initial) {
+      slider.getBoundingClientRect();
+      requestAnimationFrame(() => {
+        slider.style.removeProperty('transition');
+        slider.classList.add('ready');
+      });
+    }
+  }
+
   function renderMainQueue() {
     const view = $('view-planner');
     if (!view) return;
     const mobileLayout = !!(window.matchMedia && window.matchMedia('(max-width: 600px)').matches);
     const oldMobileSlider = mobileLayout ? view.querySelector('.pbm-week-slider') : null;
     const oldModeSlider = mobileLayout ? view.querySelector('.pbm-switch-slider') : null;
+    const oldDesktopModeSlider = !mobileLayout ? view.querySelector('.pbd-switch-slider') : null;
     const previousScrollTop = view.querySelector('.pbm-scroll')?.scrollTop || 0;
     freezePillAtCurrentPosition(oldMobileSlider);
     freezePillAtCurrentPosition(oldModeSlider);
+    freezePillAtCurrentPosition(oldDesktopModeSlider);
     clearEl(view);
     if (mobileLayout) {
       renderMobilePlanner(view, oldMobileSlider, oldModeSlider, previousScrollTop);
@@ -1278,14 +1302,46 @@
       }
     }
 
-    // Queue Heading
-    const headingTxt = curDayObj.isToday ? 'صفِ اجرای امروز' : (isPast ? `گزارش ${toFa(curDayObj.full)} — فقط خواندنی` : `صفِ ${toFa(curDayObj.full)}`);
+    // Queue Heading with Oval 3-Tab Switcher on Left
+    const selectedDayTasks = curTasks.map((task) => ({ ...task, dayKey: store.selectedDay }));
+    const weekPendingTasks = days
+      .filter((day) => day.key !== store.selectedDay)
+      .flatMap((day) => getDayTasks(day.key)
+        .filter((task) => !task.done)
+        .map((task) => ({ ...task, dayKey: day.key, dayLabel: day.full })));
+    const visibleDesktopTasks = ui.mobileQueueMode === 'yesterday'
+      ? selectedDayTasks.filter((task) => !task.done)
+      : (ui.mobileQueueMode === 'combined' ? [...selectedDayTasks, ...weekPendingTasks] : selectedDayTasks);
+
+    const headingTxt = ui.mobileQueueMode === 'yesterday'
+      ? 'نیمه‌تمام‌های دیروز'
+      : (ui.mobileQueueMode === 'combined'
+        ? 'صفِ ترکیبی تمرین‌ها'
+        : (curDayObj.isToday ? 'صفِ اجرای امروز' : (isPast ? `گزارش ${toFa(curDayObj.full)} — فقط خواندنی` : `صفِ ${toFa(curDayObj.full)}`)));
+
+    const dModeSwitch = el('div', { className: 'pbd-queue-switch', role: 'tablist', 'aria-label': 'نمایش صف تمرین' });
+    const dSwitchSlider = oldDesktopModeSlider || el('span', { className: 'pbd-switch-slider', 'aria-hidden': 'true' });
+    dModeSwitch.appendChild(dSwitchSlider);
+    [['today', 'امروز'], ['yesterday', 'نیمه‌تمام دیروز'], ['combined', 'ترکیبی']].forEach(([mode, label]) => {
+      dModeSwitch.appendChild(el('button', {
+        type: 'button', role: 'tab', 'data-queue-mode': mode,
+        className: `pbd-switch-btn${ui.mobileQueueMode === mode ? ' active' : ''}`,
+        'aria-selected': ui.mobileQueueMode === mode ? 'true' : 'false',
+        onClick: () => {
+          if (mode === 'today') store.selectedDay = store.todayKey;
+          else if (mode === 'yesterday' && yestObj) store.selectedDay = yestObj.key;
+          ui.mobileQueueMode = mode;
+          renderMainQueue();
+        }
+      }, el('span', { text: label })));
+    });
+
     queueCard.appendChild(el('div', { className: 'pbd-queue-head' }, [
       el('div', { className: 'pbd-queue-title-wrap' }, [
         el('h2', { text: headingTxt }),
-        !isPast && nextTask ? el('span', { className: 'pbd-ready-badge', text: 'آماده اجرا' }) : null
+        !isPast && nextTask && ui.mobileQueueMode === 'today' ? el('span', { className: 'pbd-ready-badge', text: 'آماده اجرا' }) : null
       ]),
-      el('div', { style: { display: 'inline-flex', alignItems: 'center', gap: '6px' } }, [
+      el('div', { className: 'pbd-queue-left-tools' }, [
         store.undoStack.length ? el('button', { type: 'button', className: 'pb-btn-ghost accent', text: '↶ بازگشت', onClick: undoLast }) : null,
         el('button', {
           type: 'button',
@@ -1293,13 +1349,97 @@
           title: 'هم‌نشین و ابزارک سریع (Ctrl+K)',
           text: '✦ هم‌نشین سراج',
           onClick: () => setSlotState(ui.slotState === 'C' ? 'A' : 'C', true)
-        })
+        }),
+        dModeSwitch
       ])
     ]));
 
-    // Task List
+    // Quick-Add Bar placed BELOW queue header and ABOVE task cards / empty state
+    if (!isPast || ui.mobileQueueMode === 'combined') {
+      const skillOpts = [['writing', 'نوشتن'], ['speaking', 'هم‌سخن'], ['reading', 'خواندن'], ['listening', 'شنیدن'], ['vocab', 'واژگان']];
+      const curSkillLabel = (skillOpts.find(([v]) => v === ui.qaSkill) || skillOpts[0])[1];
+      const chevSvg = svgEl('svg', { className: 'pbd-skill-dd-chev', viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2.2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+      chevSvg.appendChild(svgEl('polyline', { points: '6 9 12 15 18 9' }));
+
+      const skillDd = el('div', { className: `pbd-skill-dd${ui.desktopSkillMenuOpen ? ' open' : ''}` }, [
+        el('button', {
+          type: 'button',
+          className: 'pbd-skill-dd-trigger',
+          'aria-haspopup': 'listbox',
+          'aria-expanded': ui.desktopSkillMenuOpen ? 'true' : 'false',
+          onClick: (e) => {
+            e.stopPropagation();
+            ui.desktopSkillMenuOpen = !ui.desktopSkillMenuOpen;
+            skillDd.classList.toggle('open', ui.desktopSkillMenuOpen);
+            e.currentTarget.setAttribute('aria-expanded', ui.desktopSkillMenuOpen ? 'true' : 'false');
+          }
+        }, [
+          el('span', { text: curSkillLabel }),
+          chevSvg
+        ]),
+        el('div', { className: 'pbd-skill-dd-menu', role: 'listbox' },
+          skillOpts.map(([v, lbl]) => el('button', {
+            type: 'button',
+            role: 'option',
+            className: `pbd-skill-dd-opt${ui.qaSkill === v ? ' active' : ''}`,
+            'aria-selected': ui.qaSkill === v ? 'true' : 'false',
+            onClick: (e) => {
+              e.stopPropagation();
+              ui.qaSkill = v;
+              ui.desktopSkillMenuOpen = false;
+              renderMainQueue();
+            }
+          }, [
+            el('span', { text: lbl }),
+            ui.qaSkill === v ? checkSvg() : null
+          ]))
+        )
+      ]);
+
+      const durGroup = el('div', { className: 'pb-dur-group' });
+      [5, 10, 15, 20].forEach((m) => {
+        durGroup.appendChild(el('button', {
+          type: 'button',
+          className: `pb-dur-opt pb-num${ui.qaDur === m ? ' active' : ''}`,
+          text: toFa(m),
+          onClick: () => { ui.qaDur = m; renderMainQueue(); }
+        }));
+      });
+      const qaTitle = el('input', {
+        type: 'text',
+        className: 'pb-text-input',
+        maxlength: 80,
+        autocomplete: 'off',
+        placeholder: 'عنوان کوتاه گام (اختیاری)...',
+        style: { flex: '1', minWidth: '150px' },
+        onInput: (e) => { ui.qaTitleText = e.target.value; }
+      });
+      qaTitle.value = ui.qaTitleText;
+
+      const qaForm = el('form', {
+        className: 'pb-quick-add',
+        onSubmit: (e) => {
+          e.preventDefault();
+          const sk = ALLOW_SKILLS.includes(ui.qaSkill) ? ui.qaSkill : 'writing';
+          const title = qaTitle.value.trim().slice(0, 80) || `تمرین کوتاه ${store.skills[sk].label}`;
+          const targetDay = isPast ? store.todayKey : store.selectedDay;
+          pushUndo();
+          const items = getDayTasks(targetDay);
+          items.push(toStorageTask({ id: `qa-${Date.now()}`, skill: sk, title, minutes: ui.qaDur, done: false }));
+          setDayTasks(targetDay, items);
+          store.selectedDay = targetDay;
+          ui.qaTitleText = '';
+          ui.desktopSkillMenuOpen = false;
+          renderAll();
+          showToast(`گام «${title}» اضافه شد.`, true);
+        }
+      }, [skillDd, durGroup, qaTitle, el('button', { type: 'submit', className: 'pb-btn-outline', text: '+ افزودن' })]);
+      queueCard.appendChild(qaForm);
+    }
+
+    // Task List (renders BELOW quick-add bar)
     const list = el('div', { className: 'pb-task-list', role: 'list' });
-    if (isPast) {
+    if (isPast && ui.mobileQueueMode !== 'yesterday' && ui.mobileQueueMode !== 'combined') {
       const doneCount = curTasks.filter((t) => t.done).length;
       const unfinished = curTasks.find((t) => !t.done);
       list.appendChild(el('div', { className: 'pb-glass-card', style: { padding: '18px', display: 'flex', flexDirection: 'column', gap: '12px' } }, [
@@ -1312,7 +1452,7 @@
           el('span', { className: 'pb-num', style: { color: 'var(--pb-text-3)' }, text: `${toFa(t.minutes)} دق` })
         ])) : [el('div', { style: { fontSize: '12.5px', color: 'var(--pb-text-3)' }, text: 'برای این روز گامی ثبت نشده بود.' })]),
         el('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } }, [
-          el('button', { type: 'button', className: 'pb-btn-outline', text: 'بازگشت به امروز', onClick: () => { store.selectedDay = store.todayKey; renderMainQueue(); } }),
+          el('button', { type: 'button', className: 'pb-btn-outline', text: 'بازگشت به امروز', onClick: () => { store.selectedDay = store.todayKey; ui.mobileQueueMode = 'today'; renderMainQueue(); } }),
           unfinished ? el('button', {
             type: 'button', className: 'pb-btn-primary', style: { height: '34px', fontSize: '12px' }, text: 'انتقال گام ناتمام به امروز',
             onClick: () => {
@@ -1322,27 +1462,32 @@
               tList.unshift(unfinished);
               setDayTasks(store.todayKey, tList);
               store.selectedDay = store.todayKey;
+              ui.mobileQueueMode = 'today';
               renderAll();
               showToast('گام ناتمام به امروز منتقل شد.', true);
             }
           }) : null
         ])
       ]));
-    } else if (curTasks.length === 0) {
+    } else if (visibleDesktopTasks.length === 0) {
+      const emptyTitle = ui.mobileQueueMode === 'yesterday'
+        ? 'گام نیمه‌تمامی از دیروز باقی نمانده؛ آفرین!'
+        : 'برای این روز گامی ثبت نشده';
       list.appendChild(el('div', { className: 'pb-state-card' }, [
-        el('strong', { text: 'برای این روز گامی ثبت نشده' }),
-        el('span', { style: { fontSize: '12px', color: 'var(--pb-text-3)' }, text: 'پایین صفحه گام سریع اضافه کن یا با هدایت‌گر سراج در پنل راست بچین.' })
+        el('strong', { text: emptyTitle }),
+        el('span', { style: { fontSize: '12px', color: 'var(--pb-text-3)' }, text: 'از نوار بالا گام جدید اضافه کن یا با هدایت‌گر سراج در پنل راست بچین.' })
       ]));
     } else {
-      const firstUndoneIdx = curTasks.findIndex((t) => !t.done);
-      curTasks.forEach((task, idx) => {
+      const firstUndoneIdx = visibleDesktopTasks.findIndex((t) => !t.done);
+      visibleDesktopTasks.forEach((task, idx) => {
         const sk = store.skills[task.skill] || store.skills.writing;
         const isFirstUndone = idx === firstUndoneIdx;
+        const taskDayKey = task.dayKey || store.selectedDay;
 
         const row = el('article', {
           className: `pb-task-row${task.done ? ' done' : ''}${isFirstUndone ? ' is-first-undone' : ''}`,
           role: 'listitem',
-          draggable: 'true'
+          draggable: ui.mobileQueueMode === 'today' ? 'true' : 'false'
         });
 
         row.addEventListener('dragstart', () => { ui.dragId = task.id; row.classList.add('dragging'); });
@@ -1353,20 +1498,32 @@
           e.preventDefault();
           row.classList.remove('drag-over');
           if (!ui.dragId || ui.dragId === task.id) return;
-          const items = getDayTasks(store.selectedDay);
+          const items = getDayTasks(taskDayKey);
           const from = items.findIndex((x) => x.id === ui.dragId);
           const to = items.findIndex((x) => x.id === task.id);
           if (from < 0 || to < 0) return;
           pushUndo();
           const [m] = items.splice(from, 1);
           items.splice(to, 0, m);
-          setDayTasks(store.selectedDay, items);
+          setDayTasks(taskDayKey, items);
           renderAll();
         });
 
-        const moveUp = () => { if (idx > 0) { pushUndo(); const items = getDayTasks(store.selectedDay); const [m] = items.splice(idx, 1); items.splice(idx - 1, 0, m); setDayTasks(store.selectedDay, items); renderAll(); } };
-        const moveDown = () => { if (idx < curTasks.length - 1) { pushUndo(); const items = getDayTasks(store.selectedDay); const [m] = items.splice(idx, 1); items.splice(idx + 1, 0, m); setDayTasks(store.selectedDay, items); renderAll(); } };
-        const removeTask = () => { pushUndo(); const items = getDayTasks(store.selectedDay); items.splice(idx, 1); setDayTasks(store.selectedDay, items); renderAll(); showToast(`گام «${task.title}» حذف شد.`, true); };
+        const moveUp = () => {
+          const items = getDayTasks(taskDayKey);
+          const pos = items.findIndex((x) => x.id === task.id);
+          if (pos > 0) { pushUndo(); const [m] = items.splice(pos, 1); items.splice(pos - 1, 0, m); setDayTasks(taskDayKey, items); renderAll(); }
+        };
+        const moveDown = () => {
+          const items = getDayTasks(taskDayKey);
+          const pos = items.findIndex((x) => x.id === task.id);
+          if (pos >= 0 && pos < items.length - 1) { pushUndo(); const [m] = items.splice(pos, 1); items.splice(pos + 1, 0, m); setDayTasks(taskDayKey, items); renderAll(); }
+        };
+        const removeTask = () => {
+          const items = getDayTasks(taskDayKey);
+          const pos = items.findIndex((x) => x.id === task.id);
+          if (pos >= 0) { pushUndo(); items.splice(pos, 1); setDayTasks(taskDayKey, items); renderAll(); showToast(`گام «${task.title}» حذف شد.`, true); }
+        };
 
         const right = el('div', { className: 'pb-task-right' }, [
           el('span', { className: 'pb-drag-grip', text: '⋮⋮', 'aria-hidden': 'true' }),
@@ -1376,20 +1533,21 @@
             'aria-label': `تکمیل ${task.title}`,
             onClick: () => {
               pushUndo();
-              const items = getDayTasks(store.selectedDay);
-              const target = items[idx];
+              const items = getDayTasks(taskDayKey);
+              const target = items.find((x) => x.id === task.id);
               if (target) {
                 target.done = !target.done;
                 store.skills[target.skill].pct = Math.max(10, Math.min(100, store.skills[target.skill].pct + (target.done ? 4 : -4)));
                 savePrefs();
-                setDayTasks(store.selectedDay, items);
+                setDayTasks(taskDayKey, items);
                 renderAll();
               }
             }
           }, task.done ? checkSvg() : null),
           el('div', { style: { minWidth: '0', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } }, [
             el('span', { className: `pb-skill-pill ${task.skill}`, text: sk.label }),
-            el('span', { className: 'pb-task-title', text: task.title })
+            el('span', { className: 'pb-task-title', text: task.title }),
+            task.dayLabel ? el('span', { className: 'pb-chip', style: { height: '20px', fontSize: '10px', padding: '0 7px' }, text: task.dayLabel }) : null
           ])
         ]);
 
@@ -1427,7 +1585,7 @@
         list.appendChild(row);
       });
 
-      if (firstUndoneIdx === -1) {
+      if (firstUndoneIdx === -1 && ui.mobileQueueMode === 'today') {
         list.appendChild(el('div', { className: 'pb-state-card', style: { borderColor: 'var(--pb-emerald-border)', background: 'var(--pb-emerald-soft)' } }, [
           el('strong', { style: { fontSize: '15px' }, text: 'برنامه‌ی امروز کامل شد ✓' }),
           el('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' } }, [
@@ -1452,55 +1610,6 @@
     }
 
     queueCard.appendChild(list);
-
-    // Quick-Add Bar (Hidden on past days)
-    if (!isPast) {
-      const qaSelect = el('select', {
-        className: 'pb-skill-select',
-        'aria-label': 'انتخاب مهارت',
-        onChange: (e) => { ui.qaSkill = e.target.value; }
-      }, [['writing', 'نوشتن'], ['speaking', 'هم‌سخن'], ['reading', 'خواندن'], ['listening', 'شنیدن'], ['vocab', 'واژگان']].map(([v, lbl]) =>
-        el('option', { value: v, text: lbl })
-      ));
-      qaSelect.value = ui.qaSkill;
-
-      const durGroup = el('div', { className: 'pb-dur-group' });
-      [5, 10, 15, 20].forEach((m) => {
-        durGroup.appendChild(el('button', {
-          type: 'button',
-          className: `pb-dur-opt pb-num${ui.qaDur === m ? ' active' : ''}`,
-          text: toFa(m),
-          onClick: () => { ui.qaDur = m; renderMainQueue(); }
-        }));
-      });
-      const qaTitle = el('input', {
-        type: 'text',
-        className: 'pb-text-input',
-        maxlength: 80,
-        autocomplete: 'off',
-        placeholder: 'عنوان کوتاه گام (اختیاری)...',
-        style: { flex: '1', minWidth: '150px' },
-        onInput: (e) => { ui.qaTitleText = e.target.value; }
-      });
-      qaTitle.value = ui.qaTitleText;
-
-      const qaForm = el('form', {
-        className: 'pb-quick-add',
-        onSubmit: (e) => {
-          e.preventDefault();
-          const sk = ALLOW_SKILLS.includes(qaSelect.value) ? qaSelect.value : 'writing';
-          const title = qaTitle.value.trim().slice(0, 80) || `تمرین کوتاه ${store.skills[sk].label}`;
-          pushUndo();
-          const items = getDayTasks(store.selectedDay);
-          items.push(toStorageTask({ id: `qa-${Date.now()}`, skill: sk, title, minutes: ui.qaDur, done: false }));
-          setDayTasks(store.selectedDay, items);
-          ui.qaTitleText = '';
-          renderAll();
-          showToast(`گام «${title}» اضافه شد.`, true);
-        }
-      }, [qaSelect, durGroup, qaTitle, el('button', { type: 'submit', className: 'pb-btn-outline', text: '+ افزودن' })]);
-      queueCard.appendChild(qaForm);
-    }
 
     // Utility Row
     queueCard.appendChild(el('div', { className: 'pbd-queue-footer' }, [
@@ -1529,6 +1638,7 @@
     wrap.appendChild(queueCard);
     scroll.appendChild(wrap);
     view.appendChild(scroll);
+    requestAnimationFrame(() => updateDesktopModeSlider(dModeSwitch));
   }
 
   /* 7. GLOBAL OVERLAYS (Practice Modal + Report Modal + Mobile Sheet + Toast) */
@@ -1808,11 +1918,19 @@
 
     window.__refreshPlannerBarnameh = renderAll;
 
-    // Close mobile task ⋮ popups on outside click
+    // Close mobile task ⋮ popups and desktop skill dropdown on outside click
     document.addEventListener('click', (e) => {
       if (!e.target.closest('.pb-mob-menu-wrap') && ui.openMobMenuId) {
         ui.openMobMenuId = null;
         renderMainQueue();
+      }
+      if (!e.target.closest('.pbd-skill-dd') && ui.desktopSkillMenuOpen) {
+        ui.desktopSkillMenuOpen = false;
+        document.querySelectorAll('#view-planner .pbd-skill-dd.open').forEach((dd) => {
+          dd.classList.remove('open');
+          const trg = dd.querySelector('.pbd-skill-dd-trigger');
+          if (trg) trg.setAttribute('aria-expanded', 'false');
+        });
       }
     });
 
