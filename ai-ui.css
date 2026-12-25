@@ -396,7 +396,35 @@ html[data-theme^="light"] body #aiDynamicIsland.ai-dynamic-island.adi-answering.
   -webkit-backdrop-filter: none !important;
   transition: opacity 0.2s ease !important;
 }
-/* Fullscreen brand header emblem & subtitle (hidden in docked compact mode) */
+/* Override dahept-unified.css blur/filter keyframes on closing & resting island */
+@keyframes adiRowOut {
+  0% { opacity: 1; transform: scale3d(1, 1, 1); }
+  100% { opacity: 0; transform: scale3d(0.95, 0.95, 1); }
+}
+@keyframes adiPillPop {
+  0% { opacity: 0; transform: scale3d(0.94, 0.94, 1); }
+  100% { opacity: 1; transform: scale3d(1, 1, 1); }
+}
+#aiDynamicIsland.adi-closing,
+#aiDynamicIsland.adi-just-closed,
+#aiDynamicIsland.expanded .adi-input-col,
+#aiWsHeader .ai-ws-title-grp,
+#aiWsHeader .ai-ws-controls,
+.siraj-header-top-fade {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+#aiDynamicIsland.adi-closing .adi-expanded-view {
+  animation: adiRowOut 0.18s cubic-bezier(0.32, 0, 0.67, 0) both !important;
+}
+#aiDynamicIsland.adi-just-closed .adi-pill-view {
+  animation: adiPillPop 0.24s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+#aiDynamicIsland .adi-morph-btn .adi-ico-send,
+#aiWorkspace .send-btn.smart-morph-btn .morph-send-svg {
+  fill: currentColor !important;
+  stroke: none !important;
+}
 .ai-ws-brand-emblem,
 .ai-ws-sub {
   display: none;
