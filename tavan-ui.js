@@ -163,19 +163,24 @@
             primaryBtn.classList.toggle('connected', state.talkMode === 'tap' && state.connected);
             primaryBtn.classList.toggle('ptt-holding', state.talkMode === 'hold' && state.holding);
             primaryBtn.disabled = (state.connecting || state.reconnecting) && state.talkMode === 'tap';
+            const isMobileUi = window.matchMedia && window.matchMedia('(max-width: 900px)').matches;
 
             if (state.talkMode === 'hold') {
                 if (state.reconnecting) primaryLbl.textContent = 'در حال اتصال مجدد...';
                 else if (state.holding) {
                     if (state.connecting || !state.setupComplete) {
-                        primaryLbl.textContent = 'در حال وصل — همین‌طور نگه دار...';
+                        primaryLbl.textContent = isMobileUi ? 'در حال وصل... نگه دار' : 'در حال وصل — همین‌طور نگه دار...';
                     } else {
                         const secs = Math.max(0, Math.floor((Date.now() - (state.pttHoldStartAt || Date.now())) / 1000));
                         const faSec = String(secs).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
-                        primaryLbl.textContent = 'در حال ضبط (' + faSec + ' ثانیه) — برای ارسال رها کن';
+                        primaryLbl.textContent = isMobileUi
+                            ? ('در حال ضبط (' + faSec + 'ث)')
+                            : ('در حال ضبط (' + faSec + ' ثانیه) — برای ارسال رها کن');
                     }
                 } else {
-                    primaryLbl.textContent = state.connected ? 'نگه دار و صحبت کن (یا Space)' : 'اتصال و شروع صحبت (نگه دار)';
+                    primaryLbl.textContent = isMobileUi
+                        ? 'نگه دار و صحبت کن'
+                        : (state.connected ? 'نگه دار و صحبت کن (یا Space)' : 'اتصال و شروع صحبت (نگه دار)');
                 }
             } else {
                 if (state.reconnecting) primaryLbl.textContent = 'در حال اتصال مجدد...';
@@ -444,11 +449,13 @@
 
                         '<div class="tm-hs-dock-secondary">' +
                             '<button type="button" class="tm-hs-sec-btn" data-tm-hs-sheet="chat">' +
-                                '<span>💬 متن و دستیار</span>' +
+                                '<svg class="tm-hs-ico" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' +
+                                '<span>متن و دستیار</span>' +
                                 '<span class="tm-hs-count-pill" id="tmHsChatCount">۰</span>' +
                             '</button>' +
                             '<button type="button" class="tm-hs-sec-btn" data-tm-hs-sheet="settings">' +
-                                '<span>🎚 صدا و مدل</span>' +
+                                '<svg class="tm-hs-ico" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>' +
+                                '<span>صدا و مدل</span>' +
                             '</button>' +
                         '</div>' +
 
@@ -457,7 +464,7 @@
                         '<div class="hs-config-pills hs-config-redesigned" id="hsConfigPills">' +
                             '<div class="tm-hs-sheet-handle" aria-hidden="true"></div>' +
                             '<div class="tm-hs-sheet-head">' +
-                                '<strong>🎚 تنظیمات صدا و مدل گفتگو</strong>' +
+                                '<strong class="tm-hs-sheet-title"><svg class="tm-hs-ico" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg><span>تنظیمات صدا و مدل گفتگو</span></strong>' +
                                 '<button type="button" class="tm-hs-sheet-close" onclick="window.__tmCloseHsSheet && window.__tmCloseHsSheet()">بستن</button>' +
                             '</div>' +
                             '<div class="hs-dd-with-test">' +
@@ -488,7 +495,7 @@
                 '<div class="hs-speaking-chat glass-panel" id="hsSpeakingChat">' +
                     '<div class="tm-hs-sheet-handle" aria-hidden="true"></div>' +
                     '<div class="hs-transcript-head">' +
-                        '<span>💬 متن و دستیار کمکی هم‌سخن</span>' +
+                        '<span class="tm-hs-sheet-title"><svg class="tm-hs-ico" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>متن و دستیار کمکی هم‌سخن</span></span>' +
                         '<div class="hs-transcript-head-actions">' +
                             '<button type="button" class="hs-clear-btn" onclick="clearLiveTranscript()">پاک کردن</button>' +
                             '<button type="button" class="tm-hs-sheet-close" onclick="window.__tmCloseHsSheet && window.__tmCloseHsSheet()">بستن</button>' +

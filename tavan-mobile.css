@@ -23,11 +23,25 @@
 
 @media (max-width: 900px) {
 
+  /* ── Hide top-right & top-left header islands + bottom nav while inside any Tavan subpage ── */
+  body.tm-in-subpage #ghTitleIsland,
+  body.tm-in-subpage #ghLeftIslands,
+  body.tm-in-subpage #navRow,
+  body.tm-in-subpage #aiMobileFab {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    visibility: hidden !important;
+    transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.22s !important;
+  }
+  body.tm-in-subpage #navRow {
+    transform: translateY(120%) !important;
+  }
+
   /* ── Mobile Dahept Dark Lapis Glass tokens (scoped to Tavan view + sheets) ── */
   #view-live,
   .tm-sheet {
-    --tm-bg: #060A14;
-    --tm-layer-bg: #060A14;
+    --tm-bg: transparent;
+    --tm-layer-bg: transparent;
     --tm-bg1: #0D1526;
     --tm-bg2: rgba(22, 36, 66, 0.86);
     --tm-bg2-strong: rgba(16, 28, 54, 0.96);
@@ -331,8 +345,8 @@
     padding: var(--tm-header-space, 68px) 6px 100px 12px !important;
     scrollbar-width: thin;
     scrollbar-color: rgba(148, 185, 255, 0.28) transparent;
-    border-radius: 22px;
-    background: var(--tm-layer-bg);
+    border-radius: 0;
+    background: transparent !important;
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
@@ -1016,7 +1030,11 @@
   /* ── هم‌سخن: clean mobile stage matching prototype (existing SerajOrb kept intact) ── */
   #view-live .hs-skills-viewport:has(#hsSkillPane-speaking.active) {
     overflow-y: hidden !important;
-    padding: var(--tm-header-space, 68px) 12px calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+    padding: var(--tm-header-space, 68px) 12px calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  body.tm-in-subpage #view-live .hs-skills-viewport,
+  body.tm-in-subpage #view-live .tm-vakav {
+    padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important;
   }
   #view-live #hsSkillPane-speaking.active {
     display: flex !important;
@@ -1106,8 +1124,8 @@
     padding: 14px !important;
     gap: 10px !important;
     border-radius: 24px !important;
-    background: radial-gradient(circle at 50% 42%, rgba(22, 42, 82, 0.72), var(--tm-bg1) 72%) !important;
-    border: 1px solid var(--tm-border) !important;
+    background: radial-gradient(circle at 50% 42%, rgba(37, 99, 235, 0.16), rgba(13, 21, 38, 0.18) 74%) !important;
+    border: 1px solid rgba(148, 185, 255, 0.10) !important;
     box-shadow: none !important;
     overflow: visible !important;
   }
@@ -1166,10 +1184,10 @@
     border-color: rgba(15, 23, 42, 0.12);
   }
 
-  /* Existing SerajOrb character — preserved & centered cleanly */
+  /* Existing SerajOrb character — preserved & scaled up nicely */
   #view-live #hsSkillPane-speaking .hs-avatar-wrap {
     flex: 1 1 auto;
-    min-height: 150px;
+    min-height: 185px;
     max-height: none;
     width: 100%;
     padding: 4px 0;
@@ -1181,7 +1199,7 @@
     box-shadow: none;
   }
   #view-live #hsSkillPane-speaking .hs-avatar-wrap::after { content: none !important; display: none !important; }
-  #view-live #hsSkillPane-speaking .seraj-orb { --orb-size: clamp(132px, 34vw, 162px); }
+  #view-live #hsSkillPane-speaking .seraj-orb { --orb-size: clamp(168px, 46vw, 214px); }
 
   /* Live caption box matching prototype .live-caption-box */
   #view-live #hsSkillPane-speaking .tm-hs-caption-box {
@@ -1222,22 +1240,31 @@
   }
   #view-live #hsSkillPane-speaking .hs-controls-row {
     display: grid !important;
-    grid-template-columns: 1.35fr 1fr !important;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) !important;
     gap: 8px !important;
     width: 100%;
+    min-width: 0;
   }
   #view-live #hsSkillPane-speaking #hsConnectBtn { order: 1; }
   #view-live #hsSkillPane-speaking #hsMuteBtn { order: 2; }
   #view-live #hsSkillPane-speaking .hs-ctrl-btn {
+    min-width: 0;
+    overflow: hidden;
     height: 44px;
     border-radius: 999px;
-    padding: 0 12px;
+    padding: 0 10px;
     gap: 6px;
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 700;
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid var(--tm-border2);
     color: var(--tm-text1);
+    white-space: nowrap;
+  }
+  #view-live #hsSkillPane-speaking .hs-ctrl-btn > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
     white-space: nowrap;
   }
   #view-live #hsSkillPane-speaking .hs-ctrl-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
@@ -1265,13 +1292,16 @@
   /* Row 2: Chat & Settings compact sheet triggers */
   #view-live #hsSkillPane-speaking .tm-hs-dock-secondary {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 8px;
     width: 100%;
+    min-width: 0;
   }
   #view-live #hsSkillPane-speaking .tm-hs-sec-btn {
+    min-width: 0;
+    overflow: hidden;
     height: 40px;
-    padding: 0 12px;
+    padding: 0 10px;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid var(--tm-border2);
@@ -1287,6 +1317,23 @@
     white-space: nowrap;
     -webkit-tap-highlight-color: transparent;
     transition: transform 0.16s var(--tm-ease), background-color 0.2s ease;
+  }
+  #view-live #hsSkillPane-speaking .tm-hs-ico,
+  .tm-hs-sheet-title .tm-hs-ico {
+    width: 15px;
+    height: 15px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+    display: block;
+  }
+  .tm-hs-sheet-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
   }
   #view-live #hsSkillPane-speaking .tm-hs-sec-btn:active { transform: scale(0.97); }
   html[data-theme^="light"] #view-live #hsSkillPane-speaking .tm-hs-sec-btn {
@@ -1376,7 +1423,7 @@
     max-height: 76dvh !important;
     height: auto !important;
     margin: 0 !important;
-    padding: 10px 16px calc(98px + env(safe-area-inset-bottom, 0px)) !important;
+    padding: 10px 16px calc(22px + env(safe-area-inset-bottom, 0px)) !important;
     border-radius: 28px 28px 0 0 !important;
     background: var(--tm-bg2-strong) !important;
     -webkit-backdrop-filter: blur(26px);

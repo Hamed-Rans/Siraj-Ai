@@ -342,11 +342,20 @@
     wrap.querySelectorAll('.hs-skills-viewport.tm-open, .tm-vakav.tm-open').forEach((el) => el.classList.remove('tm-open'));
   }
 
+  function setSubpageChrome(active) {
+    if (isMobileTavan() && active) {
+      document.body.classList.add('tm-in-subpage');
+    } else {
+      document.body.classList.remove('tm-in-subpage');
+    }
+  }
+
   function openCard(id) {
     const wrap = getWrap();
     if (!wrap) return;
     closeSheetUi();
     closeAllLayers(wrap);
+    setSubpageChrome(true);
     if (id === 'reading') {
       renderVakav();
       const vk = $('tmVakav');
@@ -366,6 +375,7 @@
     closeHsSheet();
     closeAllLayers(wrap);
     wrap.classList.remove('tm-layer-open');
+    setSubpageChrome(false);
     closeSheetUi();
     setTimeout(refreshHubLive, 320);
   }
@@ -611,12 +621,14 @@
     closeSheetUi();
     closeAllLayers(wrap);
     wrap.classList.remove('tm-layer-open');
+    setSubpageChrome(false);
     refreshHubLive();
   }
   function hookSwitchView() {
     if (typeof window.switchView !== 'function' || window.switchView.__tmHooked) return;
     const prev = window.switchView;
     const wrapped = function (view) {
+      if (view !== 'live') setSubpageChrome(false);
       const r = prev.apply(this, arguments);
       if (view === 'live') setTimeout(function () { syncHeaderSpace(); resetToHub(); refreshHubLive(); }, 0);
       return r;
