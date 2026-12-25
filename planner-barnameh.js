@@ -324,6 +324,10 @@
     openMobMenuId: null,
     desktopSkillMenuOpen: false,
     lastDesktopPct: 0,
+    lastDesktopDayKey: null,
+    lastDesktopMode: 'today',
+    desktopSwitchDir: 1,
+    desktopPrevText: null,
     mobileQueueMode: 'today',
     diffMessage: '',
     pmSkill: null,
@@ -1174,6 +1178,21 @@
     }
   }
 
+  function makeSwapText(tag, attrs, newText, oldText, animate, dir = 1) {
+    const slotAttrs = {
+      className: `pbd-swap-slot${attrs.slotClass ? ' ' + attrs.slotClass : ''}`,
+      style: { '--pbd-dir': String(dir) }
+    };
+    const newEl = el(tag, { ...attrs, className: `${attrs.className || ''}${animate && oldText !== null && oldText !== newText ? ' pbd-swap-layer pbd-swap-new' : ''}`, text: newText });
+    if (!animate || oldText === null || oldText === newText) {
+      return newEl;
+    }
+    const oldEl = el(tag, { ...attrs, 'aria-hidden': 'true', className: `${attrs.className || ''} pbd-swap-layer pbd-swap-old`, text: oldText });
+    const slot = el('span', slotAttrs, [oldEl, newEl]);
+    setTimeout(() => { if (oldEl.parentNode === slot) oldEl.remove(); }, 300);
+    return slot;
+  }
+
   function renderMainQueue() {
     const view = $('view-planner');
     if (!view) return;
@@ -1210,6 +1229,20 @@
     const curDayObj = days.find((d) => d.key === store.selectedDay) || days.find((d) => d.isToday) || days[0];
     store.selectedDay = curDayObj.key;
 
+    const prevDayIdx = ui.lastDesktopDayKey ? days.findIndex((d) => d.key === ui.lastDesktopDayKey) : -1;
+    const curDayIdx = days.findIndex((d) => d.key === curDayObj.key);
+    const dayChanged = ui.lastDesktopDayKey !== null && ui.lastDesktopDayKey !== curDayObj.key;
+    const modeChanged = ui.lastDesktopMode !== ui.mobileQueueMode;
+    const shouldAnimateSwitch = dayChanged || modeChanged;
+    if (dayChanged && prevDayIdx >= 0 && curDayIdx >= 0) {
+      ui.desktopSwitchDir = curDayIdx > prevDayIdx ? -1 : 1;
+    } else if (modeChanged) {
+      const order = { today: 0, yesterday: 1, combined: 2 };
+      ui.desktopSwitchDir = (order[ui.mobileQueueMode] || 0) >= (order[ui.lastDesktopMode] || 0) ? -1 : 1;
+    }
+    const switchDir = ui.desktopSwitchDir || 1;
+    const prevTxt = ui.desktopPrevText || {};
+
     const strip = el('div', { className: 'pbd-week-strip', role: 'tablist', 'aria-label': 'نوار هفته' });
     const dWeekSlider = oldDesktopWeekSlider || el('span', { className: 'pbd-week-slider', 'aria-hidden': 'true' });
     strip.appendChild(dWeekSlider);
@@ -1242,11 +1275,20 @@
     const nextTask = curTasks.find((t) => !t.done);
     const isPast = curDayObj.key < store.todayKey;
 
+    const dayTitleTxt = curDayObj.isToday ? 'برنامه‌ی امروز' : (isPast ? `گزارش ${toFa(curDayObj.full)}` : `برنامه‌ی ${toFa(curDayObj.full)}`);
+    const daySubTxt = toFa(curDayObj.full);
+    const progTitleTxt = curDayObj.isToday ? 'پیشرفت امروز' : 'خلاصه این روز';
+    const stepsTxt = `${toFa(doneCount)} از ${toFa(curTasks.length)}`;
+    const timeTxt = `${toFa(doneMin)} از ${toFa(totalMin)} دق`;
+    const hintTxt = nextTask
+      ? `گام بعدی: ${store.skills[nextTask.skill]?.label || 'تمرین'} · ${toFa(nextTask.minutes)} دقیقه`
+      : (curTasks.length ? 'مسیر این روز کامل شد ✦' : 'برای این روز تمرینی ثبت نشده است.');
+
     const weekCard = el('section', { className: 'pbd-card pbd-week-card', 'aria-label': 'تقویم هفته' }, [
       el('div', { className: 'pbd-week-head' }, [
-        el('div', {}, [
-          el('h1', { className: 'pbd-day-title', text: curDayObj.isToday ? 'برنامه‌ی امروز' : (isPast ? `گزارش ${toFa(curDayObj.full)}` : `برنامه‌ی ${toFa(curDayObj.full)}`) }),
-          el('p', { className: 'pbd-day-sub', text: toFa(curDayObj.full) })
+        el('div', { style: { minWidth: '0', flex: '1' } }, [
+          makeSwapText('h1', { className: 'pbd-day-title' }, dayTitleTxt, prevTxt.dayTitle ?? null, shouldAnimateSwitch, switchDir),
+          makeSwapText('p', { className: 'pbd-day-sub' }, daySubTxt, prevTxt.daySub ?? null, shouldAnimateSwitch, switchDir)
         ]),
         el('span', { className: 'pbd-streak-pill pb-num', text: `🔥 ${toFa(getStreakDays())} روز` })
       ]),
@@ -1297,25 +1339,20 @@
       ring,
       el('div', { className: 'pbd-progress-body' }, [
         el('div', { className: 'pbd-progress-head' }, [
-          el('strong', { text: curDayObj.isToday ? 'پیشرفت امروز' : 'خلاصه این روز' }),
+          makeSwapText('strong', {}, progTitleTxt, prevTxt.progTitle ?? null, shouldAnimateSwitch, switchDir),
           curTasks.length && pct === 100 ? el('span', { className: 'pbd-ready-badge', text: 'تکمیل ✓' }) : null
         ]),
         el('div', { className: 'pbd-metrics' }, [
           el('div', { className: 'pbd-metric' }, [
             el('span', { text: 'گام‌ها' }),
-            el('strong', { className: 'pb-num', text: `${toFa(doneCount)} از ${toFa(curTasks.length)}` })
+            makeSwapText('strong', { className: 'pb-num' }, stepsTxt, prevTxt.stepsTxt ?? null, shouldAnimateSwitch || prevTxt.stepsTxt !== stepsTxt, switchDir)
           ]),
           el('div', { className: 'pbd-metric' }, [
             el('span', { text: 'زمان' }),
-            el('strong', { className: 'pb-num', text: `${toFa(doneMin)} از ${toFa(totalMin)} دق` })
+            makeSwapText('strong', { className: 'pb-num' }, timeTxt, prevTxt.timeTxt ?? null, shouldAnimateSwitch || prevTxt.timeTxt !== timeTxt, switchDir)
           ])
         ]),
-        el('p', {
-          className: 'pbd-next-hint',
-          text: nextTask
-            ? `گام بعدی: ${store.skills[nextTask.skill]?.label || 'تمرین'} · ${toFa(nextTask.minutes)} دقیقه`
-            : (curTasks.length ? 'مسیر این روز کامل شد ✦' : 'برای این روز تمرینی ثبت نشده است.')
-        })
+        makeSwapText('p', { className: 'pbd-next-hint' }, hintTxt, prevTxt.hintTxt ?? null, shouldAnimateSwitch || prevTxt.hintTxt !== hintTxt, switchDir)
       ])
     ]);
 
@@ -1394,7 +1431,7 @@
 
     queueCard.appendChild(el('div', { className: 'pbd-queue-head' }, [
       el('div', { className: 'pbd-queue-title-wrap' }, [
-        el('h2', { text: headingTxt }),
+        makeSwapText('h2', {}, headingTxt, prevTxt.queueTitle ?? null, shouldAnimateSwitch, switchDir),
         !isPast && nextTask && ui.mobileQueueMode === 'today' ? el('span', { className: 'pbd-ready-badge', text: 'آماده اجرا' }) : null
       ]),
       el('div', { className: 'pbd-queue-left-tools' }, [
@@ -1485,7 +1522,11 @@
     }
 
     // Task List (renders BELOW quick-add bar)
-    const list = el('div', { className: 'pb-task-list', role: 'list' });
+    const list = el('div', {
+      className: `pb-task-list${shouldAnimateSwitch ? ' pbd-queue-enter' : ''}`,
+      style: shouldAnimateSwitch ? { '--pbd-dir': String(switchDir) } : null,
+      role: 'list'
+    });
     if (isPast && ui.mobileQueueMode !== 'yesterday' && ui.mobileQueueMode !== 'combined') {
       const doneCount = curTasks.filter((t) => t.done).length;
       const unfinished = curTasks.find((t) => !t.done);
@@ -1681,6 +1722,18 @@
         }
       })
     ]));
+
+    ui.lastDesktopDayKey = curDayObj.key;
+    ui.lastDesktopMode = ui.mobileQueueMode;
+    ui.desktopPrevText = {
+      dayTitle: dayTitleTxt,
+      daySub: daySubTxt,
+      progTitle: progTitleTxt,
+      stepsTxt,
+      timeTxt,
+      hintTxt,
+      queueTitle: headingTxt
+    };
 
     wrap.appendChild(queueCard);
     scroll.appendChild(wrap);

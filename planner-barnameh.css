@@ -1881,6 +1881,53 @@ body #learnLibrary.learn-library-overlay .learn-library-close:hover {
   /* Desktop Main Stage (#view-planner) — Theme-Synced Bento Layout */
   #view-planner .pb-view-scroll {
     padding: 90px 22px 110px;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+  }
+
+  /* Directional Text Swap & Queue Switch Animations */
+  #view-planner .pbd-swap-slot {
+    position: relative;
+    display: grid;
+    overflow: hidden;
+  }
+  #view-planner .pbd-swap-slot > .pbd-swap-layer {
+    grid-area: 1 / 1;
+    will-change: transform, opacity;
+  }
+  #view-planner .pbd-swap-old {
+    pointer-events: none;
+    animation: pbdTextExit 280ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+  #view-planner .pbd-swap-new {
+    animation: pbdTextEnter 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes pbdTextExit {
+    from { opacity: 1; transform: translateX(0); }
+    to   { opacity: 0; transform: translateX(calc(var(--pbd-dir, 1) * -22px)); }
+  }
+  @keyframes pbdTextEnter {
+    from { opacity: 0; transform: translateX(calc(var(--pbd-dir, 1) * 24px)); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  #view-planner .pbd-queue-enter {
+    animation: pbdQueueEnter 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    will-change: transform, opacity;
+  }
+  @keyframes pbdQueueEnter {
+    from { opacity: 0; transform: translateX(calc(var(--pbd-dir, 1) * 18px)) translateY(4px); }
+    to   { opacity: 1; transform: translateX(0) translateY(0); }
+  }
+  #view-planner .pbd-queue-enter > .pb-task-row,
+  #view-planner .pbd-queue-enter > .pb-state-card {
+    animation: pbdItemRise 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  #view-planner .pbd-queue-enter > .pb-task-row:nth-child(2) { animation-delay: 40ms; }
+  #view-planner .pbd-queue-enter > .pb-task-row:nth-child(3) { animation-delay: 80ms; }
+  #view-planner .pbd-queue-enter > .pb-task-row:nth-child(4) { animation-delay: 120ms; }
+  @keyframes pbdItemRise {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
   }
   #view-planner .pbd-wrap {
     max-width: 980px;
