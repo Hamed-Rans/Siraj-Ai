@@ -363,11 +363,42 @@
   function closeLayer() {
     const wrap = getWrap();
     if (!wrap) return;
+    closeHsSheet();
     closeAllLayers(wrap);
     wrap.classList.remove('tm-layer-open');
     closeSheetUi();
     setTimeout(refreshHubLive, 320);
   }
+
+  /* ── هم‌سخن mobile bottom sheets (chat & settings) ── */
+  function openHsSheet(kind) {
+    if (!isMobileTavan()) return;
+    closeHsSheet();
+    const scrim = $('tmHsSheetScrim');
+    const target = kind === 'settings' ? $('hsConfigPills') : $('hsSpeakingChat');
+    if (!target) return;
+    if (scrim) scrim.classList.add('open');
+    target.classList.add('tm-as-sheet');
+    if (kind === 'chat') {
+      const box = $('hsTranscriptBox');
+      if (box) setTimeout(() => { box.scrollTop = box.scrollHeight; }, 40);
+    }
+  }
+
+  function closeHsSheet() {
+    const scrim = $('tmHsSheetScrim');
+    const chat = $('hsSpeakingChat');
+    const cfg = $('hsConfigPills');
+    if (scrim) scrim.classList.remove('open');
+    if (chat) chat.classList.remove('tm-as-sheet');
+    if (cfg) cfg.classList.remove('tm-as-sheet');
+    if (window.__SirajTavan && typeof window.__SirajTavan.closeAllLiveDropdowns === 'function') {
+      window.__SirajTavan.closeAllLiveDropdowns();
+    }
+  }
+
+  window.__tmOpenHsSheet = openHsSheet;
+  window.__tmCloseHsSheet = closeHsSheet;
 
   /* ── واکاو ── */
   function renderVakav() {
@@ -576,6 +607,7 @@
   function resetToHub() {
     const wrap = getWrap();
     if (!wrap) return;
+    closeHsSheet();
     closeSheetUi();
     closeAllLayers(wrap);
     wrap.classList.remove('tm-layer-open');
@@ -662,10 +694,14 @@
     if (qo) { answerQuiz(qo); return; }
 
     if (t.closest('#tmSheetScrim') || t.closest('[data-tm-sheet-close]')) { closeSheetUi(); return; }
+
+    const hsSheetBtn = t.closest('[data-tm-hs-sheet]');
+    if (hsSheetBtn) { openHsSheet(hsSheetBtn.getAttribute('data-tm-hs-sheet')); return; }
   });
 
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
+      closeHsSheet();
       if ($('tmSheet') && $('tmSheet').classList.contains('open')) closeSheetUi();
     }
   });

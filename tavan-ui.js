@@ -215,6 +215,13 @@
         }
 
         updateNavLiveIndicator();
+
+        const livePill = $('tmHsTopLivePill');
+        if (livePill) {
+            const isLive = !!(state.connected || state.connecting || state.reconnecting);
+            livePill.classList.toggle('is-live', isLive);
+            livePill.textContent = isLive ? '● زنده' : '● آماده';
+        }
     }
 
     function closeAllLiveDropdowns(exceptId) {
@@ -228,6 +235,7 @@
         if (!box) return;
         if (!state.transcriptTurns.length) {
             box.innerHTML = '<div class="hs-transcript-empty">متن گفتگوی زنده اینجا ظاهر می‌شود.<br>در حالت «کلیکی» پیوسته صحبت کن یا در حالت «نگهداشتنی» هنگام صحبت دکمه را نگه دار.</div>';
+            updateMobileHsCaptionAndCount();
             return;
         }
         box.innerHTML = '';
@@ -245,6 +253,25 @@
             box.appendChild(turnEl);
         });
         box.scrollTop = box.scrollHeight;
+        updateMobileHsCaptionAndCount();
+    }
+
+    function updateMobileHsCaptionAndCount() {
+        const cntEl = $('tmHsChatCount');
+        if (cntEl) {
+            cntEl.textContent = String(state.transcriptTurns.length).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+        }
+        const whoEl = $('tmHsCaptionWho');
+        const txtEl = $('tmHsCaptionTxt');
+        if (!txtEl) return;
+        const last = state.transcriptTurns[state.transcriptTurns.length - 1];
+        if (!last || !last.text) {
+            if (whoEl) whoEl.textContent = 'سراج';
+            txtEl.textContent = 'آماده هم‌صحبتی هستم! برای شروع صحبت، دکمه‌ی پایین را بزن.';
+            return;
+        }
+        if (whoEl) whoEl.textContent = last.role === 'user' ? 'شما' : 'سراج';
+        txtEl.textContent = last.text;
     }
 
     function appendTranscript(role, chunk) {
@@ -380,6 +407,7 @@
                         '<span>مهارت‌ها</span>' +
                     '</button>' +
                     '<strong class="tm-backbar-title">هم‌سخن · مکالمه زنده</strong>' +
+                    '<span class="tm-hs-live-pill" id="tmHsTopLivePill">● آماده</span>' +
                     '<span class="tm-backbar-spacer" aria-hidden="true"></span>' +
                 '</div>' +
                 '<div class="hs-stage" id="hsStage" data-state="idle">' +
@@ -397,6 +425,11 @@
 
                     '<div class="hs-avatar-wrap" id="hsAvatarWrap" aria-label="اخترک نور سراج"></div>' +
 
+                    '<div class="tm-hs-caption-box" id="tmHsCaptionBox">' +
+                        '<span class="tm-hs-caption-who" id="tmHsCaptionWho">سراج</span>' +
+                        '<div class="tm-hs-caption-txt" id="tmHsCaptionTxt">آماده هم‌صحبتی هستم! برای شروع صحبت، دکمه‌ی پایین را بزن.</div>' +
+                    '</div>' +
+
                     '<div class="hs-studio-dock">' +
                         '<div class="hs-controls-row">' +
                             '<button type="button" class="hs-ctrl-btn mute" id="hsMuteBtn" onclick="window.__handleSecondaryLiveBtn()" disabled>' +
@@ -409,7 +442,24 @@
                             '</button>' +
                         '</div>' +
 
-                        '<div class="hs-config-pills hs-config-redesigned">' +
+                        '<div class="tm-hs-dock-secondary">' +
+                            '<button type="button" class="tm-hs-sec-btn" data-tm-hs-sheet="chat">' +
+                                '<span>💬 متن و دستیار</span>' +
+                                '<span class="tm-hs-count-pill" id="tmHsChatCount">۰</span>' +
+                            '</button>' +
+                            '<button type="button" class="tm-hs-sec-btn" data-tm-hs-sheet="settings">' +
+                                '<span>🎚 صدا و مدل</span>' +
+                            '</button>' +
+                        '</div>' +
+
+                        '<div class="tm-hs-sheet-scrim" id="tmHsSheetScrim" onclick="window.__tmCloseHsSheet && window.__tmCloseHsSheet()"></div>' +
+
+                        '<div class="hs-config-pills hs-config-redesigned" id="hsConfigPills">' +
+                            '<div class="tm-hs-sheet-handle" aria-hidden="true"></div>' +
+                            '<div class="tm-hs-sheet-head">' +
+                                '<strong>🎚 تنظیمات صدا و مدل گفتگو</strong>' +
+                                '<button type="button" class="tm-hs-sheet-close" onclick="window.__tmCloseHsSheet && window.__tmCloseHsSheet()">بستن</button>' +
+                            '</div>' +
                             '<div class="hs-dd-with-test">' +
                                 '<div class="hs-dd" id="hsVoiceDD">' +
                                     '<button type="button" class="hs-dd-trigger" onclick="window.__toggleLiveDD(\'hsVoiceDD\', event)">' +
@@ -435,10 +485,14 @@
                         '</div>' +
                     '</div>' +
                 '</div>' +
-                '<div class="hs-speaking-chat glass-panel">' +
+                '<div class="hs-speaking-chat glass-panel" id="hsSpeakingChat">' +
+                    '<div class="tm-hs-sheet-handle" aria-hidden="true"></div>' +
                     '<div class="hs-transcript-head">' +
-                        '<span>متن و دستیار کمکی هم‌سخن</span>' +
-                        '<button type="button" class="hs-clear-btn" onclick="clearLiveTranscript()">پاک کردن</button>' +
+                        '<span>💬 متن و دستیار کمکی هم‌سخن</span>' +
+                        '<div class="hs-transcript-head-actions">' +
+                            '<button type="button" class="hs-clear-btn" onclick="clearLiveTranscript()">پاک کردن</button>' +
+                            '<button type="button" class="tm-hs-sheet-close" onclick="window.__tmCloseHsSheet && window.__tmCloseHsSheet()">بستن</button>' +
+                        '</div>' +
                     '</div>' +
                     '<div class="hs-transcript-box" id="hsTranscriptBox"></div>' +
                     '<form class="hs-text-nudge" onsubmit="event.preventDefault();sendLiveTextHint()">' +
