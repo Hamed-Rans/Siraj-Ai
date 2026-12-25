@@ -169,31 +169,45 @@ html[data-theme^="light"] #aiDynamicIsland.expanded .adi-input-col {
   line-height: 24px !important;
 }
 @keyframes adiIslandOpenMorph {
-  0% { transform: translate3d(calc(-50% + var(--adi-shift-x, 0px)), 0, 0) scale3d(0.9, 0.86, 1); }
-  62% { transform: translate3d(calc(-50% + var(--adi-shift-x, 0px)), 0, 0) scale3d(1.022, 1.028, 1); }
+  0% { transform: translate3d(calc(-50% + var(--adi-shift-x, 0px)), 0, 0) scale3d(0.955, 0.94, 1); }
+  64% { transform: translate3d(calc(-50% + var(--adi-shift-x, 0px)), 0, 0) scale3d(1.008, 1.01, 1); }
   100% { transform: translate3d(calc(-50% + var(--adi-shift-x, 0px)), 0, 0) scale3d(1, 1, 1); }
 }
 @keyframes adiIslandCloseMorph {
   0% { transform: translate3d(calc(-50% + var(--adi-shift-x, 0px)), 0, 0) scale3d(1, 1, 1); }
-  45% { transform: translate3d(calc(-50% + var(--adi-shift-x, 0px)), 0, 0) scale3d(0.95, 0.92, 1); }
+  50% { transform: translate3d(calc(-50% + var(--adi-shift-x, 0px)), 0, 0) scale3d(0.96, 0.94, 1); }
   100% { transform: translate3d(calc(-50% + var(--adi-shift-x, 0px)), 0, 0) scale3d(1, 1, 1); }
 }
-@keyframes adiPillSlotIn {
-  0% { opacity: 0; transform: scale3d(0.84, 0.88, 1); }
-  65% { opacity: 1; transform: scale3d(1.015, 1.015, 1); }
-  100% { opacity: 1; transform: scale3d(1, 1, 1); }
+@keyframes adiFieldGlideIn {
+  0% { opacity: 0; transform: translate3d(0, 4px, 0) scale3d(0.94, 0.94, 1); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale3d(1, 1, 1); }
 }
-@keyframes adiToolPopIn {
-  0% { opacity: 0; transform: scale3d(0.5, 0.5, 1); }
-  62% { opacity: 1; transform: scale3d(1.1, 1.1, 1); }
-  100% { opacity: 1; transform: scale3d(1, 1, 1); }
+@keyframes adiDockBtnSlideIn {
+  0% { opacity: 0; transform: translate3d(10px, 0, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes adiLeftToolSlideIn {
+  0% { opacity: 0; transform: translate3d(-10px, 0, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes adiFieldTuckOut {
+  0% { opacity: 1; transform: translate3d(0, 0, 0) scale3d(1, 1, 1); }
+  100% { opacity: 0; transform: translate3d(0, 3px, 0) scale3d(0.94, 0.94, 1); }
+}
+@keyframes adiLeftToolTuckOut {
+  0% { opacity: 1; transform: translate3d(0, 0, 0); }
+  100% { opacity: 0; transform: translate3d(-8px, 0, 0); }
+}
+@keyframes adiDockBtnTuckOut {
+  0% { opacity: 1; transform: translate3d(0, 0, 0); }
+  100% { opacity: 0; transform: translate3d(8px, 0, 0); }
 }
 @keyframes adiThinkCrossIn {
-  0% { opacity: 0; transform: translate3d(0, 6px, 0) scale3d(0.95, 0.95, 1); }
+  0% { opacity: 0; transform: translate3d(0, 6px, 0) scale3d(0.96, 0.96, 1); }
   100% { opacity: 1; transform: translate3d(0, 0, 0) scale3d(1, 1, 1); }
 }
 @keyframes adiAnsBodyGlide {
-  0% { opacity: 0; transform: translate3d(0, 10px, 0); }
+  0% { opacity: 0; transform: translate3d(0, 8px, 0); }
   100% { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 @keyframes adiSiriAura {
@@ -201,16 +215,25 @@ html[data-theme^="light"] #aiDynamicIsland.expanded .adi-input-col {
   50% { opacity: 0.85; }
 }
 #aiDynamicIsland.expanded .adi-input-col {
-  animation: adiPillSlotIn 0.46s cubic-bezier(0.22, 1.2, 0.36, 1) both !important;
+  animation: adiFieldGlideIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both !important;
 }
 #aiDynamicIsland.expanded .adi-expand-panel-btn {
-  animation: adiToolPopIn 0.4s cubic-bezier(0.22, 1.22, 0.36, 1) 0.04s both !important;
+  animation: adiDockBtnSlideIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both !important;
 }
 #aiDynamicIsland.expanded .adi-left-tools .adi-morph-btn {
-  animation: adiToolPopIn 0.4s cubic-bezier(0.22, 1.22, 0.36, 1) 0.09s both !important;
+  animation: adiLeftToolSlideIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both !important;
 }
 #aiDynamicIsland.expanded .adi-left-tools .adi-plus-wrap {
-  animation: adiToolPopIn 0.4s cubic-bezier(0.22, 1.22, 0.36, 1) 0.14s both !important;
+  animation: adiLeftToolSlideIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both !important;
+}
+#aiDynamicIsland.adi-closing .adi-input-col {
+  animation: adiFieldTuckOut 0.2s cubic-bezier(0.4, 0, 1, 1) both !important;
+}
+#aiDynamicIsland.adi-closing .adi-expand-panel-btn {
+  animation: adiDockBtnTuckOut 0.18s cubic-bezier(0.4, 0, 1, 1) both !important;
+}
+#aiDynamicIsland.adi-closing .adi-left-tools {
+  animation: adiLeftToolTuckOut 0.18s cubic-bezier(0.4, 0, 1, 1) both !important;
 }
 #aiDynamicIsland.expanded {
   width: min(364px, 42vw) !important;
@@ -218,7 +241,7 @@ html[data-theme^="light"] #aiDynamicIsland.expanded .adi-input-col {
   min-height: 54px !important;
   padding: 5px 6px !important;
   border-radius: 999px !important;
-  animation: adiIslandOpenMorph 0.48s cubic-bezier(0.22, 1.22, 0.36, 1) both !important;
+  animation: adiIslandOpenMorph 0.42s cubic-bezier(0.2, 0.9, 0.2, 1) both !important;
 }
 #aiDynamicIsland.adi-closing {
   width: min(364px, 42vw) !important;
@@ -226,7 +249,7 @@ html[data-theme^="light"] #aiDynamicIsland.expanded .adi-input-col {
   min-height: 54px !important;
   padding: 6px 14px !important;
   border-radius: 999px !important;
-  animation: adiIslandCloseMorph 0.32s cubic-bezier(0.32, 0.72, 0, 1) both !important;
+  animation: adiIslandCloseMorph 0.3s cubic-bezier(0.32, 0.72, 0, 1) both !important;
 }
 #aiDynamicIsland.expanded .adi-left-tools {
   order: 2 !important;
@@ -441,7 +464,7 @@ html[data-theme^="light"] body #aiDynamicIsland.ai-dynamic-island.adi-answering.
 }
 #aiDynamicIsland.adi-answering.adi-answer-out {
   transform-origin: top center !important;
-  animation: adiAnswerBackToPill 0.24s cubic-bezier(0.32, 0, 0.67, 0) both !important;
+  animation: none !important;
 }
 #aiDynamicIsland.adi-answering,
 #aiDynamicIsland.adi-answering .adi-answer-view {
@@ -468,7 +491,7 @@ html[data-theme^="light"] body #aiDynamicIsland.ai-dynamic-island.adi-answering.
   -webkit-backdrop-filter: none !important;
 }
 #aiDynamicIsland.adi-closing .adi-expanded-view {
-  animation: adiRowOut 0.18s cubic-bezier(0.32, 0, 0.67, 0) both !important;
+  animation: none !important;
 }
 #aiDynamicIsland.adi-just-closed .adi-pill-view {
   animation: adiPillPop 0.24s cubic-bezier(0.22, 1, 0.36, 1) both !important;

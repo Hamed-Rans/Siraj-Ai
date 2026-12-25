@@ -936,9 +936,20 @@ window.toggleProfileMenu = function (e) {
     if (notif && notif.classList.contains('open')) notif.classList.remove('open');
     p.classList.toggle('open');
 };
+window.pmShowNotifs = function (show) {
+    const p = document.getElementById('profileMenuPanel');
+    if (!p) return;
+    p.classList.toggle('show-notifs', !!show);
+    if (show && typeof window.__renderPmNotifs === 'function') {
+        window.__renderPmNotifs();
+    }
+};
 window.closeProfileMenu = function () {
     const p = document.getElementById('profileMenuPanel');
-    if (p) p.classList.remove('open');
+    if (p) {
+        p.classList.remove('open');
+        setTimeout(() => { if (!p.classList.contains('open')) p.classList.remove('show-notifs'); }, 280);
+    }
 };
 window.handleSubscriptionClick = function () {
     closeProfileMenu();
@@ -2111,8 +2122,15 @@ function adiSyncAnswerFromBox() {
     if (!ADI.prominent || !ADI.readyForText) return;
     if (body.__lastHTML === msg.innerHTML) return;
     body.__lastHTML = msg.innerHTML;
-    body.innerHTML = msg.innerHTML;
+    const rawHtml = (typeof formatMd === 'function' && rawVisible) ? formatMd(rawVisible) : msg.innerHTML;
+    body.innerHTML = rawHtml;
     body.querySelectorAll('.cursor-blink').forEach(function (n) { n.remove(); });
+    if (streamSpan && streamSpan.__wordBirth) {
+        body.__wordBirth = streamSpan.__wordBirth;
+        if (typeof window.__sirajApplyStreamFade === 'function') {
+            window.__sirajApplyStreamFade(body);
+        }
+    }
     body.scrollTop = body.scrollHeight;
 }
 
@@ -5867,7 +5885,13 @@ function renderSettingsControls() {
         tabsHTML += navBtn('appearance', 'سیما و چیدمان', (subOpen ? ' sub-open' : '') + ' settings-tab-parent' + (isAppearanceOpen ? ' has-sub' : ''), 'appearance', true);
         tabsHTML += '<div class="settings-submenu' + (subOpen ? ' open' : '') + '" id="settingsAppearanceSub"><div class="settings-submenu-inner">';
         tabsHTML += subs.map(function (sub, idx) {
-            return '<button class="settings-submenu-btn' + (subState === sub.id ? ' active' : '') + '" style="--sub-i:' + idx + '" data-sub="' + sub.id + '" onclick="event.stopPropagation();window._settingsSub=\'' + sub.id + '\';window.__samanSubAnimate=true;renderSettingsControls();">' + sub.label + '</button>';
+            var subIcons = {
+                general: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18"/></svg>',
+                background: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>',
+                header: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/></svg>',
+                font: '<svg viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>'
+            };
+            return '<button class="settings-submenu-btn' + (subState === sub.id ? ' active' : '') + '" style="--sub-i:' + idx + '" data-sub="' + sub.id + '" onclick="event.stopPropagation();window._settingsSub=\'' + sub.id + '\';window.__samanSubAnimate=true;renderSettingsControls();"><span class="saman-sub-ic">' + (subIcons[sub.id] || '') + '</span><span>' + sub.label + '</span></button>';
         }).join('');
         tabsHTML += '</div></div>';
         tabsHTML += navBtn('behavior', 'تنظیم سراج', '', 'behavior', false);
@@ -6537,15 +6561,33 @@ function renderSettingsControls() {
 
         '<div class="settings-content' + (settingsCat === 'about' ? ' active' : '') + '" data-cat="about">' +
             '<section class="saman-card saman-about-hero">' +
-                '<div style="display:flex;align-items:center;gap:14px;">' +
-                    '<div class="saman-app-emblem"><svg width="34" height="34" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6C16.5 13.5 13 19.5 13 28v10h22V28c0-8.5-3.5-14.5-11-22z"/><path d="M24 15c-3.5 4.2-5 7.5-5 13v6h10v-6c0-5.5-1.5-8.8-5-13z"/><circle cx="24" cy="27" r="2.2" fill="currentColor"/></svg></div>' +
-                    '<div style="display:flex;flex-direction:column;gap:4px;">' +
-                        '<div style="display:flex;align-items:center;gap:8px;">' +
-                            '<strong style="font-size:19px;color:var(--s-text)">سراج</strong>' +
-                            '<span class="saman-badge accent">نسخه ' + (s.appVersion || '1.0') + '</span>' +
-                        '</div>' +
-                        '<span style="font-size:12px;color:var(--s-muted)">همراه هوشمند یادگیری زبان و ادبیات عربی · استودیو داهپت</span>' +
+                '<div class="about-dahpat-top-band" style="margin:0;padding:0;border:none;background:transparent;">' +
+                    '<div class="about-dahpat-logo-wrap" aria-label="لوگوی رسمی استودیو داهپَت">' +
+                        '<img src="assets/dahpat-full-dark.svg" alt="Studio Dahpat" class="dahpat-logo-img dahpat-logo-dark">' +
+                        '<img src="assets/dahpat-full-light.svg" alt="Studio Dahpat" class="dahpat-logo-img dahpat-logo-light">' +
                     '</div>' +
+                    '<div class="about-dahpat-brand-text">' +
+                        '<div class="about-dahpat-tag">استودیو داهپَت · Studio Dahpat</div>' +
+                        '<div class="about-dahpat-subtag">اکوسیستم آموزش هوشمند، نرم‌افزار و هوش مصنوعی · نسخه ' + (s.appVersion || '1.0') + '</div>' +
+                    '</div>' +
+                '</div>' +
+            '</section>' +
+            '<section class="saman-card" style="padding:18px 20px;">' +
+                '<div class="about-story-flat" style="margin:0;padding:0;">' +
+                    '<div class="about-greeting">هر مسیر بزرگی در یادگیری، با یک چراغ روشن آغاز می‌شود؛ چراغی که نه فقط راه را نشان دهد، بلکه شوقِ رفتن را هم در دل زنده کند. به دنیای «سراج» خوش آمدید. 🌱</div>' +
+                    '<p class="about-para">' +
+                        'هوشواره‌ی «سراج» در استودیو داهپَت طراحی و توسعه یافته است؛ که حامد انصاری‌فر و محمدمهدی راهزانی پایه‌گذار استودیو داهپَت می‌باشند. ایده‌ی سراج از یک دغدغه‌ی واقعی و ملموس در فضای دانشگاهی شکل گرفت: اینکه چرا یادگیری زبان و ادبیات عربی باید همچنان در قالب‌های خشک و حفظ‌محور بماند، در حالی که فناوری‌های نوین می‌توانند آن را به تجربه‌ای زنده، عمیق و کاربردی تبدیل کنند؟' +
+                    '</p>' +
+                    '<div class="about-callout">' +
+                        '<div class="about-callout-title">سراج چیست؟</div>' +
+                        '<p class="about-para">' +
+                            'سراج (به معنای چراغ و فروغ دانش) تنها یک ربات گفتگوی ساده نیست؛ بلکه یک همراه آموزشی هوشمند و مهارت‌محور برای دانشجویان، اساتید و علاقه‌مندان زبان و ادبیات عربی است. در سراج تلاش شده است به‌جای ارائه پاسخ‌های خام، بر تقویت مهارت‌های اصیل زبان — از صرف و نحو و بلاغت گرفته تا مکالمه زنده در بخش «هم‌سخن» — تمرکز شود تا مسیر یادگیری از حالت طوطی‌وار خارج شده و به تسلط واقعی بینجامد.' +
+                        '</p>' +
+                    '</div>' +
+                    '<p class="about-para">' +
+                        'استودیو داهپَت در آغاز این مسیر روشن ایستاده است؛ مسیری که با پژوهش، خلاقیت و دغدغه‌ی تحول در شیوه‌های یادگیری پیش می‌رود و با همراهی و بازخورد شما روزبه‌روز پخته‌تر و کامل‌تر خواهد شد.' +
+                    '</p>' +
+                    '<div class="about-closing">خوشحالیم که در این مسیر هم‌سفر ما هستید. ✨</div>' +
                 '</div>' +
             '</section>' +
             '<div class="saman-sec-head">بنیان‌گذاران استودیو داهپت</div>' +

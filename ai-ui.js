@@ -107,14 +107,20 @@
                             {
                                 transformOrigin: 'top center',
                                 transform: 'scale3d(' + sx + ', ' + sy + ', 1)',
-                                opacity: 0.84,
+                                opacity: 0.9,
                                 offset: 0
                             },
                             {
                                 transformOrigin: 'top center',
-                                transform: 'scale3d(1.018, 1.03, 1)',
+                                transform: 'scale3d(1.035, 0.965, 1)',
                                 opacity: 1,
-                                offset: 0.68
+                                offset: 0.48
+                            },
+                            {
+                                transformOrigin: 'top center',
+                                transform: 'scale3d(0.99, 1.022, 1)',
+                                opacity: 1,
+                                offset: 0.74
                             },
                             {
                                 transformOrigin: 'top center',
@@ -122,7 +128,7 @@
                                 opacity: 1,
                                 offset: 1
                             }
-                        ], { duration: 580, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+                        ], { duration: 640, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
                     } catch (_) {}
                 }
                 return res;
@@ -177,6 +183,9 @@
             const view = document.getElementById('adiAnswerView');
             if (di && di.classList.contains('adi-answering')) {
                 if (view && view.animate) {
+                    const r = view.getBoundingClientRect();
+                    const sx = r.width > 0 ? (364 / r.width) : 0.65;
+                    const sy = r.height > 0 ? (54 / r.height) : 0.48;
                     try {
                         view.animate([
                             {
@@ -187,11 +196,23 @@
                             },
                             {
                                 transformOrigin: 'top center',
-                                transform: 'scale3d(0.64, 0.46, 1)',
+                                transform: 'scale3d(0.985, 1.028, 1)',
+                                opacity: 1,
+                                offset: 0.28
+                            },
+                            {
+                                transformOrigin: 'top center',
+                                transform: 'scale3d(1.025, 0.96, 1)',
+                                opacity: 0.9,
+                                offset: 0.62
+                            },
+                            {
+                                transformOrigin: 'top center',
+                                transform: 'scale3d(' + sx + ', ' + sy + ', 1)',
                                 opacity: 0,
                                 offset: 1
                             }
-                        ], { duration: 360, easing: 'cubic-bezier(0.32, 0.72, 0, 1)', fill: 'forwards' });
+                        ], { duration: 500, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
                     } catch (_) {}
                 }
                 di.classList.add('adi-answer-out');
@@ -199,14 +220,14 @@
                     if (typeof window.setAiStage === 'function') {
                         window.setAiStage('docked');
                     }
-                }, 70);
+                }, 90);
                 setTimeout(function () {
                     di.classList.remove('adi-answering', 'adi-done', 'adi-prominent', 'ai-busy', 'adi-answer-out', 'adi-closing');
                     di.classList.add('adi-just-closed');
                     if (typeof adiResetAnswer === 'function') adiResetAnswer();
                     setTimeout(function () { di.classList.remove('adi-just-closed'); }, 340);
                     if (typeof window.adiPillTypeStart === 'function') window.adiPillTypeStart();
-                }, 360);
+                }, 500);
             } else {
                 if (typeof window.collapseDynamicIsland === 'function') window.collapseDynamicIsland(true);
                 if (typeof window.setAiStage === 'function') window.setAiStage('docked');
