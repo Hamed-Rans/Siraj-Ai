@@ -166,29 +166,39 @@ html[data-theme^="light"] #aiDynamicIsland.expanded .adi-input-col {
   line-height: 24px !important;
 }
 @keyframes adiIslandOpenMorph {
-  0% { transform: translateX(-50%) scale(0.975); }
-  55% { transform: translateX(-50%) scale(1.012); }
+  0% { transform: translateX(-50%) scale(0.968); }
+  58% { transform: translateX(-50%) scale(1.012); }
   100% { transform: translateX(-50%) scale(1); }
 }
 @keyframes adiPillSlotIn {
-  0% { opacity: 0; transform: scaleX(0.92); filter: blur(2px); }
-  100% { opacity: 1; transform: scaleX(1); filter: blur(0); }
+  0% { opacity: 0; transform: scaleX(0.88) scaleY(0.94); filter: blur(3px); }
+  62% { opacity: 1; filter: blur(0); }
+  100% { opacity: 1; transform: scaleX(1) scaleY(1); filter: blur(0); }
 }
 @keyframes adiToolPopIn {
-  0% { opacity: 0; transform: scale(0.76); }
-  100% { opacity: 1; transform: scale(1); }
+  0% { opacity: 0; transform: scale(0.68) translateY(2px); }
+  68% { opacity: 1; transform: scale(1.06) translateY(0); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes adiThinkCrossIn {
+  0% { opacity: 0; transform: translateY(5px) scale(0.96); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes adiAnsBodyGlide {
+  0% { opacity: 0; transform: translateY(8px); }
+  100% { opacity: 1; transform: translateY(0); }
 }
 #aiDynamicIsland.expanded .adi-input-col {
-  animation: adiPillSlotIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  animation: adiPillSlotIn 0.44s cubic-bezier(0.19, 1, 0.22, 1) both !important;
 }
 #aiDynamicIsland.expanded .adi-expand-panel-btn {
-  animation: adiToolPopIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both !important;
+  animation: adiToolPopIn 0.36s cubic-bezier(0.32, 1.25, 0.45, 1) 0.05s both !important;
 }
 #aiDynamicIsland.expanded .adi-left-tools .adi-morph-btn {
-  animation: adiToolPopIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both !important;
+  animation: adiToolPopIn 0.36s cubic-bezier(0.32, 1.25, 0.45, 1) 0.1s both !important;
 }
 #aiDynamicIsland.expanded .adi-left-tools .adi-plus-wrap {
-  animation: adiToolPopIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both !important;
+  animation: adiToolPopIn 0.36s cubic-bezier(0.32, 1.25, 0.45, 1) 0.15s both !important;
 }
 #aiDynamicIsland.expanded .adi-left-tools {
   order: 2 !important;
@@ -269,8 +279,10 @@ html[data-theme^="light"] #ghTitleIsland .gh-ai-inline-controls .ai-ws-btn {
   display: none !important;
 }
 html body #aiDynamicIsland.ai-dynamic-island.adi-answering:not(.adi-prominent) {
-  width: min(356px, calc(100vw - 24px)) !important;
-  max-width: min(356px, calc(100vw - 24px)) !important;
+  width: min(364px, calc(100vw - 24px)) !important;
+  max-width: min(364px, calc(100vw - 24px)) !important;
+  height: 54px !important;
+  min-height: 54px !important;
 }
 html body #aiDynamicIsland.ai-dynamic-island.adi-answering:not(.adi-prominent) .adi-answer-view {
   position: relative !important;
@@ -278,12 +290,14 @@ html body #aiDynamicIsland.ai-dynamic-island.adi-answering:not(.adi-prominent) .
   flex-direction: row !important;
   align-items: center !important;
   justify-content: center !important;
-  min-height: 48px !important;
-  padding: 5px 46px !important;
+  height: 54px !important;
+  min-height: 54px !important;
+  padding: 0 48px !important;
   border-radius: 999px !important;
   background: var(--glass, var(--card-solid)) !important;
   border: 1px solid var(--border-strong, var(--border)) !important;
   box-shadow: var(--shadow-island, 0 16px 38px rgba(0, 0, 0, 0.45)) !important;
+  animation: adiThinkCrossIn 0.38s cubic-bezier(0.19, 1, 0.22, 1) both !important;
 }
 html body #aiDynamicIsland.ai-dynamic-island.adi-answering:not(.adi-prominent) .adi-answer-body {
   flex: 0 1 auto !important;
@@ -326,29 +340,42 @@ html body #aiDynamicIsland.ai-dynamic-island.adi-answering:not(.adi-prominent) .
   height: 13px !important;
 }
 
-/* Smooth answer reveal & collapse back into resting pill */
+/* Ultra-fluid elastic answer reveal & silky tuck-back into resting pill */
 @keyframes adiAnswerRectBloom {
-  0% { opacity: 0.6; transform: scale(0.95) translateY(-4px); filter: blur(2px); }
-  100% { opacity: 1; transform: none; filter: blur(0); }
+  0% { opacity: 0.72; transform: scale(0.92, 0.78) translateY(-6px); filter: blur(3px); }
+  58% { opacity: 1; transform: scale(1.008, 1.012) translateY(0); filter: blur(0); }
+  100% { opacity: 1; transform: scale(1, 1) translateY(0); filter: blur(0); }
 }
 @keyframes adiAnswerBackToPill {
-  0% { opacity: 1; transform: scale(1) translateY(0); }
-  100% { opacity: 0; transform: scale(0.72) translateY(-8px); }
+  0% { opacity: 1; transform: scale(1, 1) translateY(0); filter: blur(0); }
+  100% { opacity: 0; transform: scale(0.76, 0.62) translateY(-10px); filter: blur(2px); }
 }
 #aiDynamicIsland.adi-answering.adi-prominent .adi-answer-view {
   background: var(--panel-bg, var(--card-solid)) !important;
   border-color: var(--border-strong, var(--border)) !important;
   border-radius: 28px !important;
-  animation: adiAnswerRectBloom 0.42s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  transform-origin: top center !important;
+  animation: adiAnswerRectBloom 0.56s cubic-bezier(0.19, 1, 0.22, 1) both !important;
+}
+#aiDynamicIsland.adi-answering.adi-prominent .adi-answer-body {
+  animation: adiAnsBodyGlide 0.46s cubic-bezier(0.19, 1, 0.22, 1) 0.14s both !important;
 }
 #aiDynamicIsland.adi-answering.adi-answer-out {
-  animation: adiAnswerBackToPill 0.28s cubic-bezier(0.4, 0, 0.85, 0.2) both !important;
+  transform-origin: top center !important;
+  animation: adiAnswerBackToPill 0.34s cubic-bezier(0.32, 0, 0.67, 0) both !important;
+}
+#aiDynamicIsland.adi-answering {
+  transition: width 0.54s cubic-bezier(0.19, 1, 0.22, 1),
+              max-width 0.54s cubic-bezier(0.19, 1, 0.22, 1),
+              border-radius 0.48s cubic-bezier(0.19, 1, 0.22, 1),
+              opacity 0.28s ease !important;
 }
 #aiDynamicIsland.adi-answering .adi-answer-view {
-  transition: padding 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-              border-radius 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-              min-height 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-              background 0.28s ease !important;
+  transition: padding 0.5s cubic-bezier(0.19, 1, 0.22, 1),
+              border-radius 0.5s cubic-bezier(0.19, 1, 0.22, 1),
+              min-height 0.5s cubic-bezier(0.19, 1, 0.22, 1),
+              background 0.32s ease,
+              box-shadow 0.42s ease !important;
 }
 /* ChatGPT-style soft streaming text fade (no typewriter cursor) */
 .stream-smooth-in {
@@ -862,22 +889,23 @@ html[data-theme^="light"] #aiFsHistoryList .history-item {
     white-space: nowrap !important;
   }
   @keyframes aiFsMinimalIn {
-    0% { opacity: 0.72; transform: scale(0.956); filter: blur(2px); }
-    100% { opacity: 1; transform: scale(1); filter: blur(0); }
+    0% { opacity: 0.62; transform: scale(0.942) translateY(6px); filter: blur(4px); }
+    64% { opacity: 1; filter: blur(0); }
+    100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
   }
   @keyframes aiDockMinimalIn {
-    0% { opacity: 0.7; transform: scale(1.022); }
-    100% { opacity: 1; transform: none; }
+    0% { opacity: 0.68; transform: scale(1.03) translateX(-10px); filter: blur(2px); }
+    100% { opacity: 1; transform: scale(1) translateX(0); filter: blur(0); }
   }
   @keyframes aiMainMinimalIn {
     0% { opacity: 0; }
     100% { opacity: 1; }
   }
   html body #appContainer[data-ai-stage="fullscreen"] .ai-workspace.ai-fs-minimal-in {
-    animation: aiFsMinimalIn 0.44s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+    animation: aiFsMinimalIn 0.56s cubic-bezier(0.19, 1, 0.22, 1) both !important;
   }
   html body #appContainer[data-ai-stage="docked"] .ai-workspace.ai-dock-minimal-in {
-    animation: aiDockMinimalIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+    animation: aiDockMinimalIn 0.52s cubic-bezier(0.19, 1, 0.22, 1) both !important;
   }
   html body #mainChat.ai-main-minimal-in {
     animation: aiMainMinimalIn 0.34s ease both !important;

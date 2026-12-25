@@ -2015,7 +2015,7 @@ function adiBotMessages() {
 }
 
 function adiThinkingRowHTML(stageTxt) {
-    return '<div class="adi-think-row"><span class="adi-wave"><i></i><i></i><i></i></span><span id="adiThinkStageTxt">' + escapeHtml(stageTxt || 'سراج داره فکر می‌کنه، صبر کن...') + '</span></div>';
+    return '<div class="adi-think-row"><span class="adi-wave"><i></i><i></i><i></i></span><span id="adiThinkStageTxt">' + escapeHtml(stageTxt || 'سراج داره فکر می‌کنه...') + '</span></div>';
 }
 
 window.adiPromoteToAnswerCard = function () {
@@ -2065,7 +2065,7 @@ window.adiShowAnswer = function () {
     const body = document.getElementById('adiAnswerBody');
     if (body) {
         body.__lastHTML = '';
-        body.innerHTML = adiThinkingRowHTML('سراج داره فکر می‌کنه، صبر کن...');
+        body.innerHTML = adiThinkingRowHTML('سراج داره فکر می‌کنه...');
     }
     if (ADI.observer) { try { ADI.observer.disconnect(); } catch (_) {} ADI.observer = null; }
     const box = document.getElementById('box');
@@ -3636,7 +3636,7 @@ function buildThinkingLoaderHTML(levelOrDeep, compact) {
             '<span class="siraj-reed r2"></span>' +
             '<span class="siraj-reed r3"></span>' +
         '</div>' +
-        '<span class="siraj-loader-stage">سراج داره فکر می‌کنه، صبر کن...</span>' +
+        '<span class="siraj-loader-stage">سراج داره فکر می‌کنه...</span>' +
     '</div>';
 }
 window.__sirajThinkingLoaderHTML = buildThinkingLoaderHTML;
