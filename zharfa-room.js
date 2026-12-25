@@ -62,8 +62,43 @@
     focusedParagraph: 0,
     wordQuery: '',
     customAudioUrl: '',
-    customAudio: null
+    customAudio: null,
+    desktopAsstOpen: false,
+    desktopAsstTab: 'chat',
+    desktopLibOpen: false,
+    desktopQuickOpen: false,
+    desktopAudioOpen: false,
+    desktopChatLoading: false,
+    desktopChatMessages: [
+      { role: 'ai', text: 'سلام! من هوش مصنوعی سراج در ژَرفا هستم. درباره متن یا PDF بازشده بپرس یا واژه‌ای را در نوار بالا جستجو کن.' }
+    ]
   };
+
+  function isDesktopZharfa() {
+    return !!(window.matchMedia && window.matchMedia('(min-width: 760px)').matches);
+  }
+
+  function getActiveModelLabel() {
+    try {
+      const cfg = typeof window.getCurrentModelConfig === 'function' ? window.getCurrentModelConfig() : null;
+      return (cfg && cfg.name) ? cfg.name : 'سراج';
+    } catch (_) { return 'سراج'; }
+  }
+
+  function toggleTodayTaskById(taskId) {
+    if (typeof window.loadPlannerNew !== 'function' || typeof window.savePlanner !== 'function') return;
+    try {
+      const planner = window.loadPlannerNew();
+      const key = todayKey();
+      const day = planner.days && planner.days[key];
+      const tasks = day && Array.isArray(day.tasks) ? day.tasks : [];
+      const target = tasks.find((t) => String(t.id) === String(taskId));
+      if (!target) return;
+      target.done = !target.done;
+      window.savePlanner(planner);
+      if (typeof window.__refreshPlannerBarnameh === 'function') window.__refreshPlannerBarnameh();
+    } catch (_) {}
+  }
 
   let pdfJsPromise = null;
   let audioCtx = null;
@@ -517,11 +552,323 @@
     updateReaderChrome();
   }
 
+  function renderDesktopSetup() {
+    const content = $('zhScreenContent');
+    if (!content) return;
+    const tasks = getTodayTasks();
+    const doneCount = tasks.filter((task) => task.done).length;
+    const activeTask = tasks.find((t) => !t.done);
+    const ticks = Array.from({ length: 24 }, (_, index) => {
+      const minutes = RULER_MIN + index * RULER_STEP_MIN;
+      const major = minutes % 15 === 0 || minutes === RULER_MIN;
+      return `<div class="zh-tick-item${major ? ' major' : ''}${minutes === Math.round(state.minutes / RULER_STEP_MIN) * RULER_STEP_MIN ? ' active' : ''}" data-tick-min="${minutes}"><span class="zh-tick-lbl num">${major ? toFa(minutes) : ''}</span><span class="zh-tick-bar"></span></div>`;
+    }).join('');
+    const presets = [[10, 'مرور'], [25, 'استاندارد'], [45, 'عمیق'], [60, 'ماراتن']];
+
+    content.innerHTML = `
+      <div class="zhd-setup-wrap">
+        <div class="zhd-setup-card">
+          <div class="zhd-setup-head">
+            <div class="zh-brand">
+              <span class="zharfa-orb-core" aria-hidden="true"></span>
+              <div>
+                <div class="zh-brand-title"><strong>ژَرفا</strong><span class="zharfa-badge">اتاق مطالعه هوشمند</span></div>
+                <p>تنظیم تایمر، منبع PDF/متن و فضای تمرکز</p>
+              </div>
+            </div>
+            <button class="zhd-pill-btn" id="btnExitZharfa" type="button">← بازگشت</button>
+          </div>
+
+          <section>
+            <div class="zh-sec-head"><span class="zh-sec-title">۱. منبع مطالعه</span><span class="zh-sec-hint">${escapeHtml(state.pdfDataUrl ? `PDF: ${state.customTitle}` : (state.customBody ? state.customTitle : 'آماده انتخاب منبع'))}</span></div>
+            <div class="zhd-setup-sources">
+              <div class="zh-src-card${state.sourceMode === 'custom' ? ' active' : ''}" data-zh-src="custom" role="button" tabindex="0">
+                <div>
+                  <strong style="font-size:13.5px;display:block;margin-bottom:4px;">بارگذاری PDF یا متن دلخواه</strong>
+                  <span class="zh-source-note">انتخاب فایل PDF/TXT یا چسباندن متن عربی و فارسی</span>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <label class="zhd-pill-btn copper" for="zhFileInput" style="height:29px;font-size:11px;padding:0 10px;cursor:pointer;">+ فایل PDF / متن</label>
+                  <input id="zhFileInput" type="file" accept=".pdf,.txt,.md,application/pdf,text/plain,text/markdown" style="display:none;" />
+                  <button class="zhd-pill-btn" id="btnToggleZhPaste" type="button" style="height:29px;font-size:11px;padding:0 10px;">چسباندن متن</button>
+                </div>
+              </div>
+
+              <button class="zh-src-card${state.sourceMode === 'today' ? ' active' : ''}" data-zh-src="today" type="button">
+                <span class="zh-source-row"><strong>ادامه‌ی مسیر برنامه‌ی امروز</strong><span class="zh-status num">${toFa(tasks.length)} گام</span></span>
+                <span class="zh-source-note">${tasks.length ? `${toFa(doneCount)} از ${toFa(tasks.length)} کار انجام شده` : 'فعلاً گامی در صف امروز ثبت نشده'}</span>
+                <span style="font-size:11px;color:#E8B878;font-weight:700;">● ${escapeHtml(activeTask ? `گام بعدی: ${activeTask.title}` : 'تمرکز آزاد ژَرفا')}</span>
+              </button>
+            </div>
+            ${state.pasteOpen ? `
+              <div class="zh-paste-box" style="margin-top:10px;">
+                <input class="zh-input" id="zhPasteTitle" type="text" value="${escapeHtml(state.customTitle)}" placeholder="عنوان متن..." />
+                <textarea class="zh-textarea" id="zhPasteBody" placeholder="متن عربی یا فارسی خود را اینجا بچسبانید...">${escapeHtml(state.customBody)}</textarea>
+                <div class="zh-paste-actions">
+                  <button type="button" class="zhd-pill-btn" id="btnCancelZhPaste">انصراف</button>
+                  <button type="button" class="zhd-btn-copper" id="btnSaveZhPaste" style="height:34px;font-size:12px;">ذخیره و انتخاب ✓</button>
+                </div>
+              </div>
+            ` : ''}
+          </section>
+
+          <section>
+            <div class="zh-sec-head"><span class="zh-sec-title">۲. مدت تمرکز</span><span class="zh-sec-hint">خط‌کش را بکش یا لمس کن</span></div>
+            <div class="zh-timer-card">
+              <div class="zh-time-hero">
+                <div class="zh-readout-center">
+                  <div class="zh-big-min"><strong class="num" id="zhBigMinNum">${toFa(state.minutes)}</strong><span>دقیقه</span></div>
+                  <span class="zh-eta-pill num" id="zhEtaPill">پایان حدود ${getEndTimeFa(state.minutes)} · ${getCyclesText(state.minutes)}</span>
+                </div>
+              </div>
+              <div class="zh-ruler-box">
+                <div class="zh-ruler-needle" aria-hidden="true"></div>
+                <div class="zh-ruler-viewport" id="zhRulerViewport" aria-label="خط‌کش تنظیم زمان">
+                  <div class="zh-ruler-spacer"></div>${ticks}<div class="zh-ruler-spacer"></div>
+                </div>
+              </div>
+              <div class="zh-presets-row">
+                ${presets.map(([minutes, tag]) => `<button type="button" class="zh-preset-pill${state.minutes === minutes ? ' active' : ''}" data-zh-preset="${minutes}"><strong class="num">${toFa(minutes)} دق</strong><span>${tag}</span></button>`).join('')}
+              </div>
+            </div>
+          </section>
+
+          <div class="zhd-setup-bottom">
+            <section class="zh-sub-card">
+              <span class="zh-sec-title">ریتم مطالعه</span>
+              <div class="zh-rhythm-seg">
+                ${[['chain', 'زنجیره‌ای'], ['pomodoro', 'پومودورو'], ['deep', 'عمیق']].map(([id, label]) => `<button type="button" class="zh-rhythm-btn${state.rhythm === id ? ' active' : ''}" data-zh-rhythm="${id}">${label}</button>`).join('')}
+              </div>
+              <span class="zh-sub-note">${state.rhythm === 'pomodoro' ? 'پومودورو · ۲۵ دق تمرکز + ۵ دق استراحت' : (state.rhythm === 'deep' ? 'عمیق · تمرکز یکپارچه بدون وقفه' : 'زنجیره‌ای · اجرای پیوسته‌ی صف امروز')}</span>
+            </section>
+
+            <section class="zh-sub-card">
+              <span class="zh-sec-title">فضای صوتی و موسیقی</span>
+              <div class="zh-sound-grid">
+                ${[['mute', 'بی‌صدا'], ['rain', 'باران آرام'], ['brown', 'نویز قهوه‌ای'], ['library', 'کتابخانه']].map(([id, label]) => `<button type="button" class="zh-sound-chip${state.sound === id ? ' active' : ''}" data-zh-sound="${id}">${label}</button>`).join('')}
+                <label for="zhAudioInput" class="zh-sound-chip zh-audio-label">+ ${escapeHtml(state.customAudioName || 'موسیقی دلخواه')}</label>
+                <input id="zhAudioInput" type="file" accept="audio/*" />
+              </div>
+            </section>
+          </div>
+
+          <button type="button" class="zhd-btn-copper" id="btnLaunchZharfaSession" style="width:100%;">شروع ←</button>
+        </div>
+      </div>
+    `;
+    initZharfaRuler();
+  }
+
+  function renderDesktopActive() {
+    const content = $('zhScreenContent');
+    if (!content) return;
+    const oldScrollTop = $('zhReaderScroll')?.scrollTop || 0;
+    const title = state.activeTaskTitle || state.customTitle || 'مطالعه‌ی ژَرفا';
+    const paragraphs = getReaderParagraphs();
+    const tasks = getTodayTasks();
+    const firstUndone = tasks.findIndex((t) => !t.done);
+    const elapsedPct = state.totalSec ? Math.max(0, Math.min(100, (1 - state.leftSec / state.totalSec) * 100)) : 0;
+    const dashOffset = (100 - elapsedPct).toFixed(2);
+    const timeStr = `${toFa(String(Math.floor(state.leftSec / 60)).padStart(2, '0'))}:${toFa(String(state.leftSec % 60).padStart(2, '0'))}`;
+    const modelName = getActiveModelLabel();
+
+    const readView = state.pdfDataUrl
+      ? `<div class="zh-reader-pdf"><iframe title="${escapeHtml(title)}" src="${escapeHtml(state.pdfDataUrl)}"></iframe></div>`
+      : paragraphs.length
+        ? `<div class="zh-reader-prose${state.spotlight ? ' spotlight-on' : ''}" id="zhReaderScroll" style="--zh-reader-size:${state.fontSize}px;--zh-reader-line:${state.lineHeight}">${paragraphs.map((text, index) => `<p class="zh-reader-paragraph${state.spotlight && index === state.focusedParagraph ? ' is-focused' : ''}" id="zhReaderPara${index}" data-zh-paragraph="${index}"><button type="button" class="zh-reader-bookmark${state.bookmarks.some((item) => item.index === index) ? ' saved' : ''}" data-zh-bookmark="${index}" aria-label="نشانک‌گذاری بند">☆</button>${escapeHtml(text)}</p>`).join('')}</div>`
+        : `<section class="zh-reader-empty"><p>برای شروع، یک فایل PDF یا متن بارگذاری کن.</p><div class="zh-reader-empty-actions"><label class="zh-reader-empty-action" for="zhReaderUploadPdf">بارگذاری PDF</label><input class="zh-reader-file-input" id="zhReaderUploadPdf" type="file" accept=".pdf,application/pdf"><label class="zh-reader-empty-action extract" for="zhReaderExtractPdf">استخراج متن از PDF</label><input class="zh-reader-file-input" id="zhReaderExtractPdf" type="file" accept=".pdf,application/pdf"></div></section>`;
+
+    const queueMarkup = tasks.length
+      ? tasks.map((t, idx) => {
+          const isAct = idx === firstUndone || String(t.id) === String(state.activeTaskId);
+          return `<button type="button" class="zhd-q-step${t.done ? ' done' : ''}${isAct && !t.done ? ' active' : ''}" data-zhd-toggle-task="${escapeHtml(String(t.id))}">
+            <span class="zhd-q-dot">${t.done ? '✓' : (isAct ? '●' : '○')}</span>
+            <span style="min-width:0;flex:1;display:flex;flex-direction:column;">
+              <strong style="font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;${t.done ? 'text-decoration:line-through;opacity:.65;' : ''}">${escapeHtml(t.title)}</strong>
+              <small class="num" style="font-size:10.5px;color:#9AA8C7;">${toFa(t.min)} دقیقه</small>
+            </span>
+          </button>`;
+        }).join('')
+      : `<div style="padding:10px;border-radius:13px;background:rgba(6,14,36,.5);font-size:11.5px;color:#9AA8C7;text-align:center;">هنوز گامی در صف امروز ثبت نشده (تمرکز آزاد).</div>`;
+
+    const fcListHtml = state.flashcards.length
+      ? state.flashcards.map((card) => {
+          const id = String(card.id || '');
+          const flipped = state.flippedFlashcards.includes(id);
+          return `<article class="zh-flashcard-item"><button type="button" class="zh-flashcard${flipped ? ' flipped' : ''}" data-zh-flashcard-flip="${escapeHtml(id)}"><span class="zh-flashcard-inner"><span class="zh-flashcard-face front"><small>روی کارت</small><strong>${escapeHtml(card.text)}</strong></span><span class="zh-flashcard-face back"><small>معنی</small><strong>${escapeHtml(card.meaning || 'برای دریافت معنی، از سراج بپرس.')}</strong></span></span></button><div class="zh-flashcard-actions"><button type="button" data-zh-ask-flashcard="${escapeHtml(id)}">${card.meaning ? 'پرسیدن دوباره' : 'معنی از سراج'}</button><button type="button" class="remove" data-zh-remove-flashcard="${escapeHtml(id)}">×</button></div></article>`;
+        }).join('')
+      : '<p class="zh-reader-sheet-note">هنوز فلش‌کارتی ذخیره نشده.</p>';
+
+    const chatHtml = state.desktopChatMessages.map((m) =>
+      `<div class="zh-siraj-answer" style="align-self:${m.role === 'user' ? 'flex-end' : 'flex-start'};max-width:92%;${m.role === 'user' ? 'background:rgba(92,200,255,.14);border-color:rgba(92,200,255,.36);' : ''}">${escapeHtml(m.text)}</div>`
+    ).join('') + (state.desktopChatLoading ? '<div class="zh-siraj-loading"><i></i><i></i><i></i></div>' : '');
+
+    content.innerHTML = `
+      <div class="zhd-room">
+        <header class="zhd-top-islands">
+          <!-- Top-Right Island: Exit -->
+          <div class="zhd-top-right">
+            <div class="zhd-island">
+              <button class="zhd-pill-btn" id="btnBackToZhSetup" type="button">← تنظیمات</button>
+              <button class="zhd-pill-btn" id="btnExitZharfa" type="button" style="padding:0 10px;" title="خروج از ژرفا">×</button>
+            </div>
+          </div>
+
+          <!-- Top-Center Island: Real Siraj AI (same engine as main page) -->
+          <div class="zhd-top-center">
+            <form class="zhd-island zhd-ai-island" id="zhdAiForm">
+              <span class="zhd-ai-sparkle" aria-hidden="true">✦</span>
+              <input class="zhd-ai-input" id="zhdAiInput" type="text" maxlength="200" autocomplete="off" placeholder="از هوشواره سراج (${escapeHtml(modelName)}) بپرس..." />
+              <button class="zhd-pill-btn sky" type="submit" style="height:32px;padding:0 11px;font-size:11px;">ارسال</button>
+              <button class="zhd-fc-pill num" id="zhdBtnFcOpen" type="button" title="فلش‌کارت‌ها">🗂 ${toFa(state.flashcards.length)}</button>
+            </form>
+            <div class="zhd-quick-card${state.desktopQuickOpen ? ' open' : ''}" id="zhdQuickCard">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <strong style="font-size:12px;color:#5CC8FF;">✦ پاسخ سریع سراج (${escapeHtml(modelName)})</strong>
+                <div style="display:inline-flex;gap:5px;">
+                  <button class="zhd-pill-btn sky" id="zhdBtnOpenLeftFromQuick" type="button" style="height:26px;font-size:10.5px;padding:0 9px;">◧ پنل چپ</button>
+                  <button class="zhd-pill-btn" id="zhdBtnCloseQuick" type="button" style="width:26px;height:26px;padding:0;">×</button>
+                </div>
+              </div>
+              <div style="font-size:12.5px;line-height:1.75;color:#F2EFE9;white-space:pre-wrap;">${state.sirajLoading ? 'در حال دریافت پاسخ از سراج...' : escapeHtml(state.sirajAnswer || 'پاسخ سراج اینجا نمایش داده می‌شود.')}</div>
+            </div>
+          </div>
+
+          <!-- Top-Left: Enhanced Oval Timer with Rotating Border Progress + Separate Circular Buttons Outside -->
+          <div class="zhd-top-left">
+            <div class="zhd-timer-group">
+              <div class="zhd-timer-oval${state.running ? '' : ' paused'}" id="zhdTimerOval">
+                <svg class="zhd-timer-oval-svg" viewBox="0 0 116 48" preserveAspectRatio="none" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="zhdOvalGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#E8B878" />
+                      <stop offset="100%" stop-color="#F59E0B" />
+                    </linearGradient>
+                  </defs>
+                  <rect class="zhd-oval-track" x="2" y="2" width="112" height="44" rx="22" ry="22" />
+                  <rect class="zhd-oval-prog" id="zhdOvalProg" x="2" y="2" width="112" height="44" rx="22" ry="22" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${dashOffset}" />
+                </svg>
+                <span class="zhd-timer-oval-digits num" id="zhdOvalDigits">${timeStr}</span>
+              </div>
+
+              <button class="zhd-t-circle${state.running ? ' active' : ''}" id="btnToggleZhActiveTimer" type="button" title="شروع / مکث">${state.running ? '⏸' : '▶'}</button>
+              <button class="zhd-t-circle num" id="btnZhAddFive" type="button" title="افزودن ۵ دقیقه">+۵</button>
+              <button class="zhd-t-circle" id="btnZhResetTimer" type="button" title="بازنشانی">↺</button>
+
+              <div class="zhd-audio-wrap">
+                <button class="zhd-t-circle${state.sound !== 'mute' ? ' active' : ''}" id="zhdBtnAudio" type="button" title="صدای محیط">${state.sound === 'mute' ? '🔇' : '🔊'}</button>
+                <div class="zhd-audio-pop${state.desktopAudioOpen ? ' open' : ''}" id="zhdAudioPop">
+                  <div style="display:flex;justify-content:space-between;font-size:11.5px;color:#9AA8C7;">
+                    <span>بلندی صدا</span>
+                    <span class="num" id="zhReaderVolumeLabel">${toFa(Math.round(state.volume * 100))}٪</span>
+                  </div>
+                  <input type="range" id="zhReaderVolume" min="0" max="1" step="0.05" value="${state.volume}" />
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                    ${[['mute', '🔇 بی‌صدا'], ['rain', '🌧 باران'], ['brown', '🌊 قهوه‌ای'], ['library', '🏛 کتابخانه']].map(([mode, lbl]) => `<button type="button" class="zhd-pill-btn${state.sound === mode ? ' copper' : ''}" data-zh-sound="${mode}" style="height:30px;font-size:11px;">${lbl}</button>`).join('')}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <div class="zhd-workspace${state.desktopAsstOpen ? ' asst-open' : ''}" id="zhdWorkspace">
+          <!-- RIGHT RAIL: Dynamic from Planner (برنامه‌ریزی) -->
+          <aside class="zhd-right-rail" aria-label="مسیر مطالعه امروز">
+            <button class="zhd-pill-btn copper" id="zhdBtnOpenLib" type="button" style="width:100%;height:38px;">📚 کتابخانه</button>
+            <div class="zhd-rail-queue">${queueMarkup}</div>
+            <button class="zhd-btn-copper" id="btnFinishZhSession" type="button" style="width:100%;height:39px;font-size:12.5px;">پایان و ثبت ✓</button>
+          </aside>
+
+          <!-- CENTER: Book / PDF Canvas -->
+          <main class="zhd-book-stage">
+            <article class="zhd-book-card" data-theme="${state.theme}">
+              <div class="zhd-book-header">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <strong style="font-size:16px;">${escapeHtml(title)}</strong>
+                  <label class="zhd-pill-btn copper" for="zhReaderUploadPdf" style="height:28px;font-size:11px;padding:0 10px;cursor:pointer;">+ باز کردن PDF</label>
+                  <input class="zh-reader-file-input" id="zhReaderUploadPdf" type="file" accept=".pdf,application/pdf" style="display:none;">
+                </div>
+                <div style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <div class="zhd-surface-seg">
+                    ${[['lapis', 'نیلگون شب'], ['sepia', 'کاغذ شبانه'], ['oled', 'OLED']].map(([t, lbl]) => `<button type="button" class="zhd-surface-opt${state.theme === t ? ' active' : ''}" data-zh-theme="${t}">${lbl}</button>`).join('')}
+                  </div>
+                  <button class="zhd-pill-btn" data-zh-font="-1" type="button" style="height:28px;padding:0 9px;font-size:11px;">آ-</button>
+                  <button class="zhd-pill-btn" data-zh-font="1" type="button" style="height:28px;padding:0 9px;font-size:11px;">آ+</button>
+                </div>
+              </div>
+              <div class="zhd-book-body">${readView}</div>
+            </article>
+          </main>
+
+          <!-- LEFT: Docked Siraj AI Panel -->
+          <aside class="zhd-asst-panel" aria-label="دستیار هوش مصنوعی سراج">
+            <div class="zhd-asst-head">
+              <span style="font-size:12px;font-weight:800;color:#5CC8FF;padding-right:4px;">✦ ${escapeHtml(modelName)}</span>
+              <div class="zhd-asst-tabs">
+                ${[['chat', 'گفتگو'], ['dict', 'واژه‌یاب'], ['cards', 'فلش‌کارت']].map(([id, lbl]) => `<button type="button" class="zhd-asst-tab${state.desktopAsstTab === id ? ' active' : ''}" data-zhd-tab="${id}">${lbl}</button>`).join('')}
+              </div>
+              <button class="zhd-pill-btn" id="zhdBtnCloseAsst" type="button" style="width:28px;height:28px;padding:0;">×</button>
+            </div>
+
+            ${state.desktopAsstTab === 'chat' ? `
+              <div class="zhd-asst-scroll" id="zhdChatScroll">${chatHtml}</div>
+              <form id="zhdChatForm" style="padding:10px 12px;border-top:1px solid rgba(148,179,255,.14);display:flex;gap:6px;">
+                <input class="zh-input" id="zhdChatInput" type="text" placeholder="سؤالت را از سراج بپرس..." style="margin:0;flex:1;height:36px;border-radius:999px;" />
+                <button class="zhd-pill-btn sky" type="submit">ارسال</button>
+              </form>
+            ` : state.desktopAsstTab === 'dict' ? `
+              <div class="zhd-asst-scroll">
+                <form id="zhdDictForm" style="display:flex;gap:6px;">
+                  <input class="zh-input" id="zhdDictInput" type="text" placeholder="واژه عربی یا فارسی..." style="margin:0;flex:1;height:36px;border-radius:999px;" />
+                  <button class="zhd-pill-btn copper" type="submit">بررسی</button>
+                </form>
+                <div class="zh-siraj-answer" style="margin-top:6px;">${state.sirajLoading ? 'در حال بررسی...' : escapeHtml(state.sirajAnswer || 'یک واژه وارد کن تا معنی و ریشه‌اش را از سراج بپرسی.')}</div>
+              </div>
+            ` : `<div class="zhd-asst-scroll">${fcListHtml}</div>`}
+          </aside>
+        </div>
+
+        <!-- Floating Right Library Drawer -->
+        <aside class="zhd-lib-drawer${state.desktopLibOpen ? ' open' : ''}" id="zhdLibDrawer" aria-label="کتابخانه">
+          <div style="padding:14px 16px;border-bottom:1px solid rgba(148,179,255,.14);display:flex;align-items:center;justify-content:space-between;">
+            <strong style="font-size:14.5px;">📚 کتابخانه ژَرفا</strong>
+            <button class="zhd-pill-btn" id="zhdBtnCloseLib" type="button" style="width:30px;height:30px;padding:0;">×</button>
+          </div>
+          <div class="zhd-asst-scroll">
+            <label class="zhd-pill-btn copper" for="zhFileInput" style="width:100%;height:36px;cursor:pointer;">+ بارگذاری فایل PDF یا متن</label>
+            <input id="zhFileInput" type="file" accept=".pdf,.txt,.md,application/pdf,text/plain,text/markdown" style="display:none;" />
+            <label class="zhd-pill-btn" for="zhReaderExtractPdf" style="width:100%;height:36px;cursor:pointer;">استخراج متن از PDF</label>
+            <input class="zh-reader-file-input" id="zhReaderExtractPdf" type="file" accept=".pdf,application/pdf" style="display:none;" />
+            <button class="zhd-pill-btn" id="btnToggleZhPaste" type="button" style="width:100%;height:36px;">+ چسباندن متن دلخواه</button>
+            ${state.pasteOpen ? `
+              <div class="zh-paste-box">
+                <input class="zh-input" id="zhPasteTitle" type="text" value="${escapeHtml(state.customTitle)}" placeholder="عنوان متن..." />
+                <textarea class="zh-textarea" id="zhPasteBody" placeholder="متن را بچسبانید...">${escapeHtml(state.customBody)}</textarea>
+                <button type="button" class="zhd-btn-copper" id="btnSaveZhPaste" style="height:34px;font-size:12px;">ذخیره و نمایش ✓</button>
+              </div>
+            ` : ''}
+          </div>
+        </aside>
+      </div>
+    `;
+    const reader = $('zhReaderScroll');
+    if (reader) reader.scrollTop = oldScrollTop;
+    const chatScroll = $('zhdChatScroll');
+    if (chatScroll) chatScroll.scrollTop = chatScroll.scrollHeight;
+  }
+
   function renderZharfaScreen() {
     const root = $('zharfaRoot');
     if (root) { root.dataset.phase = state.phase || 'setup'; root.dataset.theme = state.theme; }
-    if (!state.phase || state.phase === 'setup') renderSetup();
-    else renderActive();
+    const desktop = isDesktopZharfa();
+    if (!state.phase || state.phase === 'setup') {
+      if (desktop) renderDesktopSetup();
+      else renderSetup();
+    } else {
+      if (desktop) renderDesktopActive();
+      else renderActive();
+    }
   }
 
   function startCountdown() {
@@ -536,6 +883,13 @@
         if (digits) digits.textContent = `${toFa(String(minutes).padStart(2, '0'))}:${toFa(String(seconds).padStart(2, '0'))}`;
         const ring = $('zhActiveRing');
         if (ring) ring.style.strokeDashoffset = (427.25 * (1 - state.leftSec / state.totalSec)).toFixed(2);
+        const dDigits = $('zhdOvalDigits');
+        if (dDigits) dDigits.textContent = `${toFa(String(minutes).padStart(2, '0'))}:${toFa(String(seconds).padStart(2, '0'))}`;
+        const dOval = $('zhdOvalProg');
+        if (dOval) {
+          const pct = state.totalSec ? Math.max(0, Math.min(100, (1 - state.leftSec / state.totalSec) * 100)) : 0;
+          dOval.setAttribute('stroke-dashoffset', (100 - pct).toFixed(2));
+        }
         updateReaderChrome();
       } else finishZharfaSession();
     }, 1000);
@@ -855,8 +1209,48 @@ ${promptQuestion}`;
     }
   }
 
+  async function askDesktopSiraj(rawQuestion, openInPanel = false) {
+    const q = String(rawQuestion || '').trim();
+    if (!q || state.sirajLoading) return;
+    state.sirajQuestion = q;
+    state.sirajLoading = true;
+    state.desktopChatLoading = true;
+    state.desktopChatMessages.push({ role: 'user', text: q });
+    if (openInPanel) { state.desktopAsstOpen = true; state.desktopAsstTab = 'chat'; state.desktopQuickOpen = false; }
+    else { state.desktopQuickOpen = true; }
+    renderZharfaScreen();
+    try {
+      if (typeof window.__callSirajAI !== 'function') throw new Error('no AI');
+      const context = state.customBody ? state.customBody.slice(0, 1800) : '';
+      const fullPrompt = context ? `زمینه مطالعه:\n${context}\n\nپرسش کاربر:\n${q}` : q;
+      const ans = await window.__callSirajAI(fullPrompt, false, 'کاربر در اتاق مطالعه‌ی ژَرفا (نسخه دسکتاپ) است. کوتاه، دقیق و آموزشی به فارسی پاسخ بده.');
+      state.sirajAnswer = String(ans || '').trim() || 'پاسخی دریافت نشد.';
+      state.desktopChatMessages.push({ role: 'ai', text: state.sirajAnswer });
+    } catch (_) {
+      state.sirajAnswer = 'اتصال به سراج برقرار نشد.';
+      state.desktopChatMessages.push({ role: 'ai', text: state.sirajAnswer });
+    } finally {
+      state.sirajLoading = false;
+      state.desktopChatLoading = false;
+      renderZharfaScreen();
+    }
+  }
+
   function handleRootClick(event) {
     const target = event.target;
+    // Desktop-specific controls
+    const dTask = target.closest('[data-zhd-toggle-task]');
+    if (dTask) { toggleTodayTaskById(dTask.dataset.zhdToggleTask); renderZharfaScreen(); return; }
+    if (target.closest('#zhdBtnAudio')) { state.desktopAudioOpen = !state.desktopAudioOpen; renderZharfaScreen(); return; }
+    if (target.closest('#zhdBtnOpenLib')) { state.desktopLibOpen = !state.desktopLibOpen; renderZharfaScreen(); return; }
+    if (target.closest('#zhdBtnCloseLib')) { state.desktopLibOpen = false; renderZharfaScreen(); return; }
+    if (target.closest('#zhdBtnCloseQuick')) { state.desktopQuickOpen = false; renderZharfaScreen(); return; }
+    if (target.closest('#zhdBtnOpenLeftFromQuick')) { state.desktopQuickOpen = false; state.desktopAsstOpen = true; state.desktopAsstTab = 'chat'; renderZharfaScreen(); return; }
+    if (target.closest('#zhdBtnFcOpen')) { state.desktopAsstOpen = true; state.desktopAsstTab = 'cards'; state.desktopQuickOpen = false; renderZharfaScreen(); return; }
+    if (target.closest('#zhdBtnCloseAsst')) { state.desktopAsstOpen = false; renderZharfaScreen(); return; }
+    const dTab = target.closest('[data-zhd-tab]');
+    if (dTab) { state.desktopAsstTab = dTab.dataset.zhdTab; renderZharfaScreen(); return; }
+
     if (handleReaderSheetAction(event)) return;
     if (target.closest('#btnExitZharfa')) { closeZharfaRoom(); return; }
     if (target.closest('[data-zh-selection-ask]')) {
@@ -955,6 +1349,28 @@ ${card.text}`, card.text, card.id);
     }
     if (target.closest('#btnFinishZhSession')) finishZharfaSession();
   }
+
+  document.addEventListener('submit', (event) => {
+    if (event.target.id === 'zhdAiForm') {
+      event.preventDefault();
+      const inp = $('zhdAiInput');
+      if (inp && inp.value.trim()) { const val = inp.value; inp.value = ''; askDesktopSiraj(val, false); }
+    } else if (event.target.id === 'zhdChatForm') {
+      event.preventDefault();
+      const inp = $('zhdChatInput');
+      if (inp && inp.value.trim()) { const val = inp.value; inp.value = ''; askDesktopSiraj(val, true); }
+    } else if (event.target.id === 'zhdDictForm') {
+      event.preventDefault();
+      const inp = $('zhdDictInput');
+      if (inp && inp.value.trim()) {
+        const w = inp.value.trim();
+        inp.value = '';
+        askDesktopSiraj(`معنی دقیق، جذر و تله‌ی احتمالی فارسی‌زدگی واژه‌ی «${w}» را کوتاه توضیح بده.`, true);
+        state.desktopAsstTab = 'dict';
+        renderZharfaScreen();
+      }
+    }
+  });
 
   document.addEventListener('selectionchange', updateReaderSelectionToolbar);
   document.addEventListener('keydown', (event) => {
