@@ -107,14 +107,22 @@
                             {
                                 transformOrigin: 'top center',
                                 transform: 'scale3d(' + sx + ', ' + sy + ', 1)',
-                                opacity: 0.85
+                                opacity: 0.84,
+                                offset: 0
+                            },
+                            {
+                                transformOrigin: 'top center',
+                                transform: 'scale3d(1.018, 1.03, 1)',
+                                opacity: 1,
+                                offset: 0.68
                             },
                             {
                                 transformOrigin: 'top center',
                                 transform: 'scale3d(1, 1, 1)',
-                                opacity: 1
+                                opacity: 1,
+                                offset: 1
                             }
-                        ], { duration: 520, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' });
+                        ], { duration: 580, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
                     } catch (_) {}
                 }
                 return res;
@@ -166,20 +174,39 @@
         window.adiDockAnswer = function (ev) {
             if (ev) ev.stopPropagation();
             const di = document.getElementById('aiDynamicIsland');
+            const view = document.getElementById('adiAnswerView');
             if (di && di.classList.contains('adi-answering')) {
+                if (view && view.animate) {
+                    try {
+                        view.animate([
+                            {
+                                transformOrigin: 'top center',
+                                transform: 'scale3d(1, 1, 1)',
+                                opacity: 1,
+                                offset: 0
+                            },
+                            {
+                                transformOrigin: 'top center',
+                                transform: 'scale3d(0.64, 0.46, 1)',
+                                opacity: 0,
+                                offset: 1
+                            }
+                        ], { duration: 360, easing: 'cubic-bezier(0.32, 0.72, 0, 1)', fill: 'forwards' });
+                    } catch (_) {}
+                }
                 di.classList.add('adi-answer-out');
                 setTimeout(function () {
                     if (typeof window.setAiStage === 'function') {
                         window.setAiStage('docked');
                     }
-                }, 40);
+                }, 70);
                 setTimeout(function () {
                     di.classList.remove('adi-answering', 'adi-done', 'adi-prominent', 'ai-busy', 'adi-answer-out', 'adi-closing');
                     di.classList.add('adi-just-closed');
                     if (typeof adiResetAnswer === 'function') adiResetAnswer();
-                    setTimeout(function () { di.classList.remove('adi-just-closed'); }, 320);
+                    setTimeout(function () { di.classList.remove('adi-just-closed'); }, 340);
                     if (typeof window.adiPillTypeStart === 'function') window.adiPillTypeStart();
-                }, 260);
+                }, 360);
             } else {
                 if (typeof window.collapseDynamicIsland === 'function') window.collapseDynamicIsland(true);
                 if (typeof window.setAiStage === 'function') window.setAiStage('docked');
