@@ -924,37 +924,39 @@
       if(panel && panel.classList.contains('open')) renderNotifPanel();
     }
     function updateNotifBadge(){
-      var btn = document.getElementById('notifBtn');
-      if(!btn) return;
+      var btns = [document.getElementById('notifBtn'), document.getElementById('pmNotifBtn')].filter(function(b){ return !!b; });
+      if(!btns.length) return;
       var list = loadNotifHistory();
       var seen = parseInt(localStorage.getItem(NOTIF_SEEN_KEY)||'0');
       var unseen = list.filter(function(n){
         return (n.ts||0) > seen && (n.type === 'pre' || n.type === 'end');
       }).length;
-      var badge = btn.querySelector('.notif-badge');
-      if(unseen > 0){
-        if(!badge){
-          badge = document.createElement('span');
-          badge.className = 'notif-badge';
+      var faDigits = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+      btns.forEach(function(btn){
+        var badge = btn.querySelector('.notif-badge');
+        if(unseen > 0){
+          if(!badge){
+            badge = document.createElement('span');
+            badge.className = 'notif-badge';
+            badge.style.transition = 'all .35s cubic-bezier(.34,1.4,.64,1)';
+            badge.style.transform = 'scale(0) translateY(-6px)';
+            badge.style.opacity = '0';
+            btn.appendChild(badge);
+            requestAnimationFrame(function(){
+              badge.style.transform = 'scale(1) translateY(0)';
+              badge.style.opacity = '1';
+            });
+            btn.classList.add('shake');
+            setTimeout(function(){ btn.classList.remove('shake'); }, 750);
+          }
+          badge.textContent = unseen > 9 ? '۹+' : String(unseen).replace(/\d/g, function(d){ return faDigits[+d]; });
+        } else if(badge){
           badge.style.transition = 'all .35s cubic-bezier(.34,1.4,.64,1)';
           badge.style.transform = 'scale(0) translateY(-6px)';
           badge.style.opacity = '0';
-          btn.appendChild(badge);
-          requestAnimationFrame(function(){
-            badge.style.transform = 'scale(1) translateY(0)';
-            badge.style.opacity = '1';
-          });
-          btn.classList.add('shake');
-          setTimeout(function(){ btn.classList.remove('shake'); }, 750);
+          setTimeout(function(){ if(badge.parentNode) badge.remove(); }, 360);
         }
-        var faDigits = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
-        badge.textContent = unseen > 9 ? '۹+' : String(unseen).replace(/\d/g, function(d){ return faDigits[+d]; });
-      } else if(badge){
-        badge.style.transition = 'all .35s cubic-bezier(.34,1.4,.64,1)';
-        badge.style.transform = 'scale(0) translateY(-6px)';
-        badge.style.opacity = '0';
-        setTimeout(function(){ if(badge.parentNode) badge.remove(); }, 360);
-      }
+      });
     }
     function markAllNotifsRead(){
       var list = loadNotifHistory();
@@ -1182,8 +1184,7 @@
       el.addEventListener('click', function(e){ if(e.target===el) close(); });
     }
 
-    function renderNotifPanel(){
-      var list = document.getElementById('notifList');
+    function renderNotifTarget(tabsEl, list){
       if(!list) return;
       var all = loadNotifHistory();
       var seen = parseInt(localStorage.getItem(NOTIF_SEEN_KEY)||'0');
@@ -1194,7 +1195,6 @@
       else if(_notifTab === 'read') history = readList.slice().reverse();
       else history = all.slice().reverse();
 
-      var tabsEl = document.getElementById('notifTabs');
       if(tabsEl){
         tabsEl.innerHTML =
           '<button class="notif-tab'+(_notifTab==='all'?' active':'')+'" onclick="event.stopPropagation();window.__setNotifTab(\'all\',event)">همه <span class="notif-tab-count">'+toFaPl(all.length)+'</span></button>'
@@ -1237,7 +1237,7 @@
               +'</div>';
           }
         }
-        return '<div class="notif-item'+unread+typeCls+'" onclick="window.__markOneNotifRead(\''+n.id+'\')">'
+        return '<div class="notif-item'+unread+typeCls+'" onclick="event.stopPropagation();window.__markOneNotifRead(\''+n.id+'\')">'
           +'<div class="notif-item-head">'
           +'<span class="notif-item-icon">'+iconSvg+'</span>'
           +'<span class="notif-item-title">'+title+'</span>'
@@ -1248,6 +1248,19 @@
           +'</div>';
       }).join('');
     }
+    function renderNotifPanel(){
+      renderNotifTarget(document.getElementById('notifTabs'), document.getElementById('notifList'));
+      renderNotifTarget(document.getElementById('pmNotifTabs'), document.getElementById('pmNotifList'));
+    }
+    window.__renderPmNotifs = function(){
+      renderNotifTarget(document.getElementById('pmNotifTabs'), document.getElementById('pmNotifList'));
+      markAllNotifsRead();
+    };
+    window.__clearPmNotifs = function(){
+      saveNotifHistory([]);
+      renderNotifPanel();
+      updateNotifBadge();
+    };
 
     window.__setNotifTab = function(t, ev){
       if(ev && ev.stopPropagation) ev.stopPropagation();
@@ -1271,7 +1284,7 @@
     function __notifOutsideClose(e){
       var p = document.getElementById('notifPanel');
       if(!p) return;
-      if(!e.target.closest('#notifPanel') && !e.target.closest('#notifBtn')){
+      if(!e.target.closest('#notifPanel') && !e.target.closest('#notifBtn') && !e.target.closest('#pmNotifBtn')){
         p.classList.remove('open');
         document.removeEventListener('click', __notifOutsideClose);
       }
@@ -1279,6 +1292,12 @@
 
     function positionNotifPanel(panel){
       if(!panel) return;
+      if(window.matchMedia && window.matchMedia('(max-width: 760px)').matches){
+        panel.style.removeProperty('left');
+        panel.style.removeProperty('top');
+        panel.style.removeProperty('transform-origin');
+        return;
+      }
       var activeV = document.querySelector('.view.active');
       var notifBtn = document.querySelector('#sirajGlobalHeader #notifBtn') || (activeV && activeV.querySelector('#notifBtn')) || document.getElementById('notifBtn');
       if(!notifBtn) return;
@@ -3885,7 +3904,7 @@
         b.classList.remove('active');
         b.classList.add('tg-leaving');
         clearTimeout(b.__tgLeaveTimer);
-        b.__tgLeaveTimer = setTimeout(function(){ b.classList.remove('tg-leaving'); }, 260);
+        b.__tgLeaveTimer = setTimeout(function(){ b.classList.remove('tg-leaving'); }, 340);
       } else if(b !== tgt){
         b.classList.remove('active');
       }

@@ -58,11 +58,11 @@
    styling, but give the title, quick island and profile tap target a little room. */
 @media (max-width: 760px) {
   html body #sirajGlobalHeader .gh-title-island#ghTitleIsland {
-    width: 44px !important;
-    min-width: 44px !important;
-    max-width: 44px !important;
-    height: 44px !important;
-    min-height: 44px !important;
+    width: 48px !important;
+    min-width: 48px !important;
+    max-width: 48px !important;
+    height: 48px !important;
+    min-height: 48px !important;
     padding: 0 !important;
     border-radius: 50% !important;
     display: flex !important;
@@ -82,26 +82,27 @@
   }
   html body #ghTitleIsland .gh-emblem,
   html body #ghTitleIsland .gh-emblem img {
-    width: 32px !important;
-    height: 32px !important;
+    width: 36px !important;
+    height: 36px !important;
   }
 
   html body #ghLeftIslands #ghProfileIsland .main-top-avatar {
-    width: 34px !important;
-    height: 34px !important;
-    min-width: 34px !important;
-    max-width: 34px !important;
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    max-width: 38px !important;
     border-radius: 50% !important;
   }
+  html body #ghLeftIslands #ghUtilsIsland.gh-utils-island,
   html body #ghLeftIslands .gh-utils-island {
     display: none !important;
   }
 
   html body #aiDynamicIsland.ai-dynamic-island {
     width: 196px !important;
-    max-width: calc(100vw - 124px) !important;
-    height: 44px !important;
-    min-height: 44px !important;
+    max-width: calc(100vw - 132px) !important;
+    height: 48px !important;
+    min-height: 48px !important;
     padding: 7px 14px !important;
   }
   html body #aiDynamicIsland.ai-dynamic-island .adi-pill-label {
@@ -146,10 +147,10 @@
     align-items: center !important;
     justify-content: center !important;
     box-sizing: border-box !important;
-    width: 44px !important;
-    min-width: 44px !important;
-    height: 44px !important;
-    min-height: 44px !important;
+    width: 48px !important;
+    min-width: 48px !important;
+    height: 48px !important;
+    min-height: 48px !important;
     padding: 0 !important;
     gap: 0 !important;
     border-radius: 50% !important;
@@ -157,9 +158,9 @@
     transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, visibility 0.28s ease !important;
   }
   html body #ghLeftIslands #ghProfileIsland {
-    width: 44px !important;
-    height: 44px !important;
-    min-height: 44px !important;
+    width: 48px !important;
+    height: 48px !important;
+    min-height: 48px !important;
     padding: 0 !important;
     border-radius: 50% !important;
     display: flex !important;
@@ -290,58 +291,218 @@ html body #bottomNav button.bottom-nav-btn.nav-btn-chat:focus-visible {
   }
 }
 
+/* Profile Menu Panel: dense opaque glass + Telegram anchored morph + sliding Notifications submenu */
+html body #profileMenuPanel.profile-menu-panel {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: auto !important;
+  width: 222px !important;
+  max-width: calc(100vw - 24px) !important;
+  padding: 6px !important;
+  border-radius: 22px !important;
+  background: color-mix(in srgb, var(--panel-bg) 95%, #060b18 5%) !important;
+  backdrop-filter: blur(28px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(160%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 22px 54px -12px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+  overflow: hidden !important;
+  transform-origin: top left !important;
+  transform: scale(0.28) translate(-6px, -6px) !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.2s ease,
+              visibility 0.28s ease,
+              width 0.34s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  z-index: 600 !important;
+}
+html[data-theme^="light"] body #profileMenuPanel.profile-menu-panel {
+  background: rgba(255, 255, 255, 0.96) !important;
+  border-color: rgba(11, 23, 61, 0.12) !important;
+  box-shadow: 0 18px 42px -12px rgba(15, 23, 42, 0.24), inset 0 1px 0 #FFFFFF !important;
+}
+html body #profileMenuPanel.profile-menu-panel.open {
+  transform: scale(1) translate(0, 0) !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+html body #profileMenuPanel.profile-menu-panel.show-notifs {
+  width: 304px !important;
+}
+.pm-slider-track {
+  display: grid;
+  width: 100%;
+  overflow: hidden;
+}
+.pm-page {
+  grid-area: 1 / 1;
+  min-width: 0;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+}
+.pm-page-main {
+  transform: translateX(0);
+  opacity: 1;
+}
+.pm-page-notif {
+  transform: translateX(-104%);
+  opacity: 0;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 2px;
+}
+#profileMenuPanel.show-notifs .pm-page-main {
+  transform: translateX(104%);
+  opacity: 0;
+  pointer-events: none;
+}
+#profileMenuPanel.show-notifs .pm-page-notif {
+  transform: translateX(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+.pm-chevron {
+  margin-right: auto;
+  width: 15px !important;
+  height: 15px !important;
+  opacity: 0.6;
+  stroke: currentColor !important;
+}
+.pm-notif-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 4px 8px;
+  border-bottom: 1px solid var(--border);
+}
+.pm-notif-title {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text-main);
+}
+.pm-notif-back,
+.pm-notif-clear {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  border: none;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+html[data-theme^="light"] .pm-notif-back,
+html[data-theme^="light"] .pm-notif-clear {
+  background: rgba(11, 23, 61, 0.06);
+}
+.pm-notif-back:hover,
+.pm-notif-clear:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.pm-notif-back svg,
+.pm-notif-clear svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pm-notif-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+}
+html[data-theme^="light"] .pm-notif-tabs {
+  background: rgba(11, 23, 61, 0.05);
+}
+.pm-notif-tabs .notif-tab {
+  flex: 1;
+  padding: 5px 6px;
+  font-size: 11px;
+  border-radius: 9px;
+}
+.pm-notif-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 290px;
+  overflow-y: auto;
+  padding-left: 2px;
+}
+.pm-notif-list .notif-item {
+  border-radius: 14px !important;
+  padding: 10px 11px !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid var(--border) !important;
+}
+html[data-theme^="light"] .pm-notif-list .notif-item {
+  background: rgba(11, 23, 61, 0.03) !important;
+}
+.pm-notif-list .notif-item-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent-light);
+  flex-shrink: 0;
+}
+html[data-theme^="light"] .pm-notif-list .notif-item-icon {
+  color: var(--accent-dark);
+}
+.pm-notif-list .notif-item-icon svg,
+.pm-notif-list .notif-empty-ico svg,
+.pm-notif-list .notif-btn svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pm-notif-list .notif-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 26px 12px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.pm-notif-list .notif-empty-ico {
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pm-notif-list .notif-empty-ico svg {
+  width: 20px;
+  height: 20px;
+}
+
 @media (max-width: 760px) {
   /* Show notification button inside profile menu on mobile */
   html body .profile-menu-panel .pm-item.pm-mobile-only#pmNotifBtn {
     display: flex !important;
-  }
-
-  /* Redesigned Top-Down Notification Panel matching app frosted glass */
-  html body .notif-panel {
-    position: fixed !important;
-    top: calc(10px + env(safe-area-inset-top, 0px)) !important;
-    bottom: auto !important;
-    left: 12px !important;
-    right: 12px !important;
-    width: auto !important;
-    max-width: 440px !important;
-    max-height: 74dvh !important;
-    margin: 0 auto !important;
-    border-radius: 26px !important;
-    background: color-mix(in srgb, var(--panel-bg) 82%, rgba(16, 24, 44, 0.16) 18%) !important;
-    backdrop-filter: blur(36px) saturate(190%) !important;
-    -webkit-backdrop-filter: blur(36px) saturate(190%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.12) !important;
-    box-shadow: 0 20px 48px -14px rgba(2, 6, 23, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
-    transform-origin: center top !important;
-    transform: translateY(-115%) scale(0.96) !important;
-    opacity: 0 !important;
-    visibility: visible !important;
-    pointer-events: none !important;
-    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease !important;
-    padding-bottom: 10px !important;
-    z-index: 999999 !important;
-  }
-  html[data-theme^="light"] body .notif-panel {
-    background: rgba(255, 255, 255, 0.9) !important;
-    border-color: rgba(11, 23, 61, 0.1) !important;
-    box-shadow: 0 18px 42px -14px rgba(15, 23, 42, 0.2), inset 0 1px 0 #FFFFFF !important;
-  }
-  html body .notif-panel.open {
-    transform: translateY(0) scale(1) !important;
-    opacity: 1 !important;
-    pointer-events: auto !important;
-  }
-  html body .notif-panel .notif-header {
-    padding: 14px 16px 12px !important;
-    border-bottom: 1px solid var(--border) !important;
-  }
-  html body .notif-panel .notif-list {
-    padding: 10px 12px !important;
-    gap: 8px !important;
-  }
-  html body .notif-panel .notif-item {
-    border-radius: 16px !important;
-    padding: 11px 13px !important;
   }
 }

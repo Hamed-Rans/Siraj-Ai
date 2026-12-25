@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <!-- Siraj v2.5 -->
 <html lang="fa" dir="rtl" data-theme="lapis-dark" data-bubble-shape="modern" data-anim="normal" data-pattern="boteh" data-input-style="solid" data-header-style="glass" data-element-style="solid" data-font="dastkhat" data-lang="fa" data-nav-position="bottom" data-nav-style="default">
 <head>
@@ -28,7 +28,7 @@
 <link rel="stylesheet" href="planner-barnameh.css?v=1.3.5">
 <link rel="stylesheet" href="zharfa-room.css?v=2.2.1">
 <link rel="stylesheet" href="ai-ui.css?v=2.0.0">
-<link rel="stylesheet" href="mobile-nav-transition-overrides.css?v=1.5.4">
+<link rel="stylesheet" href="mobile-nav-transition-overrides.css?v=1.5.5">
 <link rel="stylesheet" href="saman-desktop.css?v=1.1.9">
 </head>
 <body>
@@ -333,7 +333,7 @@
           <div class="gh-island gh-utils-island" id="ghUtilsIsland"></div>
           <div class="gh-island gh-profile-island" id="ghProfileIsland" onclick="toggleProfileMenu(event)">
             <div id="ghProfileMount"></div>
-            <div class="profile-menu-panel" id="profileMenuPanel" onclick="event.stopPropagation()">
+            <div class="profile-menu-panel" id="profileMenuPanel" onclick="event.stopPropagation()"><div class="pm-slider-track"><div class="pm-page pm-page-main">
               <button type="button" class="pm-item" onclick="closeProfileMenu();openSettings('profile')">
                 <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a6 6 0 0 1 12 0v2"/></svg>
                 <span>شناسه من</span>
@@ -342,9 +342,9 @@
                 <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                 <span>سامان</span>
               </button>
-              <button type="button" class="pm-item pm-mobile-only" id="pmNotifBtn" onclick="closeProfileMenu();if(typeof window.__toggleNotifPanel==='function')window.__toggleNotifPanel()">
+              <button type="button" class="pm-item pm-mobile-only" id="pmNotifBtn" onclick="event.stopPropagation();if(typeof window.pmShowNotifs==='function')window.pmShowNotifs(true)">
                 <svg viewBox="0 0 24 24"><path d="M18 8.5a6 6 0 1 0-12 0c0 4.5-2 6-2 6h16s-2-1.5-2-6z"/><path d="M10.5 17a1.5 1.5 0 0 0 3 0"/></svg>
-                <span>اعلان‌ها</span>
+                <span>اعلان‌ها</span><svg class="pm-chevron" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
               </button>
               <button type="button" class="pm-item pm-mobile-only" id="pmLockBtn" onclick="closeProfileMenu();if(typeof window.lockNow==='function')window.lockNow()">
                 <svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1.5" fill="currentColor" stroke="none"/></svg>
@@ -354,8 +354,7 @@
               <button type="button" class="pm-item pm-sub-btn" onclick="handleSubscriptionClick()">
                 <svg viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></svg>
                 <span>خرید اشتراک</span>
-                <span class="pm-soon-badge">به‌زودی</span>
-              </button>
+                <span class="pm-soon-badge">به‌زودی</span></button></div><div class="pm-page pm-page-notif"><div class="pm-notif-head"><button type="button" class="pm-notif-back" onclick="event.stopPropagation();if(typeof window.pmShowNotifs==='function')window.pmShowNotifs(false)" aria-label="بازگشت"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button><span class="pm-notif-title">اعلان‌ها</span><button type="button" class="pm-notif-clear" onclick="event.stopPropagation();if(typeof window.__clearPmNotifs==='function')window.__clearPmNotifs()" title="پاک کردن همه" aria-label="پاک کردن همه"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button></div><div class="pm-notif-tabs" id="pmNotifTabs"></div><div class="pm-notif-list" id="pmNotifList"></div></div></div>
             </div>
           </div>
           <div class="gh-actions-mount" id="ghActionsMount" style="display:none"></div>
@@ -601,7 +600,7 @@
   </div>
 </div>
 
-<script src="script.js?v=6.2.0"></script>
+<script src="script.js?v=6.2.1"></script>
 <script src="ai-ui.js?v=2.0.0"></script>
 <script src="nama-home.js?v=1.1.0"></script>
 <script src="tavan-orb.js?v=1.2.0"></script>
@@ -609,7 +608,7 @@
 <script src="tavan-ui.js?v=1.2.2"></script>
 <script src="tavan-mobile.js?v=1.5.7"></script>
 <script src="live-voice.js?v=3.1.0"></script>
-<script src="planner-v2.js?v=4.4.4"></script>
+<script src="planner-v2.js?v=4.4.5"></script>
 <script src="planner-barnameh.js?v=1.3.9"></script>
 <script src="zharfa-room.js?v=2.2.0"></script>
 </body>
