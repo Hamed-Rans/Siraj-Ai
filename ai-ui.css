@@ -236,20 +236,18 @@ html[data-theme^="light"] #aiDynamicIsland.expanded .adi-input-col {
   animation: adiLeftToolTuckOut 0.18s cubic-bezier(0.4, 0, 1, 1) both !important;
 }
 #aiDynamicIsland.expanded {
-  width: min(364px, 42vw) !important;
-  max-width: min(364px, calc(100vw - 32px)) !important;
+  width: min(382px, 44vw) !important;
+  max-width: min(382px, calc(100vw - 32px)) !important;
   min-height: 54px !important;
   padding: 5px 6px !important;
   border-radius: 999px !important;
-  animation: adiIslandOpenMorph 0.42s cubic-bezier(0.2, 0.9, 0.2, 1) both !important;
 }
 #aiDynamicIsland.adi-closing {
-  width: min(364px, 42vw) !important;
-  max-width: min(364px, calc(100vw - 32px)) !important;
-  min-height: 54px !important;
-  padding: 6px 14px !important;
+  width: min(272px, 34vw) !important;
+  max-width: min(272px, calc(100vw - 32px)) !important;
+  min-height: 48px !important;
+  padding: 5px 14px !important;
   border-radius: 999px !important;
-  animation: adiIslandCloseMorph 0.3s cubic-bezier(0.32, 0.72, 0, 1) both !important;
 }
 #aiDynamicIsland.expanded .adi-left-tools {
   order: 2 !important;
@@ -441,6 +439,41 @@ html body #aiDynamicIsland.ai-dynamic-island.adi-answering.adi-prominent .adi-an
   will-change: transform, opacity;
   animation: none !important;
 }
+/* Electric Siri-style sweep pulse across the borderless Answer Card just before streaming */
+@keyframes adiElectricSweepMove {
+  0% { transform: translate3d(120%, 0, 0); opacity: 0; }
+  20% { opacity: 1; }
+  80% { opacity: 0.9; }
+  100% { transform: translate3d(-120%, 0, 0); opacity: 0; }
+}
+@keyframes adiElectricEdgePulse {
+  0% { opacity: 0; }
+  25% { opacity: 1; }
+  100% { opacity: 0; }
+}
+html body #aiDynamicIsland.ai-dynamic-island.adi-answering.adi-prominent .adi-answer-view {
+  overflow: hidden !important;
+}
+html body #aiDynamicIsland.ai-dynamic-island.adi-answering.adi-prominent.adi-electric-sweep .adi-answer-view::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(108deg, transparent 22%, rgba(var(--accent-rgb), 0.28) 46%, rgba(255, 255, 255, 0.32) 50%, rgba(var(--accent-rgb), 0.24) 54%, transparent 78%);
+  animation: adiElectricSweepMove 0.95s cubic-bezier(0.22, 1, 0.36, 1) both;
+  z-index: 2;
+}
+html body #aiDynamicIsland.ai-dynamic-island.adi-answering.adi-prominent.adi-electric-sweep .adi-answer-view::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1.5px rgba(var(--accent-rgb), 0.55), 0 0 28px -4px rgba(var(--accent-rgb), 0.52);
+  animation: adiElectricEdgePulse 1s ease-out both;
+  z-index: 2;
+}
 html body #aiDynamicIsland.ai-dynamic-island.adi-answering.adi-prominent .adi-answer-body {
   max-height: min(290px, 38vh) !important;
   animation: adiAnsBodyGlide 0.42s cubic-bezier(0.32, 0.72, 0, 1) 0.1s both !important;
@@ -568,7 +601,7 @@ html[data-theme^="light"] #aiFsHistoryList .history-item {
     pointer-events: none !important;
   }
 
-  /* #aiDynamicIsland centered with a gentle subtle left shift ONLY when right panel expands */
+  /* #aiDynamicIsland compact resting pill (272x48) -> FLIP expands to 382x54; shifts slightly left when right panels open */
   html body #sirajGlobalHeader #aiDynamicIsland.ai-dynamic-island {
     position: fixed !important;
     top: 14px !important;
@@ -577,14 +610,30 @@ html[data-theme^="light"] #aiFsHistoryList .history-item {
     --adi-shift-x: 0px;
     transform: translate3d(calc(-50% + var(--adi-shift-x)), 0, 0) !important;
     margin: 0 !important;
-    width: min(364px, 42vw) !important;
+    width: min(272px, 34vw) !important;
     min-width: 0 !important;
-    max-width: min(364px, calc(100vw - 32px)) !important;
-    min-height: 54px !important;
-    padding: 6px 14px !important;
+    max-width: min(272px, calc(100vw - 32px)) !important;
+    min-height: 48px !important;
+    padding: 5px 14px !important;
     border-radius: 999px !important;
     transition: transform 0.56s cubic-bezier(0.32, 0.72, 0, 1),
                 opacity 0.28s cubic-bezier(0.32, 0.72, 0, 1) !important;
+  }
+  html body #sirajGlobalHeader #aiDynamicIsland.ai-dynamic-island.expanded {
+    width: min(382px, 44vw) !important;
+    max-width: min(382px, calc(100vw - 32px)) !important;
+    min-height: 54px !important;
+    padding: 5px 6px !important;
+    border-radius: 999px !important;
+    animation: none !important;
+  }
+  html body #sirajGlobalHeader #aiDynamicIsland.ai-dynamic-island.adi-closing {
+    width: min(272px, 34vw) !important;
+    max-width: min(272px, calc(100vw - 32px)) !important;
+    min-height: 48px !important;
+    padding: 5px 14px !important;
+    border-radius: 999px !important;
+    animation: none !important;
   }
   html body:not(.negah-view-active):not(.panel-collapsed):not(:has(#sidePanel.minimized)) #appContainer[data-ai-stage="island"] #sirajGlobalHeader #aiDynamicIsland.ai-dynamic-island {
     --adi-shift-x: -30px;

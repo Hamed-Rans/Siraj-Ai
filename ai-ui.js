@@ -87,6 +87,76 @@
     }
 
     function patchStageHandlers() {
+        /* ── True iPhone FLIP Morph on Dynamic Island Open & Close ── */
+        const origClick = window.handleDynamicIslandClick;
+        if (typeof origClick === 'function' && !origClick.__aiUiFlip) {
+            const flipOpen = function (ev) {
+                const di = document.getElementById('aiDynamicIsland');
+                if (isMobileVp() || !di || !di.animate || di.classList.contains('expanded') || di.classList.contains('adi-answering')) {
+                    return origClick.apply(this, arguments);
+                }
+                const first = di.getBoundingClientRect();
+                const res = origClick.apply(this, arguments);
+                const last = di.getBoundingClientRect();
+                if (first.width > 0 && last.width > 0) {
+                    const sx = first.width / last.width;
+                    const sy = first.height / last.height;
+                    const shift = getComputedStyle(di).getPropertyValue('--adi-shift-x') || '0px';
+                    try {
+                        if (di.__pillAnim) di.__pillAnim.cancel();
+                        di.__pillAnim = di.animate([
+                            {
+                                transformOrigin: 'top center',
+                                transform: 'translate3d(calc(-50% + ' + shift.trim() + '), 0, 0) scale3d(' + sx + ', ' + sy + ', 1)',
+                                offset: 0
+                            },
+                            {
+                                transformOrigin: 'top center',
+                                transform: 'translate3d(calc(-50% + ' + shift.trim() + '), 0, 0) scale3d(1.018, 1.032, 1)',
+                                offset: 0.65
+                            },
+                            {
+                                transformOrigin: 'top center',
+                                transform: 'translate3d(calc(-50% + ' + shift.trim() + '), 0, 0) scale3d(1, 1, 1)',
+                                offset: 1
+                            }
+                        ], { duration: 460, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+                    } catch (_) {}
+                }
+                return res;
+            };
+            flipOpen.__aiUiFlip = true;
+            window.handleDynamicIslandClick = flipOpen;
+        }
+
+        const origCollapse = window.collapseDynamicIsland;
+        if (typeof origCollapse === 'function' && !origCollapse.__aiUiFlip) {
+            const flipCollapse = function () {
+                const di = document.getElementById('aiDynamicIsland');
+                if (!isMobileVp() && di && di.animate && di.classList.contains('expanded') && !di.classList.contains('adi-answering')) {
+                    const shift = getComputedStyle(di).getPropertyValue('--adi-shift-x') || '0px';
+                    try {
+                        if (di.__pillAnim) di.__pillAnim.cancel();
+                        di.__pillAnim = di.animate([
+                            {
+                                transformOrigin: 'top center',
+                                transform: 'translate3d(calc(-50% + ' + shift.trim() + '), 0, 0) scale3d(1, 1, 1)',
+                                offset: 0
+                            },
+                            {
+                                transformOrigin: 'top center',
+                                transform: 'translate3d(calc(-50% + ' + shift.trim() + '), 0, 0) scale3d(0.76, 0.90, 1)',
+                                offset: 1
+                            }
+                        ], { duration: 220, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' });
+                    } catch (_) {}
+                }
+                return origCollapse.apply(this, arguments);
+            };
+            flipCollapse.__aiUiFlip = true;
+            window.collapseDynamicIsland = flipCollapse;
+        }
+
         /* ── True GPU-only FLIP Morph (scale3d + opacity, ZERO layout thrash!): Thinking Pill -> Answer Card ── */
         const origPromote = window.adiPromoteToAnswerCard;
         if (typeof origPromote === 'function' && !origPromote.__aiUiFlip) {
@@ -184,8 +254,8 @@
             if (di && di.classList.contains('adi-answering')) {
                 if (view && view.animate) {
                     const r = view.getBoundingClientRect();
-                    const sx = r.width > 0 ? (364 / r.width) : 0.65;
-                    const sy = r.height > 0 ? (54 / r.height) : 0.48;
+                    const sx = r.width > 0 ? (272 / r.width) : 0.52;
+                    const sy = r.height > 0 ? (48 / r.height) : 0.44;
                     try {
                         view.animate([
                             {

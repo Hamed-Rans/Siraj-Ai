@@ -2036,14 +2036,18 @@ window.adiPromoteToAnswerCard = function () {
     const di = document.getElementById('aiDynamicIsland');
     const titleEl = document.getElementById('adiAnswerTitle');
     const actBtn = document.getElementById('adiStopOrCloseBtn');
-    if (di) di.classList.add('adi-prominent');
+    if (di) {
+        di.classList.add('adi-prominent', 'adi-electric-sweep');
+        clearTimeout(ADI.sweepTimer);
+        ADI.sweepTimer = setTimeout(function () { di.classList.remove('adi-electric-sweep'); }, 1100);
+    }
     if (titleEl) titleEl.textContent = 'پاسخ سراج';
     if (actBtn) { actBtn.title = 'بستن'; actBtn.setAttribute('aria-label', 'بستن'); }
     clearTimeout(ADI.revealTimer);
     ADI.revealTimer = setTimeout(function () {
         ADI.readyForText = true;
         adiSyncAnswerFromBox();
-    }, 280);
+    }, 520);
 };
 
 window.adiShowAnswer = function () {
@@ -2122,6 +2126,8 @@ function adiSyncAnswerFromBox() {
     if (!ADI.prominent || !ADI.readyForText) return;
     if (body.__lastHTML === msg.innerHTML) return;
     body.__lastHTML = msg.innerHTML;
+    const view = document.getElementById('adiAnswerView');
+    const prevH = (view && view.getBoundingClientRect) ? view.getBoundingClientRect().height : 0;
     const rawHtml = (typeof formatMd === 'function' && rawVisible) ? formatMd(rawVisible) : msg.innerHTML;
     body.innerHTML = rawHtml;
     body.querySelectorAll('.cursor-blink').forEach(function (n) { n.remove(); });
@@ -2132,6 +2138,18 @@ function adiSyncAnswerFromBox() {
         }
     }
     body.scrollTop = body.scrollHeight;
+    if (view && view.animate && prevH > 0) {
+        if (view.__hAnim && view.__hAnim.cancel) { try { view.__hAnim.cancel(); } catch (_) {} }
+        const nextH = view.getBoundingClientRect().height;
+        if (Math.abs(nextH - prevH) >= 2) {
+            try {
+                view.__hAnim = view.animate([
+                    { height: prevH + 'px', overflow: 'hidden' },
+                    { height: nextH + 'px', overflow: 'hidden' }
+                ], { duration: 280, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+            } catch (_) {}
+        }
+    }
 }
 
 function adiFinishAnswer() {
