@@ -289,3 +289,59 @@ html body #bottomNav button.bottom-nav-btn.nav-btn-chat:focus-visible {
     animation: navHoldRingFill 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
   }
 }
+
+@media (max-width: 760px) {
+  /* Show notification button inside profile menu on mobile */
+  html body .profile-menu-panel .pm-item.pm-mobile-only#pmNotifBtn {
+    display: flex !important;
+  }
+
+  /* Redesigned Top-Down Notification Panel matching app frosted glass */
+  html body .notif-panel {
+    position: fixed !important;
+    top: calc(10px + env(safe-area-inset-top, 0px)) !important;
+    bottom: auto !important;
+    left: 12px !important;
+    right: 12px !important;
+    width: auto !important;
+    max-width: 440px !important;
+    max-height: 74dvh !important;
+    margin: 0 auto !important;
+    border-radius: 26px !important;
+    background: color-mix(in srgb, var(--panel-bg) 82%, rgba(16, 24, 44, 0.16) 18%) !important;
+    backdrop-filter: blur(36px) saturate(190%) !important;
+    -webkit-backdrop-filter: blur(36px) saturate(190%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    box-shadow: 0 20px 48px -14px rgba(2, 6, 23, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+    transform-origin: center top !important;
+    transform: translateY(-115%) scale(0.96) !important;
+    opacity: 0 !important;
+    visibility: visible !important;
+    pointer-events: none !important;
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease !important;
+    padding-bottom: 10px !important;
+    z-index: 999999 !important;
+  }
+  html[data-theme^="light"] body .notif-panel {
+    background: rgba(255, 255, 255, 0.9) !important;
+    border-color: rgba(11, 23, 61, 0.1) !important;
+    box-shadow: 0 18px 42px -14px rgba(15, 23, 42, 0.2), inset 0 1px 0 #FFFFFF !important;
+  }
+  html body .notif-panel.open {
+    transform: translateY(0) scale(1) !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+  html body .notif-panel .notif-header {
+    padding: 14px 16px 12px !important;
+    border-bottom: 1px solid var(--border) !important;
+  }
+  html body .notif-panel .notif-list {
+    padding: 10px 12px !important;
+    gap: 8px !important;
+  }
+  html body .notif-panel .notif-item {
+    border-radius: 16px !important;
+    padding: 11px 13px !important;
+  }
+}
