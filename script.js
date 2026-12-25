@@ -79,24 +79,24 @@ const APP_CONFIG = {
     },
     themes4: [
         {
-            id: 'dahpat-night', mode: 'dark', color: 'navy',
-            name: 'نیلگون شب', sub: 'آبی نیلی و آسمانِ آرام',
-            swatches: ['#0B173D', '#60A5FA', '#E2DDD5'], hasMidnightSwitch: true
+            id: 'lapis-dark', mode: 'dark', color: 'navy',
+            name: 'لاجوردی تیره', sub: 'آبی لاجوردی و آسمانِ شب',
+            swatches: ['#070e1e', '#38bdf8', '#f3f1eb'], hasMidnightSwitch: false
         },
         {
-            id: 'siraj-night', mode: 'dark', color: 'siraj',
-            name: 'آرامشِ شب', sub: 'خزه‌ای تیره و فیروزه نرم',
-            swatches: ['#0C1A1E', '#2DD4BF', '#E6F1F0'], hasMidnightSwitch: true
+            id: 'carbon', mode: 'dark', color: 'siraj',
+            name: 'کربن استودیو', sub: 'تیره مینیمال و آبی بنفش',
+            swatches: ['#0c0e14', '#818cf8', '#f3f5f8'], hasMidnightSwitch: false
         },
         {
-            id: 'dahpat-day', mode: 'light', color: 'navy',
-            name: 'کاغذِ استخونی', sub: 'کرمِ مطالعه و لاجورد',
-            swatches: ['#F3EDE2', '#1D5B79', '#0B173D'], hasMidnightSwitch: false
+            id: 'lapis-light', mode: 'light', color: 'navy',
+            name: 'لاجوردی روشن', sub: 'استخونی و آبی لاجوردی',
+            swatches: ['#f2f5fb', '#1d4ed8', '#0f1b33'], hasMidnightSwitch: false
         },
         {
-            id: 'siraj-day', mode: 'light', color: 'siraj',
-            name: 'باغِ بامداد', sub: 'عاجِ روشن و سبزِ ملایم',
-            swatches: ['#F4F7F4', '#2F855A', '#162B24'], hasMidnightSwitch: false
+            id: 'paper', mode: 'light', color: 'siraj',
+            name: 'کاغذ کتابخانه', sub: 'گرم و بدون فشار نور آبی',
+            swatches: ['#f5eee1', '#0e7490', '#251c14'], hasMidnightSwitch: false
         }
     ],
     themeColors: ['navy', 'siraj'],
@@ -107,13 +107,12 @@ const APP_CONFIG = {
     },
     patterns: [
         { id: 'boteh', name: 'بته جقه' },
+        { id: 'girih', name: 'گره هندسی' },
+        { id: 'arch', name: 'طاق ایرانی' },
+        { id: 'waves', name: 'موج آرام' },
         { id: 'circles', name: 'دایره‌های متقارن' },
-        { id: 'waves', name: 'موج' },
-        { id: 'dots', name: 'نقطه‌ای' },
-        { id: 'grid', name: 'شبکه' },
         { id: 'leaf', name: 'برگ' },
-        { id: 'mosaic', name: 'کاشی' },
-        { id: 'arc', name: 'طاق' },
+        { id: 'lines', name: 'خطوط ظریف' },
         { id: 'none', name: 'بدون طرح' }
     ],
     inputStyles: [
@@ -138,12 +137,11 @@ const APP_CONFIG = {
     ],
     bgPresets: [
         { id: 'none', name: 'پیش‌فرض', value: '', valueLight: '' },
-        { id: 'aurora', name: 'شفق', value: 'linear-gradient(135deg,#0B0E14 0%,#1a1a2e 50%,#16213e 100%)', valueLight: 'linear-gradient(135deg,#F0F4FB 0%,#D5E1F5 50%,#B8CCEF 100%)' },
-        { id: 'ocean', name: 'اقیانوس', value: 'linear-gradient(135deg,#0B0E14 0%,#0a1929 50%,#0c2d48 100%)', valueLight: 'linear-gradient(135deg,#E5F4FC 0%,#B8DDF3 50%,#8CC9EC 100%)' },
-        { id: 'sunset', name: 'غروب', value: 'linear-gradient(135deg,#0B0E14 0%,#2a1810 50%,#1a0f1a 100%)', valueLight: 'linear-gradient(135deg,#FFF0E0 0%,#FFD5B8 50%,#FFB8A8 100%)' },
-        { id: 'forest', name: 'جنگل', value: 'linear-gradient(135deg,#0B0E14 0%,#0a1f15 50%,#0c2d1f 100%)', valueLight: 'linear-gradient(135deg,#E8F8EE 0%,#C2EBD0 50%,#98DCAE 100%)' },
-        { id: 'mesh', name: 'شبکه', value: 'radial-gradient(circle at 20% 20%,rgba(59,130,246,.25),transparent 45%),radial-gradient(circle at 80% 80%,rgba(245,166,35,.2),transparent 45%),#0B0E14', valueLight: 'radial-gradient(circle at 20% 20%,rgba(59,130,246,.35),transparent 45%),radial-gradient(circle at 80% 80%,rgba(245,166,35,.35),transparent 45%),#F0F4FA' },
-        { id: 'dots', name: 'نقطه‌ای', value: 'radial-gradient(rgba(120,150,200,.18) 1px,transparent 1px) 0 0/20px 20px repeat #0B0E14', valueLight: 'radial-gradient(rgba(70,100,150,.3) 1px,transparent 1px) 0 0/20px 20px repeat #F0F4FA' }
+        { id: 'aurora', name: 'شفق', value: 'linear-gradient(135deg,#070e1e 0%,#162447 50%,#1f4068 100%)', valueLight: 'linear-gradient(135deg,#F0F4FB 0%,#D5E1F5 50%,#B8CCEF 100%)' },
+        { id: 'ocean', name: 'اقیانوس', value: 'linear-gradient(135deg,#06111c 0%,#0a2342 50%,#0e4d64 100%)', valueLight: 'linear-gradient(135deg,#E5F4FC 0%,#B8DDF3 50%,#8CC9EC 100%)' },
+        { id: 'sunset', name: 'غروب', value: 'linear-gradient(135deg,#120d16 0%,#2d1b24 50%,#3d2022 100%)', valueLight: 'linear-gradient(135deg,#FFF0E0 0%,#FFD5B8 50%,#FFB8A8 100%)' },
+        { id: 'forest', name: 'جنگل', value: 'linear-gradient(135deg,#07130e 0%,#0d261c 50%,#143d2b 100%)', valueLight: 'linear-gradient(135deg,#E8F8EE 0%,#C2EBD0 50%,#98DCAE 100%)' },
+        { id: 'mesh', name: 'هاله نور', value: 'radial-gradient(circle at 20% 20%,rgba(56,189,248,.18),transparent 46%),radial-gradient(circle at 80% 80%,rgba(245,158,11,.12),transparent 46%),var(--bg-base,#070e1e)', valueLight: 'radial-gradient(circle at 20% 20%,rgba(59,130,246,.22),transparent 46%),radial-gradient(circle at 80% 80%,rgba(245,158,11,.18),transparent 46%),var(--bg-base,#f2f5fb)' }
     ],
     fonts: {
         persian: [
@@ -180,15 +178,13 @@ const APP_CONFIG = {
    PATTERN TEMPLATES
    ═══════════════════════════════════════════════════════════════ */
 const PATTERN_TEMPLATES = {
-    eightStar: (c1, c2) => `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'><g fill='none' stroke='${c1}' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'><path d='M120 40 L150 70 L200 70 L200 120 L230 150 L200 180 L200 230 L150 230 L120 200 L90 230 L40 230 L40 180 L10 150 L40 120 L40 70 L90 70 Z'/><circle cx='120' cy='135' r='30'/></g><circle cx='120' cy='135' r='5' fill='${c2}'/></svg>`,
-    girih: (c1, c2) => `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'><g fill='none' stroke='${c1}' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'><path d='M120 40 L160 80 L160 160 L120 200 L80 160 L80 80 Z'/><path d='M120 80 L140 100 L140 140 L120 160 L100 140 L100 100 Z'/><line x1='120' y1='40' x2='120' y2='80'/><line x1='120' y1='160' x2='120' y2='200'/></g><circle cx='120' cy='120' r='4' fill='${c2}'/></svg>`,
-    arch: (c1, c2) => `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'><g fill='none' stroke='${c1}' stroke-width='1.2' stroke-linecap='round'><path d='M60 200 L60 100 Q60 40 120 40 Q180 40 180 100 L180 200'/><path d='M90 200 L90 110 Q90 70 120 70 Q150 70 150 110 L150 200'/></g><circle cx='120' cy='90' r='3' fill='${c2}'/></svg>`,
-    hexGrid: (c1, c2) => `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'><g fill='none' stroke='${c1}' stroke-width='1.2'><path d='M120 40 L160 60 L160 100 L120 120 L80 100 L80 60 Z'/><path d='M120 120 L160 140 L160 180 L120 200 L80 180 L80 140 Z'/></g><circle cx='120' cy='120' r='3' fill='${c2}'/></svg>`,
-    dots: (c1, c2) => `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'><g fill='${c1}' opacity='.7'><circle cx='60' cy='60' r='3'/><circle cx='120' cy='60' r='3'/><circle cx='180' cy='60' r='3'/><circle cx='90' cy='120' r='3'/><circle cx='150' cy='120' r='3'/><circle cx='60' cy='180' r='3'/><circle cx='120' cy='180' r='3'/><circle cx='180' cy='180' r='3'/></g><circle cx='120' cy='120' r='4' fill='${c2}'/></svg>`,
-    waves: (c1, c2) => `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'><g fill='none' stroke='${c1}' stroke-width='1.2' stroke-linecap='round'><path d='M20 80 Q60 50 120 80 T220 80'/><path d='M20 120 Q60 90 120 120 T220 120'/><path d='M20 160 Q60 130 120 160 T220 160'/></g><circle cx='200' cy='60' r='3' fill='${c2}'/></svg>`,
-    leaf: (c1, c2) => `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'><g fill='none' stroke='${c1}' stroke-width='1.2' stroke-linecap='round'><path d='M120 40 Q120 100 120 200'/><path d='M120 70 Q90 80 75 110 Q60 140 90 160 Q120 175 120 160'/><path d='M120 70 Q150 80 165 110 Q180 140 150 160 Q120 175 120 160'/></g><circle cx='120' cy='50' r='3' fill='${c2}'/></svg>`,
-    circles: (c1, c2) => `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'><g fill='none' stroke='${c1}' stroke-width='1.2'><circle cx='120' cy='120' r='70'/><circle cx='120' cy='120' r='40'/></g><circle cx='120' cy='120' r='15' fill='none' stroke='${c2}' stroke-width='1.2'/></svg>`,
-    lines: (c1, c2) => `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'><g stroke='${c1}' stroke-width='1' opacity='.5'><line x1='30' y1='40' x2='210' y2='40'/><line x1='30' y1='80' x2='210' y2='80'/><line x1='30' y1='120' x2='210' y2='120'/><line x1='30' y1='160' x2='210' y2='160'/><line x1='30' y1='200' x2='210' y2='200'/></g><circle cx='120' cy='120' r='3' fill='${c2}'/></svg>`
+    boteh: (c1, c2) => `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><g fill='none' stroke='${c1}' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'><path d='M60 22 C44 36 36 56 42 74 C47 89 64 96 76 86 C86 78 86 60 74 48 C67 41 62 32 60 22 Z'/><path d='M60 40 C53 48 50 60 54 70 C57 77 66 79 71 73' opacity='.65'/></g><circle cx='61' cy='64' r='2.4' fill='${c2}'/></svg>`,
+    girih: (c1, c2) => `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><g fill='none' stroke='${c1}' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round'><path d='M60 16 L84 40 L84 80 L60 104 L36 80 L36 40 Z'/><path d='M60 36 L72 48 L72 72 L60 84 L48 72 L48 48 Z' opacity='.65'/><line x1='60' y1='16' x2='60' y2='36'/><line x1='60' y1='84' x2='60' y2='104'/></g><circle cx='60' cy='60' r='2.4' fill='${c2}'/></svg>`,
+    arch: (c1, c2) => `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><g fill='none' stroke='${c1}' stroke-width='1.1' stroke-linecap='round'><path d='M28 100 L28 52 Q28 20 60 20 Q92 20 92 52 L92 100'/><path d='M44 100 L44 56 Q44 36 60 36 Q76 36 76 56 L76 100' opacity='.6'/></g><circle cx='60' cy='46' r='2.2' fill='${c2}'/></svg>`,
+    waves: (c1, c2) => `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><g fill='none' stroke='${c1}' stroke-width='1.1' stroke-linecap='round'><path d='M0 36 Q30 22 60 36 T120 36'/><path d='M0 64 Q30 50 60 64 T120 64'/><path d='M0 92 Q30 78 60 92 T120 92' opacity='.65'/></g><circle cx='90' cy='28' r='2' fill='${c2}'/></svg>`,
+    circles: (c1, c2) => `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><g fill='none' stroke='${c1}' stroke-width='1.1'><circle cx='60' cy='60' r='38'/><circle cx='60' cy='60' r='22' opacity='.65'/></g><circle cx='60' cy='60' r='7' fill='none' stroke='${c2}' stroke-width='1.1'/></svg>`,
+    leaf: (c1, c2) => `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><g fill='none' stroke='${c1}' stroke-width='1.1' stroke-linecap='round'><path d='M60 20 L60 100'/><path d='M60 36 Q44 42 38 58 Q32 74 48 84 Q60 90 60 80'/><path d='M60 36 Q76 42 82 58 Q88 74 72 84 Q60 90 60 80'/></g><circle cx='60' cy='24' r='2.2' fill='${c2}'/></svg>`,
+    lines: (c1, c2) => `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><g stroke='${c1}' stroke-width='1' opacity='.55'><line x1='0' y1='24' x2='120' y2='24'/><line x1='0' y1='48' x2='120' y2='48'/><line x1='0' y1='72' x2='120' y2='72'/><line x1='0' y1='96' x2='120' y2='96'/></g><circle cx='60' cy='60' r='2.2' fill='${c2}'/></svg>`
 };
 /* ═══════════════════════════════════════════════════════════════
    STORAGE KEYS
@@ -702,37 +698,11 @@ function computeNavShadow(level) {
 /* ═══════════════════════════════════════════════════════════════
    PATTERN
    ═══════════════════════════════════════════════════════════════ */
-function applyPattern(layer, patternId, c1, c2, perCorner, size, position, opacity) {
+function applyPattern(layer) {
     if (!layer) return;
     layer.innerHTML = '';
-    layer.style.opacity = opacity / 100;
-    if (patternId === 'none') return;
-    const tpl = PATTERN_TEMPLATES[patternId];
-    if (!tpl) return;
-    const url = 'url("data:image/svg+xml,' + encodeURIComponent(tpl(c1, c2)) + '")';
-    const corners = position === 'tr' ? ['tr'] : position === 'bl' ? ['bl'] : position === 'reverse' ? ['tl', 'br'] : ['tr', 'bl'];
-    const N = Math.max(1, Math.min(8, perCorner));
-    const gap = size * 0.06;
-    const step = size * 0.42;
-    corners.forEach(corner => {
-        for (let i = 0; i < N; i++) {
-            const d = document.createElement('div');
-            d.style.position = 'absolute';
-            d.style.width = size + 'px';
-            d.style.height = size + 'px';
-            d.style.backgroundImage = url;
-            d.style.backgroundRepeat = 'no-repeat';
-            d.style.backgroundSize = 'contain';
-            d.style.backgroundPosition = 'center';
-            d.style.pointerEvents = 'none';
-            const off = gap + i * step;
-            if (corner === 'tr') { d.style.right = off + 'px'; d.style.top = off + 'px'; }
-            else if (corner === 'tl') { d.style.left = off + 'px'; d.style.top = off + 'px'; }
-            else if (corner === 'bl') { d.style.left = off + 'px'; d.style.bottom = off + 'px'; }
-            else { d.style.right = off + 'px'; d.style.bottom = off + 'px'; }
-            layer.appendChild(d);
-        }
-    });
+    layer.style.backgroundImage = 'none';
+    layer.style.opacity = '0';
 }
 
 function getBgValue(t) {
@@ -793,7 +763,16 @@ function applySettingsToUI(s) {
     const safeMode = ['dark', 'light', 'midnight'].includes(t.themeMode) ? t.themeMode : 'dark';
     const safeNavPos = 'bottom';
     const safeRadius = Math.max(8, Math.min(26, parseInt(t.bubbleRadius, 10) || 20));
-    document.documentElement.setAttribute('data-theme', safeMode + '-' + safeColor);
+    const themeMap = {
+        'dark-navy': 'lapis-dark',
+        'midnight-navy': 'lapis-dark',
+        'dark-siraj': 'carbon',
+        'midnight-siraj': 'carbon',
+        'light-navy': 'lapis-light',
+        'light-siraj': 'paper'
+    };
+    const themeKey = themeMap[safeMode + '-' + safeColor] || 'lapis-dark';
+    document.documentElement.setAttribute('data-theme', themeKey);
     document.documentElement.setAttribute('data-bubble-shape', 'modern');
     document.documentElement.style.setProperty('--bubble-radius', safeRadius + 'px');
     document.documentElement.setAttribute('data-anim', t.animation || 'normal');
@@ -2044,8 +2023,10 @@ window.adiPromoteToAnswerCard = function () {
     ADI.prominent = true;
     const di = document.getElementById('aiDynamicIsland');
     const titleEl = document.getElementById('adiAnswerTitle');
+    const actBtn = document.getElementById('adiStopOrCloseBtn');
     if (di) di.classList.add('adi-prominent');
     if (titleEl) titleEl.textContent = 'پاسخ سراج';
+    if (actBtn) { actBtn.title = 'بستن'; actBtn.setAttribute('aria-label', 'بستن'); }
 };
 
 window.adiShowAnswer = function () {
@@ -2065,6 +2046,8 @@ window.adiShowAnswer = function () {
     di.classList.add('adi-answering', 'ai-busy');
     const titleEl = document.getElementById('adiAnswerTitle');
     if (titleEl) titleEl.textContent = 'در حال تفکر...';
+    const actBtn = document.getElementById('adiStopOrCloseBtn');
+    if (actBtn) { actBtn.title = 'توقف تفکر مدل'; actBtn.setAttribute('aria-label', 'توقف تفکر مدل'); }
     const modelEl = document.getElementById('adiAnswerModel');
     if (modelEl) {
         const list = window.adiModelList();
@@ -4778,6 +4761,246 @@ function importBackup(ev) {
 }
 
 /* ═══════════════════════════════════════════════════════════════
+   SAMAN DESKTOP CHROME — header, sidebar search/profile, save island
+   ═══════════════════════════════════════════════════════════════ */
+var SAMAN_CATS = {
+    appearance: { title: 'سیما و چیدمان', sub: 'تم، بافت پس‌زمینه، برجستگی و خوانایی', sq: 'sq-lapis', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 0 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-.9-.5-1.3-.3-.3-.5-.8-.5-1.2 0-1.1.9-2 2-2h2.3A4.7 4.7 0 0 0 22 10.8C22 5.9 17.5 2 12 2z"/><circle cx="7.5" cy="11.5" r=".9" fill="currentColor" stroke="none"/><circle cx="10.5" cy="7.5" r=".9" fill="currentColor" stroke="none"/><circle cx="15" cy="8" r=".9" fill="currentColor" stroke="none"/></svg>' },
+    behavior: { title: 'تنظیم سراج', sub: 'سبک پاسخ‌دهی، لحن گفتگو و حافظه', sq: 'sq-teal', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2 5.2L19.2 10 14 12l-2 5.2L10 12 4.8 10 10 8.2 12 3z"/></svg>' },
+    hamsokhan: { title: 'توان و هم‌سخن', sub: 'گوینده، سرعت پخش و تنظیمات میکروفون', sq: 'sq-amber', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 10v4M8 6v12M12 3v18M16 6v12M20 10v4"/></svg>' },
+    models: { title: 'مدل‌ها', sub: 'پیکربندی مدل‌های هوش مصنوعی', sq: 'sq-indigo', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2 5.2L19.2 10 14 12l-2 5.2L10 12 4.8 10 10 8.2 12 3z"/></svg>' },
+    profile: { title: 'شناسه من', sub: 'مشخصات حساب، پیشرفت و هدف روزانه', sq: 'sq-slate', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>' },
+    privacy: { title: 'حریم خصوصی', sub: 'امنیت محلی، پشتیبان‌گیری و حافظه', sq: 'sq-rose', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>' },
+    about: { title: 'درباره ما', sub: 'نسخه، میانبرها و ارسال بازخورد', sq: 'sq-graphite', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="7.5" r=".9" fill="currentColor" stroke="none"/></svg>' }
+};
+function samanFa(v) { return String(v).replace(/\d/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; }); }
+function samanDirtyCount() {
+    if (!settingsDraft || !settings) return 0;
+    var keys = {};
+    Object.keys(settings).forEach(function (k) { keys[k] = 1; });
+    Object.keys(settingsDraft).forEach(function (k) { keys[k] = 1; });
+    var c = 0;
+    Object.keys(keys).forEach(function (k) {
+        if (k === 'models') return;
+        try {
+            if (JSON.stringify(settingsDraft[k]) !== JSON.stringify(settings[k])) c++;
+        } catch (e) {}
+    });
+    return c;
+}
+function samanPvMode(mode) {
+    var panel = document.getElementById('settingsPreviewPanel');
+    if (!panel) return;
+    panel.querySelectorAll('.pv-mode-btn').forEach(function (b) {
+        b.classList.toggle('active', b.getAttribute('data-pv-mode') === mode);
+    });
+    panel.querySelectorAll('[data-pv-pane]').forEach(function (p) {
+        var on = p.getAttribute('data-pv-pane') === mode;
+        if (on) p.removeAttribute('hidden');
+        else p.setAttribute('hidden', '');
+    });
+}
+window.samanPvMode = samanPvMode;
+function samanMoveSegThumbs() {
+    document.querySelectorAll('.saman-seg').forEach(function (seg, idx) {
+        var thumb = seg.querySelector('.saman-seg-thumb');
+        var act = seg.querySelector('.saman-seg-btn.active');
+        if (!thumb || !act) return;
+        var sr = seg.getBoundingClientRect();
+        var ar = act.getBoundingClientRect();
+        if (!sr.width || !ar.width) return;
+        var offR = sr.right - ar.right - 3;
+        thumb.style.width = ar.width + 'px';
+        thumb.style.transform = 'translateX(' + (-offR) + 'px)';
+        var key = seg.getAttribute('data-seg-key') || ('idx-' + idx);
+        window.__samanSegCache = window.__samanSegCache || {};
+        window.__samanSegCache[key] = { w: ar.width, x: -offR };
+    });
+}
+function samanInitSegs() {
+    var segs = document.querySelectorAll('.saman-seg');
+    if (!segs.length) return;
+    window.__samanSegCache = window.__samanSegCache || {};
+    segs.forEach(function (seg, idx) {
+        var thumb = seg.querySelector('.saman-seg-thumb');
+        if (!thumb) {
+            thumb = document.createElement('div');
+            thumb.className = 'saman-seg-thumb';
+            seg.insertBefore(thumb, seg.firstChild);
+        }
+        var key = seg.getAttribute('data-seg-key') || ('idx-' + idx);
+        var prev = window.__samanSegCache[key];
+        if (prev) {
+            thumb.style.transition = 'none';
+            thumb.style.width = prev.w + 'px';
+            thumb.style.transform = 'translateX(' + prev.x + 'px)';
+        } else {
+            thumb.style.transition = 'none';
+        }
+    });
+    void document.body.offsetWidth;
+    segs.forEach(function (seg) {
+        var th = seg.querySelector('.saman-seg-thumb');
+        if (th) th.style.transition = '';
+    });
+    requestAnimationFrame(samanMoveSegThumbs);
+}
+function samanSegPick(btn, key, val) {
+    if (!settingsDraft) return;
+    if (key.indexOf('.') > -1) {
+        var parts = key.split('.');
+        settingsDraft[parts[0]] = settingsDraft[parts[0]] || {};
+        settingsDraft[parts[0]][parts[1]] = val;
+    } else {
+        settingsDraft[key] = val;
+    }
+    var seg = btn.closest('.saman-seg');
+    if (seg) {
+        seg.querySelectorAll('.saman-seg-btn').forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        var thumb = seg.querySelector('.saman-seg-thumb');
+        if (thumb) {
+            var sr = seg.getBoundingClientRect();
+            var ar = btn.getBoundingClientRect();
+            var offR = sr.right - ar.right - 3;
+            thumb.style.width = ar.width + 'px';
+            thumb.style.transform = 'translateX(' + (-offR) + 'px)';
+        }
+    }
+    if (key === 'thinkingLevel') {
+        settingsDraft.thinking = (val === 'high');
+        settingsDraft.quick = (val === 'low');
+    }
+    if (key === 'navStartCollapsed') {
+        var sub = document.getElementById('samanNavModeSub');
+        if (sub) sub.textContent = !val ? 'همیشه باز در کنار صفحه' : 'با عبور ماوس باز می‌شود';
+    }
+    updatePreview();
+    updateSamanChrome();
+}
+window.samanSegPick = samanSegPick;
+
+window.samanMoveSegThumbs = samanMoveSegThumbs;
+function updateSamanChrome() {
+    var cat = SAMAN_CATS[settingsCat] || SAMAN_CATS.appearance;
+    var modal = document.getElementById('settingsModal');
+    if (modal) modal.classList.toggle('saman-pv-open', settingsCat === 'appearance');
+    var sq = document.getElementById('samanHeaderSq');
+    if (sq) { sq.className = 'saman-sq ' + cat.sq; sq.innerHTML = cat.icon; }
+    var ht = document.getElementById('samanHeaderTitle');
+    if (ht) ht.textContent = cat.title;
+    var hs = document.getElementById('samanHeaderSub');
+    if (hs) hs.textContent = cat.sub;
+
+    var dc = samanDirtyCount();
+    var pill = document.getElementById('samanStatusPill');
+    var st = document.getElementById('samanStatusText');
+    if (pill) pill.classList.toggle('dirty', dc > 0);
+    if (st) st.textContent = dc > 0 ? (samanFa(dc) + ' تغییر ذخیره نشده') : 'همه تغییرات ذخیره است';
+    var island = document.getElementById('samanSaveIsland');
+    var cnt = document.getElementById('samanSaveCount');
+    if (island) island.classList.toggle('show', dc > 0);
+    if (cnt) cnt.textContent = samanFa(dc) + ' تغییر ذخیره نشده';
+
+    var p = getProfile();
+    var name = (p.name || '').trim() || 'کاربر';
+    var pn = document.getElementById('samanProfName');
+    if (pn) pn.textContent = name;
+    var av = document.getElementById('samanAvatar');
+    if (av) {
+        var img = '';
+        try { img = localStorage.getItem(PROFILE_IMG_KEY) || ''; } catch (e) {}
+        if (!img && settings && settings.profileImage) img = settings.profileImage;
+        if (img) av.innerHTML = '<img src="' + img + '" alt="">';
+        else av.textContent = name.charAt(0);
+    }
+
+    var hints = {};
+    var th = (APP_CONFIG.themes4 || []).find(function (t) {
+        return settingsDraft && t.mode === settingsDraft.themeMode && t.color === settingsDraft.themeColor;
+    });
+    if (th) hints.appearance = th.name;
+    var modelObj = (APP_CONFIG.models || []).find(function (m) {
+        return settingsDraft && m.id === settingsDraft.selectedModel;
+    });
+    if (modelObj) hints.behavior = modelObj.name;
+    var voiceNames = { Aoede: 'مهتاب', Puck: 'سهراب', Kore: 'نگار', Orus: 'دارا', Fenrir: 'کیوان', Zephyr: 'نسیم', Charon: 'آرش', Leda: 'یاس' };
+    var v = (settingsDraft && settingsDraft.liveVoice) || 'Aoede';
+    hints.hamsokhan = voiceNames[v] || v;
+    if (settingsDraft && settingsDraft.passwordEnabled) hints.privacy = 'قفل فعال';
+    document.querySelectorAll('#settingsTabs .saman-nav-hint').forEach(function (el) {
+        el.textContent = hints[el.getAttribute('data-hint')] || '';
+    });
+}
+function samanFilterNav(q) {
+    q = (q || '').trim();
+    var tabs = document.getElementById('settingsTabs');
+    if (!tabs) return;
+    var subMatch = false;
+    tabs.querySelectorAll('.settings-submenu-btn').forEach(function (b) {
+        var m = !q || (b.textContent || '').indexOf(q) > -1;
+        b.style.display = m ? '' : 'none';
+        if (q && m) subMatch = true;
+    });
+    tabs.querySelectorAll('.settings-tab-btn').forEach(function (b) {
+        var txt = (b.textContent || '').trim();
+        var m = !q || txt.indexOf(q) > -1 || (b.getAttribute('data-cat') === 'appearance' && subMatch);
+        b.style.display = m ? '' : 'none';
+    });
+    tabs.querySelectorAll('.saman-nav-group').forEach(function (g) {
+        var any = false;
+        var n = g.nextElementSibling;
+        while (n && !n.classList.contains('saman-nav-group')) {
+            if (n.classList.contains('settings-tab-btn') && n.style.display !== 'none') any = true;
+            n = n.nextElementSibling;
+        }
+        g.style.display = any ? '' : 'none';
+    });
+}
+function initSamanDesktop() {
+    var inp = document.getElementById('samanSearchInp');
+    var clr = document.getElementById('samanSearchClear');
+    if (inp && !inp.dataset.bound) {
+        inp.dataset.bound = '1';
+        inp.addEventListener('input', function () {
+            if (clr) clr.classList.toggle('show', !!inp.value);
+            samanFilterNav(inp.value);
+        });
+    }
+    if (clr && !clr.dataset.bound) {
+        clr.dataset.bound = '1';
+        clr.addEventListener('click', function () {
+            if (inp) { inp.value = ''; inp.focus(); }
+            clr.classList.remove('show');
+            samanFilterNav('');
+        });
+    }
+    var pt = document.getElementById('samanProfileTile');
+    if (pt && !pt.dataset.bound) {
+        pt.dataset.bound = '1';
+        pt.addEventListener('click', function () { switchSettingsCat('profile'); });
+    }
+    var cb = document.getElementById('samanCloseBtn');
+    if (cb && !cb.dataset.bound) {
+        cb.dataset.bound = '1';
+        cb.addEventListener('click', function () { closeSettings(); });
+    }
+    var sb = document.getElementById('samanSaveBtn');
+    if (sb && !sb.dataset.bound) {
+        sb.dataset.bound = '1';
+        sb.addEventListener('click', function () { applySettings(); });
+    }
+    var cn = document.getElementById('samanCancelBtn');
+    if (cn && !cn.dataset.bound) {
+        cn.dataset.bound = '1';
+        cn.addEventListener('click', function () { closeSettings(); });
+    }
+    if (!window.__samanSegResizeBound) {
+        window.__samanSegResizeBound = true;
+        window.addEventListener('resize', function () { if (typeof samanMoveSegThumbs === 'function') samanMoveSegThumbs(); });
+    }
+}
+
+/* ═══════════════════════════════════════════════════════════════
    SETTINGS MODAL
    ═══════════════════════════════════════════════════════════════ */
 function openSettings(targetCat) {
@@ -4798,10 +5021,15 @@ function openSettings(targetCat) {
         if (!settingsDraft.models) settingsDraft.models = JSON.parse(JSON.stringify(APP_CONFIG.models));
         var oldTabs = document.getElementById('settingsTabs');
         if (oldTabs) oldTabs.innerHTML = '';
+        var pvReset = document.getElementById('settingsPreviewPanel') || window.__samanPvPanel;
+        if (pvReset) { pvReset.classList.remove('pv-compact'); pvReset.style.display = ''; }
         renderSettingsControls();
         updatePreview();
+        initSamanDesktop();
+        updateSamanChrome();
         const m = document.getElementById('settingsModal');
         if (!m) return;
+        m.setAttribute('data-mob-depth', (typeof targetCat === 'string' && targetCat) ? '1' : '0');
         m.classList.remove('closing');
         m.style.visibility = '';
         m.style.pointerEvents = '';
@@ -4814,6 +5042,12 @@ function openSettings(targetCat) {
         toast('خطا: ' + err.message, 'error');
     }
 }
+
+function samanMobBack() {
+    var m = document.getElementById('settingsModal');
+    if (m) m.setAttribute('data-mob-depth', '0');
+}
+window.samanMobBack = samanMobBack;
 
 function closeSettings() {
     const m = document.getElementById('settingsModal');
@@ -4834,6 +5068,7 @@ function closeSettings() {
         if (typeof window.updateNavSlider === 'function') window.updateNavSlider(true);
     }, 430);
     settingsDraft = null;
+    updateSamanChrome();
 }
 
 function applySettings() {
@@ -4890,10 +5125,16 @@ function switchSettingsCat(cat) {
         }
         return;
     }
-    if (cat === settingsCat) return;
+    if (cat === settingsCat) {
+        var mmSame = document.getElementById('settingsModal');
+        if (mmSame && window.innerWidth <= 960) mmSame.setAttribute('data-mob-depth', '1');
+        return;
+    }
     settingsCat = cat;
     window._appearanceSubHidden = (cat !== 'appearance');
     if (cat === 'appearance') window._settingsSub = 'general';
+    var mmPush = document.getElementById('settingsModal');
+    if (mmPush && window.innerWidth <= 960) mmPush.setAttribute('data-mob-depth', '1');
     renderSettingsControls();
     if (cat === 'privacy') { renderSessionsList(); }
     setTimeout(() => {
@@ -4921,10 +5162,219 @@ function selectPresetTheme(mode, color) {
     if (!settingsDraft) return;
     settingsDraft.themeMode = mode;
     settingsDraft.themeColor = color;
+    settingsDraft.oledMode = (mode === 'midnight');
+    if (typeof settings === 'object' && settings) {
+        settings.themeMode = mode;
+        settings.themeColor = color;
+        settings.oledMode = (mode === 'midnight');
+        if (typeof saveSettings === 'function') saveSettings();
+    }
+    const themeMap = {
+        'dark-navy': 'lapis-dark',
+        'midnight-navy': 'lapis-dark',
+        'dark-siraj': 'carbon',
+        'midnight-siraj': 'carbon',
+        'light-navy': 'lapis-light',
+        'light-siraj': 'paper'
+    };
+    const themeKey = themeMap[mode + '-' + color] || 'lapis-dark';
+    var root = document.documentElement;
+    ['--accent', '--accent-light', '--accent-dark', '--accent-deep', '--accent-soft', '--accent-grad'].forEach(function (p) { root.style.removeProperty(p); });
+    var modal = document.getElementById('settingsModal');
+    if (modal) { modal.style.removeProperty('--s-accent'); modal.style.removeProperty('--s-accent-soft'); }
+    root.setAttribute('data-theme', themeKey);
+    root.setAttribute('data-oled', mode === 'midnight' ? 'true' : 'false');
     renderSettingsControls();
     updatePreview();
+    updateSamanChrome();
 }
 window.selectPresetTheme = selectPresetTheme;
+
+var SAMAN_ACCENTS = [
+    { hex: '#2f8cff', name: 'نیلی سراج' },
+    { hex: '#00bfa5', name: 'فیروزه‌ای' },
+    { hex: '#10b981', name: 'یشمی' },
+    { hex: '#e07b00', name: 'عنبری' },
+    { hex: '#9b6dff', name: 'ارغوانی' }
+];
+function selectAccentColor(hex) {
+    if (!settingsDraft) return;
+    settingsDraft.accentColor = hex;
+    var root = document.documentElement;
+    root.style.setProperty('--accent', hex);
+    root.style.setProperty('--accent-light', hex);
+    root.style.setProperty('--accent-dark', hex);
+    root.style.setProperty('--accent-deep', hex);
+    root.style.setProperty('--accent-soft', hex + '26');
+    root.style.setProperty('--accent-grad', 'linear-gradient(135deg, ' + hex + ' 0%, ' + hex + 'dd 100%)');
+    var modal = document.getElementById('settingsModal');
+    if (modal) {
+        modal.style.setProperty('--s-accent', hex);
+        modal.style.setProperty('--s-accent-soft', hex + '26');
+    }
+    var obj = SAMAN_ACCENTS.find(function (a) { return a.hex.toLowerCase() === hex.toLowerCase(); });
+    var checkSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+    document.querySelectorAll('.saman-swatch').forEach(function (sw) {
+        var on = (sw.style.getPropertyValue('--sw') || '').trim().toLowerCase() === hex.toLowerCase();
+        sw.classList.toggle('active', on);
+        sw.innerHTML = on ? checkSvg : '';
+    });
+    var subLbl = document.querySelector('.saman-oled-accent-card .saman-row:last-child .saman-row-sub');
+    if (subLbl && obj) subLbl.textContent = obj.name;
+    updatePreview();
+    updateSamanChrome();
+}
+window.selectAccentColor = selectAccentColor;
+
+function samanSyncPreviewHome() {
+    var root = document.getElementById('previewZone');
+    if (!root) return;
+    var p = (typeof getProfile === 'function') ? getProfile() : {};
+    var nm = (p && p.name ? String(p.name).trim() : '') || 'دوست عزیز';
+    var hi = root.querySelector('.pv-home-hi');
+    if (hi) hi.textContent = 'سلام ' + nm + '، خوش برگشتی';
+    var tasksCount = 0;
+    try {
+        var raw = localStorage.getItem('siraj-planner-v2') || localStorage.getItem('siraj_planner_tasks');
+        if (raw) {
+            var parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) tasksCount = parsed.length;
+            else if (parsed && Array.isArray(parsed.tasks)) tasksCount = parsed.tasks.length;
+        }
+    } catch (e) {}
+    var bVal = root.querySelector('#pvDynamicTasks');
+    if (bVal) bVal.textContent = tasksCount > 0 ? (tasksCount + ' کار ثبت‌شده') : 'برنامه‌ی امروز آماده';
+    var lv = root.querySelector('#pvDynamicVoice');
+    if (lv) {
+        var vMap = { Aoede: 'مهتاب', Puck: 'سهراب', Kore: 'نگار', Orus: 'دارا', Fenrir: 'کیوان', Zephyr: 'نسیم', Charon: 'آرش', Leda: 'یاس' };
+        var vk = (settingsDraft && settingsDraft.liveVoice) || localStorage.getItem('siraj_live_voice') || 'Aoede';
+        lv.textContent = 'گوینده: ' + (vMap[vk] || vk);
+    }
+}
+window.samanSyncPreviewHome = samanSyncPreviewHome;
+
+function setCardElevation(level) {
+    if (!settingsDraft) return;
+    settingsDraft.cardElevation = level;
+    document.documentElement.setAttribute('data-elevation', level);
+    var modal = document.getElementById('settingsModal');
+    if (modal) modal.setAttribute('data-elevation', level);
+    renderSettingsControls();
+    updateSamanChrome();
+}
+window.setCardElevation = setCardElevation;
+
+function samanSwitchPvScreen(btn, screen) {
+    var panel = document.getElementById('settingsPreviewPanel');
+    if (panel) panel.setAttribute('data-pv-screen', screen);
+    if (btn) {
+        var seg = btn.closest('.saman-seg');
+        if (seg) {
+            seg.querySelectorAll('.saman-seg-btn').forEach(function (b) { b.classList.remove('active'); });
+            btn.classList.add('active');
+            var thumb = seg.querySelector('.saman-seg-thumb');
+            if (thumb) {
+                var sr = seg.getBoundingClientRect();
+                var ar = btn.getBoundingClientRect();
+                thumb.style.width = ar.width + 'px';
+                thumb.style.transform = 'translateX(' + (-(sr.right - ar.right - 3)) + 'px)';
+            }
+        }
+    }
+    var pz = document.getElementById('previewZone');
+    if (pz) {
+        pz.querySelectorAll('.pv-nav-preview-item[data-pv-go]').forEach(function (it) {
+            it.classList.toggle('active', it.getAttribute('data-pv-go') === screen);
+        });
+    }
+    if (typeof samanSyncPreviewHome === 'function') samanSyncPreviewHome();
+}
+function samanTogglePw(id, btn) {
+    var inp = document.getElementById(id);
+    if (!inp) return;
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+window.samanTogglePw = samanTogglePw;
+function samanCheckPwMatch() {
+    var p1 = (document.getElementById('newPass1') || {}).value || '';
+    var p2 = (document.getElementById('newPass2') || {}).value || '';
+    var hint = document.getElementById('samanPwHint');
+    if (!hint) return;
+    if (!p1 && !p2) { hint.textContent = 'حداقل ۴ کاراکتر انتخاب کنید'; hint.style.color = 'var(--s-muted)'; }
+    else if (p1.length < 4) { hint.textContent = 'رمز باید حداقل ۴ کاراکتر باشد'; hint.style.color = 'var(--s-muted)'; }
+    else if (p1 !== p2) { hint.textContent = 'دو رمز واردشده یکسان نیستند'; hint.style.color = '#fb7185'; }
+    else { hint.textContent = 'رمز آماده فعال‌سازی است'; hint.style.color = '#34d399'; }
+}
+window.samanCheckPwMatch = samanCheckPwMatch;
+function samanCopyContact(val, btn) {
+    try { navigator.clipboard.writeText(val); } catch (e) {}
+    if (btn) { btn.classList.add('copied'); setTimeout(function () { btn.classList.remove('copied'); }, 1500); }
+    if (typeof toast === 'function') toast('کپی شد: ' + val, 'info');
+}
+window.samanCopyContact = samanCopyContact;
+
+window.samanSwitchPvScreen = samanSwitchPvScreen;
+
+function setSurfacePreset(preset, btn) {
+    if (!settingsDraft) return;
+    if (preset === 'solid') {
+        settingsDraft.navStyle = 'default';
+        settingsDraft.headerStyle = 'solid';
+        settingsDraft.inputStyle = 'solid';
+        settingsDraft.elementStyle = 'solid';
+    } else if (preset === 'glass') {
+        settingsDraft.navStyle = 'glass';
+        settingsDraft.headerStyle = 'glass';
+        settingsDraft.inputStyle = 'glass';
+        settingsDraft.elementStyle = 'glass';
+    } else {
+        settingsDraft.navStyle = 'default';
+        settingsDraft.headerStyle = 'glass';
+        settingsDraft.inputStyle = 'solid';
+        settingsDraft.elementStyle = 'solid';
+    }
+    if (btn) {
+        var seg = btn.closest('.saman-seg');
+        if (seg) {
+            seg.querySelectorAll('.saman-seg-btn').forEach(function (b) { b.classList.remove('active'); });
+            btn.classList.add('active');
+            var thumb = seg.querySelector('.saman-seg-thumb');
+            if (thumb) {
+                var sr = seg.getBoundingClientRect();
+                var ar = btn.getBoundingClientRect();
+                thumb.style.width = ar.width + 'px';
+                thumb.style.transform = 'translateX(' + (-(sr.right - ar.right - 3)) + 'px)';
+            }
+        }
+        // Also smoothly update each row switcher thumb without rebuilding DOM
+        var map = {
+            'row-navStyle': settingsDraft.navStyle === 'glass' ? 'شیشه‌ای' : 'ساده',
+            'row-headerStyle': settingsDraft.headerStyle === 'glass' ? 'شیشه‌ای' : 'ساده',
+            'row-inputStyle': settingsDraft.inputStyle === 'glass' ? 'شیشه‌ای' : 'ساده',
+            'row-elementStyle': settingsDraft.elementStyle === 'glass' ? 'شیشه‌ای' : 'ساده'
+        };
+        Object.keys(map).forEach(function (k) {
+            var rSeg = document.querySelector('.saman-seg[data-seg-key="' + k + '"]');
+            if (!rSeg) return;
+            var target = null;
+            rSeg.querySelectorAll('.saman-seg-btn').forEach(function (rb) {
+                var hit = (rb.textContent || '').trim() === map[k];
+                rb.classList.toggle('active', hit);
+                if (hit) target = rb;
+            });
+            var rt = rSeg.querySelector('.saman-seg-thumb');
+            if (rt && target) {
+                var rsr = rSeg.getBoundingClientRect();
+                var rar = target.getBoundingClientRect();
+                rt.style.width = rar.width + 'px';
+                rt.style.transform = 'translateX(' + (-(rsr.right - rar.right - 3)) + 'px)';
+            }
+        });
+    }
+    updatePreview();
+    updateSamanChrome();
+}
+window.setSurfacePreset = setSurfacePreset;
 
 function updateDraft(key, value) {
     if (!settingsDraft) return;
@@ -4938,7 +5388,7 @@ function updateDraft(key, value) {
     }
     else settingsDraft[key] = value;
         /* ★ رفع باگ: تشخیص state دکمه‌ها با parse کردن onclick */
-    var allBtns = document.querySelectorAll('#settingsContentWrap .row-btn, #settingsContentWrap .color-opt, #settingsContentWrap .pattern-opt, #settingsContentWrap .bg-opt, #settingsContentWrap .pattern-preset, #settingsContentWrap .theme-preset-card');
+    var allBtns = document.querySelectorAll('#settingsContentWrap .row-btn, #settingsContentWrap .color-opt, #settingsContentWrap .pattern-opt, #settingsContentWrap .bg-opt, #settingsContentWrap .pattern-preset, #settingsContentWrap .theme-preset-card, #settingsContentWrap .saman-bg-tile, #settingsContentWrap .saman-pat-tile, #settingsContentWrap .saman-pat-dot');
     allBtns.forEach(function(b) {
         var oc = (b.getAttribute('onclick') || '') + ' ' + (b.getAttribute('oninput') || '');
         var m = oc.match(/updateDraft\(\s*['"]([^'"]+)['"]\s*,\s*([^)]+)\s*\)/);
@@ -4947,7 +5397,12 @@ function updateDraft(key, value) {
         var cleanArg = String(m[2]).replace(/^['"]|['"]$/g, '').trim();
         b.classList.toggle('active', cleanArg === String(value));
     });
-    if (['patternSize', 'patternOpacity', 'patternPerCorner', 'navShadowLevel', 'bgImageOpacity', 'autoLockMinutes', 'notifPreMinutes', 'studyDefaultMinutes', 'bubbleRadius', 'fontSizePx'].includes(key)) {
+    if (typeof samanMoveSegThumbs === 'function') samanMoveSegThumbs();
+    if (key === 'navStartCollapsed') {
+        var nsub = document.getElementById('samanNavModeSub');
+        if (nsub) nsub.textContent = String(value) === 'true' ? 'با عبور ماوس باز می‌شود' : 'همیشه باز در کنار صفحه';
+    }
+    if (['patternSize', 'patternOpacity', 'patternPerCorner', 'navShadowLevel', 'bgImageOpacity', 'bgBlur', 'bgDim', 'autoLockMinutes', 'notifPreMinutes', 'studyDefaultMinutes', 'bubbleRadius', 'fontSizePx'].includes(key)) {
         document.querySelectorAll('#settingsContentWrap input[type=range]').forEach(inp => {
             if ((inp.getAttribute('oninput') || '').includes("'" + key + "'")) {
                 const pct = ((inp.value - inp.min) / (inp.max - inp.min)) * 100;
@@ -4955,13 +5410,38 @@ function updateDraft(key, value) {
                 const valEl = inp.parentElement.querySelector('.slider-val');
                 if (valEl) {
                     if (key === 'autoLockMinutes') valEl.textContent = value === 0 ? 'خاموش' : (value + ' دقیقه');
-                    else if (key === 'bubbleRadius' || key === 'fontSizePx') valEl.textContent = value + 'px';
+                    else if (key === 'bubbleRadius' || key === 'fontSizePx' || key === 'bgBlur') valEl.textContent = value + 'px';
                     else valEl.textContent = value + '%';
                 }
             }
         });
     }
     if (['navPosition', 'navStartCollapsed', 'navStyle'].includes(key)) { updatePvNavPreview(); }
+    if (key === 'bgPreset' || key === 'bgImage' || key === 'bgImageOpacity' || key === 'bgBlur' || key === 'bgDim') {
+        if (key === 'bgBlur' || key === 'bgDim') {
+            value = parseInt(value, 10) || 0;
+            settingsDraft[key] = value;
+            if (typeof settings === 'object' && settings) {
+                settings[key] = value;
+                if (typeof saveSettings === 'function') saveSettings();
+            }
+        }
+        applyBodyBackground(settingsDraft);
+    }
+    if (key && key.indexOf('pattern') === 0) {
+        applyPattern(document.getElementById('patternLayer'), settingsDraft.pattern, settingsDraft.patternColor1, settingsDraft.patternColor2, settingsDraft.patternPerCorner, settingsDraft.patternSize, settingsDraft.patternPosition, settingsDraft.patternOpacity);
+        if (key === 'pattern' || key === 'patternColor1' || key === 'patternColor2') {
+            document.querySelectorAll('#settingsContentWrap .saman-pat-tile').forEach(function (tile) {
+                var oc = tile.getAttribute('onclick') || '';
+                var m = oc.match(/updateDraft\('pattern','([^']+)'\)/);
+                if (m) {
+                    var th = tile.querySelector('.saman-pat-thumb');
+                    if (th) th.setAttribute('style', getPatternThumbStyle(m[1], settingsDraft.patternColor1, settingsDraft.patternColor2));
+                }
+            });
+        }
+    }
+    updateSamanChrome();
     if (previewRaf) cancelAnimationFrame(previewRaf);
     previewRaf = requestAnimationFrame(() => { updatePreview(); previewRaf = null; });
 }
@@ -4981,10 +5461,27 @@ function updatePreview() {
     if (!pz || !settingsDraft) return;
     const safeColor = (settingsDraft.themeColor === 'siraj') ? 'siraj' : 'navy';
     const safeMode = ['dark', 'light', 'midnight'].includes(settingsDraft.themeMode) ? settingsDraft.themeMode : 'dark';
-    const themeKey = safeMode + '-' + safeColor;
+    const themeMap = {
+        'dark-navy': 'lapis-dark',
+        'midnight-navy': 'lapis-dark',
+        'dark-siraj': 'carbon',
+        'midnight-siraj': 'carbon',
+        'light-navy': 'lapis-light',
+        'light-siraj': 'paper'
+    };
+    const themeKey = themeMap[safeMode + '-' + safeColor] || 'lapis-dark';
     pz.setAttribute('data-theme', themeKey);
     const bgVal = getBgValue(settingsDraft);
     if (bgImg) {
+        var blurPx = parseInt(settingsDraft.bgBlur, 10) || 0;
+        var dimPct = parseInt(settingsDraft.bgDim, 10) || 0;
+        bgImg.style.filter = blurPx > 0 ? ('blur(' + blurPx + 'px)') : '';
+        bgImg.style.transform = blurPx > 0 ? 'scale(1.06)' : '';
+        if (pl) {
+            pl.style.backgroundImage = 'none';
+            pl.style.backgroundColor = dimPct > 0 ? ('rgba(0,0,0,' + (dimPct / 100).toFixed(2) + ')') : 'transparent';
+            pl.style.opacity = dimPct > 0 ? '1' : '0';
+        }
         if (bgVal !== 'none') {
             bgImg.style.background = bgVal;
             bgImg.style.backgroundAttachment = 'fixed';
@@ -5059,12 +5556,12 @@ function getFontCSS(id) {
 
 function getPatternThumbStyle(patternId, c1, c2) {
     if (patternId === 'none') {
-        return 'background-image:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 120 120\'%3E%3Cg fill=\'none\' stroke=\'%238A9AB5\' stroke-width=\'2\' opacity=\'.5\'%3E%3Ccircle cx=\'60\' cy=\'60\' r=\'45\'/%3E%3Cpath d=\'M25 25 L95 95\'/%3E%3C/g%3E%3C/svg%3E");';
+        return "background-image:url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 120 120%27%3E%3Cg fill=%27none%27 stroke=%27%238A9AB5%27 stroke-width=%272%27 opacity=%27.5%27%3E%3Ccircle cx=%2760%27 cy=%2760%27 r=%2745%27/%3E%3Cpath d=%27M25 25 L95 95%27/%3E%3C/g%3E%3C/svg%3E');background-repeat:no-repeat;background-position:center;background-size:64%;";
     }
     var tpl = PATTERN_TEMPLATES[patternId];
     if (!tpl) return '';
-    var svg = tpl(c1 || '#2AA5B8', c2 || '#F5A623');
-    return 'background-image:url("data:image/svg+xml,' + encodeURIComponent(svg) + '");background-repeat:no-repeat;background-position:center;background-size:72%;';
+    var svg = tpl(c1 || '#38bdf8', c2 || '#94a3b8').replace(/"/g, "'");
+    return "background-image:url('data:image/svg+xml," + encodeURIComponent(svg) + "');background-repeat:repeat;background-position:center;background-size:36px 36px;";
 }
 
 function fontRow(f) {
@@ -5232,13 +5729,22 @@ function renderSettingsControls() {
 
     var modalEl = document.getElementById('settingsModal');
     if (modalEl) {
-        modalEl.classList.add('settings-with-preview');
+        modalEl.classList.toggle('settings-with-preview', settingsCat === 'appearance');
     }
 
     var admin = (typeof isAdmin === 'function') ? isAdmin() : false;
     var modelsDraft = settingsDraft.models || JSON.parse(JSON.stringify(APP_CONFIG.models));
 
     var subState = window._settingsSub || 'general';
+    var samanSubs = [
+        { id: 'general', label: 'تم و رنگ' },
+        { id: 'background', label: 'پس‌زمینه' },
+        { id: 'header', label: 'نوارها و المان‌ها' },
+        { id: 'font', label: 'فونت' }
+    ];
+    var samanAppTabsHTML = '<div class="saman-app-tabs" role="tablist">' + samanSubs.map(function (sub) {
+        return '<button type="button" class="saman-app-tab' + (subState === sub.id ? ' active' : '') + '" data-sub="' + sub.id + '" onclick="window._settingsSub=\'' + sub.id + '\';renderSettingsControls();">' + sub.label + '</button>';
+    }).join('') + '</div>';
     var isAppearanceOpen = (settingsCat === 'appearance');
     var subOpen = isAppearanceOpen && !window._appearanceSubHidden;
     var existingSub = tabs.querySelector('#settingsAppearanceSub');
@@ -5260,33 +5766,46 @@ function renderSettingsControls() {
             sb.classList.toggle('active', sb.getAttribute('data-sub') === subState);
         });
     } else {
-        var subs = [
-            { id: 'general', label: 'تم و رنگ' },
-            { id: 'background', label: 'پس‌زمینه' },
-            { id: 'header', label: 'نوارها و المان‌ها' },
-            { id: 'pattern', label: 'طرح' },
-            { id: 'font', label: 'فونت' }
-        ];
-        var tabsHTML = '';
-        tabsHTML +=
-            '<button class="settings-tab-btn' + (isAppearanceOpen ? ' active' : '') + (subOpen ? ' sub-open' : '') + ' settings-tab-parent' + (isAppearanceOpen ? ' has-sub' : '') + '" data-cat="appearance" onclick="switchSettingsCat(\'appearance\')">' +
-                '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3 L14 9 L12 12 L10 9 Z"/></svg>' +
-                '<span style="flex:1;text-align:right">سیما و چیدمان</span>' +
-                '<svg class="settings-tab-arrow" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>' +
+        var subs = samanSubs;
+        var navIcon = {
+            appearance: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3 L14 9 L12 12 L10 9 Z"/></svg>',
+            behavior: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+            hamsokhan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18"/><path d="M8 7v10"/><path d="M16 7v10"/><path d="M4 10v4"/><path d="M20 10v4"/></svg>',
+            models: '<svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-4 12.7V17a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-2.3A7 7 0 0 0 12 2z"/></svg>',
+            profile: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a6 6 0 0 1 12 0v2"/></svg>',
+            privacy: '<svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+            about: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M12 12v5"/></svg>'
+        };
+        var navBtn = function (cat, label, extraCls, hintKey, hasArrow) {
+            var active = (cat === 'appearance') ? isAppearanceOpen : (settingsCat === cat);
+            return '<button class="settings-tab-btn' + (active ? ' active' : '') + (extraCls || '') + '" data-cat="' + cat + '" onclick="switchSettingsCat(\'' + cat + '\')">' +
+                navIcon[cat] + label +
+                (hintKey ? '<span class="saman-nav-hint" data-hint="' + hintKey + '"></span>' : '') +
+                (hasArrow ? '<svg class="settings-tab-arrow" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>' : '<svg class="saman-nav-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>') +
             '</button>';
+        };
+        var tabsHTML = '';
+        tabsHTML += '<div class="saman-nav-group">تنظیمات اصلی</div>';
+        tabsHTML += '<div class="saman-nav-card">';
+        tabsHTML += navBtn('appearance', 'سیما و چیدمان', (subOpen ? ' sub-open' : '') + ' settings-tab-parent' + (isAppearanceOpen ? ' has-sub' : ''), 'appearance', true);
         tabsHTML += '<div class="settings-submenu' + (subOpen ? ' open' : '') + '" id="settingsAppearanceSub"><div class="settings-submenu-inner">';
         tabsHTML += subs.map(function (sub, idx) {
-            return '<button class="settings-submenu-btn' + (subState === sub.id ? ' active' : '') + '" style="--sub-i:' + idx + '" data-sub="' + sub.id + '" onclick="event.stopPropagation();window._settingsSub=\'' + sub.id + '\';renderSettingsControls();">' + sub.label + '</button>';
+            return '<button class="settings-submenu-btn' + (subState === sub.id ? ' active' : '') + '" style="--sub-i:' + idx + '" data-sub="' + sub.id + '" onclick="event.stopPropagation();window._settingsSub=\'' + sub.id + '\';window.__samanSubAnimate=true;renderSettingsControls();">' + sub.label + '</button>';
         }).join('');
         tabsHTML += '</div></div>';
-        tabsHTML += '<button class="settings-tab-btn' + (settingsCat === 'behavior' ? ' active' : '') + '" data-cat="behavior" onclick="switchSettingsCat(\'behavior\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>تنظیم سراج</button>';
-        tabsHTML += '<button class="settings-tab-btn' + (settingsCat === 'hamsokhan' ? ' active' : '') + '" data-cat="hamsokhan" onclick="switchSettingsCat(\'hamsokhan\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18"/><path d="M8 7v10"/><path d="M16 7v10"/><path d="M4 10v4"/><path d="M20 10v4"/></svg>توان و هم‌سخن</button>';
-        if (admin) {
-            tabsHTML += '<button class="settings-tab-btn' + (settingsCat === 'models' ? ' active' : '') + '" data-cat="models" onclick="switchSettingsCat(\'models\')"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-4 12.7V17a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-2.3A7 7 0 0 0 12 2z"/></svg>مدل‌ها</button>';
-        }
-        tabsHTML += '<button class="settings-tab-btn' + (settingsCat === 'profile' ? ' active' : '') + '" data-cat="profile" onclick="switchSettingsCat(\'profile\')"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a6 6 0 0 1 12 0v2"/></svg>شناسه من</button>';
-        tabsHTML += '<button class="settings-tab-btn' + (settingsCat === 'privacy' ? ' active' : '') + '" data-cat="privacy" onclick="switchSettingsCat(\'privacy\')"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>حریم خصوصی</button>';
-        tabsHTML += '<button class="settings-tab-btn' + (settingsCat === 'about' ? ' active' : '') + '" data-cat="about" onclick="switchSettingsCat(\'about\')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M12 12v5"/></svg>درباره ما</button>';
+        tabsHTML += navBtn('behavior', 'تنظیم سراج', '', 'behavior', false);
+        tabsHTML += navBtn('hamsokhan', 'توان و هم‌سخن', '', 'hamsokhan', false);
+        if (admin) tabsHTML += navBtn('models', 'مدل‌ها', '', '', false);
+        tabsHTML += '</div>';
+        tabsHTML += '<div class="saman-nav-group">حساب و امنیت</div>';
+        tabsHTML += '<div class="saman-nav-card">';
+        tabsHTML += navBtn('profile', 'شناسه من', '', '', false);
+        tabsHTML += navBtn('privacy', 'حریم خصوصی', '', 'privacy', false);
+        tabsHTML += '</div>';
+        tabsHTML += '<div class="saman-nav-group">اطلاعات</div>';
+        tabsHTML += '<div class="saman-nav-card">';
+        tabsHTML += navBtn('about', 'درباره ما', '', '', false);
+        tabsHTML += '</div>';
         tabs.innerHTML = tabsHTML;
     }
 
@@ -5294,15 +5813,87 @@ function renderSettingsControls() {
     var curMode = ['dark', 'light', 'midnight'].includes(s.themeMode) ? s.themeMode : 'dark';
     var brVal = Math.max(8, Math.min(26, parseInt(s.bubbleRadius, 10) || 20));
     var fsVal = Math.max(12, Math.min(22, parseInt(s.fontSize, 10) || 15));
-    var nightVariantHTML = curMode !== 'light'
-        ? '<div class="setting-group"><label>حالت پس‌زمینه شب</label>' +
-            '<div class="row-btns" style="grid-template-columns:1fr 1fr">' +
-                '<button class="row-btn' + (curMode === 'dark' ? ' active' : '') + '" onclick="selectPresetTheme(\'dark\',\'' + curColor + '\')"><span class="rb-label">رنگ اصلی تم</span></button>' +
-                '<button class="row-btn' + (curMode === 'midnight' ? ' active' : '') + '" onclick="selectPresetTheme(\'midnight\',\'' + curColor + '\')"><span class="rb-label">نیمه‌شب (سیاه)</span></button>' +
+    var curElevation = s.cardElevation || 'subtle';
+    var oledAccentCardHTML = curMode !== 'light'
+        ? '<section class="saman-card saman-oled-accent-card">' +
+            '<div class="saman-row">' +
+                '<div class="saman-row-texts">' +
+                    '<span class="saman-row-title">حالت نیمه‌شب (OLED)</span>' +
+                    '<span class="saman-row-sub">پس‌زمینه‌ی سیاه خالص برای نمایشگر AMOLED</span>' +
+                '</div>' +
+                '<div class="saman-seg">' +
+                    '<button type="button" class="saman-seg-btn row-btn' + (curMode === 'dark' ? ' active' : '') + '" onclick="selectPresetTheme(\'dark\',\'' + curColor + '\')">رنگ اصلی تم</button>' +
+                    '<button type="button" class="saman-seg-btn row-btn' + (curMode === 'midnight' ? ' active' : '') + '" onclick="selectPresetTheme(\'midnight\',\'' + curColor + '\')">سیاه خالص</button>' +
+                '</div>' +
             '</div>' +
-          '</div>'
+        '</section>'
         : '';
+    var nightVariantHTML = oledAccentCardHTML;
 
+    var samanDesktopNow = true;
+    try { samanDesktopNow = window.matchMedia('(min-width: 961px)').matches; } catch (e) {}
+    var samanRowIcon = {
+        sidebar: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="15" y1="4" x2="15" y2="20"/></svg>',
+        header: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/></svg>',
+        comp: '<svg viewBox="0 0 24 24"><rect x="3" y="14" width="18" height="6" rx="3"/><line x1="7" y1="17" x2="13" y2="17"/></svg>',
+        layers: '<svg viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg>',
+        elev: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="12" height="12" rx="2"/><path d="M8 16v2a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-2"/></svg>',
+        info: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="7.5" r=".9" fill="currentColor" stroke="none"/></svg>'
+    };
+    var samanSegRow = function (key, title, sub, iconKey, list, val, subId) {
+        return '<div class="saman-row">' +
+            '<div class="saman-row-lead">' +
+                '<span class="saman-row-ic">' + samanRowIcon[iconKey] + '</span>' +
+                '<div class="saman-row-texts">' +
+                    '<span class="saman-row-title">' + title + '</span>' +
+                    '<span class="saman-row-sub"' + (subId ? ' id="' + subId + '"' : '') + '>' + sub + '</span>' +
+                '</div>' +
+            '</div>' +
+            '<div class="saman-seg" data-seg-key="row-' + key + '">' +
+                list.map(function (o) {
+                    var arg = o.literal ? o.id : '\'' + o.id + '\'';
+                    return '<button type="button" class="saman-seg-btn row-btn' + (String(val) === String(o.id) ? ' active' : '') + '" onclick="samanSegPick(this,\'' + key + '\',' + arg + ')">' + o.label + '</button>';
+                }).join('') +
+            '</div>' +
+        '</div>';
+    };
+    var allGlass = (s.navStyle === 'glass' && s.headerStyle === 'glass' && s.inputStyle === 'glass' && s.elementStyle === 'glass');
+    var allSolid = (s.navStyle !== 'glass' && s.headerStyle !== 'glass' && s.inputStyle !== 'glass' && s.elementStyle !== 'glass');
+    var surfacePreset = allGlass ? 'glass' : (allSolid ? 'solid' : 'mixed');
+    var samanHeaderDesktopHTML =
+        '<section class="saman-card">' +
+            '<div class="saman-card-head">رفتار نوار منو</div>' +
+            samanSegRow('navStartCollapsed', 'حالت نمایش نوار منو', (!s.navStartCollapsed ? 'همیشه باز در کنار صفحه' : 'با عبور ماوس باز می‌شود'), 'sidebar', [{ id: false, label: 'ثابت', literal: true }, { id: true, label: 'جمع‌شونده', literal: true }], !!s.navStartCollapsed, 'samanNavModeSub') +
+            '<div class="saman-row">' +
+                '<div class="saman-row-lead">' +
+                    '<span class="saman-row-ic">' + samanRowIcon.elev + '</span>' +
+                    '<div class="saman-row-texts">' +
+                        '<span class="saman-row-title">عمق برجستگی کارت‌ها</span>' +
+                        '<span class="saman-row-sub">سایه و تفکیک سطوح در سراسر اپ</span>' +
+                    '</div>' +
+                '</div>' +
+                '<div class="saman-seg">' +
+                    [{ id: 'flat', label: 'تخت' }, { id: 'subtle', label: 'ظریف' }, { id: 'elevated', label: 'برجسته' }].map(function (o) {
+                        return '<button type="button" class="saman-seg-btn row-btn' + (curElevation === o.id ? ' active' : '') + '" onclick="setCardElevation(\'' + o.id + '\')">' + o.label + '</button>';
+                    }).join('') +
+                '</div>' +
+            '</div>' +
+        '</section>' +
+        '<section class="saman-card">' +
+            '<div class="saman-card-head saman-card-head-row">' +
+                '<span>جنس و بافت سطوح</span>' +
+                '<div class="saman-seg saman-preset-seg" data-seg-key="surface-preset">' +
+                    '<div class="saman-seg-thumb saman-accent-thumb"></div>' +
+                    '<button type="button" class="saman-seg-btn' + (surfacePreset === 'solid' ? ' active' : '') + '" onclick="setSurfacePreset(\'solid\',this)">همه ساده</button>' +
+                    '<button type="button" class="saman-seg-btn' + (surfacePreset === 'mixed' ? ' active' : '') + '" onclick="setSurfacePreset(\'mixed\',this)">ترکیبی</button>' +
+                    '<button type="button" class="saman-seg-btn' + (surfacePreset === 'glass' ? ' active' : '') + '" onclick="setSurfacePreset(\'glass\',this)">همه شیشه‌ای</button>' +
+                '</div>' +
+            '</div>' +
+            samanSegRow('navStyle', 'نوار منوی کناری', 'ستون دسته‌بندی‌ها', 'sidebar', [{ id: 'default', label: 'ساده' }, { id: 'glass', label: 'شیشه‌ای' }], s.navStyle === 'glass' ? 'glass' : 'default') +
+            samanSegRow('headerStyle', 'هدر بالایی', 'نوار شناور عنوان صفحه', 'header', [{ id: 'solid', label: 'ساده' }, { id: 'glass', label: 'شیشه‌ای' }], s.headerStyle === 'glass' ? 'glass' : 'solid') +
+            samanSegRow('inputStyle', 'نوار نوشتن پیام', 'کادر ارسال گفتگو', 'comp', [{ id: 'solid', label: 'ساده' }, { id: 'glass', label: 'شیشه‌ای' }], s.inputStyle === 'glass' ? 'glass' : 'solid') +
+            samanSegRow('elementStyle', 'دکمه‌ها و کارت‌ها', 'کارت‌ها، چیپ‌ها و کلیدها', 'layers', [{ id: 'solid', label: 'ساده' }, { id: 'glass', label: 'شیشه‌ای' }], s.elementStyle === 'glass' ? 'glass' : 'solid') +
+        '</section>';
     var appearanceContent = {
         general:
             '<div class="setting-group"><label>تم‌های برگزیده مطالعه و سراج (۴ تم)</label>' +
@@ -5329,27 +5920,54 @@ function renderSettingsControls() {
                 '</div>' +
             '</div>',
         background:
-            '<div class="setting-group"><label>پیش‌فرض‌های آماده</label>' +
-                '<div class="row-btns" style="grid-template-columns:repeat(3,1fr)">' +
-                    APP_CONFIG.bgPresets.map(function(bp){
-                        var isActive = (s.bgPreset||'none') === bp.id && !s.bgImage;
-                        return '<button class="row-btn'+(isActive?' active':'')+'" onclick="updateDraft(\'bgPreset\',\''+bp.id+'\')" style="min-height:60px;padding:6px">' +
-                            '<div style="width:100%;height:26px;border-radius:6px;background:'+(bp.value||'var(--panel-bg)')+';border:1px solid var(--border)"></div>' +
-                            '<span class="rb-label" style="font-size:9.5px;margin-top:4px">'+bp.name+'</span>' +
+            '<section class="saman-card">' +
+                '<div class="saman-card-head">پس‌زمینه‌های آماده</div>' +
+                '<div class="saman-bg-grid">' +
+                    APP_CONFIG.bgPresets.map(function (bp) {
+                        var isActive = (s.bgPreset || 'none') === bp.id && !s.bgImage;
+                        var bgCss = bp.value || 'var(--bg-base, var(--s-bg))';
+                        return '<button type="button" class="saman-bg-tile' + (isActive ? ' active' : '') + '" onclick="updateDraft(\'bgPreset\',\'' + bp.id + '\');if(typeof saveSettings===\'function\'){settings.bgPreset=\'' + bp.id + '\';settings.bgImage=\'\';saveSettings();}">' +
+                            '<div class="saman-bg-thumb" style="background:' + bgCss + ';">' +
+                                (isActive ? '<span class="saman-tile-check"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>' : '') +
+                            '</div>' +
+                            '<span class="saman-bg-name">' + bp.name + '</span>' +
                         '</button>';
                     }).join('') +
                 '</div>' +
-            '</div>' +
-            '<div class="setting-group"><label>تصویر پس‌زمینه</label>' +
-                '<div style="display:flex;gap:8px;align-items:center;margin-top:6px">' +
-                    '<label class="btn-primary" style="cursor:pointer;flex:1;justify-content:center"><input type="file" accept="image/*" onchange="handleBgUpload(event)" style="display:none">📷 آپلود تصویر</label>' +
-                    (s.bgImage ? '<button class="btn-secondary" onclick="clearBgImage()">✕ حذف</button>' : '') +
+            '</section>' +
+            '<section class="saman-card">' +
+                '<div class="saman-card-head saman-card-head-row">' +
+                    '<span>تصویر و جلوه‌ی پس‌زمینه</span>' +
+                    (s.bgImage ? '<button type="button" class="saman-btn-danger" style="height:26px;padding:0 10px;font-size:11px;" onclick="clearBgImage()">حذف تصویر</button>' : '') +
+                '</div>' +
+                '<div style="padding:14px 16px;display:flex;flex-direction:column;gap:14px;">' +
+                    '<label class="saman-upload-zone">' +
+                        '<input type="file" accept="image/*" onchange="handleBgUpload(event)" style="display:none">' +
+                        '<span class="saman-upload-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></span>' +
+                        '<span class="saman-upload-copy"><strong>' + (s.bgImage ? 'جایگزینی تصویر پس‌زمینه' : 'انتخاب تصویر از دستگاه') + '</strong><small>فرمت‌های JPG، PNG یا WebP · ذخیره و نمایش زنده</small></span>' +
+                    '</label>' +
+                '</div>' +
+            '</section>' +
+            '<div class="setting-group"><label>تاری پس‌زمینه (Blur)</label>' +
+                '<div class="slider-row">' +
+                    '<input type="range" min="0" max="24" step="2" value="' + (s.bgBlur || 0) + '" oninput="updateDraft(\'bgBlur\',this.value)">' +
+                    '<span class="slider-val">' + (s.bgBlur || 0) + 'px</span>' +
                 '</div>' +
             '</div>' +
-            (s.bgImage ? '<div class="setting-group"><label>شفافیت تصویر</label>' +
-                '<div class="slider-row"><input type="range" min="20" max="100" step="5" value="'+(s.bgImageOpacity||100)+'" oninput="updateDraft(\'bgImageOpacity\',this.value)"><span class="slider-val">'+(s.bgImageOpacity||100)+'%</span></div>' +
-            '</div>' : ''),
-        header:
+            '<div class="setting-group"><label>تیرگی و کنتراست متن</label>' +
+                '<div class="slider-row">' +
+                    '<input type="range" min="0" max="70" step="5" value="' + (s.bgDim || 0) + '" oninput="updateDraft(\'bgDim\',this.value)">' +
+                    '<span class="slider-val">' + (s.bgDim || 0) + '%</span>' +
+                '</div>' +
+            '</div>' +
+            (s.bgImage ?
+                '<div class="setting-group"><label>شفافیت تصویر</label>' +
+                    '<div class="slider-row">' +
+                        '<input type="range" min="20" max="100" step="5" value="' + (s.bgImageOpacity || 100) + '" oninput="updateDraft(\'bgImageOpacity\',this.value)">' +
+                        '<span class="slider-val">' + (s.bgImageOpacity || 100) + '%</span>' +
+                    '</div>' +
+                '</div>' : ''),
+        header: samanDesktopNow ? samanHeaderDesktopHTML :
             '<div class="setting-group"><label>پین و نمایش نوار منو</label>' +
                 '<div class="row-btns" style="grid-template-columns:1fr 1fr">' +
                     '<button class="row-btn' + (!s.navStartCollapsed ? ' active' : '') + '" onclick="updateDraft(\'navStartCollapsed\',false)"><span class="rb-label">پین شده (ثابت)</span></button>' +
@@ -5377,34 +5995,54 @@ function renderSettingsControls() {
                 ).join('') + '</div>' +
             '</div>',
         pattern:
-            '<div class="setting-group"><label>انتخاب طرح</label>' +
-                '<div class="pattern-grid">' + APP_CONFIG.patterns.map(pat =>
-                    '<div class="pattern-opt' + (s.pattern === pat.id ? ' active' : '') + '" onclick="updateDraft(\'pattern\',\'' + pat.id + '\')">' +
-                        '<div class="pattern-thumb" style="' + getPatternThumbStyle(pat.id, s.patternColor1, s.patternColor2) + '"></div>' +
-                        '<div class="pattern-name">' + pat.name + '</div>' +
-                    '</div>'
-                ).join('') + '</div>' +
-            '</div>' +
-            '<div class="setting-group"><label>رنگ‌های آماده طرح</label>' +
-                '<div class="pattern-preset-colors">' +
-                    APP_CONFIG.patternPresets.map(function (pr) {
-                        var isActive = s.patternColor1 === pr.c1 && s.patternColor2 === pr.c2;
-                        return '<div class="pattern-preset' + (isActive ? ' active' : '') + '" title="' + pr.n + '" onclick="updateDraft(\'patternColor1\',\'' + pr.c1 + '\');updateDraft(\'patternColor2\',\'' + pr.c2 + '\')" style="background:linear-gradient(135deg,' + pr.c1 + ' 0%,' + pr.c1 + ' 50%,' + pr.c2 + ' 50%,' + pr.c2 + ' 100%)"></div>';
-                    }).join('') +
+            '<section class="saman-card">' +
+                '<div class="saman-card-head saman-card-head-row">' +
+                    '<span>نقش‌مایه‌های مینیمال پس‌زمینه</span>' +
+                    '<span class="saman-badge">' + (s.pattern === 'none' ? 'بدون طرح' : ((APP_CONFIG.patterns.find(function (p) { return p.id === s.pattern; }) || {}).name || 'فعال')) + '</span>' +
                 '</div>' +
-            '</div>' +
-            '<div class="setting-group"><label>اندازه</label>' +
-                '<div class="slider-row"><input type="range" min="60" max="350" step="10" value="' + s.patternSize + '" oninput="updateDraft(\'patternSize\',this.value)"><span class="slider-val">' + s.patternSize + 'px</span></div>' +
-            '</div>' +
-            '<div class="setting-group"><label>شفافیت</label>' +
-                '<div class="slider-row"><input type="range" min="10" max="100" step="5" value="' + s.patternOpacity + '" oninput="updateDraft(\'patternOpacity\',this.value)"><span class="slider-val">' + s.patternOpacity + '%</span></div>' +
-            '</div>' +
-            '<div class="setting-group"><label>رنگ‌های دلخواه</label>' +
-                '<div class="color-picker-row">' +
-                    '<div class="color-picker-wrap"><label>رنگ ۱</label><input type="color" value="' + s.patternColor1 + '" oninput="updateDraft(\'patternColor1\',this.value)"></div>' +
-                    '<div class="color-picker-wrap"><label>رنگ ۲</label><input type="color" value="' + s.patternColor2 + '" oninput="updateDraft(\'patternColor2\',this.value)"></div>' +
+                '<div class="saman-pat-grid">' + APP_CONFIG.patterns.map(function (pat) {
+                    var isAct = s.pattern === pat.id;
+                    return '<button type="button" class="saman-pat-tile' + (isAct ? ' active' : '') + '" onclick="updateDraft(\'pattern\',\'' + pat.id + '\')">' +
+                        '<div class="saman-pat-thumb" style="' + getPatternThumbStyle(pat.id, s.patternColor1, s.patternColor2) + '">' +
+                            (isAct ? '<span class="saman-tile-check"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>' : '') +
+                        '</div>' +
+                        '<span class="saman-bg-name">' + pat.name + '</span>' +
+                    '</button>';
+                }).join('') + '</div>' +
+            '</section>' +
+            '<section class="saman-card">' +
+                '<div class="saman-card-head">رنگ و ظرافت طرح</div>' +
+                '<div class="saman-row">' +
+                    '<div class="saman-row-texts">' +
+                        '<span class="saman-row-title">پالت‌های آماده</span>' +
+                        '<span class="saman-row-sub">ترکیب رنگ هماهنگ با تم‌های تیره و روشن</span>' +
+                    '</div>' +
+                    '<div class="saman-pat-presets">' +
+                        APP_CONFIG.patternPresets.map(function (pr) {
+                            var isActive = s.patternColor1 === pr.c1 && s.patternColor2 === pr.c2;
+                            return '<button type="button" class="saman-pat-dot' + (isActive ? ' active' : '') + '" title="' + pr.n + '" onclick="updateDraft(\'patternColor1\',\'' + pr.c1 + '\');updateDraft(\'patternColor2\',\'' + pr.c2 + '\')" style="background:linear-gradient(135deg,' + pr.c1 + ' 0%,' + pr.c1 + ' 50%,' + pr.c2 + ' 50%,' + pr.c2 + ' 100%)"></button>';
+                        }).join('') +
+                    '</div>' +
                 '</div>' +
-            '</div>',
+                '<div class="saman-row">' +
+                    '<div class="saman-row-texts">' +
+                        '<span class="saman-row-title">رنگ‌های دلخواه</span>' +
+                        '<span class="saman-row-sub">تنظیم جداگانه‌ی دو رنگ نقش‌مایه</span>' +
+                    '</div>' +
+                    '<div class="saman-dual-pick">' +
+                        '<label class="saman-color-chip"><input type="color" value="' + s.patternColor1 + '" oninput="updateDraft(\'patternColor1\',this.value)"><span>رنگ ۱</span></label>' +
+                        '<label class="saman-color-chip"><input type="color" value="' + s.patternColor2 + '" oninput="updateDraft(\'patternColor2\',this.value)"><span>رنگ ۲</span></label>' +
+                    '</div>' +
+                '</div>' +
+                '<div class="saman-row" style="flex-direction:column;align-items:stretch;gap:8px;">' +
+                    '<div class="saman-sl-head"><span class="saman-row-title">اندازه‌ی نقش‌مایه</span><span class="saman-sl-badge">' + s.patternSize + 'px</span></div>' +
+                    '<input type="range" min="60" max="350" step="10" value="' + s.patternSize + '" oninput="updateDraft(\'patternSize\',this.value);this.previousElementSibling.lastChild.textContent=this.value+\'px\'">' +
+                '</div>' +
+                '<div class="saman-row" style="flex-direction:column;align-items:stretch;gap:8px;">' +
+                    '<div class="saman-sl-head"><span class="saman-row-title">شفافیت لطیف طرح</span><span class="saman-sl-badge">' + s.patternOpacity + '%</span></div>' +
+                    '<input type="range" min="10" max="100" step="5" value="' + s.patternOpacity + '" oninput="updateDraft(\'patternOpacity\',this.value);this.previousElementSibling.lastChild.textContent=this.value+\'%\'">' +
+                '</div>' +
+            '</section>',
         font:
             '<div class="setting-group">' +
                 '<div class="group-subtitle">فونت‌های فارسی</div>' +
@@ -5485,161 +6123,258 @@ function renderSettingsControls() {
     } catch (e) {}
     var profileHTML =
         '<div class="setting-group profile-section">' +
-            '<label style="font-size:13px;font-weight:800;color:var(--accent)">👤 شناسه و مشخصات من</label>' +
-        '<div style="position:relative;width:fit-content;margin:14px auto">' +
+            '<label style="font-size:13px;font-weight:800;color:var(--accent)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-left:5px"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>شناسه و مشخصات من</label>' +
+        '<div class="saman-avatar-wrap" style="position:relative;width:fit-content;margin:14px auto">' +
                 '<div class="about-avatar" id="profileAvatarPreview" style="margin:0;cursor:pointer"><img src="' + src + '" alt=""></div>' +
                 '<label class="profile-upload-badge" for="profileUploadInput" title="تغییر عکس پروفایل">' +
                     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>' +
                     '<input type="file" id="profileUploadInput" accept="image/*" onchange="handleProfileUpload(event)" style="display:none">' +
                 '</label>' +
             '</div>' +
-            '<div class="profile-access-note">ℹ️ دستیار هوشمند سراج به این اطلاعات دسترسی داره.</div>' +
+            '<div class="saman-ph-name" id="samanHeroName">' + (p.name ? escapeHtml(p.name) : 'کاربر') + '</div>' +
+            '<span class="saman-level-pill" id="samanHeroLevel">سطح ' + (LEVEL_LABELS[lvl] || lvl) + '</span>' +
+            '<div class="profile-access-note"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="7.5" r=".9" fill="currentColor" stroke="none"/></svg><span>دستیار هوشمند سراج به این اطلاعات دسترسی داره.</span></div>' +
             '<input type="text" id="profileName" placeholder="اسمت چیه؟" value="' + (p.name ? escapeHtml(p.name) : '') + '" style="width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--border);background:var(--primary);color:var(--text-main);font-family:var(--font-text);font-size:12.5px;outline:none;margin-bottom:8px;margin-top:8px">' +
             '<textarea id="profileBio" placeholder="یه توضیح کوتاه..." style="width:100%;min-height:90px;padding:11px 14px;border-radius:12px;border:1px solid var(--border);background:var(--primary);color:var(--text-main);font-family:var(--font-text);font-size:12.5px;outline:none;resize:vertical;line-height:1.8;margin-bottom:8px">' + (p.bio ? escapeHtml(p.bio) : '') + '</textarea>' +
-            '<button class="btn-primary" id="profileSaveBtn" style="width:100%;justify-content:center;margin-top:6px">💾 ذخیره</button>' +
+            '<span class="saman-form-hint">با تغییر اطلاعات، ذخیره را بزن</span>' +
+            '<button class="btn-primary" id="profileSaveBtn" style="width:100%;justify-content:center;margin-top:6px"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>ذخیره</button>' +
         '</div>' +
-        '<div class="level-selector"><div class="level-selector-title">🎯 سطح زبان عربیت</div>' +
+        '<div class="level-selector"><div class="level-selector-title"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg>سطح زبان عربیت</div>' +
             '<div class="level-options">' + lh + '</div>' +
             '<button class="level-determine-btn" id="determineLevelBtn">سطحمو نمی‌دونم، با هوش مصنوعی تعیین کن</button>' +
         '</div>' +
-        '<div class="default-view-selector"><div class="default-view-title">📌 تب دیفالت هنگام ورود</div>' +
+        '<div class="default-view-selector"><div class="default-view-title"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>تب دیفالت هنگام ورود</div>' +
             '<div class="default-view-options">' + vh + '</div>' +
+            '<p class="saman-bento-helper" id="samanDefaultViewHelper">با باز کردن سراج، تب «' + (VIEW_LABELS[dv] || dv) + '» نمایش داده می‌شود.</p>' +
         '</div>';
 
+    var samanPvKeep = document.getElementById('settingsPreviewPanel') || window.__samanPvPanel || null;
     wrap.innerHTML =
         '<div class="settings-content' + (settingsCat === 'appearance' ? ' active' : '') + '" data-cat="appearance">' +
-            (appearanceContent[subState] || appearanceContent.general) +
+            '<div class="saman-app-tabs-wrap">' + samanAppTabsHTML + '</div>' +
+            '<div class="saman-app-body">' + (appearanceContent[subState] || appearanceContent.general) + '</div>' +
         '</div>' +
 
         '<div class="settings-content' + (settingsCat === 'behavior' ? ' active' : '') + '" data-cat="behavior">' +
-            '<div class="setting-group">' +
-                '<label>مدل پیش‌فرض</label>' +
-                '<div class="row-btns" style="grid-template-columns:1fr 1fr 1fr">' +
-                    APP_CONFIG.models.map(function(m){
-                        var isActive = (s.selectedModel||'hakim') === m.id;
-                        return '<button class="row-btn' + (isActive ? ' active' : '') + '" onclick="updateDraft(\'selectedModel\',\'' + m.id + '\');renderSettingsControls()">' +
-                            '<span style="font-size:22px;line-height:1">'+m.emoji+'</span>' +
-                            '<span class="rb-label">'+escapeHtml(m.name)+'</span>' +
-                        '</button>';
-                    }).join('') +
+            '<section class="saman-card">' +
+                '<div class="saman-card-head">هوش و مدل پاسخ‌دهی</div>' +
+                '<div class="saman-row">' +
+                    '<div class="saman-row-lead">' +
+                        '<span class="saman-row-ic"><svg viewBox="0 0 24 24"><path d="M12 3l2 5.2L19.2 10 14 12l-2 5.2L10 12 4.8 10 10 8.2 12 3z"/></svg></span>' +
+                        '<div class="saman-row-texts">' +
+                            '<span class="saman-row-title">مدل پیش‌فرض</span>' +
+                            '<span class="saman-row-sub">موتور اصلی تحلیل و گفتگو</span>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="saman-seg" data-seg-key="bh-model">' +
+                        APP_CONFIG.models.map(function (m) {
+                            var isActive = (s.selectedModel || 'hakim') === m.id;
+                            return '<button type="button" class="saman-seg-btn row-btn' + (isActive ? ' active' : '') + '" onclick="samanSegPick(this,\'selectedModel\',\'' + m.id + '\')">' + escapeHtml(m.name) + '</button>';
+                        }).join('') +
+                    '</div>' +
                 '</div>' +
-            '</div>' +
-            '<div class="setting-group">' +
-                '<label>شدت تفکر پیش‌فرض سراج</label>' +
-                '<div class="row-btns" style="grid-template-columns:repeat(4,1fr)">' +
-                    [
-                        { id: 'auto', name: 'خودکار' },
-                        { id: 'low', name: 'کم' },
-                        { id: 'medium', name: 'متوسط' },
-                        { id: 'high', name: 'زیاد' }
-                    ].map(function(tk){
-                        var curTk = s.thinkingLevel || (s.thinking ? 'high' : 'auto');
-                        return '<button class="row-btn' + (curTk === tk.id ? ' active' : '') + '" onclick="updateDraft(\'thinkingLevel\',\'' + tk.id + '\');updateDraft(\'thinking\',' + (tk.id==='high') + ');updateDraft(\'quick\',' + (tk.id==='low') + ');renderSettingsControls()"><span class="rb-label">' + tk.name + '</span></button>';
-                    }).join('') +
+                '<div class="saman-row">' +
+                    '<div class="saman-row-lead">' +
+                        '<span class="saman-row-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>' +
+                        '<div class="saman-row-texts">' +
+                            '<span class="saman-row-title">شدت تفکر سراج</span>' +
+                            '<span class="saman-row-sub">عمق استدلال پیش از پاسخ‌دهی</span>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="saman-seg" data-seg-key="bh-think">' +
+                        [{ id: 'auto', name: 'خودکار' }, { id: 'low', name: 'کم' }, { id: 'medium', name: 'متوسط' }, { id: 'high', name: 'زیاد' }].map(function (tk) {
+                            var curTk = s.thinkingLevel || (s.thinking ? 'high' : 'auto');
+                            return '<button type="button" class="saman-seg-btn row-btn' + (curTk === tk.id ? ' active' : '') + '" onclick="samanSegPick(this,\'thinkingLevel\',\'' + tk.id + '\')">' + tk.name + '</button>';
+                        }).join('') +
+                    '</div>' +
                 '</div>' +
-            '</div>' +
-            '<div class="setting-group">' +
-                '<label>سطح پاسخ‌دهی</label>' +
-                '<div class="row-btns" style="grid-template-columns:1fr 1fr 1fr">' +
-                    '<button class="row-btn' + ((s.aiLevel||'intermediate')==='beginner'?' active':'') + '" onclick="updateDraft(\'aiLevel\',\'beginner\');renderSettingsControls()"><span class="rb-label">ساده</span></button>' +
-                    '<button class="row-btn' + ((s.aiLevel||'intermediate')==='intermediate'?' active':'') + '" onclick="updateDraft(\'aiLevel\',\'intermediate\');renderSettingsControls()"><span class="rb-label">متوسط</span></button>' +
-                    '<button class="row-btn' + ((s.aiLevel||'intermediate')==='advanced'?' active':'') + '" onclick="updateDraft(\'aiLevel\',\'advanced\');renderSettingsControls()"><span class="rb-label">تخصصی</span></button>' +
+                '<div class="saman-row">' +
+                    '<div class="saman-row-lead">' +
+                        '<span class="saman-row-ic"><svg viewBox="0 0 24 24"><path d="M4 19h16M7 16V9M12 16V5M17 16v-4"/></svg></span>' +
+                        '<div class="saman-row-texts">' +
+                            '<span class="saman-row-title">سطح پاسخ‌دهی</span>' +
+                            '<span class="saman-row-sub">میزان تخصص و جزئیات ادبی</span>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="saman-seg" data-seg-key="bh-level">' +
+                        [{ id: 'beginner', name: 'ساده' }, { id: 'intermediate', name: 'متوسط' }, { id: 'advanced', name: 'تخصصی' }].map(function (lv) {
+                            return '<button type="button" class="saman-seg-btn row-btn' + ((s.aiLevel || 'intermediate') === lv.id ? ' active' : '') + '" onclick="samanSegPick(this,\'aiLevel\',\'' + lv.id + '\')">' + lv.name + '</button>';
+                        }).join('') +
+                    '</div>' +
                 '</div>' +
-            '</div>' +
-            '<div class="setting-group">' +
-                '<label>زبان پاسخ</label>' +
-                '<div class="row-btns" style="grid-template-columns:1fr 1fr 1fr">' +
-                    '<button class="row-btn' + ((s.aiLang||'fa')==='fa'?' active':'') + '" onclick="updateDraft(\'aiLang\',\'fa\');renderSettingsControls()"><span class="rb-label">فارسی</span></button>' +
-                    '<button class="row-btn' + ((s.aiLang||'fa')==='ar'?' active':'') + '" onclick="updateDraft(\'aiLang\',\'ar\');renderSettingsControls()"><span class="rb-label">عربی</span></button>' +
-                    '<button class="row-btn' + ((s.aiLang||'fa')==='en'?' active':'') + '" onclick="updateDraft(\'aiLang\',\'en\');renderSettingsControls()"><span class="rb-label">English</span></button>' +
+            '</section>' +
+            '<section class="saman-card">' +
+                '<div class="saman-card-head">زبان و لهجه</div>' +
+                '<div class="saman-row">' +
+                    '<div class="saman-row-lead">' +
+                        '<span class="saman-row-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span>' +
+                        '<div class="saman-row-texts">' +
+                            '<span class="saman-row-title">زبان پاسخ</span>' +
+                            '<span class="saman-row-sub">زبان اصلی توضیحات سراج</span>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="saman-seg" data-seg-key="bh-lang">' +
+                        [{ id: 'fa', name: 'فارسی' }, { id: 'ar', name: 'عربی' }, { id: 'en', name: 'English' }].map(function (lg) {
+                            return '<button type="button" class="saman-seg-btn row-btn' + ((s.aiLang || 'fa') === lg.id ? ' active' : '') + '" onclick="samanSegPick(this,\'aiLang\',\'' + lg.id + '\')">' + lg.name + '</button>';
+                        }).join('') +
+                    '</div>' +
                 '</div>' +
-            '</div>' +
-            '<div class="setting-group">' +
-                '<label>لهجه گفتار و پاسخ عربی</label>' +
-                '<div class="row-btns" style="grid-template-columns:repeat(auto-fit,minmax(84px,1fr))">' +
-                    APP_CONFIG.dialects.map(function(dl){
-                        var curDl = s.dialect || 'fusha';
-                        return '<button class="row-btn' + (curDl === dl.id ? ' active' : '') + '" onclick="updateDraft(\'dialect\',\'' + dl.id + '\');renderSettingsControls()"><svg class="rb-icon" viewBox="0 0 24 24">' + (dl.icon || '') + '</svg><span class="rb-label">' + escapeHtml(dl.name) + '</span></button>';
-                    }).join('') +
+                '<div class="saman-row">' +
+                    '<div class="saman-row-lead">' +
+                        '<span class="saman-row-ic"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 6v12M12 3v18M16 6v12M20 10v4"/></svg></span>' +
+                        '<div class="saman-row-texts">' +
+                            '<span class="saman-row-title">لهجه گفتار و پاسخ عربی</span>' +
+                            '<span class="saman-row-sub">لهجه‌ی پیش‌فرض برای ترجمه و محاوره</span>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="saman-seg" data-seg-key="bh-dialect">' +
+                        APP_CONFIG.dialects.map(function (dl) {
+                            var curDl = s.dialect || 'fusha';
+                            return '<button type="button" class="saman-seg-btn row-btn' + (curDl === dl.id ? ' active' : '') + '" onclick="samanSegPick(this,\'dialect\',\'' + dl.id + '\')">' + escapeHtml(dl.name) + '</button>';
+                        }).join('') +
+                    '</div>' +
                 '</div>' +
-            '</div>' +
-            '<div class="setting-group">' +
-                '<label>ابزارهای هوشمند سراج</label>' +
-                '<div class="row-btns" style="grid-template-columns:1fr">' +
-                    '<button class="row-btn' + ((!(s.aiTools) || s.aiTools.urlContext !== false) ? ' active' : '') + '" onclick="updateDraft(\'aiTools.urlContext\',' + ((s.aiTools && s.aiTools.urlContext === false) ? 'true' : 'false') + ');renderSettingsControls()"><svg class="rb-icon" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span class="rb-label">مطالعه خودکار لینک‌ها</span></button>' +
+            '</section>' +
+            '<section class="saman-card">' +
+                '<div class="saman-card-head">ابزارها و تعامل هوشمند</div>' +
+                '<div class="saman-row">' +
+                    '<div class="saman-row-lead">' +
+                        '<span class="saman-row-ic"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>' +
+                        '<div class="saman-row-texts">' +
+                            '<span class="saman-row-title">مطالعه خودکار لینک‌ها</span>' +
+                            '<span class="saman-row-sub">اگر نشانی اینترنتی در پیام بفرستی سراج آن را می‌خواند</span>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="saman-seg" data-seg-key="bh-url">' +
+                        '<button type="button" class="saman-seg-btn row-btn' + ((!(s.aiTools) || s.aiTools.urlContext !== false) ? ' active' : '') + '" onclick="samanSegPick(this,\'aiTools.urlContext\',true)">فعال</button>' +
+                        '<button type="button" class="saman-seg-btn row-btn' + ((s.aiTools && s.aiTools.urlContext === false) ? ' active' : '') + '" onclick="samanSegPick(this,\'aiTools.urlContext\',false)">خاموش</button>' +
+                    '</div>' +
                 '</div>' +
-                '<div style="font-size:10px;color:var(--text-muted);line-height:1.6;margin-top:4px">اگر نشانی اینترنتی در پیام بفرستی سراج آن صفحه را می‌خواند. جستجوی وب نیز در اتاق مطالعه فعال است.</div>' +
-            '</div>' +
-            '<div class="setting-group">' +
-                '<label>موتور جستجوی گوگل (Programmable Search CX ID)</label>' +
-                '<input type="text" class="password-input" dir="ltr" style="text-align:left;font-size:12px" placeholder="اختیاری — شناسه CX از programmablesearchengine.google.com" value="' + escapeHtml(s.googleCseCx || '') + '" oninput="updateDraft(\'googleCseCx\', this.value.trim())">' +
-                '<div style="font-size:10px;color:var(--text-muted);line-height:1.65;margin-top:5px">با ثبت شناسه رایگان گوگل، تب «جستجوی گوگل» در حالت مطالعه مستقیماً نتایج رسمی گوگل را بدون محدودیت با تم سراج نمایش می‌دهد.</div>' +
-            '</div>' +
-            '<div class="setting-group">' +
-                '<label>پاپ‌آپ هوش مصنوعی در دیگر صفحات</label>' +
-                '<div class="row-btns" style="grid-template-columns:1fr 1fr 1fr">' +
-                    '<button class="row-btn' + ((s.aiPopup||'off')==='off'?' active':'') + '" onclick="updateDraft(\'aiPopup\',\'off\');renderSettingsControls()"><span class="rb-label">خاموش</span></button>' +
-                    '<button class="row-btn' + ((s.aiPopup||'off')==='always'?' active':'') + '" onclick="updateDraft(\'aiPopup\',\'always\');renderSettingsControls()"><span class="rb-label">همیشه</span></button>' +
-                    '<button class="row-btn' + ((s.aiPopup||'off')==='active'?' active':'') + '" onclick="updateDraft(\'aiPopup\',\'active\');renderSettingsControls()"><span class="rb-label">فقط فعال</span></button>' +
+                '<div class="saman-row">' +
+                    '<div class="saman-row-lead">' +
+                        '<span class="saman-row-ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg></span>' +
+                        '<div class="saman-row-texts">' +
+                            '<span class="saman-row-title">پاپ‌آپ هوش مصنوعی در دیگر صفحات</span>' +
+                            '<span class="saman-row-sub">نمایش شناور سراج بیرون از صفحه گفتگو</span>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="saman-seg" data-seg-key="bh-popup">' +
+                        [{ id: 'off', name: 'خاموش' }, { id: 'always', name: 'همیشه' }, { id: 'active', name: 'فقط فعال' }].map(function (pp) {
+                            return '<button type="button" class="saman-seg-btn row-btn' + ((s.aiPopup || 'off') === pp.id ? ' active' : '') + '" onclick="samanSegPick(this,\'aiPopup\',\'' + pp.id + '\')">' + pp.name + '</button>';
+                        }).join('') +
+                    '</div>' +
                 '</div>' +
-            '</div>' +
-            '<div class="setting-group">' +
-                '<label>اعلان‌ها و یادآورها</label>' +
-                '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">' +
-                    '<button class="row-btn' + (s.notifEnabled !== false ? ' active' : '') + '" onclick="updateDraft(\'notifEnabled\',true);renderSettingsControls()"><span class="rb-label">فعال</span></button>' +
-                    '<button class="row-btn' + (s.notifEnabled === false ? ' active' : '') + '" onclick="updateDraft(\'notifEnabled\',false);renderSettingsControls()"><span class="rb-label">خاموش</span></button>' +
+                '<div class="saman-row">' +
+                    '<div class="saman-row-lead">' +
+                        '<span class="saman-row-ic"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span>' +
+                        '<div class="saman-row-texts">' +
+                            '<span class="saman-row-title">اعلان‌ها و یادآورها</span>' +
+                            '<span class="saman-row-sub">یادآوری تمرین‌ها و مرور روزانه</span>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="saman-seg" data-seg-key="bh-notif">' +
+                        '<button type="button" class="saman-seg-btn row-btn' + (s.notifEnabled !== false ? ' active' : '') + '" onclick="samanSegPick(this,\'notifEnabled\',true)">فعال</button>' +
+                        '<button type="button" class="saman-seg-btn row-btn' + (s.notifEnabled === false ? ' active' : '') + '" onclick="samanSegPick(this,\'notifEnabled\',false)">خاموش</button>' +
+                    '</div>' +
                 '</div>' +
-            '</div>' +
+            '</section>' +
         '</div>' +
         '<div class="settings-content' + (settingsCat === 'hamsokhan' ? ' active' : '') + '" data-cat="hamsokhan">' +
-            '<div class="setting-group">' +
-                '<label>نحوه فعال‌سازی میکروفون</label>' +
-                '<div class="row-btns" style="grid-template-columns:1fr 1fr">' +
-                    '<button class="row-btn' + ((s.liveTalkMode || localStorage.getItem('siraj_live_talk_mode') || 'tap') === 'tap' ? ' active' : '') + '" onclick="updateDraft(\'liveTalkMode\',\'tap\');if(window.__setLiveTalkModePref)window.__setLiveTalkModePref(\'tap\');renderSettingsControls()"><svg class="rb-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span class="rb-label">کلیکی (مداوم)</span></button>' +
-                    '<button class="row-btn' + ((s.liveTalkMode || localStorage.getItem('siraj_live_talk_mode') || 'tap') === 'hold' ? ' active' : '') + '" onclick="updateDraft(\'liveTalkMode\',\'hold\');if(window.__setLiveTalkModePref)window.__setLiveTalkModePref(\'hold\');renderSettingsControls()"><svg class="rb-icon" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg><span class="rb-label">نگه‌داشتن دکمه (Hold)</span></button>' +
+            '<section class="saman-card">' +
+                '<div class="saman-card-head">ورودی و کنترل میکروفون</div>' +
+                '<div class="saman-row">' +
+                    '<div class="saman-row-lead">' +
+                        '<span class="saman-row-ic"><svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg></span>' +
+                        '<div class="saman-row-texts">' +
+                            '<span class="saman-row-title">نحوه فعال‌سازی میکروفون</span>' +
+                            '<span class="saman-row-sub">در حالت Hold با نگه‌داشتن دکمه صحبت گوش می‌دهد</span>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="saman-seg" data-seg-key="hs-mode">' +
+                        '<button type="button" class="saman-seg-btn row-btn' + ((s.liveTalkMode || localStorage.getItem('siraj_live_talk_mode') || 'tap') === 'tap' ? ' active' : '') + '" onclick="samanSegPick(this,\'liveTalkMode\',\'tap\');if(window.__setLiveTalkModePref)window.__setLiveTalkModePref(\'tap\')">کلیکی</button>' +
+                        '<button type="button" class="saman-seg-btn row-btn' + ((s.liveTalkMode || localStorage.getItem('siraj_live_talk_mode') || 'tap') === 'hold' ? ' active' : '') + '" onclick="samanSegPick(this,\'liveTalkMode\',\'hold\');if(window.__setLiveTalkModePref)window.__setLiveTalkModePref(\'hold\')">نگه‌داشتن</button>' +
+                    '</div>' +
                 '</div>' +
-                '<div style="font-size:10px;color:var(--text-muted);line-height:1.7;margin-top:4px">در حالت «نگه‌داشتن دکمه»، با نگه‌داشتن دکمه صحبت (یا کلید Space) ربات گوش می‌دهد و به محض رها کردن شروع به فکر و پاسخ‌گویی می‌کند.</div>' +
-            '</div>' +
-            '<div class="setting-group">' +
-                '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">' +
-                    '<label style="margin:0">گوینده صوتی هم‌سخن</label>' +
-                    '<button type="button" class="hs-voice-test-mini" onclick="if(window.testLiveVoice)window.testLiveVoice(\'' + (s.liveVoice || localStorage.getItem('siraj_live_voice') || 'Aoede') + '\')">تست صدای انتخابی</button>' +
+            '</section>' +
+            '<section class="saman-card">' +
+                '<div class="saman-card-head saman-card-head-row">' +
+                    '<span>گوینده صوتی هم‌سخن</span>' +
+                    '<button type="button" class="saman-btn" onclick="if(window.testLiveVoice)window.testLiveVoice((settingsDraft&&settingsDraft.liveVoice)||localStorage.getItem(\'siraj_live_voice\')||\'Aoede\')">تست صدا</button>' +
                 '</div>' +
-                '<div class="row-btns" style="grid-template-columns:repeat(4,1fr)">' +
-                    (window.__LIVE_VOICE_OPTIONS || [
-                        { id: 'Aoede', name: 'مهتاب' },
-                        { id: 'Puck', name: 'سهراب' },
-                        { id: 'Kore', name: 'نگار' },
-                        { id: 'Orus', name: 'دارا' },
-                        { id: 'Fenrir', name: 'کیوان' },
-                        { id: 'Zephyr', name: 'نسیم' },
-                        { id: 'Charon', name: 'آرش' },
-                        { id: 'Leda', name: 'یاس' }
-                    ]).map(function (v) {
-                        var curV = s.liveVoice || localStorage.getItem('siraj_live_voice') || 'Aoede';
-                        return '<button class="row-btn' + (curV === v.id ? ' active' : '') + '" onclick="updateDraft(\'liveVoice\',\'' + v.id + '\');if(window.__setLiveVoicePref)window.__setLiveVoicePref(\'' + v.id + '\');renderSettingsControls()"><span class="rb-label">' + v.name + '</span></button>';
-                    }).join('') +
+                '<div class="saman-row">' +
+                    '<div class="saman-row-lead">' +
+                        '<span class="saman-row-ic"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 6v12M12 3v18M16 6v12M20 10v4"/></svg></span>' +
+                        '<div class="saman-row-texts">' +
+                            '<span class="saman-row-title">انتخاب صدا</span>' +
+                            '<span class="saman-row-sub">گوینده‌ی پیش‌فرض مکالمه زنده</span>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="saman-seg" data-seg-key="hs-voice">' +
+                        (window.__LIVE_VOICE_OPTIONS || [
+                            { id: 'Aoede', name: 'مهتاب' },
+                            { id: 'Puck', name: 'سهراب' },
+                            { id: 'Kore', name: 'نگار' },
+                            { id: 'Orus', name: 'دارا' },
+                            { id: 'Fenrir', name: 'کیوان' },
+                            { id: 'Zephyr', name: 'نسیم' },
+                            { id: 'Charon', name: 'آرش' },
+                            { id: 'Leda', name: 'یاس' }
+                        ]).slice(0, 4).map(function (v) {
+                            var curV = s.liveVoice || localStorage.getItem('siraj_live_voice') || 'Aoede';
+                            return '<button type="button" class="saman-seg-btn row-btn' + (curV === v.id ? ' active' : '') + '" onclick="samanSegPick(this,\'liveVoice\',\'' + v.id + '\');if(window.__setLiveVoicePref)window.__setLiveVoicePref(\'' + v.id + '\');if(window.samanSyncPreviewHome)window.samanSyncPreviewHome()">' + v.name + '</button>';
+                        }).join('') +
+                    '</div>' +
                 '</div>' +
-            '</div>' +
-            '<div class="setting-group">' +
-                '<label>هوش مکالمه زنده</label>' +
-                '<div class="row-btns" style="grid-template-columns:repeat(3,1fr)">' +
-                    (function () {
-                        var curLm = s.liveModel || localStorage.getItem('siraj_live_model') || 'gemini-3.8-live';
-                        if (curLm === 'gemini-3.1-flash-live-preview') curLm = 'gemini-3.8-live';
-                        return [
-                            { id: 'gemini-3.8-live', lbl: 'پایدار و طبیعی' },
-                            { id: 'gemini-3.8-live-extended-thinking', lbl: 'تأمل عمیق' },
-                            { id: 'gemini-2.5-flash-native-audio-preview-12-2025', lbl: 'نسخه کلاسیک ۲.۵' }
-                        ].map(function (m) {
-                            return '<button class="row-btn' + (curLm === m.id ? ' active' : '') + '" onclick="updateDraft(\'liveModel\',\'' + m.id + '\');if(window.__setLiveModelPref)window.__setLiveModelPref(\'' + m.id + '\');renderSettingsControls()"><span class="rb-label">' + m.lbl + '</span></button>';
-                        }).join('');
-                    })() +
+                '<div class="saman-row">' +
+                    '<div class="saman-row-lead">' +
+                        '<span class="saman-row-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>' +
+                        '<div class="saman-row-texts">' +
+                            '<span class="saman-row-title">صداهای تکمیلی</span>' +
+                            '<span class="saman-row-sub">انتخاب از بین گویندگان دیگر</span>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="saman-seg" data-seg-key="hs-voice2">' +
+                        (window.__LIVE_VOICE_OPTIONS || [
+                            { id: 'Aoede', name: 'مهتاب' },
+                            { id: 'Puck', name: 'سهراب' },
+                            { id: 'Kore', name: 'نگار' },
+                            { id: 'Orus', name: 'دارا' },
+                            { id: 'Fenrir', name: 'کیوان' },
+                            { id: 'Zephyr', name: 'نسیم' },
+                            { id: 'Charon', name: 'آرش' },
+                            { id: 'Leda', name: 'یاس' }
+                        ]).slice(4, 8).map(function (v) {
+                            var curV = s.liveVoice || localStorage.getItem('siraj_live_voice') || 'Aoede';
+                            return '<button type="button" class="saman-seg-btn row-btn' + (curV === v.id ? ' active' : '') + '" onclick="samanSegPick(this,\'liveVoice\',\'' + v.id + '\');if(window.__setLiveVoicePref)window.__setLiveVoicePref(\'' + v.id + '\');if(window.samanSyncPreviewHome)window.samanSyncPreviewHome()">' + v.name + '</button>';
+                        }).join('') +
+                    '</div>' +
                 '</div>' +
-            '</div>' +
-            '<div class="setting-group">' +
-                '<button class="btn-primary" style="width:100%;justify-content:center" onclick="closeSettings();if(typeof switchView===\'function\')switchView(\'live\')">باز کردن استودیو هم‌سخن</button>' +
-            '</div>' +
+            '</section>' +
+            '<section class="saman-card">' +
+                '<div class="saman-card-head">پردازش و هوش مکالمه</div>' +
+                '<div class="saman-row">' +
+                    '<div class="saman-row-lead">' +
+                        '<span class="saman-row-ic"><svg viewBox="0 0 24 24"><path d="M12 3l2 5.2L19.2 10 14 12l-2 5.2L10 12 4.8 10 10 8.2 12 3z"/></svg></span>' +
+                        '<div class="saman-row-texts">' +
+                            '<span class="saman-row-title">هوش مکالمه زنده</span>' +
+                            '<span class="saman-row-sub">سرعت و عمق پردازش صوتی</span>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="saman-seg" data-seg-key="hs-model">' +
+                        (function () {
+                            var curLm = s.liveModel || localStorage.getItem('siraj_live_model') || 'gemini-3.8-live';
+                            if (curLm === 'gemini-3.1-flash-live-preview') curLm = 'gemini-3.8-live';
+                            return [
+                                { id: 'gemini-3.8-live', lbl: 'پایدار' },
+                                { id: 'gemini-3.8-live-extended-thinking', lbl: 'تأمل عمیق' },
+                                { id: 'gemini-2.5-flash-native-audio-preview-12-2025', lbl: 'کلاسیک' }
+                            ].map(function (m) {
+                                return '<button type="button" class="saman-seg-btn row-btn' + (curLm === m.id ? ' active' : '') + '" onclick="samanSegPick(this,\'liveModel\',\'' + m.id + '\');if(window.__setLiveModelPref)window.__setLiveModelPref(\'' + m.id + '\')">' + m.lbl + '</button>';
+                            }).join('');
+                        })() +
+                    '</div>' +
+                '</div>' +
+            '</section>' +
         '</div>' +
         (admin ? '<div class="settings-content' + (settingsCat === 'models' ? ' active' : '') + '" data-cat="models">' + modelsHTML + '</div>' : '') +
 
@@ -5648,146 +6383,175 @@ function renderSettingsControls() {
         '</div>' +
 
         '<div class="settings-content' + (settingsCat === 'privacy' ? ' active' : '') + '" data-cat="privacy">' +
-            '<div class="setting-group">' +
-                '<label>قفل ورود با رمز</label>' +
-                (s.passwordEnabled && s.password ?
-                    '<div style="text-align:center;padding:8px 0">' +
-                        '<div style="display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:12px;background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.4);color:#10B981;font-size:11.5px;font-weight:700">✓ قفل فعال است</div>' +
+            '<section class="saman-card">' +
+                '<div class="saman-card-head saman-card-head-row">' +
+                    '<div style="display:flex;flex-direction:column;gap:2px;">' +
+                        '<span style="font-size:13.5px;font-weight:700;color:var(--s-text)">امنیت و قفل برنامه</span>' +
+                        '<span style="font-size:11.5px;font-weight:400;color:var(--s-muted)">قفل ورود با رمز روی این مرورگر</span>' +
                     '</div>' +
-                    '<button class="btn-secondary" style="width:100%" onclick="removePassword()">حذف رمز</button>'
-                    :
-                    '<input type="password" class="password-input" id="newPass1" placeholder="رمز جدید" maxlength="32" style="margin-bottom:8px">' +
-                    '<input type="password" class="password-input" id="newPass2" placeholder="تکرار رمز" maxlength="32" style="margin-bottom:10px">' +
-                    '<button class="btn-primary" style="width:100%;justify-content:center" onclick="updatePassword()">فعال‌سازی قفل</button>'
+                    '<span class="saman-badge' + (s.passwordEnabled && s.password ? ' emerald' : '') + '">' + (s.passwordEnabled && s.password ? 'فعال' : 'غیرفعال') + '</span>' +
+                '</div>' +
+                (s.passwordEnabled && s.password
+                    ? '<div class="saman-row">' +
+                        '<div class="saman-row-texts"><span class="saman-row-title">رمز قفل برنامه فعال است</span><span class="saman-row-sub">برای تغییر یا حذف رمز از دکمه‌های روبه‌رو استفاده کنید.</span></div>' +
+                        '<div style="display:inline-flex;gap:7px;flex-wrap:wrap;">' +
+                            '<button type="button" class="saman-btn" onclick="removePassword()">تغییر رمز</button>' +
+                            '<button type="button" class="saman-btn-danger" onclick="removePassword()">برداشتن قفل</button>' +
+                        '</div>' +
+                    '</div>'
+                    : '<div style="padding:16px 18px;display:flex;flex-direction:column;gap:14px;">' +
+                        '<div class="saman-pass-grid">' +
+                            '<div class="saman-field">' +
+                                '<label for="newPass1" class="saman-field-lbl">رمز جدید</label>' +
+                                '<div class="saman-pw-wrap">' +
+                                    '<input type="password" class="password-input" id="newPass1" placeholder="••••" maxlength="32" oninput="samanCheckPwMatch()">' +
+                                    '<button type="button" class="saman-pw-eye" onclick="samanTogglePw(\'newPass1\',this)" aria-label="نمایش رمز"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>' +
+                                '</div>' +
+                            '</div>' +
+                            '<div class="saman-field">' +
+                                '<label for="newPass2" class="saman-field-lbl">تکرار رمز</label>' +
+                                '<div class="saman-pw-wrap">' +
+                                    '<input type="password" class="password-input" id="newPass2" placeholder="••••" maxlength="32" oninput="samanCheckPwMatch()">' +
+                                    '<button type="button" class="saman-pw-eye" onclick="samanTogglePw(\'newPass2\',this)" aria-label="نمایش رمز"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>' +
+                                '</div>' +
+                            '</div>' +
+                        '</div>' +
+                        '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">' +
+                            '<span id="samanPwHint" style="font-size:11.5px;color:var(--s-muted)">حداقل ۴ کاراکتر انتخاب کنید</span>' +
+                            '<button type="button" class="btn-primary" id="samanEnablePwBtn" onclick="updatePassword()">فعال‌سازی قفل</button>' +
+                        '</div>' +
+                    '</div>'
                 ) +
-            '</div>' +
-            '<div class="setting-group">' +
-                '<label>قفل خودکار پس از بسته شدن برنامه</label>' +
-                '<div class="row-btns" style="grid-template-columns:repeat(5,1fr)">' +
-                    [
-                        { v: 0, n: 'فوری (با بستن)' },
-                        { v: 5, n: '۵ دقیقه' },
-                        { v: 10, n: '۱۰ دقیقه' },
-                        { v: 20, n: '۲۰ دقیقه' },
-                        { v: 30, n: '۳۰ دقیقه' }
-                    ].map(function(opt){
-                        var curCl = parseInt(s.autoCloseLockMinutes) || 0;
-                        return '<button class="row-btn' + (curCl === opt.v ? ' active' : '') + '" style="min-height:46px;padding:8px 4px" onclick="updateDraft(\'autoCloseLockMinutes\',' + opt.v + ');renderSettingsControls()"><span class="rb-label">' + opt.n + '</span></button>';
-                    }).join('') +
+                '<div class="saman-row" style="border-top:0.5px solid var(--s-sep);">' +
+                    '<div class="saman-row-texts">' +
+                        '<span class="saman-row-title">قفل خودکار پس از بسته شدن</span>' +
+                        '<span class="saman-row-sub">' + ((s.passwordEnabled && s.password) ? 'پس از گذشت زمان انتخابی، دوباره رمز می‌خواهد.' : 'برای کارکرد این بخش، ابتدا رمز قفل برنامه را فعال کن.') + '</span>' +
+                    '</div>' +
+                    '<div class="saman-seg" data-seg-key="priv-autolock">' +
+                        [{ v: 0, n: 'فوری' }, { v: 5, n: '۵ دقیقه' }, { v: 10, n: '۱۰ دقیقه' }, { v: 20, n: '۲۰ دقیقه' }, { v: 30, n: '۳۰ دقیقه' }].map(function (opt) {
+                            var curCl = parseInt(s.autoCloseLockMinutes) || 0;
+                            return '<button type="button" class="saman-seg-btn row-btn' + (curCl === opt.v ? ' active' : '') + '" onclick="samanSegPick(this,\'autoCloseLockMinutes\',' + opt.v + ')">' + opt.n + '</button>';
+                        }).join('') +
+                    '</div>' +
                 '</div>' +
-                '<div style="font-size:10px;color:var(--text-muted);line-height:1.7;margin-top:4px">' +
-                    ((s.passwordEnabled && s.password)
-                        ? 'اگر بعد از بستن یا ترک اپ بیش از زمان انتخابی برنگردی، در ورود بعدی خودکار رمز می‌خواهد.'
-                        : '⚠️ برای کارکرد این بخش، ابتدا رمز قفل برنامه را در کادر بالا فعال کن.') +
+            '</section>' +
+            '<section class="saman-card">' +
+                '<div class="saman-card-head saman-card-head-row"><span>دستگاه‌های فعال</span><span class="saman-badge">نشست محلی</span></div>' +
+                '<div style="padding:12px 18px;" id="sessionsListInner"></div>' +
+            '</section>' +
+            '<section class="saman-card">' +
+                '<div class="saman-card-head">پشتیبان‌گیری و بازیابی</div>' +
+                '<div class="saman-row">' +
+                    '<div class="saman-row-texts"><span class="saman-row-title">دانلود پشتیبان</span><span class="saman-row-sub">دریافت فایل JSON از تنظیمات و شناسه کاربری</span></div>' +
+                    '<button type="button" class="saman-btn" onclick="exportBackup()">دانلود</button>' +
                 '</div>' +
-            '</div>' +
-            '<div class="setting-group">' +
-                '<label>دستگاه‌های فعال</label>' +
-                '<div id="sessionsListInner"></div>' +
-            '</div>' +
-            '<div class="setting-group">' +
-                '<label>بکاپ‌گیری و تاریخچه</label>' +
-                '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">' +
-                    '<button class="btn-primary" style="justify-content:center" onclick="exportBackup()">دانلود</button>' +
-                    '<label class="btn-secondary" style="cursor:pointer;justify-content:center"><input type="file" accept=".json" onchange="importBackup(event)" style="display:none">بازیابی</label>' +
+                '<div class="saman-row">' +
+                    '<div class="saman-row-texts"><span class="saman-row-title">بازیابی اطلاعات</span><span class="saman-row-sub">بازگرداندن تنظیمات از فایل پشتیبان قبلی</span></div>' +
+                    '<label class="saman-btn" style="cursor:pointer"><input type="file" accept=".json" onchange="importBackup(event)" style="display:none">بازیابی</label>' +
                 '</div>' +
-                '<button class="btn-secondary" style="width:100%;margin-top:8px;justify-content:center;color:#F87171" onclick="if(confirm(\'همه گفتگوهای ذخیره‌شده پاک شوند؟\')){localStorage.removeItem(\'siraj-history\');createNewChat(true);renderHistory();toast(\'همه گفتگوها پاک شد\',\'info\');}">پاک‌کردن همه گفتگوها</button>' +
-            '</div>' +
+            '</section>' +
+            '<section class="saman-danger-card">' +
+                '<div class="saman-row">' +
+                    '<div class="saman-row-texts"><span class="saman-row-title" style="color:#fb7185">پاک کردن همه گفتگوها</span><span class="saman-row-sub">تاریخچه گفتگوها و داده‌های موقت این مرورگر حذف می‌شوند.</span></div>' +
+                    '<button type="button" class="saman-btn-danger" onclick="if(confirm(\'همه گفتگوهای ذخیره‌شده پاک شوند؟\')){localStorage.removeItem(\'siraj-history\');createNewChat(true);renderHistory();toast(\'همه گفتگوها پاک شد\',\'info\');}">پاک کردن</button>' +
+                '</div>' +
+            '</section>' +
         '</div>' +
 
         '<div class="settings-content' + (settingsCat === 'about' ? ' active' : '') + '" data-cat="about">' +
-            '<div class="about-dahpat-top-band">' +
-                '<div class="about-dahpat-logo-wrap" aria-label="لوگوی رسمی استودیو داهپَت">' +
-                    '<img src="assets/dahpat-full-dark.svg" alt="Studio Dahpat" class="dahpat-logo-img dahpat-logo-dark">' +
-                    '<img src="assets/dahpat-full-light.svg" alt="Studio Dahpat" class="dahpat-logo-img dahpat-logo-light">' +
-                '</div>' +
-                '<div class="about-dahpat-brand-text">' +
-                    '<div class="about-dahpat-tag">استودیو داهپَت · Studio Dahpat</div>' +
-                    '<div class="about-dahpat-subtag">اکوسیستم آموزش هوشمند، نرم‌افزار و هوش مصنوعی</div>' +
-                '</div>' +
-            '</div>' +
-            '<div class="about-story-flat">' +
-                    '<div class="about-greeting">هر مسیر بزرگی در یادگیری، با یک چراغ روشن آغاز می‌شود؛ چراغی که نه فقط راه را نشان دهد، بلکه شوقِ رفتن را هم در دل زنده کند. به دنیای «سراج» خوش آمدید. 🌱</div>' +
-                    '<p class="about-para">' +
-                        'هوشواره‌ی «سراج» در استودیو داهپَت طراحی و توسعه یافته است؛ که حامد انصاری‌فر و محمدمهدی راهزانی پایه‌گذار استودیو داهپَت می‌باشند. ایده‌ی سراج از یک دغدغه‌ی واقعی و ملموس در فضای دانشگاهی شکل گرفت: اینکه چرا یادگیری زبان و ادبیات عربی باید همچنان در قالب‌های خشک و حفظ‌محور بماند، در حالی که فناوری‌های نوین می‌توانند آن را به تجربه‌ای زنده، عمیق و کاربردی تبدیل کنند؟' +
-                    '</p>' +
-                    '<div class="about-callout">' +
-                        '<div class="about-callout-title">سراج چیست؟</div>' +
-                        '<p class="about-para">' +
-                            'سراج (به معنای چراغ و فروغ دانش) تنها یک ربات گفتگوی ساده نیست؛ بلکه یک همراه آموزشی هوشمند و مهارت‌محور برای دانشجویان، اساتید و علاقه‌مندان زبان و ادبیات عربی است. در سراج تلاش شده است به‌جای ارائه پاسخ‌های خام، بر تقویت مهارت‌های اصیل زبان — از صرف و نحو و بلاغت گرفته تا مکالمه زنده در بخش «هم‌سخن» — تمرکز شود تا مسیر یادگیری از حالت طوطی‌وار خارج شده و به تسلط واقعی بینجامد.' +
-                        '</p>' +
+            '<section class="saman-card saman-about-hero">' +
+                '<div style="display:flex;align-items:center;gap:14px;">' +
+                    '<div class="saman-app-emblem"><svg width="34" height="34" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6C16.5 13.5 13 19.5 13 28v10h22V28c0-8.5-3.5-14.5-11-22z"/><path d="M24 15c-3.5 4.2-5 7.5-5 13v6h10v-6c0-5.5-1.5-8.8-5-13z"/><circle cx="24" cy="27" r="2.2" fill="currentColor"/></svg></div>' +
+                    '<div style="display:flex;flex-direction:column;gap:4px;">' +
+                        '<div style="display:flex;align-items:center;gap:8px;">' +
+                            '<strong style="font-size:19px;color:var(--s-text)">سراج</strong>' +
+                            '<span class="saman-badge accent">نسخه ' + (s.appVersion || '1.0') + '</span>' +
+                        '</div>' +
+                        '<span style="font-size:12px;color:var(--s-muted)">همراه هوشمند یادگیری زبان و ادبیات عربی · استودیو داهپت</span>' +
                     '</div>' +
-                    '<p class="about-para">' +
-                        'استودیو داهپَت در آغاز این مسیر روشن ایستاده است؛ مسیری که با پژوهش، خلاقیت و دغدغه‌ی تحول در شیوه‌های یادگیری پیش می‌رود و با همراهی و بازخورد شما روزبه‌روز پخته‌تر و کامل‌تر خواهد شد.' +
-                    '</p>' +
-                '<div class="about-closing">خوشحالیم که در این مسیر هم‌سفر ما هستید. ✨</div>' +
-            '</div>' +
-            '<div class="about-section-title" style="margin-top:10px">' +
-                '<svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>' +
-                'بنیان‌گذاران استودیو داهپَت' +
-            '</div>' +
-            '<div class="about-founders-horizontal">' +
-                '<div class="about-founder-hbar">' +
-                    '<div class="afc-avatar hamed">' +
-                        '<img src="assets/hamed-avatar.jpg" alt="حامد انصاری‌فر" onerror="this.onerror=null;this.src=\'creator.png\';this.onerror=function(){this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';}">' +
-                        '<span class="afc-monogram" style="display:none">ح ا</span>' +
-                    '</div>' +
-                    '<div class="afh-main">' +
-                        '<div class="afh-name-row"><span class="afc-name">حامد انصاری‌فر</span><span class="afh-badge">هم‌بنیان‌گذار</span></div>' +
-                        '<div class="afh-role-pills">' +
-                            '<span class="afh-role-pill">معمار و مدیر محصول</span>' +
-                            '<span class="afh-role-pill">طراح UI/UX</span>' +
-                            '<span class="afh-role-pill">طراح هویت بصری و گرافیک</span>' +
-                            '<span class="afh-role-pill">توسعه‌دهنده فرانت‌اند و وب</span>' +
-                            '<span class="afh-role-pill">طراح آموزشی (EdTech)</span>' +
-                            '<span class="afh-role-pill">مهندسی پرامپت و تغذیه مدل (RAG)</span>' +
+                '</div>' +
+            '</section>' +
+            '<div class="saman-sec-head">بنیان‌گذاران استودیو داهپت</div>' +
+            '<div class="saman-founders-grid">' +
+                '<article class="saman-card saman-founder-card">' +
+                    '<div class="saman-founder-head">' +
+                        '<div class="saman-monogram mono-blue">ح ا</div>' +
+                        '<div style="display:flex;flex-direction:column;gap:4px;">' +
+                            '<strong style="font-size:14.5px;color:var(--s-text)">حامد انصاری‌فر</strong>' +
+                            '<span class="saman-badge" style="width:fit-content">هم‌بنیان‌گذار</span>' +
                         '</div>' +
                     '</div>' +
-                '</div>' +
-                '<div class="about-founder-hbar">' +
-                    '<div class="afc-avatar mehdi">' +
-                        '<img src="assets/mehdi-avatar.jpg" alt="محمد مهدی راهزانی" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';">' +
-                        '<span class="afc-monogram">م ر</span>' +
+                    '<div class="saman-role-tags">' +
+                        '<span class="saman-role-tag">معمار و مدیر محصول</span>' +
+                        '<span class="saman-role-tag">طراح UI/UX</span>' +
+                        '<span class="saman-role-tag">طراح هویت بصری و گرافیک</span>' +
+                        '<span class="saman-role-tag">توسعه‌دهنده فرانت‌اند و وب</span>' +
+                        '<span class="saman-role-tag">طراح آموزشی (EdTech)</span>' +
+                        '<span class="saman-role-tag">مهندسی پرامپت و تغذیه مدل (RAG)</span>' +
                     '</div>' +
-                    '<div class="afh-main">' +
-                        '<div class="afh-name-row"><span class="afc-name">محمد مهدی راهزانی</span><span class="afh-badge">هم‌بنیان‌گذار</span></div>' +
-                        '<div class="afh-role-pills">' +
-                            '<span class="afh-role-pill">توسعه‌دهنده بک‌اند و پایتون</span>' +
-                            '<span class="afh-role-pill">طراح منطق محصول</span>' +
-                            '<span class="afh-role-pill">معمار داده و زیرساخت آفلاین</span>' +
-                            '<span class="afh-role-pill">متخصص فنی و مهندسی</span>' +
+                '</article>' +
+                '<article class="saman-card saman-founder-card">' +
+                    '<div class="saman-founder-head">' +
+                        '<div class="saman-monogram mono-ochre">م ر</div>' +
+                        '<div style="display:flex;flex-direction:column;gap:4px;">' +
+                            '<strong style="font-size:14.5px;color:var(--s-text)">محمد مهدی راهزانی</strong>' +
+                            '<span class="saman-badge" style="width:fit-content">هم‌بنیان‌گذار</span>' +
                         '</div>' +
                     '</div>' +
-                '</div>' +
+                    '<div class="saman-role-tags">' +
+                        '<span class="saman-role-tag">توسعه‌دهنده بک‌اند و پایتون</span>' +
+                        '<span class="saman-role-tag">طراح منطق محصول</span>' +
+                        '<span class="saman-role-tag">معمار داده و زیرساخت آفلاین</span>' +
+                        '<span class="saman-role-tag">متخصص فنی و مهندسی</span>' +
+                    '</div>' +
+                '</article>' +
             '</div>' +
-            '<div class="about-section-title">' +
-                '<svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>' +
-                'راه های ارتباطی' +
+            '<div class="saman-sec-head">راه‌های ارتباطی</div>' +
+            '<div class="saman-contact-grid">' +
+                [
+                    { title: 'ایمیل', val: 'ranshamed.fr@gmail.com', sq: 'sq-lapis', ic: '<rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/>' },
+                    { title: 'تلگرام', val: '@Ra_Nsss', sq: 'sq-sky', ic: '<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>' },
+                    { title: 'اینستاگرام', val: 'Hamed_Rans', sq: 'sq-rose', ic: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".7" fill="currentColor"/>' },
+                    { title: 'ایکس', val: 'Hamed_Rans', sq: 'sq-slate', ic: '<path d="M4 4l16 16M20 4L4 20"/>' }
+                ].map(function (c) {
+                    return '<button type="button" class="saman-contact-tile" onclick="samanCopyContact(\'' + c.val + '\',this)">' +
+                        '<span class="saman-ct-lead">' +
+                            '<span class="saman-sq ' + c.sq + '" style="width:32px;height:32px;border-radius:10px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + c.ic + '</svg></span>' +
+                            '<span style="display:flex;flex-direction:column;min-width:0;text-align:right;">' +
+                                '<span class="saman-ct-title">' + c.title + '</span>' +
+                                '<span class="saman-ct-val" dir="ltr">' + c.val + '</span>' +
+                            '</span>' +
+                        '</span>' +
+                        '<span class="saman-copy-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></span>' +
+                    '</button>';
+                }).join('') +
             '</div>' +
-            '<div class="about-contacts">' +
-                '<div class="contact-row" data-link="mailto:ranshamed.fr@gmail.com">' +
-                    '<div class="contact-icon"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg></div>' +
-                    '<div class="contact-info"><div class="contact-label">ایمیل</div><div class="contact-value">ranshamed.fr@gmail.com</div></div>' +
-                '</div>' +
-                '<div class="contact-row" data-link="https://t.me/Ra_Nsss">' +
-                    '<div class="contact-icon"><svg viewBox="0 0 24 24"><path d="M21 3 3 10l6 3 3 6 9-16z"/><path d="M9 13 21 3"/></svg></div>' +
-                    '<div class="contact-info"><div class="contact-label">تلگرام</div><div class="contact-value">@Ra_Nsss</div></div>' +
-                '</div>' +
-                '<div class="contact-row" data-link="https://instagram.com/Hamed_Rans">' +
-                    '<div class="contact-icon"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></div>' +
-                    '<div class="contact-info"><div class="contact-label">اینستاگرام</div><div class="contact-value">Hamed_Rans</div></div>' +
-                '</div>' +
-                '<div class="contact-row" data-link="https://x.com/Hamed_Rans">' +
-                    '<div class="contact-icon"><svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" fill="currentColor" stroke="none"/></svg></div>' +
-                    '<div class="contact-info"><div class="contact-label">ایکس</div><div class="contact-value">Hamed_Rans</div></div>' +
-                '</div>' +
-            '</div>' +
-            '<div class="siraj-version-badge" style="text-align:center;padding:14px 0;font-size:12px;color:var(--text-muted)">' +
-                'نسخه <span style="color:var(--accent);font-weight:900">' + (s.appVersion || '1.0') + '</span>' +
-            '</div>' +
+            '<div style="text-align:center;font-size:11.5px;color:var(--s-muted);padding:6px 0;" dir="ltr">Studio Dahpat · v' + (s.appVersion || '1.0') + '</div>' +
         '</div>';
 
+    /* Keep preview panel mounted in .settings-body so bottom-center slide animation works cleanly */
+    if (samanPvKeep) {
+        window.__samanPvPanel = samanPvKeep;
+        var sBodyEl = document.querySelector('#settingsModal .settings-body');
+        if (sBodyEl && samanPvKeep.parentElement !== sBodyEl) {
+            sBodyEl.appendChild(samanPvKeep);
+        }
+    }
+    /* Subtle staggered entrance animation when switching tabs OR sub-tabs */
+    if (window.__samanLastCat !== settingsCat || window.__samanSubAnimate) {
+        window.__samanLastCat = settingsCat;
+        window.__samanSubAnimate = false;
+        var activePane = wrap.querySelector('.settings-content[data-cat="' + settingsCat + '"]');
+        if (activePane) {
+            var animTarget = (settingsCat === 'appearance' && activePane.querySelector('.saman-app-body')) || activePane;
+            animTarget.classList.remove('saman-tab-enter');
+            void animTarget.offsetWidth;
+            animTarget.classList.add('saman-tab-enter');
+        }
+    }
+
     setTimeout(function () {
+        samanInitSegs();
         document.querySelectorAll('#settingsContentWrap input[type=range]').forEach(function (inp) {
             inp.setAttribute('dir', 'ltr');
             inp.style.direction = 'ltr';
@@ -5807,6 +6571,8 @@ function renderSettingsControls() {
                     setUserLevel(l);
                     profilePaneEl.querySelectorAll('.level-opt').forEach(function (x) { x.classList.remove('active'); });
                     b.classList.add('active');
+                    var pl = profilePaneEl.querySelector('#samanHeroLevel');
+                    if (pl) pl.textContent = 'سطح ' + LEVEL_LABELS[l];
                     if (window.toast) window.toast('سطح ' + LEVEL_LABELS[l] + ' انتخاب شد ✓', 'success');
                 };
             });
@@ -5818,6 +6584,8 @@ function renderSettingsControls() {
                     setDefaultView(v);
                     profilePaneEl.querySelectorAll('.default-view-opt').forEach(function (x) { x.classList.remove('active'); });
                     b.classList.add('active');
+                    var hv = profilePaneEl.querySelector('#samanDefaultViewHelper');
+                    if (hv) hv.textContent = 'با باز کردن سراج، تب «' + VIEW_LABELS[v] + '» نمایش داده می‌شود.';
                     if (window.toast) window.toast('تب دیفالت: ' + VIEW_LABELS[v], 'success');
                 };
             });
@@ -5836,6 +6604,13 @@ function renderSettingsControls() {
                     }, 350);
                 };
             }
+            var pn = profilePaneEl.querySelector('#profileName');
+            if (pn) {
+                pn.addEventListener('input', function () {
+                    var hn = profilePaneEl.querySelector('#samanHeroName');
+                    if (hn) hn.textContent = (pn.value || '').trim() || 'کاربر';
+                });
+            }
             var sp = profilePaneEl.querySelector('#profileSaveBtn');
             if (sp) {
                 sp.onclick = function () {
@@ -5851,6 +6626,7 @@ function renderSettingsControls() {
             }
         }
     }, 30);
+    updateSamanChrome();
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -6071,6 +6847,13 @@ window.addEventListener('load', () => {
                 flyLogoToTarget(slImg, hdrImg, function () {
                     if (sl) { sl.classList.add('hidden'); sl.classList.remove('fading-out'); }
                 });
+                setTimeout(function () {
+                    if (sl) { sl.classList.add('hidden'); sl.classList.remove('fading-out'); }
+                    var vc = document.getElementById('view-chat');
+                    if (vc) { vc.classList.add('active'); vc.style.display = ''; }
+                    if (document.body) document.body.classList.add('negah-view-active');
+                    if (typeof window.renderNegahBento === 'function') window.renderNegahBento(true);
+                }, 900);
             }
         }, wait);
     };
@@ -6207,6 +6990,18 @@ function hideAiPopup() {
     _aiPopupEl.classList.remove('show');
     setTimeout(function () { if (_aiPopupEl) { _aiPopupEl.remove(); _aiPopupEl = null; } }, 350);
 }
+
+document.addEventListener('DOMContentLoaded', function () {
+    setTimeout(function () {
+        if (typeof currentView === 'undefined' || !currentView) currentView = 'chat';
+        if (document.body && currentView === 'chat') document.body.classList.add('negah-view-active');
+        var vc = document.getElementById('view-' + currentView);
+        if (vc && !vc.classList.contains('active') && typeof switchView === 'function') {
+            switchView(currentView);
+        }
+        if (typeof window.renderNegahBento === 'function') window.renderNegahBento(false);
+    }, 60);
+});
 
 window.__showAiPopup = showAiPopup;
 window.__updateAiPopupContent = updateAiPopupContent;
