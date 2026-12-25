@@ -1201,6 +1201,8 @@
     const oldModeSlider = mobileLayout ? view.querySelector('.pbm-switch-slider') : null;
     const oldDesktopWeekSlider = !mobileLayout ? view.querySelector('.pbd-week-slider') : null;
     const oldDesktopModeSlider = !mobileLayout ? view.querySelector('.pbd-switch-slider') : null;
+    const oldQueueCard = !mobileLayout ? view.querySelector('.pbd-queue-card') : null;
+    const oldQueueHeight = oldQueueCard ? oldQueueCard.getBoundingClientRect().height : 0;
     const previousScrollTop = view.querySelector('.pbm-scroll')?.scrollTop || 0;
     freezePillAtCurrentPosition(oldMobileSlider);
     freezePillAtCurrentPosition(oldModeSlider);
@@ -1738,6 +1740,29 @@
     wrap.appendChild(queueCard);
     scroll.appendChild(wrap);
     view.appendChild(scroll);
+
+    if (shouldAnimateSwitch && oldQueueHeight > 0) {
+      const targetHeight = queueCard.getBoundingClientRect().height;
+      if (Math.abs(targetHeight - oldQueueHeight) > 2) {
+        queueCard.style.height = `${oldQueueHeight}px`;
+        queueCard.style.overflow = 'hidden';
+        queueCard.getBoundingClientRect();
+        requestAnimationFrame(() => {
+          queueCard.style.transition = 'height 400ms cubic-bezier(0.22, 1, 0.36, 1)';
+          queueCard.style.height = `${targetHeight}px`;
+        });
+        const cleanup = () => {
+          queueCard.style.removeProperty('height');
+          queueCard.style.removeProperty('overflow');
+          queueCard.style.removeProperty('transition');
+        };
+        queueCard.addEventListener('transitionend', (e) => {
+          if (e.target === queueCard && e.propertyName === 'height') cleanup();
+        }, { once: true });
+        setTimeout(cleanup, 450);
+      }
+    }
+
     requestAnimationFrame(() => {
       updateDesktopWeekSlider(strip);
       updateDesktopModeSlider(dModeSwitch);
