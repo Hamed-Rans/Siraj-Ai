@@ -35,45 +35,81 @@ html[data-theme="lapis-light"] {
     inset 0 2px 0 rgba(255, 255, 255, 1),
     inset 0 -3px 8px rgba(15, 27, 51, 0.045);
   --soft: #7587a6;
+  --good: #059669;
+  --good-soft: rgba(5, 150, 105, 0.10);
+  --good-border: rgba(5, 150, 105, 0.26);
+  --danger: #e11d48;
+  --danger-soft: rgba(225, 29, 72, 0.09);
+  --ai-shell-bg: linear-gradient(172deg, rgba(255, 255, 255, 0.97) 0%, rgba(247, 250, 255, 0.97) 100%);
+  --ai-rail-bg: rgba(241, 245, 252, 0.62);
+  --ai-composer-fade: linear-gradient(to top, rgba(247, 250, 255, 0.98) 54%, rgba(247, 250, 255, 0) 100%);
+  --verse-bg: rgba(29, 78, 216, 0.045);
 }
 html[data-theme="lapis-dark"] {
   --glass-dock: rgba(12, 22, 46, 0.88);
-  --island-outer-pill: rgba(14, 25, 50, 0.88);
-  --answer-bg: linear-gradient(165deg, rgba(24, 41, 78, 0.97) 0%, rgba(11, 20, 42, 0.98) 100%);
-  --answer-border: rgba(125, 211, 252, 0.26);
+  --island-outer-pill: rgba(14, 25, 50, 0.90);
+  --answer-bg: linear-gradient(165deg, rgba(23, 39, 75, 0.98) 0%, rgba(10, 19, 40, 0.98) 100%);
+  --answer-border: rgba(125, 211, 252, 0.24);
   --answer-shadow:
     0 38px 80px -10px rgba(0, 0, 0, 0.72),
     0 16px 36px -8px rgba(37, 99, 235, 0.26),
-    0 0 0 1px rgba(173, 205, 255, 0.14),
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.28),
+    0 0 0 1px rgba(173, 205, 255, 0.13),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.26),
     inset 0 -3px 10px rgba(0, 0, 0, 0.38);
   --soft: #667899;
+  --good: #34d399;
+  --good-soft: rgba(52, 211, 153, 0.14);
+  --good-border: rgba(52, 211, 153, 0.30);
+  --danger: #fb7185;
+  --danger-soft: rgba(244, 63, 94, 0.14);
+  --ai-shell-bg: linear-gradient(172deg, rgba(14, 26, 54, 0.97) 0%, rgba(8, 16, 34, 0.99) 100%);
+  --ai-rail-bg: rgba(7, 14, 30, 0.52);
+  --ai-composer-fade: linear-gradient(to top, rgba(8, 16, 34, 0.99) 54%, rgba(8, 16, 34, 0) 100%);
+  --verse-bg: rgba(56, 189, 248, 0.08);
 }
 html[data-theme="paper"] {
   --glass-dock: rgba(254, 249, 239, 0.92);
-  --island-outer-pill: rgba(247, 240, 226, 0.92);
+  --island-outer-pill: rgba(246, 238, 223, 0.94);
   --answer-bg: linear-gradient(165deg, #fffefb 0%, #f7efe0 100%);
-  --answer-border: rgba(120, 86, 48, 0.22);
+  --answer-border: rgba(120, 86, 48, 0.20);
   --answer-shadow:
     0 34px 70px -14px rgba(48, 36, 24, 0.24),
     0 14px 28px -8px rgba(14, 116, 144, 0.12),
     0 0 0 1px rgba(255, 252, 246, 0.85),
     inset 0 2px 0 rgba(255, 255, 255, 0.96),
-    inset 0 -3px 8px rgba(48, 36, 24, 0.055);
+    inset 0 -3px 8px rgba(48, 36, 24, 0.05);
   --soft: #8a7865;
+  --good: #047857;
+  --good-soft: rgba(4, 120, 87, 0.10);
+  --good-border: rgba(4, 120, 87, 0.28);
+  --danger: #be123c;
+  --danger-soft: rgba(190, 18, 60, 0.09);
+  --ai-shell-bg: linear-gradient(172deg, #fffdf8 0%, #f8f1e4 100%);
+  --ai-rail-bg: rgba(239, 229, 211, 0.52);
+  --ai-composer-fade: linear-gradient(to top, rgba(248, 241, 228, 0.98) 54%, rgba(248, 241, 228, 0) 100%);
+  --verse-bg: rgba(14, 116, 144, 0.06);
 }
 html[data-theme="carbon"] {
   --glass-dock: rgba(21, 24, 31, 0.90);
-  --island-outer-pill: rgba(24, 27, 35, 0.90);
-  --answer-bg: linear-gradient(165deg, rgba(34, 38, 49, 0.98) 0%, rgba(18, 20, 27, 0.98) 100%);
-  --answer-border: rgba(255, 255, 255, 0.18);
+  --island-outer-pill: rgba(24, 27, 35, 0.92);
+  --answer-bg: linear-gradient(165deg, rgba(33, 37, 48, 0.98) 0%, rgba(17, 19, 26, 0.99) 100%);
+  --answer-border: rgba(255, 255, 255, 0.16);
   --answer-shadow:
     0 38px 80px -10px rgba(0, 0, 0, 0.78),
     0 16px 34px -8px rgba(34, 211, 238, 0.16),
-    0 0 0 1px rgba(255, 255, 255, 0.10),
+    0 0 0 1px rgba(255, 255, 255, 0.09),
     inset 0 1.5px 0 rgba(255, 255, 255, 0.22),
     inset 0 -3px 10px rgba(0, 0, 0, 0.45);
   --soft: #667085;
+  --good: #34d399;
+  --good-soft: rgba(52, 211, 153, 0.14);
+  --good-border: rgba(52, 211, 153, 0.30);
+  --danger: #fb7185;
+  --danger-soft: rgba(244, 63, 94, 0.14);
+  --ai-shell-bg: linear-gradient(172deg, rgba(22, 25, 33, 0.98) 0%, rgba(13, 15, 20, 0.99) 100%);
+  --ai-rail-bg: rgba(11, 13, 18, 0.62);
+  --ai-composer-fade: linear-gradient(to top, rgba(13, 15, 20, 0.99) 54%, rgba(13, 15, 20, 0) 100%);
+  --verse-bg: rgba(34, 211, 238, 0.08);
 }
 html[data-theme^="dark"] {
   --island-outer-pill: color-mix(in srgb, var(--panel-bg, #12161E) 90%, #000 10%);
@@ -81,6 +117,12 @@ html[data-theme^="dark"] {
   --answer-border: var(--border-strong, rgba(255, 255, 255, 0.16));
   --answer-shadow: 0 36px 76px -12px rgba(0, 0, 0, 0.72), inset 0 1.5px 0 rgba(255, 255, 255, 0.18);
   --soft: var(--text-muted, #8a9ab5);
+  --danger: #fb7185;
+  --danger-soft: rgba(244, 63, 94, 0.14);
+  --ai-shell-bg: linear-gradient(172deg, color-mix(in srgb, var(--panel-bg, #12161E) 97%, #fff 3%) 0%, var(--panel-bg, #0d1220) 100%);
+  --ai-rail-bg: rgba(0, 0, 0, 0.24);
+  --ai-composer-fade: linear-gradient(to top, color-mix(in srgb, var(--panel-bg, #0d1220) 98%, transparent) 54%, transparent 100%);
+  --verse-bg: var(--accent-soft);
 }
 html[data-theme^="light"] {
   --island-outer-pill: color-mix(in srgb, var(--panel-bg, #ffffff) 92%, #e6ecf8 8%);
@@ -88,6 +130,12 @@ html[data-theme^="light"] {
   --answer-border: var(--border-strong, rgba(15, 27, 51, 0.14));
   --answer-shadow: 0 32px 68px -14px rgba(15, 27, 51, 0.22), inset 0 2px 0 #ffffff;
   --soft: var(--text-muted, #5a6b80);
+  --danger: #e11d48;
+  --danger-soft: rgba(225, 29, 72, 0.09);
+  --ai-shell-bg: linear-gradient(172deg, rgba(255, 255, 255, 0.97) 0%, rgba(247, 250, 255, 0.97) 100%);
+  --ai-rail-bg: rgba(241, 245, 252, 0.62);
+  --ai-composer-fade: linear-gradient(to top, rgba(247, 250, 255, 0.98) 54%, rgba(247, 250, 255, 0) 100%);
+  --verse-bg: rgba(29, 78, 216, 0.045);
 }
 
 /* ── 3) Header Top Fade Mask ── */
@@ -129,43 +177,115 @@ html[data-ai-stage="fullscreen"] .siraj-header-top-fade { opacity: 0; }
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%);
 }
 
-/* ── 4) Shared AI Brand / History / Inline Controls / Stream Words ── */
-.gh-ai-inline-controls { display: none; align-items: center; gap: 5px; flex-shrink: 0; }
+/* ── 4) Calm Minimal AI Controls, Borderless History Rail & Quiet Editorial Messages ── */
+.gh-ai-inline-controls { display: none; align-items: center; gap: 3px; flex-shrink: 0; }
 .ai-ws-brand-emblem, .ai-ws-sub { display: none; }
 .ai-ws-brand-copy { display: inline-flex; flex-direction: column; min-width: 0; }
+/* Naked borderless minimal header buttons (exact reference prototype style!) */
 #aiWorkspace .ai-ws-btn,
 #ghTitleIsland .gh-ai-inline-controls .ai-ws-btn {
-  background: var(--subtle-strong, rgba(255, 255, 255, 0.08)) !important;
-  border: 1px solid var(--border, rgba(255, 255, 255, 0.12)) !important;
+  background: transparent !important;
+  border: none !important;
   box-shadow: none !important;
-  color: var(--text-main) !important;
-  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  border-radius: 12px !important;
+  color: var(--muted, var(--text-muted)) !important;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.15s ease !important;
 }
 #aiWorkspace .ai-ws-btn:hover,
 #ghTitleIsland .gh-ai-inline-controls .ai-ws-btn:hover {
-  background: var(--accent-soft) !important;
-  border-color: rgba(var(--accent-rgb), 0.34) !important;
+  background: var(--subtle-strong, rgba(255, 255, 255, 0.09)) !important;
+  color: var(--text, var(--text-main)) !important;
 }
+#aiWorkspace .ai-ws-btn:active,
+#ghTitleIsland .gh-ai-inline-controls .ai-ws-btn:active {
+  transform: scale(0.93) !important;
+}
+#aiWorkspace .ai-ws-min-btn:hover,
+#ghTitleIsland .gh-ai-inline-controls .ai-ws-min-btn:hover {
+  background: var(--danger-soft, rgba(244, 63, 94, 0.14)) !important;
+  color: var(--danger, #fb7185) !important;
+}
+#aiWorkspace .ai-ws-model-pill,
+#ghTitleIsland .ai-ws-model-pill {
+  background: transparent !important;
+  border: none !important;
+  color: var(--soft, var(--text-muted)) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  padding: 2px 6px !important;
+}
+
+/* Calm borderless history rows (no nested heavy cards!) */
 #aiFsHistoryList {
   display: flex !important;
   flex-direction: column !important;
-  gap: 8px !important;
+  gap: 2px !important;
   padding-bottom: 10px !important;
 }
 #aiFsHistoryList .history-item {
   flex: 0 0 auto !important;
   flex-shrink: 0 !important;
-  min-height: 62px !important;
-  padding: 11px 13px !important;
+  min-height: 40px !important;
+  padding: 8px 11px !important;
   margin-bottom: 0 !important;
-  border-radius: 16px !important;
-  background: color-mix(in srgb, var(--panel-bg, var(--card-solid)) 76%, var(--subtle-strong, rgba(255, 255, 255, 0.08)) 24%) !important;
-  border: 1px solid var(--border, rgba(255, 255, 255, 0.1)) !important;
+  border-radius: 12px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: var(--muted, var(--text-muted)) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  transition: background 0.16s ease, color 0.16s ease !important;
 }
-html[data-theme^="light"] #aiFsHistoryList .history-item { background: rgba(255, 255, 255, 0.88) !important; }
+#aiFsHistoryList .history-item:hover {
+  background: var(--subtle, rgba(255, 255, 255, 0.05)) !important;
+  color: var(--text, var(--text-main)) !important;
+}
 #aiFsHistoryList .history-item.active {
-  background: var(--accent-soft) !important;
-  border-color: rgba(var(--accent-rgb), 0.44) !important;
+  background: var(--subtle-strong, rgba(255, 255, 255, 0.09)) !important;
+  color: var(--text, var(--text-main)) !important;
+  font-weight: 800 !important;
+}
+
+/* Quiet Editorial AI Messages & Calm User Pill inside #aiWorkspace */
+#aiWorkspace #box .msg-wrap.user {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+}
+#aiWorkspace #box .msg-wrap.user .msg {
+  width: fit-content !important;
+  max-width: 82% !important;
+  padding: 10px 16px !important;
+  border-radius: 22px 22px 6px 22px !important;
+  background: var(--subtle-strong, rgba(255, 255, 255, 0.09)) !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: var(--text, var(--text-main)) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1.75 !important;
+}
+#aiWorkspace #box .msg-wrap.bot:not(.siraj-thinking-wrap) .msg {
+  width: 100% !important;
+  max-width: 100% !important;
+  padding: 4px 2px !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  color: var(--text, var(--text-main)) !important;
+  font-size: 13.5px !important;
+  line-height: 1.92 !important;
+}
+#aiWorkspace #box .msg-wrap.bot:not(.siraj-thinking-wrap) .msg-actions {
+  opacity: 0.62;
+  transition: opacity 0.2s ease;
+}
+#aiWorkspace #box .msg-wrap.bot:not(.siraj-thinking-wrap):hover .msg-actions {
+  opacity: 1;
 }
 
 /* Word-by-word stream fade & blinking pill cursor */
@@ -962,53 +1082,36 @@ html body #aiDynamicIsland .adi-plus-wrap.open .adi-plus-tray {
     margin-inline-start: calc(min(426px, 43vw) + 28px) !important;
   }
 
-  /* Right-Side AI Panel: Exact reference prototype slide-in spring + layered glass */
+  /* Right-Side AI Panel: Exact quiet minimal prototype glass shell */
   html body #appContainer #aiWorkspace.ai-workspace,
   html body #appContainer[data-ai-stage] #aiWorkspace.ai-workspace {
     position: fixed !important;
     top: 86px !important;
     right: 14px !important;
-    bottom: 14px !important;
+    bottom: auto !important;
     left: auto !important;
     width: min(426px, 43vw) !important;
     min-width: min(426px, 43vw) !important;
-    max-width: 43vw !important;
+    max-width: none !important;
     height: calc(100vh - 100px) !important;
-    max-height: calc(100vh - 100px) !important;
+    max-height: none !important;
     margin: 0 !important;
-    border-radius: 30px !important;
-    background: var(--answer-bg, var(--sheet-bg, var(--card-solid))) !important;
-    backdrop-filter: blur(32px) saturate(165%) !important;
-    -webkit-backdrop-filter: blur(32px) saturate(165%) !important;
-    border: 1px solid var(--answer-border, var(--border-strong, var(--border))) !important;
+    border-radius: 32px !important;
+    background: var(--ai-shell-bg, var(--sheet-bg, var(--card-solid))) !important;
+    backdrop-filter: blur(36px) saturate(175%) !important;
+    -webkit-backdrop-filter: blur(36px) saturate(175%) !important;
+    border: 1px solid var(--border-strong, var(--border)) !important;
     box-shadow: var(--answer-shadow, -18px 0 60px rgba(15, 27, 51, 0.18)) !important;
     z-index: 65 !important;
     transform-origin: center right !important;
-    will-change: transform, opacity;
+    will-change: transform, opacity, width, height, top, right, border-radius;
     transition:
-      transform 0.54s cubic-bezier(0.2, 1.04, 0.34, 1),
-      opacity 0.30s ease,
-      border-radius 0.42s ease !important;
+      transform 0.50s cubic-bezier(0.2, 1.04, 0.34, 1),
+      opacity 0.26s ease !important;
   }
-  html body #appContainer #aiWorkspace.ai-workspace::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 16%;
-    right: 16%;
-    height: 2px;
-    border-radius: 999px;
-    background: var(--accent-grad, var(--accent));
-    opacity: 0;
-    filter: blur(1px);
-    transition: opacity 0.45s ease 0.12s;
-    pointer-events: none;
-    z-index: 25;
-  }
-  html body #appContainer[data-ai-stage="docked"] #aiWorkspace.ai-workspace::before,
-  html body #appContainer[data-ai-stage="fullscreen"] #aiWorkspace.ai-workspace::before { opacity: 0.72; }
+  html body #appContainer #aiWorkspace.ai-workspace::before { content: none !important; display: none !important; }
   html body #appContainer[data-ai-stage="island"] #aiWorkspace.ai-workspace {
-    transform: translateX(calc(100% + 28px)) scale(0.985) !important;
+    transform: translateX(calc(100% + 36px)) scale(0.985) !important;
     opacity: 0 !important;
     pointer-events: none !important;
     overflow: hidden !important;
@@ -1018,21 +1121,35 @@ html body #aiDynamicIsland .adi-plus-wrap.open .adi-plus-tray {
     opacity: 1 !important;
     pointer-events: auto !important;
   }
+  html body #appContainer #aiWorkspace.ai-workspace.ai-spring-rect {
+    transition: opacity 0.22s ease !important;
+  }
 
-  /* Composer inside Right Panel & Fullscreen */
-  #aiWorkspace .input-wrapper { padding: 10px 12px 12px !important; }
+  /* Composer Dock with soft vertical fade & oval glass shell */
+  #aiWorkspace .input-wrapper {
+    padding: 8px 12px 13px !important;
+    background: var(--ai-composer-fade, transparent) !important;
+    border: none !important;
+  }
   #aiWorkspace .composer-inner {
     width: 100% !important;
     margin: 0 auto !important;
     display: flex !important;
     flex-direction: row !important;
     align-items: center !important;
-    gap: 8px !important;
-    padding: 6px 8px !important;
+    gap: 6px !important;
+    padding: 5px 6px !important;
     border-radius: 999px !important;
     background: var(--island-outer-pill) !important;
+    backdrop-filter: blur(24px) !important;
+    -webkit-backdrop-filter: blur(24px) !important;
     border: 1px solid var(--border-strong, var(--border)) !important;
-    box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.25) !important;
+    box-shadow: 0 10px 26px -8px rgba(15, 27, 51, 0.12), inset 0 1px 0 var(--specular, rgba(255, 255, 255, 0.2)) !important;
+    transition: border-color 0.22s ease, box-shadow 0.22s ease !important;
+  }
+  #aiWorkspace .composer-inner:focus-within {
+    border-color: var(--accent) !important;
+    box-shadow: 0 12px 28px -8px rgba(15, 27, 51, 0.16), 0 0 0 3px var(--accent-soft) !important;
   }
   #aiWorkspace .image-preview-wrap { display: none; }
   #aiWorkspace .image-preview-wrap.has-img,
@@ -1040,11 +1157,12 @@ html body #aiDynamicIsland .adi-plus-wrap.open .adi-plus-tray {
   #aiWorkspace .composer-bottom-bar { order: 0 !important; flex: 1 1 auto !important; min-width: 0 !important; }
   #aiWorkspace .composer-top-controls { order: 1 !important; width: auto !important; flex: 0 0 auto !important; justify-content: flex-end !important; }
   #aiWorkspace .composer-bottom-bar .input-bar {
-    background: var(--sheet-bg, var(--card-solid)) !important;
+    min-height: 42px !important;
+    background: var(--card-solid, var(--sheet-bg)) !important;
     border: 1px solid var(--border) !important;
     border-radius: 999px !important;
-    padding: 5px 14px !important;
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.03) !important;
+    padding: 5px 15px !important;
+    box-shadow: none !important;
   }
   #aiWorkspace .composer-bottom-bar .input-bar-shell { border-radius: 999px !important; box-shadow: none !important; }
   #aiWorkspace .composer-bottom-bar .input-bar-shell::before,
@@ -1059,22 +1177,26 @@ html body #aiDynamicIsland .adi-plus-wrap.open .adi-plus-tray {
     box-sizing: border-box !important; overflow: hidden !important;
     backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
     animation: none !important; filter: none !important;
-    background: var(--subtle-strong, rgba(255, 255, 255, 0.09)) !important;
-    border: 1px solid var(--border) !important;
+    background: transparent !important;
+    border: none !important;
     color: var(--text, var(--text-main)) !important; box-shadow: none !important;
-    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease !important;
+    transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease !important;
+  }
+  #aiWorkspace .send-btn.smart-morph-btn:hover,
+  #aiWorkspace .composer-plus-btn:hover {
+    background: var(--subtle-strong, rgba(255, 255, 255, 0.09)) !important;
   }
   #aiWorkspace .send-btn.smart-morph-btn::before,
   #aiWorkspace .send-btn.smart-morph-btn::after,
   #aiWorkspace .composer-plus-btn::before,
   #aiWorkspace .composer-plus-btn::after { content: none !important; display: none !important; }
   #aiWorkspace .composer-plus-wrap.open .composer-plus-btn {
-    background: var(--accent-soft) !important; border-color: rgba(var(--accent-rgb), 0.36) !important;
+    background: var(--accent-soft) !important;
     color: var(--accent) !important; transform: rotate(45deg) !important;
   }
   #aiWorkspace .send-btn.smart-morph-btn.has-content,
   #aiWorkspace .send-btn.smart-morph-btn.pause-mode {
-    background: var(--accent-grad, var(--accent)) !important; border-color: transparent !important;
+    background: var(--accent-grad, var(--accent)) !important;
     color: #FFFFFF !important; box-shadow: var(--accent-glow, none) !important;
   }
   #aiWorkspace .composer-plus-tray.compact-plus-tray {
@@ -1083,75 +1205,123 @@ html body #aiDynamicIsland .adi-plus-wrap.open .adi-plus-tray {
     box-shadow: var(--answer-shadow, 0 20px 44px -18px rgba(0, 0, 0, 0.45)) !important;
   }
 
-  /* Polished Fullscreen AI matching the reference prototype glass & silky spring animation */
-  @keyframes aiFsSoftIn {
-    0% { opacity: 0.45; transform: scale(0.955); filter: blur(4px); }
-    100% { opacity: 1; transform: scale(1); filter: blur(0); }
+  /* Quiet Fullscreen AI + Dashboard Retreat + Seamless 272px Rail + Centered 740px Measure */
+  html body #appContainer[data-ai-stage="fullscreen"] #mainChat {
+    transform: scale(0.955) translateY(8px) !important;
+    opacity: 0.22 !important;
+    pointer-events: none !important;
   }
-  @keyframes aiDockSoftIn {
-    0% { opacity: 0.5; transform: translateX(18px) scale(0.965); filter: blur(3px); }
-    100% { opacity: 1; transform: translateX(0) scale(1); filter: blur(0); }
+  html body #appContainer[data-ai-stage="fullscreen"] #sirajGlobalHeader > :is(#ghTitleIsland, #ghLeftIslands, #aiDynamicIsland) {
+    opacity: 0 !important;
+    transform: translateY(-14px) scale(0.97) !important;
+    pointer-events: none !important;
   }
   html body #appContainer[data-ai-stage="fullscreen"] #aiWorkspace.ai-workspace {
-    inset: 14px !important;
-    width: auto !important;
+    top: 14px !important;
+    right: 14px !important;
+    bottom: auto !important;
+    left: auto !important;
+    width: calc(100vw - 28px) !important;
     min-width: 0 !important;
     max-width: none !important;
-    height: auto !important;
+    height: calc(100vh - 28px) !important;
     max-height: none !important;
     border-radius: 30px !important;
-    background: var(--answer-bg, var(--sheet-bg, var(--card-solid))) !important;
-    border: 1px solid var(--answer-border, var(--border-strong)) !important;
+    background: var(--ai-shell-bg, var(--sheet-bg, var(--card-solid))) !important;
+    border: 1px solid var(--border-strong) !important;
     box-shadow: var(--answer-shadow) !important;
     z-index: 560 !important;
     transform: translateX(0) scale(1) !important;
     opacity: 1 !important;
   }
-  html body #appContainer[data-ai-stage="fullscreen"] #aiWorkspace.ai-workspace.ai-fs-minimal-in {
-    animation: aiFsSoftIn 0.48s cubic-bezier(0.2, 1.04, 0.34, 1) both !important;
+  html body #appContainer[data-ai-stage="fullscreen"] #aiWorkspace .ai-fs-sidebar {
+    position: relative !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    right: 0 !important;
+    height: 100% !important;
+    max-height: none !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    box-sizing: border-box !important;
+    width: 272px !important;
+    flex-shrink: 0 !important;
+    background: var(--ai-rail-bg, transparent) !important;
+    border: none !important;
+    border-left: 1px solid var(--border) !important;
+    box-shadow: none !important;
+    padding: 16px 14px 14px !important;
+    gap: 14px !important;
+    transition: width 0.44s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease !important;
   }
-  html body #appContainer[data-ai-stage="docked"] #aiWorkspace.ai-workspace.ai-dock-minimal-in {
-    animation: aiDockSoftIn 0.44s cubic-bezier(0.2, 1.04, 0.34, 1) both !important;
+  html body #appContainer[data-ai-stage="fullscreen"] #aiWsHeader .ai-ws-controls {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    gap: 4px !important;
+  }
+  html body #appContainer[data-ai-stage="fullscreen"] #aiWorkspace .ai-fs-sb-search {
+    background: var(--subtle, rgba(255, 255, 255, 0.05)) !important;
+    border: none !important;
+    border-radius: 12px !important;
+    box-shadow: none !important;
+  }
+  html body #appContainer[data-ai-stage="fullscreen"] #aiWorkspace .ai-fs-new-btn {
+    background: var(--subtle-strong, rgba(255, 255, 255, 0.09)) !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 12px !important;
+    color: var(--text, var(--text-main)) !important;
+  }
+  html body #appContainer[data-ai-stage="fullscreen"] #aiWsHeader {
+    height: 62px !important;
+    padding: 0 22px !important;
+    background: transparent !important;
+    border-bottom: none !important;
+    box-shadow: none !important;
+  }
+  html body #appContainer[data-ai-stage="fullscreen"] #aiWsHeader .ai-ws-title-grp {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    height: auto !important;
+    padding: 6px 10px !important;
+    border-radius: 14px !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  html body #appContainer[data-ai-stage="fullscreen"] #aiWsHeader .ai-ws-orb {
+    display: inline-block !important;
+    width: 8px !important;
+    height: 8px !important;
+    border-radius: 999px !important;
+    background: var(--accent) !important;
+    box-shadow: none !important;
+    animation: none !important;
+  }
+  html body #appContainer[data-ai-stage="fullscreen"] #aiWsHeader .ai-ws-brand-emblem { display: none !important; }
+  html body #appContainer[data-ai-stage="fullscreen"] #aiWsHeader .ai-ws-title {
+    font-size: 13.5px !important;
+    font-weight: 800 !important;
+    color: var(--text, var(--text-main)) !important;
+  }
+  html body #appContainer[data-ai-stage="fullscreen"] #aiWsHeader .ai-ws-sub { display: none !important; }
+  #appContainer[data-ai-stage="fullscreen"] #aiWorkspace #box {
+    padding: 72px 28px 104px !important;
+  }
+  #appContainer[data-ai-stage="fullscreen"] #aiWorkspace #box > * {
+    max-width: 740px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    width: 100% !important;
+  }
+  #appContainer[data-ai-stage="fullscreen"] #aiWorkspace .input-wrapper {
+    padding: 10px 24px 20px !important;
   }
   #appContainer[data-ai-stage="fullscreen"] #aiWorkspace .composer-inner {
-    max-width: min(680px, 88%) !important;
-    padding: 7px 10px !important;
-  }
-  #appContainer[data-ai-stage="fullscreen"] #aiWorkspace .send-btn.smart-morph-btn,
-  #appContainer[data-ai-stage="fullscreen"] #aiWorkspace .composer-plus-btn {
-    width: 40px !important; min-width: 40px !important; max-width: 40px !important;
-    height: 40px !important; min-height: 40px !important; max-height: 40px !important;
-  }
-  #appContainer[data-ai-stage="fullscreen"] #aiWorkspace #box { padding: 76px 24px 98px !important; }
-  html body #appContainer[data-ai-stage="fullscreen"] .ai-fs-sidebar,
-  html body #appContainer[data-ai-stage="fullscreen"] .ai-chat-pane { animation: none !important; }
-  html body #appContainer[data-ai-stage="fullscreen"] .ai-fs-sidebar {
-    background: color-mix(in srgb, var(--panel-bg, var(--card-solid)) 88%, var(--primary, var(--bg-base)) 12%) !important;
-  }
-  html[data-theme^="light"] body #appContainer[data-ai-stage="fullscreen"] .ai-fs-sidebar { background: rgba(255, 255, 255, 0.92) !important; }
-  html body #appContainer[data-ai-stage="fullscreen"] #aiWsHeader .ai-ws-title-grp {
-    display: inline-flex !important; align-items: center !important; gap: 10px !important;
-    height: 54px !important; padding: 6px 14px 6px 16px !important; border-radius: 999px !important;
-    background: var(--glass, var(--card-solid)) !important;
-    border: 1px solid var(--border-strong, var(--border)) !important;
-    box-shadow: var(--shadow-island, 0 12px 28px rgba(0, 0, 0, 0.34)) !important;
-  }
-  html body #appContainer[data-ai-stage="fullscreen"] #aiWsHeader .ai-ws-orb { display: none !important; }
-  html body #appContainer[data-ai-stage="fullscreen"] #aiWsHeader .ai-ws-brand-emblem {
-    display: inline-flex !important; align-items: center !important; justify-content: center !important;
-    width: 38px !important; height: 38px !important; flex-shrink: 0 !important;
-  }
-  html body #appContainer[data-ai-stage="fullscreen"] #aiWsHeader .ai-ws-brand-emblem img {
-    width: 38px !important; height: 38px !important; object-fit: contain !important; border-radius: 10px !important;
-  }
-  html body #appContainer[data-ai-stage="fullscreen"] #aiWsHeader .ai-ws-title {
-    font-family: var(--font-display-header, 'Estedad', 'Vazirmatn', sans-serif) !important;
-    font-size: 16.5px !important; font-weight: 800 !important; line-height: 1.15 !important; color: var(--text-main) !important;
-  }
-  html body #appContainer[data-ai-stage="fullscreen"] #aiWsHeader .ai-ws-title .accent-word { color: var(--accent) !important; }
-  html body #appContainer[data-ai-stage="fullscreen"] #aiWsHeader .ai-ws-sub {
-    display: block !important; font-size: 10.5px !important; font-weight: 500 !important;
-    color: var(--text-muted) !important; line-height: 1.2 !important; white-space: nowrap !important;
+    max-width: 740px !important;
   }
 }
 
@@ -1280,16 +1450,13 @@ html body #aiDynamicIsland .adi-plus-wrap.open .adi-plus-tray {
   }
   html body #appContainer[data-ai-stage="docked"] .ai-mobile-sheet-scrim { opacity: 1 !important; pointer-events: auto !important; }
   html body #appContainer[data-ai-stage] .ai-workspace {
-    background: var(--answer-bg, var(--sheet-bg, var(--card-solid))) !important;
-    border: 1px solid var(--answer-border, var(--border-strong)) !important;
+    background: var(--ai-shell-bg, var(--sheet-bg, var(--card-solid))) !important;
+    border: 1px solid var(--border-strong) !important;
     box-shadow: var(--answer-shadow) !important;
-    backdrop-filter: blur(30px) saturate(165%) !important;
-    -webkit-backdrop-filter: blur(30px) saturate(165%) !important;
+    backdrop-filter: blur(34px) saturate(175%) !important;
+    -webkit-backdrop-filter: blur(34px) saturate(175%) !important;
   }
-  html body #appContainer[data-ai-stage] .ai-workspace::before {
-    content: ''; position: absolute; top: 0; left: 18%; right: 18%; height: 2px; border-radius: 999px;
-    background: var(--accent-grad, var(--accent)); opacity: 0.7; filter: blur(1px); pointer-events: none; z-index: 25;
-  }
+  html body #appContainer[data-ai-stage] .ai-workspace::before { content: none !important; display: none !important; }
   html body #appContainer[data-ai-stage="island"] .ai-workspace {
     position: fixed !important; top: auto !important; left: 10px !important; right: 10px !important; bottom: 10px !important;
     width: auto !important; height: 60dvh !important; border-radius: 30px !important;

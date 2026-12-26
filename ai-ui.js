@@ -58,8 +58,80 @@
         inputMorph:    { stiffness: 270, damping: 19.5, mass: 1.0 },
         notifMorph:    { stiffness: 245, damping: 18.0, mass: 1.0 },
         lineStretch:   { stiffness: 165, damping: 14.8, mass: 1.04 },
-        squash:        { stiffness: 295, damping: 15,   mass: 0.9 }
+        squash:        { stiffness: 295, damping: 15,   mass: 0.9 },
+        fsExpand:      { stiffness: 215, damping: 21.5, mass: 1.0 },
+        fsCollapse:    { stiffness: 240, damping: 23.5, mass: 1.0 }
     };
+
+    /* Exact SpringValue rect morph between docked right panel <-> fullscreen AI (desktop) */
+    function getDockedWsRect() {
+        return {
+            top: 86,
+            right: 14,
+            width: Math.min(426, Math.round(window.innerWidth * 0.43)),
+            height: Math.max(360, window.innerHeight - 100),
+            radius: 32
+        };
+    }
+    function getFsWsRect() {
+        return {
+            top: 14,
+            right: 14,
+            width: Math.max(360, window.innerWidth - 28),
+            height: Math.max(360, window.innerHeight - 28),
+            radius: 30
+        };
+    }
+    const wsRect = {
+        top: new SpringValue(86, SPRING_PRESETS.fsExpand),
+        right: new SpringValue(14, SPRING_PRESETS.fsExpand),
+        width: new SpringValue(426, SPRING_PRESETS.fsExpand),
+        height: new SpringValue(700, SPRING_PRESETS.fsExpand),
+        radius: new SpringValue(32, SPRING_PRESETS.fsExpand),
+        rafId: null,
+        lastTime: 0
+    };
+    function clearWsInlineRect() {
+        const ws = document.getElementById('aiWorkspace');
+        if (!ws) return;
+        ws.classList.remove('ai-spring-rect');
+        ['top', 'right', 'width', 'height', 'border-radius'].forEach(function (p) { ws.style.removeProperty(p); });
+    }
+    function applyWsRect(ws) {
+        ws.style.setProperty('top', wsRect.top.value.toFixed(2) + 'px', 'important');
+        ws.style.setProperty('right', wsRect.right.value.toFixed(2) + 'px', 'important');
+        ws.style.setProperty('width', Math.max(280, wsRect.width.value).toFixed(2) + 'px', 'important');
+        ws.style.setProperty('height', Math.max(300, wsRect.height.value).toFixed(2) + 'px', 'important');
+        ws.style.setProperty('border-radius', Math.max(18, wsRect.radius.value).toFixed(2) + 'px', 'important');
+    }
+    function animateWsRectTo(fromRect, toRect, preset) {
+        const ws = document.getElementById('aiWorkspace');
+        if (!ws || isMobileVp()) return;
+        ws.classList.add('ai-spring-rect');
+        ['top', 'right', 'width', 'height', 'radius'].forEach(function (k) {
+            wsRect[k].value = fromRect[k];
+            wsRect[k].velocity = 0;
+            wsRect[k].setConfig(preset);
+            wsRect[k].setTarget(toRect[k]);
+        });
+        applyWsRect(ws);
+        if (wsRect.rafId) return;
+        wsRect.lastTime = performance.now();
+        const tick = function (now) {
+            const dt = (now - wsRect.lastTime) / 1000;
+            wsRect.lastTime = now;
+            wsRect.top.step(dt); wsRect.right.step(dt); wsRect.width.step(dt); wsRect.height.step(dt); wsRect.radius.step(dt);
+            applyWsRect(ws);
+            const done = wsRect.top.isSettled() && wsRect.right.isSettled() && wsRect.width.isSettled() && wsRect.height.isSettled() && wsRect.radius.isSettled();
+            if (done) {
+                wsRect.rafId = null;
+                clearWsInlineRect();
+            } else {
+                wsRect.rafId = requestAnimationFrame(tick);
+            }
+        };
+        wsRect.rafId = requestAnimationFrame(tick);
+    }
 
     function getIdleDims() {
         if (isMobileVp()) {
@@ -774,7 +846,18 @@
 
         window.toggleAiFullscreen = function () {
             if (typeof window.getAiStage !== 'function' || typeof window.setAiStage !== 'function') return;
-            window.setAiStage(window.getAiStage() === 'fullscreen' ? 'docked' : 'fullscreen');
+            const prev = window.getAiStage();
+            const next = prev === 'fullscreen' ? 'docked' : 'fullscreen';
+            if (!isMobileVp() && (prev === 'docked' || prev === 'fullscreen')) {
+                const fromR = prev === 'fullscreen' ? getFsWsRect() : getDockedWsRect();
+                const toR = next === 'fullscreen' ? getFsWsRect() : getDockedWsRect();
+                window.setAiStage(next);
+                const ws = document.getElementById('aiWorkspace');
+                if (ws) ws.classList.remove('ai-fs-minimal-in', 'ai-dock-minimal-in');
+                animateWsRectTo(fromR, toR, next === 'fullscreen' ? SPRING_PRESETS.fsExpand : SPRING_PRESETS.fsCollapse);
+                return;
+            }
+            window.setAiStage(next);
         };
 
         window.toggleAiDockedHistory = function (ev) {
