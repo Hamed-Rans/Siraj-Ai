@@ -1,9 +1,12 @@
 /* ==========================================================================
    AI-UI.JS — Studio Dahpat 60fps SpringValue Dynamic Island Engine
-   Exact damped-harmonic-oscillator physics & 4-state single-shell morphing
-   ported from the user's reference prototype for desktop (>=761px),
-   connected directly to Siraj's real backend streaming & right-side AI slot.
-   Mobile (<=760px) preserves the Grok half-sheet drag & back-button UX.
+   Unified across Desktop (>=761px) and Mobile (<=760px):
+   - Damped harmonic oscillator physics (5 independent springs: w, h, r, sx, sy)
+   - Mobile collision-push header exit/return (#ghTitleIsland & #ghLeftIslands)
+   - Integrated in-app notifications inside the Dynamic Island (view-notif)
+   - Smooth plus-tray open & close animation (delayed overflow clipping)
+   - Hold "نما" shortcut stays on current tab (برنامه / توان / نما)
+   - Mobile Grok half-sheet drag & back-button guard preserved
    ========================================================================== */
 (function () {
     'use strict';
@@ -53,41 +56,79 @@
         jellyExpand:   { stiffness: 215, damping: 15.2, mass: 1.06 },
         jellyCollapse: { stiffness: 255, damping: 19.2, mass: 1.0 },
         inputMorph:    { stiffness: 270, damping: 19.5, mass: 1.0 },
+        notifMorph:    { stiffness: 245, damping: 18.0, mass: 1.0 },
         lineStretch:   { stiffness: 165, damping: 14.8, mass: 1.04 },
         squash:        { stiffness: 295, damping: 15,   mass: 0.9 }
     };
 
+    function getIdleDims() {
+        if (isMobileVp()) {
+            const w = Math.min(168, Math.max(136, window.innerWidth - 210));
+            return { w: w, h: 46, r: 23 };
+        }
+        return { w: 236, h: 52, r: 26 };
+    }
+    function getInputDims() {
+        if (isMobileVp()) {
+            return { w: Math.min(368, window.innerWidth - 20), h: 52, r: 26 };
+        }
+        return { w: Math.min(375, window.innerWidth - 28), h: 54, r: 27 };
+    }
+    function getThinkingDims() {
+        if (isMobileVp()) {
+            return { w: Math.min(208, window.innerWidth - 40), h: 46, r: 23 };
+        }
+        return { w: 210, h: 44, r: 22 };
+    }
+    function getAnswerWidth() {
+        return isMobileVp() ? Math.min(372, window.innerWidth - 20) : Math.min(440, window.innerWidth - 28);
+    }
+    function getNotifDims(text) {
+        const len = (text || '').length;
+        if (isMobileVp()) {
+            const w = Math.min(window.innerWidth - 22, Math.max(236, Math.round(len * 6.8 + 84)));
+            return { w: w, h: 48, r: 24 };
+        }
+        const w = Math.min(410, Math.max(286, Math.round(len * 7.2 + 96)));
+        return { w: w, h: 52, r: 26 };
+    }
+
     const islandState = {
-        mode: 'idle',
+        mode: 'idle',           // 'idle' | 'input' | 'thinking' | 'streaming' | 'answer' | 'notif'
         currentQuery: '',
         lastAnswerHeight: 0,
         streamWordCount: 0,
         streamDelayTimer: null,
+        notifTimer: null,
+        notifDrainTimer: null,
+        notifQueue: [],
+        trayCloseTimer: null,
         rafId: null,
         lastTime: 0,
         pendingText: ''
     };
 
-    const IDLE_W = 236;
-    const IDLE_H = 52;
-    const IDLE_R = 26;
-
+    const initDims = getIdleDims();
     const springs = {
-        w: new SpringValue(IDLE_W, SPRING_PRESETS.jellyCollapse),
-        h: new SpringValue(IDLE_H, SPRING_PRESETS.jellyCollapse),
-        r: new SpringValue(IDLE_R, SPRING_PRESETS.jellyCollapse),
+        w: new SpringValue(initDims.w, SPRING_PRESETS.jellyCollapse),
+        h: new SpringValue(initDims.h, SPRING_PRESETS.jellyCollapse),
+        r: new SpringValue(initDims.r, SPRING_PRESETS.jellyCollapse),
         sx: new SpringValue(1, SPRING_PRESETS.squash),
         sy: new SpringValue(1, SPRING_PRESETS.squash)
     };
 
     function getEls() {
         return {
+            header: document.getElementById('sirajGlobalHeader'),
             island: document.getElementById('aiDynamicIsland'),
             glow: document.getElementById('island-ambient-glow'),
             viewIdle: document.getElementById('adiPillView'),
             viewInput: document.getElementById('adiExpandedView'),
             viewThinking: document.getElementById('adiThinkingView'),
             viewAnswer: document.getElementById('adiAnswerView'),
+            viewNotif: document.getElementById('adiNotifView'),
+            notifIcon: document.getElementById('adiNotifIcon'),
+            notifText: document.getElementById('adiNotifText'),
             input: document.getElementById('aiIslandInput'),
             queryPreview: document.getElementById('answerQueryPreview'),
             streamBody: document.getElementById('adiAnswerBody'),
@@ -96,25 +137,59 @@
         };
     }
 
+    /* Push mobile logo (right) & profile/notif pill (left) outward in real-time lockstep
+       with the expanding Dynamic Island, and bring them smoothly back on collapse */
+    function applyMobileHeaderPush(curW) {
+        const header = document.getElementById('sirajGlobalHeader');
+        if (!header) return;
+        if (!isMobileVp()) {
+            header.style.removeProperty('--adi-push-rx');
+            header.style.removeProperty('--adi-push-lx');
+            header.style.removeProperty('--adi-push-op');
+            header.style.removeProperty('--adi-push-sc');
+            header.classList.remove('adi-mob-header-pushed');
+            return;
+        }
+        const idleW = getIdleDims().w;
+        const delta = Math.max(0, (curW - idleW) / 2);
+        if (delta <= 1 && islandState.mode === 'idle') {
+            header.style.setProperty('--adi-push-rx', '0px');
+            header.style.setProperty('--adi-push-lx', '0px');
+            header.style.setProperty('--adi-push-op', '1');
+            header.style.setProperty('--adi-push-sc', '1');
+            header.classList.remove('adi-mob-header-pushed');
+            return;
+        }
+        const progress = Math.min(1, delta / 52);
+        const pushPx = Math.round(delta * 1.15 + progress * 28);
+        const op = Math.max(0, 1 - progress * 1.45);
+        const sc = Math.max(0.84, 1 - progress * 0.14);
+        header.style.setProperty('--adi-push-rx', pushPx + 'px');
+        header.style.setProperty('--adi-push-lx', (-pushPx) + 'px');
+        header.style.setProperty('--adi-push-op', op.toFixed(3));
+        header.style.setProperty('--adi-push-sc', sc.toFixed(3));
+        header.classList.toggle('adi-mob-header-pushed', progress > 0.22);
+    }
+
     function applyShellInline(island, w, h, r, sx, sy) {
         if (!island) return;
-        island.style.setProperty('width', Math.max(120, w).toFixed(2) + 'px', 'important');
-        island.style.setProperty('height', Math.max(38, h).toFixed(2) + 'px', 'important');
-        island.style.setProperty('border-radius', Math.max(14, r).toFixed(2) + 'px', 'important');
+        const safeW = Math.max(120, w);
+        const safeH = Math.max(38, h);
+        const safeR = Math.max(14, r);
+        island.style.setProperty('width', safeW.toFixed(2) + 'px', 'important');
+        island.style.setProperty('height', safeH.toFixed(2) + 'px', 'important');
+        island.style.setProperty('border-radius', safeR.toFixed(2) + 'px', 'important');
         island.style.setProperty('transform', 'scale(' + sx.toFixed(4) + ', ' + sy.toFixed(4) + ')', 'important');
+        applyMobileHeaderPush(safeW);
     }
 
     function startPhysicsLoop() {
-        if (isMobileVp() || islandState.rafId) return;
+        if (islandState.rafId) return;
         const els = getEls();
         if (!els.island) return;
         islandState.lastTime = performance.now();
 
         const tick = function (now) {
-            if (isMobileVp()) {
-                islandState.rafId = null;
-                return;
-            }
             const dt = (now - islandState.lastTime) / 1000;
             islandState.lastTime = now;
 
@@ -135,6 +210,7 @@
 
             if (settled) {
                 islandState.rafId = null;
+                applyMobileHeaderPush(springs.w.target);
             } else {
                 islandState.rafId = requestAnimationFrame(tick);
             }
@@ -144,7 +220,6 @@
     }
 
     function animateShellTo(widthPx, heightPx, radiusPx, preset, jellyKick) {
-        if (isMobileVp()) return;
         const p = preset || SPRING_PRESETS.jellyExpand;
         springs.w.setConfig(p);
         springs.h.setConfig(p);
@@ -165,7 +240,8 @@
             idle: els.viewIdle,
             input: els.viewInput,
             thinking: els.viewThinking,
-            answer: els.viewAnswer
+            answer: els.viewAnswer,
+            notif: els.viewNotif
         };
         Object.keys(map).forEach(function (k) {
             if (map[k]) map[k].classList.toggle('is-active', k === key);
@@ -185,30 +261,49 @@
         }
     }
 
+    function clearNotifTimer() {
+        if (islandState.notifTimer) {
+            clearTimeout(islandState.notifTimer);
+            islandState.notifTimer = null;
+        }
+    }
+
+    function scheduleNotifDrain() {
+        if (islandState.notifDrainTimer) clearTimeout(islandState.notifDrainTimer);
+        if (!islandState.notifQueue.length) return;
+        islandState.notifDrainTimer = setTimeout(function () {
+            islandState.notifDrainTimer = null;
+            if (islandState.mode === 'idle' && islandState.notifQueue.length) {
+                const next = islandState.notifQueue.shift();
+                presentNotif(next.msg, next.type, next.durationMs);
+            }
+        }, 280);
+    }
+
     function syncAnswerHeight(isInitialOpen) {
-        if (isMobileVp()) return;
         if (islandState.mode !== 'streaming' && islandState.mode !== 'answer') return;
         const els = getEls();
         if (!els.viewAnswer) return;
-        const targetWidth = Math.min(440, window.innerWidth - 28);
+        const targetWidth = getAnswerWidth();
         els.viewAnswer.style.width = targetWidth + 'px';
-        const maxH = Math.max(220, window.innerHeight - 130);
+        const maxH = Math.max(200, window.innerHeight - (isMobileVp() ? 150 : 130));
+        const minH = isMobileVp() ? 148 : 176;
         const measuredH = Math.min(els.viewAnswer.offsetHeight + 4, maxH);
 
         if (isInitialOpen) {
-            const initialH = Math.max(176, measuredH);
+            const initialH = Math.max(minH, measuredH);
             islandState.lastAnswerHeight = initialH;
-            animateShellTo(targetWidth, initialH, 36, SPRING_PRESETS.jellyExpand, { x: 0.42, y: 0.56 });
+            animateShellTo(targetWidth, initialH, isMobileVp() ? 28 : 36, SPRING_PRESETS.jellyExpand, { x: 0.38, y: 0.52 });
             return;
         }
 
-        const desiredH = Math.max(176, measuredH);
+        const desiredH = Math.max(minH, measuredH);
         if (Math.abs(desiredH - islandState.lastAnswerHeight) >= 4) {
             const isGrowing = desiredH > islandState.lastAnswerHeight;
             islandState.lastAnswerHeight = desiredH;
             springs.h.setConfig(SPRING_PRESETS.lineStretch);
             springs.h.setTarget(desiredH);
-            if (isGrowing) springs.sy.impulse(0.16);
+            if (isGrowing) springs.sy.impulse(0.14);
             startPhysicsLoop();
         }
     }
@@ -238,73 +333,86 @@
         syncAnswerHeight(false);
     }
 
-    function transitionToIdle() {
+    function closePlusTraySmooth() {
+        const els = getEls();
+        if (els.plusWrap) els.plusWrap.classList.remove('open');
+    }
+
+    function transitionToIdle(skipNotifDrain) {
         clearStreamTimer();
+        clearNotifTimer();
         const els = getEls();
         const wasExpanded = islandState.mode === 'streaming' || islandState.mode === 'answer';
         setIslandState('idle');
         if (els.glow) els.glow.classList.remove('is-breathing');
         if (els.island) {
-            els.island.classList.remove('expanded', 'adi-closing', 'adi-answering', 'adi-prominent', 'adi-done', 'ai-busy', 'adi-tray-open', 'adi-answer-out');
+            els.island.classList.remove('expanded', 'adi-closing', 'adi-answering', 'adi-prominent', 'adi-done', 'ai-busy', 'adi-answer-out', 'adi-notif-on');
+            els.island.removeAttribute('data-notif-type');
         }
-        if (els.plusWrap) els.plusWrap.classList.remove('open');
+        closePlusTraySmooth();
         if (els.input) { els.input.blur(); els.input.value = ''; }
         if (els.morphBtn) els.morphBtn.classList.remove('has-text', 'visible');
         springs.sx.setTarget(1);
         springs.sy.setTarget(1);
         showView('idle');
+        const idle = getIdleDims();
         animateShellTo(
-            IDLE_W,
-            IDLE_H,
-            IDLE_R,
+            idle.w,
+            idle.h,
+            idle.r,
             SPRING_PRESETS.jellyCollapse,
-            wasExpanded ? { x: -0.36, y: -0.42 } : { x: -0.16, y: -0.14 }
+            wasExpanded ? { x: -0.34, y: -0.38 } : { x: -0.14, y: -0.12 }
         );
+        if (!skipNotifDrain) scheduleNotifDrain();
     }
 
     function transitionToInput() {
-        if (isMobileVp()) return;
         const els = getEls();
         if (!els.island) return;
         clearStreamTimer();
+        clearNotifTimer();
+        if (islandState.notifDrainTimer) { clearTimeout(islandState.notifDrainTimer); islandState.notifDrainTimer = null; }
         setIslandState('input');
-        els.island.classList.remove('adi-closing', 'adi-just-closed', 'adi-answering', 'adi-prominent', 'adi-tray-open');
+        els.island.classList.remove('adi-closing', 'adi-just-closed', 'adi-answering', 'adi-prominent', 'adi-notif-on');
+        els.island.removeAttribute('data-notif-type');
         els.island.classList.add('expanded');
         if (els.glow) els.glow.classList.remove('is-breathing');
         springs.sx.setTarget(1);
         springs.sy.setTarget(1);
-        const targetW = Math.min(375, window.innerWidth - 28);
+        const dims = getInputDims();
         showView('input');
-        animateShellTo(targetW, 54, 27, SPRING_PRESETS.inputMorph, { x: 0.28, y: 0.16 });
+        animateShellTo(dims.w, dims.h, dims.r, SPRING_PRESETS.inputMorph, { x: 0.26, y: 0.14 });
         if (typeof syncAllAiUi === 'function') syncAllAiUi();
         if (typeof window.adiRenderFileChip === 'function') window.adiRenderFileChip();
         if (typeof window.adiSyncMorphBtn === 'function') window.adiSyncMorphBtn();
+        if (isMobileVp() && typeof window.adiShowFastTip === 'function') window.adiShowFastTip();
         setTimeout(function () {
             if (islandState.mode === 'input' && els.input) {
-                try { els.input.focus(); } catch (_) {}
+                try { els.input.focus({ preventScroll: true }); } catch (_) { try { els.input.focus(); } catch (_) {} }
             }
-        }, 170);
+        }, 120);
     }
 
     function transitionToThinking() {
-        if (isMobileVp()) return;
         const els = getEls();
         if (!els.island) return;
         clearStreamTimer();
+        clearNotifTimer();
         setIslandState('thinking');
         islandState.streamWordCount = 0;
         islandState.pendingText = '';
-        els.island.classList.remove('expanded', 'adi-closing', 'adi-prominent', 'adi-done', 'adi-tray-open', 'adi-answer-out');
+        els.island.classList.remove('expanded', 'adi-closing', 'adi-prominent', 'adi-done', 'adi-answer-out', 'adi-notif-on');
+        els.island.removeAttribute('data-notif-type');
         els.island.classList.add('adi-answering', 'ai-busy');
-        if (els.plusWrap) els.plusWrap.classList.remove('open');
+        closePlusTraySmooth();
         if (els.input) els.input.blur();
         if (els.glow) els.glow.classList.add('is-breathing');
         showView('thinking');
-        animateShellTo(210, 44, 22, SPRING_PRESETS.jellyCollapse, { x: -0.26, y: 0.14 });
+        const dims = getThinkingDims();
+        animateShellTo(dims.w, dims.h, dims.r, SPRING_PRESETS.jellyCollapse, { x: -0.24, y: 0.14 });
     }
 
     function transitionToStreaming() {
-        if (isMobileVp()) return;
         const els = getEls();
         if (!els.island || (islandState.mode === 'streaming' || islandState.mode === 'answer')) return;
         setIslandState('streaming');
@@ -330,14 +438,76 @@
         }, 230);
     }
 
-    /* ── 2) Mobile Short Phrases ── */
+    /* ── 2) Integrated Dynamic Island In-App Notifications ── */
+    const NOTIF_ICONS = {
+        success: '<svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>',
+        error:   '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16h.01"/></svg>',
+        warning: '<svg viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4M12 17h.01"/></svg>',
+        info:    '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>'
+    };
+
+    function presentNotif(msg, type, durationMs) {
+        const els = getEls();
+        if (!els.island || !els.viewNotif || !els.notifText || !els.notifIcon) return false;
+        const kind = NOTIF_ICONS[type] ? type : 'info';
+        const cleanMsg = String(msg || '').replace(/\s+/g, ' ').trim();
+        if (!cleanMsg) return false;
+        clearNotifTimer();
+        setIslandState('notif');
+        els.island.classList.add('adi-notif-on');
+        els.island.setAttribute('data-notif-type', kind);
+        els.notifIcon.innerHTML = NOTIF_ICONS[kind];
+        els.notifText.textContent = cleanMsg;
+        showView('notif');
+        const dims = getNotifDims(cleanMsg);
+        animateShellTo(dims.w, dims.h, dims.r, SPRING_PRESETS.notifMorph, { x: 0.22, y: 0.12 });
+        islandState.notifTimer = setTimeout(function () {
+            islandState.notifTimer = null;
+            if (islandState.mode === 'notif') transitionToIdle();
+        }, Math.max(1800, durationMs || 3200));
+        return true;
+    }
+
+    window.showIslandNotif = function (msg, type, durationMs) {
+        const els = getEls();
+        if (!els.island || !els.viewNotif) return false;
+        // If AI workspace is covering the screen (fullscreen), let fallback toast display
+        const stage = typeof window.getAiStage === 'function' ? window.getAiStage() : 'island';
+        if (stage === 'fullscreen') return false;
+        if (islandState.mode === 'idle') {
+            return presentNotif(msg, type, durationMs);
+        }
+        if (islandState.mode === 'notif') {
+            return presentNotif(msg, type, durationMs);
+        }
+        if (islandState.notifQueue.length < 5) {
+            islandState.notifQueue.push({ msg: msg, type: type, durationMs: durationMs });
+        }
+        return true;
+    };
+
+    window.dismissIslandNotif = function (ev) {
+        if (ev) ev.stopPropagation();
+        if (islandState.mode === 'notif') transitionToIdle();
+    };
+
+    /* Public hook for mobile hold "نما" button (stays on current page!) */
+    window.adiExpandForHold = function () {
+        transitionToInput();
+        const inp = document.getElementById('aiIslandInput');
+        if (inp) {
+            try { inp.focus({ preventScroll: true }); } catch (_) { try { inp.focus(); } catch (_) {} }
+        }
+    };
+
+    /* ── 3) Mobile Short Phrases ── */
     const MOBILE_PILL_PHRASES = ['از سراج بپرس', 'معنی واژه؟', 'برنامه‌ریزی؟'];
     let _mobIdx = 0;
     function syncMobilePillLabel() {
         if (!isMobileVp()) return;
         const lbl = document.getElementById('adiPillLabel');
         const di = document.getElementById('aiDynamicIsland');
-        if (!lbl || !di || di.classList.contains('expanded') || di.classList.contains('adi-answering')) return;
+        if (!lbl || !di || islandState.mode !== 'idle') return;
         const txt = (lbl.textContent || '').trim();
         if (!MOBILE_PILL_PHRASES.includes(txt)) lbl.textContent = MOBILE_PILL_PHRASES[0];
     }
@@ -346,7 +516,7 @@
         if (!lbl || !window.MutationObserver) return;
         syncMobilePillLabel();
         new MutationObserver(function () {
-            if (!isMobileVp()) return;
+            if (!isMobileVp() || islandState.mode !== 'idle') return;
             const cur = (lbl.textContent || '').trim();
             if (!MOBILE_PILL_PHRASES.includes(cur)) {
                 _mobIdx = (_mobIdx + 1) % MOBILE_PILL_PHRASES.length;
@@ -355,7 +525,7 @@
         }).observe(lbl, { childList: true, characterData: true, subtree: true });
     }
 
-    /* ── 3) Sync Merged Desktop Header Model Badge ── */
+    /* ── 4) Sync Merged Desktop Header Model Badge ── */
     function syncMergedHeaderBadge() {
         const src = document.getElementById('aiWsModelPill');
         const dst = document.getElementById('ghAiModelPill');
@@ -379,7 +549,7 @@
         }
     }
 
-    /* ── 4) History Buttons & Stage Handlers ── */
+    /* ── 5) History Buttons & Unified Spring Hooks (Desktop + Mobile) ── */
     function setHistoryBtnsActive(on) {
         ['aiDockedHistoryBtn', 'ghAiHistoryBtn'].forEach(function (id) {
             const btn = document.getElementById(id);
@@ -390,13 +560,13 @@
         });
     }
 
-    function bindDesktopSpringHooks() {
+    function bindSpringHooks() {
         const els = getEls();
         if (!els.island) return;
-        if (!isMobileVp()) {
-            applyShellInline(els.island, IDLE_W, IDLE_H, IDLE_R, 1, 1);
-            if (els.viewAnswer) els.viewAnswer.style.width = Math.min(440, window.innerWidth - 28) + 'px';
-        }
+        const idle = getIdleDims();
+        applyShellInline(els.island, idle.w, idle.h, idle.r, 1, 1);
+        if (els.viewAnswer) els.viewAnswer.style.width = getAnswerWidth() + 'px';
+
         if (els.input) {
             els.input.addEventListener('input', function () {
                 const has = !!(els.input.value.trim()) || (typeof currentFile !== 'undefined' && !!currentFile);
@@ -407,7 +577,7 @@
             });
         }
 
-        /* Magnetic hover on idle state (exact prototype feel) */
+        /* Magnetic hover on desktop idle state */
         els.island.addEventListener('mouseenter', function () {
             if (!isMobileVp() && islandState.mode === 'idle') {
                 springs.sx.setTarget(1.028);
@@ -423,54 +593,77 @@
             }
         });
 
-        /* Toggle overflow:visible while #adiPlusTray is open */
+        /* Smooth open AND close animation for #adiPlusTray:
+           keep .adi-tray-open (overflow: visible) for 360ms after .open is removed so closing isn't clipped! */
         if (els.plusWrap && window.MutationObserver) {
             new MutationObserver(function () {
                 const open = els.plusWrap.classList.contains('open');
-                els.island.classList.toggle('adi-tray-open', open && islandState.mode === 'input');
+                if (open && islandState.mode === 'input') {
+                    if (islandState.trayCloseTimer) { clearTimeout(islandState.trayCloseTimer); islandState.trayCloseTimer = null; }
+                    els.island.classList.add('adi-tray-open');
+                } else {
+                    if (islandState.trayCloseTimer) clearTimeout(islandState.trayCloseTimer);
+                    islandState.trayCloseTimer = setTimeout(function () {
+                        islandState.trayCloseTimer = null;
+                        if (!els.plusWrap.classList.contains('open')) {
+                            els.island.classList.remove('adi-tray-open');
+                        }
+                    }, 360);
+                }
             }).observe(els.plusWrap, { attributes: true, attributeFilter: ['class'] });
         }
 
-        /* Close input on outside click */
+        /* Close input on outside click / tap */
         document.addEventListener('mousedown', function (e) {
-            if (!isMobileVp() && islandState.mode === 'input') {
-                if (!els.island.contains(e.target)) transitionToIdle();
+            if (islandState.mode === 'input' && !els.island.contains(e.target)) {
+                transitionToIdle();
             }
         });
+        document.addEventListener('touchstart', function (e) {
+            if (isMobileVp() && islandState.mode === 'input' && !els.island.contains(e.target)) {
+                if (!e.target.closest || !e.target.closest('.nav-btn-chat')) {
+                    transitionToIdle();
+                }
+            }
+        }, { passive: true });
 
         /* Responsive resize sync */
         window.addEventListener('resize', function () {
-            if (isMobileVp()) return;
-            if (islandState.mode === 'input') {
-                animateShellTo(Math.min(375, window.innerWidth - 28), 54, 27, SPRING_PRESETS.inputMorph);
+            if (islandState.mode === 'idle') {
+                const d = getIdleDims();
+                animateShellTo(d.w, d.h, d.r, SPRING_PRESETS.jellyCollapse);
+            } else if (islandState.mode === 'input') {
+                const d = getInputDims();
+                animateShellTo(d.w, d.h, d.r, SPRING_PRESETS.inputMorph);
+            } else if (islandState.mode === 'thinking') {
+                const d = getThinkingDims();
+                animateShellTo(d.w, d.h, d.r, SPRING_PRESETS.jellyCollapse);
             } else if (islandState.mode === 'streaming' || islandState.mode === 'answer') {
-                const tw = Math.min(440, window.innerWidth - 28);
+                const tw = getAnswerWidth();
                 if (els.viewAnswer) els.viewAnswer.style.width = tw + 'px';
                 springs.w.setTarget(tw);
                 syncAnswerHeight(false);
                 startPhysicsLoop();
             }
+            applyMobileHeaderPush(springs.w.value);
         });
 
         /* Wrap handleDynamicIslandClick */
-        const origClick = window.handleDynamicIslandClick;
         window.handleDynamicIslandClick = function (ev) {
             if (ev) ev.stopPropagation();
-            if (isMobileVp()) return origClick ? origClick.apply(this, arguments) : undefined;
             if (islandState.mode === 'idle') transitionToInput();
+            else if (islandState.mode === 'notif') transitionToIdle();
         };
 
         /* Wrap collapseDynamicIsland */
-        const origCollapse = window.collapseDynamicIsland;
-        window.collapseDynamicIsland = function (skipPillStart) {
-            if (isMobileVp()) return origCollapse ? origCollapse.apply(this, arguments) : undefined;
+        window.collapseDynamicIsland = function () {
             if (islandState.mode === 'input') transitionToIdle();
         };
 
         /* Wrap sendFromDynamicIsland to capture query text for preview */
         const origSend = window.sendFromDynamicIsland;
         if (typeof origSend === 'function' && !origSend.__springWrapped) {
-            const wrappedSend = function (ev) {
+            const wrappedSend = function () {
                 const inp = document.getElementById('aiIslandInput');
                 islandState.currentQuery = inp ? inp.value.trim() : '';
                 return origSend.apply(this, arguments);
@@ -479,44 +672,41 @@
             window.sendFromDynamicIsland = wrappedSend;
         }
 
-        /* Wrap adiShowAnswer */
+        /* Wrap adiShowAnswer (both desktop AND mobile!) */
         const origShow = window.adiShowAnswer;
         window.adiShowAnswer = function () {
             const res = origShow ? origShow.apply(this, arguments) : undefined;
-            if (!isMobileVp()) {
-                transitionToThinking();
-                /* Watch #box for streamed updates and mirror into word-by-word spring view */
-                if (typeof ADI !== 'undefined') {
-                    clearInterval(ADI.__springPoll);
-                    ADI.__springPoll = setInterval(function () {
-                        if (islandState.mode !== 'thinking' && islandState.mode !== 'streaming') {
-                            clearInterval(ADI.__springPoll);
-                            return;
-                        }
-                        const box = document.getElementById('box');
-                        const bots = box ? box.querySelectorAll('.msg-wrap.bot') : [];
-                        const last = bots.length ? bots[bots.length - 1] : null;
-                        if (!last || last === ADI.prevBot) return;
-                        const isThinking = last.classList.contains('siraj-thinking-wrap') || !!last.querySelector('.siraj-thinking-msg');
-                        if (isThinking) return;
-                        const msg = last.querySelector('.msg');
-                        if (!msg) return;
-                        const streamSpan = msg.querySelector('.stream-text');
-                        const txt = (streamSpan ? streamSpan.textContent : msg.textContent) || '';
-                        if (txt.trim().length > 0 || !chatInFlight) {
-                            islandState.pendingText = txt;
-                            if (islandState.mode === 'thinking') {
-                                transitionToStreaming();
-                            } else if (!islandState.streamDelayTimer) {
-                                renderStreamWords(txt, !!ADI.done || !chatInFlight);
-                                if (ADI.done || !chatInFlight) {
-                                    setIslandState('answer');
-                                    clearInterval(ADI.__springPoll);
-                                }
+            transitionToThinking();
+            if (typeof ADI !== 'undefined') {
+                clearInterval(ADI.__springPoll);
+                ADI.__springPoll = setInterval(function () {
+                    if (islandState.mode !== 'thinking' && islandState.mode !== 'streaming') {
+                        clearInterval(ADI.__springPoll);
+                        return;
+                    }
+                    const box = document.getElementById('box');
+                    const bots = box ? box.querySelectorAll('.msg-wrap.bot') : [];
+                    const last = bots.length ? bots[bots.length - 1] : null;
+                    if (!last || last === ADI.prevBot) return;
+                    const isThinking = last.classList.contains('siraj-thinking-wrap') || !!last.querySelector('.siraj-thinking-msg');
+                    if (isThinking) return;
+                    const msg = last.querySelector('.msg');
+                    if (!msg) return;
+                    const streamSpan = msg.querySelector('.stream-text');
+                    const txt = (streamSpan ? streamSpan.textContent : msg.textContent) || '';
+                    if (txt.trim().length > 0 || !chatInFlight) {
+                        islandState.pendingText = txt;
+                        if (islandState.mode === 'thinking') {
+                            transitionToStreaming();
+                        } else if (!islandState.streamDelayTimer) {
+                            renderStreamWords(txt, !!ADI.done || !chatInFlight);
+                            if (ADI.done || !chatInFlight) {
+                                setIslandState('answer');
+                                clearInterval(ADI.__springPoll);
                             }
                         }
-                    }, 60);
-                }
+                    }
+                }, 60);
             }
             return res;
         };
@@ -525,15 +715,13 @@
         const origPromote = window.adiPromoteToAnswerCard;
         window.adiPromoteToAnswerCard = function () {
             const res = origPromote ? origPromote.apply(this, arguments) : undefined;
-            if (!isMobileVp()) transitionToStreaming();
+            transitionToStreaming();
             return res;
         };
 
         /* Wrap adiCloseAnswer */
-        const origCloseAns = window.adiCloseAnswer;
         window.adiCloseAnswer = function (ev) {
             if (ev) ev.stopPropagation();
-            if (isMobileVp()) return origCloseAns ? origCloseAns.apply(this, arguments) : undefined;
             if (typeof ADI !== 'undefined') clearInterval(ADI.__springPoll);
             if (typeof chatInFlight !== 'undefined' && chatInFlight && typeof activeChatId !== 'undefined' && activeChatId && pendingRequests && pendingRequests[activeChatId]) {
                 try { pendingRequests[activeChatId].abort(); } catch (_) {}
@@ -550,20 +738,11 @@
             transitionToIdle();
         };
 
-        /* Exact reverse-jelly handoff to non-overlapping Right Panel */
+        /* Exact reverse-jelly handoff to right panel (desktop) or Grok half-sheet (mobile) */
         window.adiDockAnswer = function (ev) {
             if (ev) ev.stopPropagation();
-            if (isMobileVp()) {
-                const di = document.getElementById('aiDynamicIsland');
-                if (di && di.classList.contains('adi-answering')) {
-                    di.classList.remove('adi-answering', 'adi-done', 'adi-prominent', 'ai-busy', 'adi-answer-out', 'adi-closing');
-                    if (typeof adiResetAnswer === 'function') adiResetAnswer();
-                }
-                if (typeof window.setAiStage === 'function') window.setAiStage('docked');
-                return;
-            }
             if (typeof ADI !== 'undefined') clearInterval(ADI.__springPoll);
-            transitionToIdle();
+            transitionToIdle(true);
             setTimeout(function () {
                 if (typeof window.setAiStage === 'function') window.setAiStage('docked');
             }, 80);
@@ -626,7 +805,7 @@
         };
     }
 
-    /* ── 5) Mobile Touch + Pointer Drag for Grok Sheet ── */
+    /* ── 6) Mobile Touch + Pointer Drag for Grok Sheet ── */
     function bindRobustMobileDrag() {
         const ws = document.getElementById('aiWorkspace');
         const handle = document.getElementById('aiMobileDragHandle');
@@ -676,13 +855,12 @@
         });
     }
 
-    /* ── 6) Hold "نما" Reliable Soft-Keyboard Focus ── */
+    /* ── 7) Hold "نما" Reliable Soft-Keyboard Focus ── */
     function bindMobileHoldFocus() {
         function ensureFocus() {
             if (!isMobileVp()) return;
-            const island = document.getElementById('aiDynamicIsland');
             const input = document.getElementById('aiIslandInput');
-            if (island && island.classList.contains('expanded') && input) {
+            if (islandState.mode === 'input' && input) {
                 try { input.focus({ preventScroll: true }); } catch (_) { try { input.focus(); } catch (_) {} }
             }
         }
@@ -690,13 +868,12 @@
         document.addEventListener('pointerup', function (e) { if (e.target && e.target.closest && e.target.closest('.nav-btn-chat')) ensureFocus(); }, true);
     }
 
-    /* ── 7) Mobile Back Button Guard ── */
+    /* ── 8) Mobile Back Button Guard ── */
     let _backDepth = 0;
     function hasOpenOverlay() {
         const st = typeof window.getAiStage === 'function' ? window.getAiStage() : 'island';
         if (st !== 'island') return true;
-        const di = document.getElementById('aiDynamicIsland');
-        if (di && (di.classList.contains('expanded') || di.classList.contains('adi-answering'))) return true;
+        if (islandState.mode === 'input' || islandState.mode === 'thinking' || islandState.mode === 'streaming' || islandState.mode === 'answer') return true;
         const sm = document.getElementById('settingsModal');
         if (sm && sm.classList.contains('open')) return true;
         const np = document.getElementById('notifPanel');
@@ -718,9 +895,9 @@
         if ((ws && ws.classList.contains('history-open')) || (sb && sb.classList.contains('mobile-open'))) { if (typeof window.closeAiDockedHistory === 'function') window.closeAiDockedHistory(); syncHistoryGuard(); return true; }
         if (st === 'fullscreen') { window.setAiStage('docked'); syncHistoryGuard(); return true; }
         if (st === 'docked') { window.setAiStage('island'); return true; }
-        const di = document.getElementById('aiDynamicIsland');
-        if (di && di.classList.contains('adi-answering') && typeof window.adiCloseAnswer === 'function') { window.adiCloseAnswer(); return true; }
-        if (di && di.classList.contains('expanded') && typeof window.collapseDynamicIsland === 'function') { window.collapseDynamicIsland(); return true; }
+        if (islandState.mode === 'thinking' || islandState.mode === 'streaming' || islandState.mode === 'answer') { window.adiCloseAnswer(); return true; }
+        if (islandState.mode === 'input') { transitionToIdle(); return true; }
+        if (islandState.mode === 'notif') { transitionToIdle(); return true; }
         const sm = document.getElementById('settingsModal');
         if (sm && sm.classList.contains('open') && typeof window.closeSettings === 'function') { window.closeSettings(); return true; }
         const np = document.getElementById('notifPanel');
@@ -742,7 +919,7 @@
     }
 
     function init() {
-        bindDesktopSpringHooks();
+        bindSpringHooks();
         bindMergedHeaderSync();
         observePillLabelForMobile();
         bindRobustMobileDrag();

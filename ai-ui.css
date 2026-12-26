@@ -1,8 +1,9 @@
 /* ==========================================================================
-   AI-UI.CSS — Studio Dahpat Spring-Driven Dynamic Island & Right AI Panel
-   Ported verbatim from the user's reference prototype for desktop (>=761px),
-   integrated seamlessly into Siraj's 4 official themes & non-overlapping
-   right-panel slot. Mobile (<=760px) preserves the Grok half-sheet UX.
+   AI-UI.CSS — Studio Dahpat Unified SpringValue Dynamic Island & AI Panel
+   Applies the exact 60fps single-shell Dynamic Island physics, calm static
+   sparkle icon, integrated in-app notifications (view-notif), smooth left-side
+   plus tray open/close animation, in-place depth-fade #sidePanel, silky
+   slide-in #aiWorkspace, and polished fullscreen AI across desktop & mobile.
    ========================================================================== */
 
 /* ── 1) Global Touch & Android WebView Blue Tap-Box Removal ── */
@@ -74,7 +75,6 @@ html[data-theme="carbon"] {
     inset 0 -3px 10px rgba(0, 0, 0, 0.45);
   --soft: #667085;
 }
-/* Fallback for any legacy dark-* / light-* theme */
 html[data-theme^="dark"] {
   --island-outer-pill: color-mix(in srgb, var(--panel-bg, #12161E) 90%, #000 10%);
   --answer-bg: var(--panel-bg, #12161E);
@@ -129,20 +129,10 @@ html[data-ai-stage="fullscreen"] .siraj-header-top-fade { opacity: 0; }
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%);
 }
 
-/* ── 4) Shared AI Brand / History / Inline Controls ── */
-.gh-ai-inline-controls {
-  display: none;
-  align-items: center;
-  gap: 5px;
-  flex-shrink: 0;
-}
-.ai-ws-brand-emblem,
-.ai-ws-sub { display: none; }
-.ai-ws-brand-copy {
-  display: inline-flex;
-  flex-direction: column;
-  min-width: 0;
-}
+/* ── 4) Shared AI Brand / History / Inline Controls / Stream Words ── */
+.gh-ai-inline-controls { display: none; align-items: center; gap: 5px; flex-shrink: 0; }
+.ai-ws-brand-emblem, .ai-ws-sub { display: none; }
+.ai-ws-brand-copy { display: inline-flex; flex-direction: column; min-width: 0; }
 #aiWorkspace .ai-ws-btn,
 #ghTitleIsland .gh-ai-inline-controls .ai-ws-btn {
   background: var(--subtle-strong, rgba(255, 255, 255, 0.08)) !important;
@@ -156,8 +146,6 @@ html[data-ai-stage="fullscreen"] .siraj-header-top-fade { opacity: 0; }
   background: var(--accent-soft) !important;
   border-color: rgba(var(--accent-rgb), 0.34) !important;
 }
-
-/* History Cards (un-squished in fullscreen & docked sidebar) */
 #aiFsHistoryList {
   display: flex !important;
   flex-direction: column !important;
@@ -174,15 +162,13 @@ html[data-ai-stage="fullscreen"] .siraj-header-top-fade { opacity: 0; }
   background: color-mix(in srgb, var(--panel-bg, var(--card-solid)) 76%, var(--subtle-strong, rgba(255, 255, 255, 0.08)) 24%) !important;
   border: 1px solid var(--border, rgba(255, 255, 255, 0.1)) !important;
 }
-html[data-theme^="light"] #aiFsHistoryList .history-item {
-  background: rgba(255, 255, 255, 0.88) !important;
-}
+html[data-theme^="light"] #aiFsHistoryList .history-item { background: rgba(255, 255, 255, 0.88) !important; }
 #aiFsHistoryList .history-item.active {
   background: var(--accent-soft) !important;
   border-color: rgba(var(--accent-rgb), 0.44) !important;
 }
 
-/* Word-by-word stream fade & blinking pill cursor (used in Island & Right Panel) */
+/* Word-by-word stream fade & blinking pill cursor */
 .stream-word {
   display: inline;
   animation: wordReveal 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -208,597 +194,666 @@ html[data-theme^="light"] #aiFsHistoryList .history-item {
 }
 .cursor-blink { display: none !important; }
 
-/* ── 5) DESKTOP (>= 761px): Exact Prototype SpringValue Single-Shell Dynamic Island
-      + Prototype Slide-In Right Panel occupying its own non-overlapping slot ── */
+/* ── 4b) Unified Single-Shell Dynamic Island (BOTH Desktop & Mobile!) ── */
+html body .siraj-global-header .ai-dim-scrim {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+.island-ambient-glow {
+  position: fixed;
+  top: 17px;
+  left: 0;
+  right: 0;
+  margin-left: auto;
+  margin-right: auto;
+  width: 210px;
+  height: 48px;
+  border-radius: 999px;
+  background: var(--accent);
+  filter: blur(24px);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 93;
+  transition: opacity 0.6s ease, right 0.54s cubic-bezier(0.2, 1.04, 0.34, 1);
+}
+.island-ambient-glow.is-breathing {
+  opacity: 0.24;
+  animation: calmGlowBreath 2.6s ease-in-out infinite;
+}
+@keyframes calmGlowBreath {
+  0%, 100% { opacity: 0.16; transform: scale(0.96); }
+  50% { opacity: 0.32; transform: scale(1.06); }
+}
+
+html body #sirajGlobalHeader #aiDynamicIsland.ai-dynamic-island,
+html body #sirajGlobalHeader #aiDynamicIsland.ai-dynamic-island.expanded,
+html body #sirajGlobalHeader #aiDynamicIsland.ai-dynamic-island.adi-closing,
+html body #sirajGlobalHeader #aiDynamicIsland.ai-dynamic-island.adi-answering {
+  position: fixed !important;
+  top: 15px !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: auto !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  display: block !important;
+  width: 236px;
+  height: 52px;
+  border-radius: 26px;
+  background: var(--glass, var(--card-solid)) !important;
+  backdrop-filter: blur(28px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(165%) !important;
+  border: 1px solid var(--border-strong, var(--border)) !important;
+  box-shadow: var(--shadow-island, 0 12px 28px rgba(15, 27, 51, 0.14)) !important;
+  overflow: hidden !important;
+  transform-origin: top center !important;
+  will-change: width, height, border-radius, transform;
+  z-index: 96 !important;
+  pointer-events: auto !important;
+  transition: background-color 0.35s ease,
+              border-color 0.35s ease,
+              box-shadow 0.4s ease,
+              right 0.54s cubic-bezier(0.2, 1.04, 0.34, 1) !important;
+}
+html body #sirajGlobalHeader #aiDynamicIsland.ai-dynamic-island.adi-tray-open {
+  overflow: visible !important;
+}
+html body #sirajGlobalHeader #aiDynamicIsland.ai-dynamic-island[data-state="idle"] { cursor: pointer; }
+html body #sirajGlobalHeader #aiDynamicIsland.ai-dynamic-island[data-state="input"] {
+  background: var(--island-outer-pill) !important;
+  box-shadow: 0 18px 44px rgba(15, 27, 51, 0.14), 0 0 0 1px var(--border-strong), inset 0 1px 0 var(--specular) !important;
+  cursor: default;
+}
+html body #sirajGlobalHeader #aiDynamicIsland.ai-dynamic-island[data-state="thinking"] {
+  background: var(--glass, var(--card-solid)) !important;
+  border: 1px solid var(--border-strong, var(--border)) !important;
+  box-shadow: var(--shadow-island, 0 16px 38px rgba(0, 0, 0, 0.42)) !important;
+}
+html body #sirajGlobalHeader #aiDynamicIsland.ai-dynamic-island[data-state="streaming"],
+html body #sirajGlobalHeader #aiDynamicIsland.ai-dynamic-island[data-state="answer"] {
+  background: var(--answer-bg) !important;
+  border: 1px solid var(--answer-border) !important;
+  box-shadow: var(--answer-shadow) !important;
+  cursor: pointer;
+}
+html body #sirajGlobalHeader #aiDynamicIsland.ai-dynamic-island[data-state="notif"] {
+  background: var(--answer-bg) !important;
+  border: 1px solid var(--answer-border) !important;
+  box-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.32), inset 0 1px 0 var(--specular) !important;
+  cursor: pointer;
+}
+html body #sirajGlobalHeader #aiDynamicIsland.ai-dynamic-island[data-notif-type="success"] {
+  border-color: color-mix(in srgb, #10b981 42%, var(--answer-border)) !important;
+}
+html body #sirajGlobalHeader #aiDynamicIsland.ai-dynamic-island[data-notif-type="error"] {
+  border-color: color-mix(in srgb, #ef4444 46%, var(--answer-border)) !important;
+}
+html body #sirajGlobalHeader #aiDynamicIsland.ai-dynamic-island[data-notif-type="warning"] {
+  border-color: color-mix(in srgb, #f59e0b 46%, var(--answer-border)) !important;
+}
+html body #aiDynamicIsland::before,
+html body #aiDynamicIsland::after { content: none !important; display: none !important; }
+
+/* Internal Liquid Aurora (no outer spinning ring) */
+.thinking-aurora {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 0;
+  transition: opacity 0.55s ease;
+  overflow: hidden;
+  border-radius: inherit;
+}
+.thinking-aurora::before {
+  content: '';
+  position: absolute;
+  inset: -40% -60%;
+  background:
+    radial-gradient(circle at 28% 50%, rgba(56, 189, 248, 0.34), transparent 46%),
+    radial-gradient(circle at 68% 50%, rgba(129, 140, 248, 0.30), transparent 48%),
+    radial-gradient(circle at 50% 50%, rgba(20, 184, 166, 0.20), transparent 52%);
+  filter: blur(14px);
+  animation: auroraGlide 3.2s ease-in-out infinite alternate;
+}
+#aiDynamicIsland[data-state="thinking"] .thinking-aurora { opacity: 1; }
+@keyframes auroraGlide {
+  0% { transform: translateX(-16%) scale(0.96); }
+  50% { transform: translateX(0%) scale(1.06); }
+  100% { transform: translateX(16%) scale(0.98); }
+}
+
+/* Apple Blur-Dissolve Crossfade Views inside single shell */
+html body #aiDynamicIsland .island-view {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 2;
+  opacity: 0 !important;
+  filter: blur(9px) !important;
+  transform: translateY(-6px) scale(0.96) !important;
+  pointer-events: none !important;
+  visibility: visible !important;
+  animation: none !important;
+  transition:
+    opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.40s cubic-bezier(0.22, 1.08, 0.36, 1) !important;
+}
+html body #aiDynamicIsland .island-view.is-active {
+  opacity: 1 !important;
+  filter: blur(0px) !important;
+  transform: translateY(0) scale(1) !important;
+  pointer-events: auto !important;
+  transition-delay: 0.06s !important;
+}
+
+/* View 1: Idle with calm static 4-point sparkle icon */
+html body #aiDynamicIsland .view-idle {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 0 14px 0 9px !important;
+  gap: 8px !important;
+  white-space: nowrap !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+html body #aiDynamicIsland .orb-dot,
+html body #aiDynamicIsland .adi-orb {
+  width: 20px !important;
+  height: 20px !important;
+  border-radius: 999px !important;
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+  box-shadow: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  position: relative !important;
+  flex-shrink: 0 !important;
+  animation: none !important;
+  transform: none !important;
+}
+html body #aiDynamicIsland .orb-dot svg,
+html body #aiDynamicIsland .adi-orb svg {
+  width: 12px !important;
+  height: 12px !important;
+  display: block !important;
+  fill: currentColor !important;
+  stroke: none !important;
+  animation: none !important;
+}
+html body #aiDynamicIsland .orb-dot::before,
+html body #aiDynamicIsland .orb-dot::after,
+html body #aiDynamicIsland .adi-orb::before,
+html body #aiDynamicIsland .adi-orb::after {
+  content: none !important;
+  display: none !important;
+  animation: none !important;
+}
+html body #aiDynamicIsland .adi-pill-label {
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  color: var(--muted, var(--text-muted)) !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html body #aiDynamicIsland .adi-pill-caret,
+html body #aiDynamicIsland .adi-wait-wave { display: none !important; }
+html body #aiDynamicIsland .ai-badge-circle {
+  width: 32px !important;
+  height: 32px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 999px !important;
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+}
+
+/* View 2: Input */
+html body #aiDynamicIsland .view-input {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 6px 8px !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+html body #aiDynamicIsland .adi-left-tools {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 2px !important;
+  max-width: none !important;
+  width: auto !important;
+  opacity: 1 !important;
+  transform: none !important;
+  overflow: visible !important;
+  padding: 0 !important;
+  order: 2 !important;
+  flex-shrink: 0 !important;
+}
+html body #aiDynamicIsland .pill-icon-btn,
+html body #aiDynamicIsland .adi-expand-panel-btn,
+html body #aiDynamicIsland .adi-mic-btn,
+html body #aiDynamicIsland .adi-plus-btn {
+  width: 34px !important;
+  min-width: 34px !important;
+  height: 34px !important;
+  border-radius: 999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: var(--text, var(--text-main)) !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  cursor: pointer !important;
+  flex-shrink: 0 !important;
+  transition: background-color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1.2, 0.36, 1), color 0.2s ease !important;
+}
+html body #aiDynamicIsland .pill-icon-btn svg {
+  width: 19px !important;
+  height: 19px !important;
+  fill: none !important;
+  stroke: currentColor !important;
+  stroke-width: 1.9 !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+}
+html body #aiDynamicIsland .pill-icon-btn:hover {
+  background: var(--subtle-strong, rgba(255, 255, 255, 0.1)) !important;
+  color: var(--accent) !important;
+}
+html body #aiDynamicIsland .pill-icon-btn:active { transform: scale(0.90) !important; }
+html body #aiDynamicIsland .adi-plus-wrap.open .adi-plus-btn {
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+  transform: rotate(45deg) !important;
+}
+html body #aiDynamicIsland .adi-mic-btn.recording,
+html body #aiDynamicIsland .adi-mic-btn.is-listening {
+  background: rgba(239, 68, 68, 0.14) !important;
+  color: #ef4444 !important;
+}
+html body #aiDynamicIsland .adi-expand-panel-btn { order: 0 !important; }
+html body #aiDynamicIsland .adi-input-col.inner-input-capsule {
+  order: 1 !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  height: 42px !important;
+  min-height: 42px !important;
+  border-radius: 999px !important;
+  background: var(--sheet-bg, var(--card-solid)) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04) !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  padding: 0 14px 0 5px !important;
+  gap: 6px !important;
+  animation: none !important;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease !important;
+}
+html body #aiDynamicIsland .adi-input-col.inner-input-capsule:focus-within {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px var(--accent-soft) !important;
+}
+html body #aiDynamicIsland #aiIslandInput.island-text-input {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  padding: 8px 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  resize: none !important;
+  color: var(--text, var(--text-main)) !important;
+  font-family: var(--font-ui, var(--font-text)) !important;
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  line-height: 24px !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+html body #aiDynamicIsland #aiIslandInput.island-text-input::placeholder {
+  color: var(--soft, var(--text-muted)) !important;
+  line-height: 24px !important;
+}
+html body #aiDynamicIsland .smart-send-btn {
+  width: 32px !important;
+  min-width: 32px !important;
+  height: 32px !important;
+  border-radius: 999px !important;
+  background: var(--accent-grad, var(--accent)) !important;
+  color: #ffffff !important;
+  border: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  flex-shrink: 0 !important;
+  padding: 0 !important;
+  box-shadow: var(--accent-glow, none) !important;
+  opacity: 0 !important;
+  transform: scale(0.5) rotate(25deg) !important;
+  pointer-events: none !important;
+  transition: opacity 0.24s ease, transform 0.34s cubic-bezier(0.22, 1.25, 0.36, 1) !important;
+}
+html body #aiDynamicIsland .smart-send-btn svg {
+  position: static !important;
+  width: 16px !important;
+  height: 16px !important;
+  fill: none !important;
+  stroke: currentColor !important;
+  stroke-width: 2.4 !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+  transform: rotate(180deg) !important;
+  opacity: 1 !important;
+}
+html body #aiDynamicIsland .smart-send-btn.has-text,
+html body #aiDynamicIsland .smart-send-btn.visible,
+html body #sirajGlobalHeader #aiDynamicIsland .smart-send-btn.has-text,
+html body #sirajGlobalHeader #aiDynamicIsland .smart-send-btn.visible {
+  opacity: 1 !important;
+  transform: scale(1) rotate(0deg) !important;
+  pointer-events: auto !important;
+}
+html body #aiDynamicIsland .smart-send-btn:active { transform: scale(0.90) !important; }
+
+/* View 3: Thinking */
+html body #aiDynamicIsland .view-thinking {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  padding: 0 14px !important;
+  white-space: nowrap !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+.fluid-orbs { display: inline-flex; align-items: center; gap: 4.5px; flex-shrink: 0; }
+.fluid-orbs span {
+  width: 6.5px;
+  height: 6.5px;
+  border-radius: 999px;
+  background: var(--accent-grad, var(--accent));
+  box-shadow: 0 0 8px var(--accent-soft);
+  animation: fluidOrbBreath 1.35s ease-in-out infinite;
+}
+.fluid-orbs span:nth-child(1) { animation-delay: 0s; }
+.fluid-orbs span:nth-child(2) { animation-delay: 0.22s; }
+.fluid-orbs span:nth-child(3) { animation-delay: 0.44s; }
+@keyframes fluidOrbBreath {
+  0%, 100% { transform: scale(0.68) translateY(0px); opacity: 0.45; }
+  50% { transform: scale(1.25) translateY(-1.5px); opacity: 1; }
+}
+.thinking-shimmer {
+  font-size: 12px;
+  font-weight: 700;
+  background: linear-gradient(90deg, var(--muted, var(--text-muted)) 0%, var(--accent) 50%, var(--muted, var(--text-muted)) 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmerText 2s linear infinite;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@keyframes shimmerText {
+  0% { background-position: 200% center; }
+  100% { background-position: -200% center; }
+}
+.adi-think-stop-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: none;
+  background: var(--subtle-strong, rgba(255, 255, 255, 0.1));
+  color: var(--muted, var(--text-muted));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  padding: 0;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.adi-think-stop-btn svg { width: 12px; height: 12px; }
+.adi-think-stop-btn:hover { background: var(--accent-soft); color: var(--accent); }
+
+/* View 4: Streaming / Answer */
+html body #aiDynamicIsland .view-answer {
+  position: absolute !important;
+  top: 0 !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  padding: 20px 22px 18px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  min-height: 0 !important;
+  border-radius: 0 !important;
+  animation: none !important;
+  transform: translateX(-50%) translateY(-8px) scale(0.95) !important;
+}
+html body #aiDynamicIsland .view-answer.is-active {
+  transform: translateX(-50%) translateY(0) scale(1) !important;
+}
+html body #aiDynamicIsland .adi-answer-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding-bottom: 10px !important;
+  border-bottom: 1px solid var(--border) !important;
+}
+html body #aiDynamicIsland .adi-answer-title {
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  color: var(--accent) !important;
+  flex-shrink: 0 !important;
+}
+.adi-query-preview {
+  font-size: 11px;
+  color: var(--soft, var(--text-muted));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+html body #aiDynamicIsland .adi-answer-model { display: none !important; }
+html body #aiDynamicIsland .adi-close-btn {
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 999px !important;
+  background: var(--subtle, rgba(255, 255, 255, 0.08)) !important;
+  border: none !important;
+  color: var(--muted, var(--text-muted)) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  cursor: pointer !important;
+  flex-shrink: 0 !important;
+}
+html body #aiDynamicIsland .adi-close-btn svg {
+  width: 14px !important;
+  height: 14px !important;
+  stroke: currentColor !important;
+  fill: none !important;
+  stroke-width: 2.3 !important;
+}
+html body #aiDynamicIsland .adi-answer-body {
+  font-size: 13.5px !important;
+  line-height: 1.85 !important;
+  font-weight: 500 !important;
+  color: var(--text, var(--text-main)) !important;
+  max-height: calc(100vh - 260px) !important;
+  overflow-y: auto !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+  padding: 0 !important;
+}
+html body #aiDynamicIsland .adi-answer-body::-webkit-scrollbar { display: none !important; width: 0 !important; }
+.adi-answer-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  gap: 8px;
+}
+.adi-af-left { display: inline-flex; align-items: center; gap: 6px; }
+.adi-af-left svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; }
+.adi-af-pill {
+  font-size: 10px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  white-space: nowrap;
+}
+
+/* View 5: Integrated In-App Notification inside Dynamic Island */
+html body #aiDynamicIsland .view-notif {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  padding: 0 14px !important;
+  width: 100% !important;
+  height: 100% !important;
+  white-space: nowrap !important;
+}
+.adi-notif-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.adi-notif-icon svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#aiDynamicIsland[data-notif-type="success"] .adi-notif-icon {
+  background: rgba(16, 185, 129, 0.16);
+  color: #10b981;
+}
+#aiDynamicIsland[data-notif-type="error"] .adi-notif-icon {
+  background: rgba(239, 68, 68, 0.16);
+  color: #ef4444;
+}
+#aiDynamicIsland[data-notif-type="warning"] .adi-notif-icon {
+  background: rgba(245, 158, 11, 0.18);
+  color: #f59e0b;
+}
+.adi-notif-text {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text, var(--text-main));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Smooth Open & Close Animation for Plus Tray (all viewports) */
+html body #aiDynamicIsland .adi-plus-wrap { position: relative !important; }
+html body #aiDynamicIsland .adi-plus-tray {
+  background: var(--answer-bg, var(--sheet-bg, var(--card-solid))) !important;
+  border: 1px solid var(--answer-border, var(--border-strong, var(--border))) !important;
+  backdrop-filter: blur(28px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(165%) !important;
+  box-shadow: var(--answer-shadow, 0 20px 44px -18px rgba(0, 0, 0, 0.45)) !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  z-index: 120 !important;
+  transition:
+    opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.32s !important;
+}
+html body #aiDynamicIsland .adi-plus-wrap.open .adi-plus-tray {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  transition:
+    opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.38s cubic-bezier(0.2, 1.08, 0.34, 1),
+    visibility 0s linear 0s !important;
+}
+
+/* ── 5) DESKTOP (>= 761px): Left-side Plus Tray, Depth-Fade #sidePanel, Slide-in #aiWorkspace, Polished Fullscreen AI ── */
 @media (min-width: 761px) {
-  html body .siraj-global-header .ai-dim-scrim {
-    display: none !important;
-    opacity: 0 !important;
-    pointer-events: none !important;
-  }
   html body #sirajGlobalHeader.siraj-global-header {
     z-index: 95 !important;
     pointer-events: none !important;
   }
-
-  /* Soft calm breathing glow beneath the island during thinking */
-  .island-ambient-glow {
-    position: fixed;
-    top: 17px;
-    left: 0;
-    right: 0;
-    margin-left: auto;
-    margin-right: auto;
-    width: 210px;
-    height: 48px;
-    border-radius: 999px;
-    background: var(--accent);
-    filter: blur(24px);
-    opacity: 0;
-    pointer-events: none;
-    z-index: 93;
-    transition: opacity 0.6s ease, right 0.54s cubic-bezier(0.2, 1.04, 0.34, 1);
-  }
-  .island-ambient-glow.is-breathing {
-    opacity: 0.24;
-    animation: calmGlowBreath 2.6s ease-in-out infinite;
-  }
-  @keyframes calmGlowBreath {
-    0%, 100% { opacity: 0.16; transform: scale(0.96); }
-    50% { opacity: 0.32; transform: scale(1.06); }
-  }
-  html body:not(.negah-view-active):not(.panel-collapsed):not(:has(#sidePanel.minimized)) #appContainer[data-ai-stage="island"] .island-ambient-glow {
-    right: 60px;
-  }
-  html body #appContainer[data-ai-stage="docked"] .island-ambient-glow {
-    right: 108px;
-  }
-
-  /* Single-Shell Dynamic Island driven 100% by SpringValue JS (60fps) */
-  html body #sirajGlobalHeader #aiDynamicIsland.ai-dynamic-island,
-  html body #sirajGlobalHeader #aiDynamicIsland.ai-dynamic-island.expanded,
-  html body #sirajGlobalHeader #aiDynamicIsland.ai-dynamic-island.adi-closing,
-  html body #sirajGlobalHeader #aiDynamicIsland.ai-dynamic-island.adi-answering {
-    position: fixed !important;
-    top: 15px !important;
-    left: 0 !important;
-    right: 0 !important;
-    bottom: auto !important;
-    margin-left: auto !important;
-    margin-right: auto !important;
-    min-width: 0 !important;
-    max-width: none !important;
-    min-height: 0 !important;
-    padding: 0 !important;
-    display: block !important;
-    width: 236px;
-    height: 52px;
-    border-radius: 26px;
-    background: var(--glass, var(--card-solid)) !important;
-    backdrop-filter: blur(28px) saturate(165%) !important;
-    -webkit-backdrop-filter: blur(28px) saturate(165%) !important;
-    border: 1px solid var(--border-strong, var(--border)) !important;
-    box-shadow: var(--shadow-island, 0 12px 28px rgba(15, 27, 51, 0.14)) !important;
-    overflow: hidden !important;
-    transform-origin: top center !important;
-    will-change: width, height, border-radius, transform;
-    z-index: 96 !important;
-    pointer-events: auto !important;
-    /* Only colors & shadows transition via CSS; width/height/radius/transform belong to SpringValue */
-    transition: background-color 0.35s ease,
-                border-color 0.35s ease,
-                box-shadow 0.4s ease,
-                right 0.54s cubic-bezier(0.2, 1.04, 0.34, 1) !important;
-  }
-  /* Gentle shift left when right panels occupy space so gap with #ghTitleIsland stays crisp */
+  html body:not(.negah-view-active):not(.panel-collapsed):not(:has(#sidePanel.minimized)) #appContainer[data-ai-stage="island"] .island-ambient-glow,
   html body:not(.negah-view-active):not(.panel-collapsed):not(:has(#sidePanel.minimized)) #appContainer[data-ai-stage="island"] #sirajGlobalHeader #aiDynamicIsland.ai-dynamic-island {
     right: 60px !important;
   }
+  html body #appContainer[data-ai-stage="docked"] .island-ambient-glow,
   html body #appContainer[data-ai-stage="docked"] #sirajGlobalHeader #aiDynamicIsland.ai-dynamic-island {
     right: 108px !important;
-  }
-
-  /* Allow #adiPlusTray popup to float outside capsule only while open */
-  html body #sirajGlobalHeader #aiDynamicIsland.ai-dynamic-island.adi-tray-open {
-    overflow: visible !important;
-  }
-  html body #sirajGlobalHeader #aiDynamicIsland.ai-dynamic-island[data-state="idle"] {
-    cursor: pointer;
   }
   html body #sirajGlobalHeader #aiDynamicIsland.ai-dynamic-island[data-state="idle"]:hover {
     border-color: var(--accent) !important;
     box-shadow: 0 14px 34px rgba(var(--accent-rgb), 0.18), inset 0 1px 0 var(--specular) !important;
   }
-  html body #sirajGlobalHeader #aiDynamicIsland.ai-dynamic-island[data-state="input"] {
-    background: var(--island-outer-pill) !important;
-    box-shadow: 0 18px 44px rgba(15, 27, 51, 0.14), 0 0 0 1px var(--border-strong), inset 0 1px 0 var(--specular) !important;
-    cursor: default;
-  }
-  html body #sirajGlobalHeader #aiDynamicIsland.ai-dynamic-island[data-state="thinking"] {
-    background: var(--glass, var(--card-solid)) !important;
-    border: 1px solid var(--border-strong, var(--border)) !important;
-    box-shadow: var(--shadow-island, 0 16px 38px rgba(0, 0, 0, 0.42)) !important;
-  }
-  html body #sirajGlobalHeader #aiDynamicIsland.ai-dynamic-island[data-state="streaming"],
-  html body #sirajGlobalHeader #aiDynamicIsland.ai-dynamic-island[data-state="answer"] {
-    background: var(--answer-bg) !important;
-    border: 1px solid var(--answer-border) !important;
-    box-shadow: var(--answer-shadow) !important;
-    cursor: pointer;
-  }
   html body #sirajGlobalHeader #aiDynamicIsland.ai-dynamic-island[data-state="answer"]:hover {
     border-color: var(--accent) !important;
   }
 
-  /* Hide old pseudo-rings from dahept-unified.css */
-  html body #aiDynamicIsland::before,
-  html body #aiDynamicIsland::after {
-    content: none !important;
-    display: none !important;
-  }
-
-  /* Internal Liquid Aurora (zero outer spinning ring!) */
-  .thinking-aurora {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0;
-    z-index: 0;
-    transition: opacity 0.55s ease;
-    overflow: hidden;
-    border-radius: inherit;
-  }
-  .thinking-aurora::before {
-    content: '';
-    position: absolute;
-    inset: -40% -60%;
-    background:
-      radial-gradient(circle at 28% 50%, rgba(56, 189, 248, 0.34), transparent 46%),
-      radial-gradient(circle at 68% 50%, rgba(129, 140, 248, 0.30), transparent 48%),
-      radial-gradient(circle at 50% 50%, rgba(20, 184, 166, 0.20), transparent 52%);
-    filter: blur(14px);
-    animation: auroraGlide 3.2s ease-in-out infinite alternate;
-  }
-  #aiDynamicIsland[data-state="thinking"] .thinking-aurora { opacity: 1; }
-  @keyframes auroraGlide {
-    0% { transform: translateX(-16%) scale(0.96); }
-    50% { transform: translateX(0%) scale(1.06); }
-    100% { transform: translateX(16%) scale(0.98); }
-  }
-
-  /* Apple Blur-Dissolve Crossfade Views inside the single shell */
-  html body #aiDynamicIsland .island-view {
-    position: absolute !important;
-    inset: 0 !important;
-    z-index: 2;
-    opacity: 0 !important;
-    filter: blur(9px) !important;
-    transform: translateY(-6px) scale(0.96) !important;
-    pointer-events: none !important;
-    visibility: visible !important;
-    animation: none !important;
-    transition:
-      opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-      filter 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-      transform 0.42s cubic-bezier(0.22, 1.08, 0.36, 1) !important;
-  }
-  html body #aiDynamicIsland .island-view.is-active {
-    opacity: 1 !important;
-    filter: blur(0px) !important;
-    transform: translateY(0) scale(1) !important;
-    pointer-events: auto !important;
-    transition-delay: 0.08s !important;
-  }
-
-  /* View 1: Idle (236×52) with calm static sparkle mark */
-  html body #aiDynamicIsland .view-idle {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    padding: 0 14px 0 9px !important;
-    gap: 10px !important;
-    white-space: nowrap !important;
-    width: 100% !important;
-    height: 100% !important;
-  }
-  html body #aiDynamicIsland .orb-dot,
-  html body #aiDynamicIsland .adi-orb {
-    width: 20px !important;
-    height: 20px !important;
-    border-radius: 999px !important;
-    background: var(--accent-soft) !important;
-    color: var(--accent) !important;
-    box-shadow: none !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    position: relative !important;
-    flex-shrink: 0 !important;
-    animation: none !important;
-  }
-  html body #aiDynamicIsland .orb-dot svg,
-  html body #aiDynamicIsland .adi-orb svg {
-    width: 12px !important;
-    height: 12px !important;
-    display: block !important;
-    fill: currentColor !important;
-    stroke: none !important;
-    animation: none !important;
-  }
-  html body #aiDynamicIsland .orb-dot::after,
-  html body #aiDynamicIsland .adi-orb::after {
-    content: none !important;
-    display: none !important;
-    animation: none !important;
-  }
-  html body #aiDynamicIsland .adi-pill-label {
-    font-size: 12.5px !important;
-    font-weight: 700 !important;
-    color: var(--muted, var(--text-muted)) !important;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  html body #aiDynamicIsland .adi-pill-caret,
-  html body #aiDynamicIsland .adi-wait-wave { display: none !important; }
-  html body #aiDynamicIsland .ai-badge-circle {
-    width: 32px !important;
-    height: 32px !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    border-radius: 999px !important;
-    background: var(--accent-soft) !important;
-    color: var(--accent) !important;
-    font-size: 11px !important;
-    font-weight: 800 !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    flex-shrink: 0 !important;
-  }
-
-  /* View 2: Input (min(375, 100vw-28) × 54) */
-  html body #aiDynamicIsland .view-input {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    gap: 6px !important;
-    padding: 6px 8px !important;
-    width: 100% !important;
-    height: 100% !important;
-  }
-  html body #aiDynamicIsland .adi-left-tools {
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 2px !important;
-    max-width: none !important;
-    width: auto !important;
-    opacity: 1 !important;
-    transform: none !important;
-    overflow: visible !important;
-    padding: 0 !important;
-    order: 2 !important;
-    flex-shrink: 0 !important;
-  }
-  html body #aiDynamicIsland .pill-icon-btn,
-  html body #aiDynamicIsland .adi-expand-panel-btn,
-  html body #aiDynamicIsland .adi-mic-btn,
-  html body #aiDynamicIsland .adi-plus-btn {
-    width: 34px !important;
-    min-width: 34px !important;
-    height: 34px !important;
-    border-radius: 999px !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    color: var(--text, var(--text-main)) !important;
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    padding: 0 !important;
-    cursor: pointer !important;
-    flex-shrink: 0 !important;
-    transition: background-color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1.2, 0.36, 1), color 0.2s ease !important;
-  }
-  html body #aiDynamicIsland .pill-icon-btn svg {
-    width: 19px !important;
-    height: 19px !important;
-    fill: none !important;
-    stroke: currentColor !important;
-    stroke-width: 1.9 !important;
-    stroke-linecap: round !important;
-    stroke-linejoin: round !important;
-  }
-  html body #aiDynamicIsland .pill-icon-btn:hover {
-    background: var(--subtle-strong, rgba(255, 255, 255, 0.1)) !important;
-    color: var(--accent) !important;
-  }
-  html body #aiDynamicIsland .pill-icon-btn:active {
-    transform: scale(0.90) !important;
-  }
-  html body #aiDynamicIsland .adi-mic-btn.recording,
-  html body #aiDynamicIsland .adi-mic-btn.is-listening {
-    background: rgba(239, 68, 68, 0.14) !important;
-    color: #ef4444 !important;
-  }
-  html body #aiDynamicIsland .adi-expand-panel-btn { order: 0 !important; }
-  html body #aiDynamicIsland .adi-input-col.inner-input-capsule {
-    order: 1 !important;
-    flex: 1 1 auto !important;
-    min-width: 0 !important;
-    height: 42px !important;
-    min-height: 42px !important;
-    border-radius: 999px !important;
-    background: var(--sheet-bg, var(--card-solid)) !important;
-    border: 1px solid var(--border) !important;
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04) !important;
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    padding: 0 14px 0 5px !important;
-    gap: 6px !important;
-    animation: none !important;
-    transition: border-color 0.25s ease, box-shadow 0.25s ease !important;
-  }
-  html body #aiDynamicIsland .adi-input-col.inner-input-capsule:focus-within {
-    border-color: var(--accent) !important;
-    box-shadow: 0 0 0 3px var(--accent-soft) !important;
-  }
-  html body #aiDynamicIsland #aiIslandInput.island-text-input {
-    flex: 1 1 auto !important;
-    min-width: 0 !important;
-    height: 40px !important;
-    min-height: 40px !important;
-    max-height: 40px !important;
-    padding: 8px 0 !important;
-    margin: 0 !important;
-    background: transparent !important;
-    border: none !important;
-    outline: none !important;
-    resize: none !important;
-    color: var(--text, var(--text-main)) !important;
-    font-family: var(--font-ui, var(--font-text)) !important;
-    font-size: 13.5px !important;
-    font-weight: 500 !important;
-    line-height: 24px !important;
-    box-sizing: border-box !important;
-    overflow: hidden !important;
-  }
-  html body #aiDynamicIsland #aiIslandInput.island-text-input::placeholder {
-    color: var(--soft, var(--text-muted)) !important;
-    line-height: 24px !important;
-  }
-  html body #aiDynamicIsland .smart-send-btn {
-    width: 32px !important;
-    min-width: 32px !important;
-    height: 32px !important;
-    border-radius: 999px !important;
-    background: var(--accent-grad, var(--accent)) !important;
-    color: #ffffff !important;
-    border: none !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    cursor: pointer !important;
-    flex-shrink: 0 !important;
-    padding: 0 !important;
-    box-shadow: var(--accent-glow, none) !important;
-    opacity: 0 !important;
-    transform: scale(0.5) rotate(25deg) !important;
-    pointer-events: none !important;
-    transition: opacity 0.24s ease, transform 0.34s cubic-bezier(0.22, 1.25, 0.36, 1) !important;
-  }
-  html body #aiDynamicIsland .smart-send-btn svg {
-    position: static !important;
-    width: 16px !important;
-    height: 16px !important;
-    fill: none !important;
-    stroke: currentColor !important;
-    stroke-width: 2.4 !important;
-    stroke-linecap: round !important;
-    stroke-linejoin: round !important;
-    transform: rotate(180deg) !important;
-    opacity: 1 !important;
-  }
-  html body #aiDynamicIsland .smart-send-btn.has-text,
-  html body #aiDynamicIsland .smart-send-btn.visible,
-  html body #sirajGlobalHeader #aiDynamicIsland .smart-send-btn.has-text,
-  html body #sirajGlobalHeader #aiDynamicIsland .smart-send-btn.visible {
-    opacity: 1 !important;
-    transform: scale(1) rotate(0deg) !important;
-    pointer-events: auto !important;
-  }
-  html body #aiDynamicIsland .smart-send-btn:active {
-    transform: scale(0.90) !important;
-  }
-  #aiDynamicIsland .adi-plus-tray {
-    background: var(--sheet-bg, var(--card-solid, var(--panel-bg))) !important;
-    border: 1px solid var(--border-strong, var(--border)) !important;
-    backdrop-filter: blur(24px) !important;
-    -webkit-backdrop-filter: blur(24px) !important;
-    box-shadow: 0 20px 44px -18px rgba(0, 0, 0, 0.45) !important;
-  }
-
-  /* View 3: Thinking (210×44, 3 breathing orbs + shimmer text + inline stop icon) */
-  html body #aiDynamicIsland .view-thinking {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 10px !important;
-    padding: 0 14px !important;
-    white-space: nowrap !important;
-    width: 100% !important;
-    height: 100% !important;
-  }
-  .fluid-orbs {
-    display: inline-flex;
-    align-items: center;
-    gap: 4.5px;
-    flex-shrink: 0;
-  }
-  .fluid-orbs span {
-    width: 6.5px;
-    height: 6.5px;
-    border-radius: 999px;
-    background: var(--accent-grad, var(--accent));
-    box-shadow: 0 0 8px var(--accent-soft);
-    animation: fluidOrbBreath 1.35s ease-in-out infinite;
-  }
-  .fluid-orbs span:nth-child(1) { animation-delay: 0s; }
-  .fluid-orbs span:nth-child(2) { animation-delay: 0.22s; }
-  .fluid-orbs span:nth-child(3) { animation-delay: 0.44s; }
-  @keyframes fluidOrbBreath {
-    0%, 100% { transform: scale(0.68) translateY(0px); opacity: 0.45; }
-    50% { transform: scale(1.25) translateY(-1.5px); opacity: 1; }
-  }
-  .thinking-shimmer {
-    font-size: 12px;
-    font-weight: 700;
-    background: linear-gradient(90deg, var(--muted, var(--text-muted)) 0%, var(--accent) 50%, var(--muted, var(--text-muted)) 100%);
-    background-size: 200% auto;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    animation: shimmerText 2s linear infinite;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  @keyframes shimmerText {
-    0% { background-position: 200% center; }
-    100% { background-position: -200% center; }
-  }
-  .adi-think-stop-btn {
-    width: 24px;
-    height: 24px;
-    border-radius: 999px;
-    border: none;
-    background: var(--subtle-strong, rgba(255, 255, 255, 0.1));
-    color: var(--muted, var(--text-muted));
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    flex-shrink: 0;
-    padding: 0;
-    transition: background 0.2s ease, color 0.2s ease;
-  }
-  .adi-think-stop-btn svg { width: 12px; height: 12px; }
-  .adi-think-stop-btn:hover { background: var(--accent-soft); color: var(--accent); }
-
-  /* View 4: Streaming / Answer (fixed inner width prevents text jump during spring expand!) */
-  html body #aiDynamicIsland .view-answer {
-    position: absolute !important;
-    top: 0 !important;
-    left: 50% !important;
-    right: auto !important;
+  /* Desktop Plus Tray opens cleanly to the LEFT of the Dynamic Island! */
+  html body #aiDynamicIsland .adi-plus-tray {
+    top: -6px !important;
     bottom: auto !important;
-    padding: 20px 22px 18px !important;
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 12px !important;
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    min-height: 0 !important;
-    border-radius: 0 !important;
-    animation: none !important;
-    transform: translateX(-50%) translateY(-8px) scale(0.95) !important;
+    right: calc(100% + 18px) !important;
+    left: auto !important;
+    transform-origin: top right !important;
+    transform: translateX(18px) scale(0.92) !important;
   }
-  html body #aiDynamicIsland .view-answer.is-active {
-    transform: translateX(-50%) translateY(0) scale(1) !important;
-  }
-  html body #aiDynamicIsland .adi-answer-head {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 8px !important;
-    padding-bottom: 10px !important;
-    border-bottom: 1px solid var(--border) !important;
-  }
-  html body #aiDynamicIsland .adi-answer-title {
-    font-size: 12px !important;
-    font-weight: 800 !important;
-    color: var(--accent) !important;
-    flex-shrink: 0 !important;
-  }
-  .adi-query-preview {
-    font-size: 11px;
-    color: var(--soft, var(--text-muted));
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    flex: 1 1 auto;
-    min-width: 0;
-  }
-  html body #aiDynamicIsland .adi-answer-model {
-    display: none !important;
-  }
-  html body #aiDynamicIsland .adi-close-btn {
-    width: 28px !important;
-    height: 28px !important;
-    border-radius: 999px !important;
-    background: var(--subtle, rgba(255, 255, 255, 0.08)) !important;
-    border: none !important;
-    color: var(--muted, var(--text-muted)) !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    padding: 0 !important;
-    cursor: pointer !important;
-    flex-shrink: 0 !important;
-  }
-  html body #aiDynamicIsland .adi-close-btn svg {
-    width: 14px !important;
-    height: 14px !important;
-    stroke: currentColor !important;
-    fill: none !important;
-    stroke-width: 2.3 !important;
-  }
-  html body #aiDynamicIsland .adi-answer-body {
-    font-size: 13.5px !important;
-    line-height: 1.85 !important;
-    font-weight: 500 !important;
-    color: var(--text, var(--text-main)) !important;
-    max-height: calc(100vh - 260px) !important;
-    overflow-y: auto !important;
-    scrollbar-width: none !important;
-    -ms-overflow-style: none !important;
-    padding: 0 !important;
-  }
-  html body #aiDynamicIsland .adi-answer-body::-webkit-scrollbar {
-    display: none !important;
-    width: 0 !important;
-  }
-  .adi-answer-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-top: 10px;
-    border-top: 1px solid var(--border);
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--accent);
-    gap: 8px;
-  }
-  .adi-af-left {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .adi-af-left svg {
-    width: 15px;
-    height: 15px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-  }
-  .adi-af-pill {
-    font-size: 10px;
-    padding: 3px 9px;
-    border-radius: 999px;
-    background: var(--accent-soft);
-    white-space: nowrap;
+  html body #aiDynamicIsland .adi-plus-wrap.open .adi-plus-tray {
+    transform: translateX(0) scale(1) !important;
   }
 
-  /* ── #ghTitleIsland & Default #sidePanel (Non-overlapping exact slot!) ── */
+  /* #ghTitleIsland */
   html body #ghTitleIsland,
   html body .siraj-global-header > .gh-title-island {
     position: fixed !important;
@@ -815,20 +870,11 @@ html[data-theme^="light"] #aiFsHistoryList .history-item {
                 border-radius 0.4s ease,
                 opacity 0.28s ease !important;
   }
-  html body #ghTitleIsland .gh-title-stack {
-    flex: 0 1 auto !important;
-    width: auto !important;
-    min-width: 0 !important;
-    white-space: nowrap !important;
-  }
+  html body #ghTitleIsland .gh-title-stack { flex: 0 1 auto !important; width: auto !important; min-width: 0 !important; white-space: nowrap !important; }
   html body:not(.negah-view-active):not(.panel-collapsed) #ghTitleIsland,
-  html body:not(.negah-view-active):not(.panel-collapsed) .siraj-global-header > .gh-title-island {
-    width: 346px !important;
-  }
+  html body:not(.negah-view-active):not(.panel-collapsed) .siraj-global-header > .gh-title-island { width: 346px !important; }
   html body.panel-collapsed:not(.negah-view-active) #ghTitleIsland,
-  html body.panel-collapsed:not(.negah-view-active) .siraj-global-header > .gh-title-island {
-    width: 280px !important;
-  }
+  html body.panel-collapsed:not(.negah-view-active) .siraj-global-header > .gh-title-island { width: 280px !important; }
   html body #appContainer[data-ai-stage="docked"] #ghTitleIsland,
   html body #appContainer[data-ai-stage="docked"] .siraj-global-header > .gh-title-island {
     right: 14px !important;
@@ -846,6 +892,7 @@ html[data-theme^="light"] #aiFsHistoryList .history-item {
   html body #appContainer[data-ai-stage="docked"] #aiWorkspace #box { padding: 18px 16px 92px !important; }
   html body #appContainer[data-ai-stage="docked"] #aiWorkspace .ai-fs-sidebar { top: 12px !important; }
 
+  /* Default #sidePanel: exact prototype In-Place Depth Fade */
   html:is([data-nav-position="bottom"], :not([data-nav-position])) body #sidePanel {
     position: fixed !important;
     top: 86px !important;
@@ -901,11 +948,9 @@ html[data-theme^="light"] #aiFsHistoryList .history-item {
       filter 0.46s cubic-bezier(0.22, 1, 0.36, 1) !important;
   }
   html:is([data-nav-position="bottom"], :not([data-nav-position])) body.negah-view-active #sidePanel .panel-content,
-  html:is([data-nav-position="bottom"], :not([data-nav-position])) body.panel-collapsed:not(.negah-view-active) #sidePanel .panel-content {
-    opacity: 0 !important;
-  }
+  html:is([data-nav-position="bottom"], :not([data-nav-position])) body.panel-collapsed:not(.negah-view-active) #sidePanel .panel-content { opacity: 0 !important; }
 
-  /* Main canvas shifts harmoniously at exact same 0.54s spring curve so AI panel NEVER covers cards! */
+  /* Main canvas shifts harmoniously */
   html body #mainChat {
     margin-inline-start: 0 !important;
     transition: margin-inline-start 0.54s cubic-bezier(0.2, 1.04, 0.34, 1), opacity 0.32s ease !important;
@@ -917,7 +962,7 @@ html[data-theme^="light"] #aiFsHistoryList .history-item {
     margin-inline-start: calc(min(426px, 43vw) + 28px) !important;
   }
 
-  /* Right-Side AI Panel: Exact reference prototype slide-in spring + layered depth glass inside its own slot */
+  /* Right-Side AI Panel: Exact reference prototype slide-in spring + layered glass */
   html body #appContainer #aiWorkspace.ai-workspace,
   html body #appContainer[data-ai-stage] #aiWorkspace.ai-workspace {
     position: fixed !important;
@@ -936,13 +981,14 @@ html[data-theme^="light"] #aiFsHistoryList .history-item {
     backdrop-filter: blur(32px) saturate(165%) !important;
     -webkit-backdrop-filter: blur(32px) saturate(165%) !important;
     border: 1px solid var(--answer-border, var(--border-strong, var(--border))) !important;
-    box-shadow: var(--answer-shadow, -18px 0 60px rgba(15, 27, 51, 0.18), inset 0 1px 0 var(--specular, rgba(255, 255, 255, 0.14))) !important;
+    box-shadow: var(--answer-shadow, -18px 0 60px rgba(15, 27, 51, 0.18)) !important;
     z-index: 65 !important;
     transform-origin: center right !important;
     will-change: transform, opacity;
     transition:
       transform 0.54s cubic-bezier(0.2, 1.04, 0.34, 1),
-      opacity 0.30s ease !important;
+      opacity 0.30s ease,
+      border-radius 0.42s ease !important;
   }
   html body #appContainer #aiWorkspace.ai-workspace::before {
     content: '';
@@ -959,9 +1005,8 @@ html[data-theme^="light"] #aiFsHistoryList .history-item {
     pointer-events: none;
     z-index: 25;
   }
-  html body #appContainer[data-ai-stage="docked"] #aiWorkspace.ai-workspace::before {
-    opacity: 0.7;
-  }
+  html body #appContainer[data-ai-stage="docked"] #aiWorkspace.ai-workspace::before,
+  html body #appContainer[data-ai-stage="fullscreen"] #aiWorkspace.ai-workspace::before { opacity: 0.72; }
   html body #appContainer[data-ai-stage="island"] #aiWorkspace.ai-workspace {
     transform: translateX(calc(100% + 28px)) scale(0.985) !important;
     opacity: 0 !important;
@@ -974,7 +1019,7 @@ html[data-theme^="light"] #aiFsHistoryList .history-item {
     pointer-events: auto !important;
   }
 
-  /* Composer inside Right Panel & Fullscreen — exact prototype pill styling */
+  /* Composer inside Right Panel & Fullscreen */
   #aiWorkspace .input-wrapper { padding: 10px 12px 12px !important; }
   #aiWorkspace .composer-inner {
     width: 100% !important;
@@ -991,13 +1036,7 @@ html[data-theme^="light"] #aiFsHistoryList .history-item {
   }
   #aiWorkspace .image-preview-wrap { display: none; }
   #aiWorkspace .image-preview-wrap.has-img,
-  #aiWorkspace .image-preview-wrap:not(:empty) {
-    display: flex;
-    position: absolute;
-    bottom: 72px;
-    left: 16px;
-    right: 16px;
-  }
+  #aiWorkspace .image-preview-wrap:not(:empty) { display: flex; position: absolute; bottom: 72px; left: 16px; right: 16px; }
   #aiWorkspace .composer-bottom-bar { order: 0 !important; flex: 1 1 auto !important; min-width: 0 !important; }
   #aiWorkspace .composer-top-controls { order: 1 !important; width: auto !important; flex: 0 0 auto !important; justify-content: flex-end !important; }
   #aiWorkspace .composer-bottom-bar .input-bar {
@@ -1014,25 +1053,15 @@ html[data-theme^="light"] #aiFsHistoryList .history-item {
   #aiWorkspace .send-btn.smart-morph-btn:not(.has-content):not(.pause-mode):not(.stt-listening),
   #aiWorkspace .composer-plus-btn,
   #aiWorkspace .composer-plus-btn:not(.open) {
-    width: 36px !important;
-    min-width: 36px !important;
-    max-width: 36px !important;
-    height: 36px !important;
-    min-height: 36px !important;
-    max-height: 36px !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    border-radius: 999px !important;
-    box-sizing: border-box !important;
-    overflow: hidden !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    animation: none !important;
-    filter: none !important;
+    width: 36px !important; min-width: 36px !important; max-width: 36px !important;
+    height: 36px !important; min-height: 36px !important; max-height: 36px !important;
+    padding: 0 !important; margin: 0 !important; border-radius: 999px !important;
+    box-sizing: border-box !important; overflow: hidden !important;
+    backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+    animation: none !important; filter: none !important;
     background: var(--subtle-strong, rgba(255, 255, 255, 0.09)) !important;
     border: 1px solid var(--border) !important;
-    color: var(--text, var(--text-main)) !important;
-    box-shadow: none !important;
+    color: var(--text, var(--text-main)) !important; box-shadow: none !important;
     transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease !important;
   }
   #aiWorkspace .send-btn.smart-morph-btn::before,
@@ -1040,25 +1069,29 @@ html[data-theme^="light"] #aiFsHistoryList .history-item {
   #aiWorkspace .composer-plus-btn::before,
   #aiWorkspace .composer-plus-btn::after { content: none !important; display: none !important; }
   #aiWorkspace .composer-plus-wrap.open .composer-plus-btn {
-    background: var(--accent-soft) !important;
-    border-color: rgba(var(--accent-rgb), 0.36) !important;
-    color: var(--accent) !important;
-    transform: rotate(45deg) !important;
+    background: var(--accent-soft) !important; border-color: rgba(var(--accent-rgb), 0.36) !important;
+    color: var(--accent) !important; transform: rotate(45deg) !important;
   }
   #aiWorkspace .send-btn.smart-morph-btn.has-content,
   #aiWorkspace .send-btn.smart-morph-btn.pause-mode {
-    background: var(--accent-grad, var(--accent)) !important;
-    border-color: transparent !important;
-    color: #FFFFFF !important;
-    box-shadow: var(--accent-glow, none) !important;
+    background: var(--accent-grad, var(--accent)) !important; border-color: transparent !important;
+    color: #FFFFFF !important; box-shadow: var(--accent-glow, none) !important;
   }
   #aiWorkspace .composer-plus-tray.compact-plus-tray {
-    background: var(--sheet-bg, var(--card-solid, var(--panel-bg))) !important;
-    border: 1px solid var(--border-strong, var(--border)) !important;
-    box-shadow: 0 20px 44px -18px rgba(0, 0, 0, 0.45) !important;
+    background: var(--answer-bg, var(--sheet-bg, var(--card-solid))) !important;
+    border: 1px solid var(--answer-border, var(--border-strong, var(--border))) !important;
+    box-shadow: var(--answer-shadow, 0 20px 44px -18px rgba(0, 0, 0, 0.45)) !important;
   }
 
-  /* Fullscreen AI Mode & Siraj-matched header */
+  /* Polished Fullscreen AI matching the reference prototype glass & silky spring animation */
+  @keyframes aiFsSoftIn {
+    0% { opacity: 0.45; transform: scale(0.955); filter: blur(4px); }
+    100% { opacity: 1; transform: scale(1); filter: blur(0); }
+  }
+  @keyframes aiDockSoftIn {
+    0% { opacity: 0.5; transform: translateX(18px) scale(0.965); filter: blur(3px); }
+    100% { opacity: 1; transform: translateX(0) scale(1); filter: blur(0); }
+  }
   html body #appContainer[data-ai-stage="fullscreen"] #aiWorkspace.ai-workspace {
     inset: 14px !important;
     width: auto !important;
@@ -1066,10 +1099,19 @@ html[data-theme^="light"] #aiFsHistoryList .history-item {
     max-width: none !important;
     height: auto !important;
     max-height: none !important;
-    border-radius: 28px !important;
+    border-radius: 30px !important;
+    background: var(--answer-bg, var(--sheet-bg, var(--card-solid))) !important;
+    border: 1px solid var(--answer-border, var(--border-strong)) !important;
+    box-shadow: var(--answer-shadow) !important;
     z-index: 560 !important;
-    transform: translateX(0) !important;
+    transform: translateX(0) scale(1) !important;
     opacity: 1 !important;
+  }
+  html body #appContainer[data-ai-stage="fullscreen"] #aiWorkspace.ai-workspace.ai-fs-minimal-in {
+    animation: aiFsSoftIn 0.48s cubic-bezier(0.2, 1.04, 0.34, 1) both !important;
+  }
+  html body #appContainer[data-ai-stage="docked"] #aiWorkspace.ai-workspace.ai-dock-minimal-in {
+    animation: aiDockSoftIn 0.44s cubic-bezier(0.2, 1.04, 0.34, 1) both !important;
   }
   #appContainer[data-ai-stage="fullscreen"] #aiWorkspace .composer-inner {
     max-width: min(680px, 88%) !important;
@@ -1077,12 +1119,8 @@ html[data-theme^="light"] #aiFsHistoryList .history-item {
   }
   #appContainer[data-ai-stage="fullscreen"] #aiWorkspace .send-btn.smart-morph-btn,
   #appContainer[data-ai-stage="fullscreen"] #aiWorkspace .composer-plus-btn {
-    width: 40px !important;
-    min-width: 40px !important;
-    max-width: 40px !important;
-    height: 40px !important;
-    min-height: 40px !important;
-    max-height: 40px !important;
+    width: 40px !important; min-width: 40px !important; max-width: 40px !important;
+    height: 40px !important; min-height: 40px !important; max-height: 40px !important;
   }
   #appContainer[data-ai-stage="fullscreen"] #aiWorkspace #box { padding: 76px 24px 98px !important; }
   html body #appContainer[data-ai-stage="fullscreen"] .ai-fs-sidebar,
@@ -1090,60 +1128,35 @@ html[data-theme^="light"] #aiFsHistoryList .history-item {
   html body #appContainer[data-ai-stage="fullscreen"] .ai-fs-sidebar {
     background: color-mix(in srgb, var(--panel-bg, var(--card-solid)) 88%, var(--primary, var(--bg-base)) 12%) !important;
   }
-  html[data-theme^="light"] body #appContainer[data-ai-stage="fullscreen"] .ai-fs-sidebar {
-    background: rgba(255, 255, 255, 0.92) !important;
-  }
+  html[data-theme^="light"] body #appContainer[data-ai-stage="fullscreen"] .ai-fs-sidebar { background: rgba(255, 255, 255, 0.92) !important; }
   html body #appContainer[data-ai-stage="fullscreen"] #aiWsHeader .ai-ws-title-grp {
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 10px !important;
-    height: 54px !important;
-    padding: 6px 14px 6px 16px !important;
-    border-radius: 999px !important;
+    display: inline-flex !important; align-items: center !important; gap: 10px !important;
+    height: 54px !important; padding: 6px 14px 6px 16px !important; border-radius: 999px !important;
     background: var(--glass, var(--card-solid)) !important;
     border: 1px solid var(--border-strong, var(--border)) !important;
     box-shadow: var(--shadow-island, 0 12px 28px rgba(0, 0, 0, 0.34)) !important;
   }
   html body #appContainer[data-ai-stage="fullscreen"] #aiWsHeader .ai-ws-orb { display: none !important; }
   html body #appContainer[data-ai-stage="fullscreen"] #aiWsHeader .ai-ws-brand-emblem {
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    width: 38px !important;
-    height: 38px !important;
-    flex-shrink: 0 !important;
+    display: inline-flex !important; align-items: center !important; justify-content: center !important;
+    width: 38px !important; height: 38px !important; flex-shrink: 0 !important;
   }
   html body #appContainer[data-ai-stage="fullscreen"] #aiWsHeader .ai-ws-brand-emblem img {
-    width: 38px !important;
-    height: 38px !important;
-    object-fit: contain !important;
-    border-radius: 10px !important;
+    width: 38px !important; height: 38px !important; object-fit: contain !important; border-radius: 10px !important;
   }
   html body #appContainer[data-ai-stage="fullscreen"] #aiWsHeader .ai-ws-title {
     font-family: var(--font-display-header, 'Estedad', 'Vazirmatn', sans-serif) !important;
-    font-size: 16.5px !important;
-    font-weight: 800 !important;
-    line-height: 1.15 !important;
-    color: var(--text-main) !important;
+    font-size: 16.5px !important; font-weight: 800 !important; line-height: 1.15 !important; color: var(--text-main) !important;
   }
   html body #appContainer[data-ai-stage="fullscreen"] #aiWsHeader .ai-ws-title .accent-word { color: var(--accent) !important; }
   html body #appContainer[data-ai-stage="fullscreen"] #aiWsHeader .ai-ws-sub {
-    display: block !important;
-    font-size: 10.5px !important;
-    font-weight: 500 !important;
-    color: var(--text-muted) !important;
-    line-height: 1.2 !important;
-    white-space: nowrap !important;
+    display: block !important; font-size: 10.5px !important; font-weight: 500 !important;
+    color: var(--text-muted) !important; line-height: 1.2 !important; white-space: nowrap !important;
   }
 }
 
-/* ── 6) Mobile (<= 760px): Keep Grok Half-Sheet UX Clean & Fast ── */
+/* ── 6) MOBILE (<= 760px): SpringValue Dynamic Island + Collision-Push Header + Prototype Sheet/Fullscreen ── */
 @media (max-width: 760px) {
-  .island-ambient-glow,
-  .thinking-aurora,
-  .view-thinking,
-  .adi-answer-footer,
-  .adi-query-preview { display: none !important; }
   html, body { max-width: 100vw !important; overflow-x: hidden !important; }
   #appContainer, .top-row, #mainChat, #view-chat, #negahChatInner { min-height: 0 !important; }
   .negah-bento-scroll, .pb-view-scroll, .planner-pane,
@@ -1165,15 +1178,41 @@ html[data-theme^="light"] #aiFsHistoryList .history-item {
     min-height: 50px !important;
     z-index: 430 !important;
   }
+
+  /* Collision-push exit & return driven frame-by-frame by SpringValue loop */
   html body #sirajGlobalHeader #ghTitleIsland.gh-title-island {
     width: auto !important;
     min-width: 0 !important;
-    height: 42px !important;
-    min-height: 42px !important;
+    height: 44px !important;
+    min-height: 44px !important;
     padding: 4px 10px 4px 12px !important;
     border-radius: 999px !important;
     flex-shrink: 0 !important;
+    will-change: transform, opacity;
+    transform: translate3d(var(--adi-push-rx, 0px), 0, 0) scale(var(--adi-push-sc, 1)) !important;
+    opacity: var(--adi-push-op, 1) !important;
+    transition: transform 0.16s ease-out, opacity 0.16s ease-out !important;
   }
+  html body #sirajGlobalHeader #ghLeftIslands.gh-left-islands {
+    display: flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    height: 44px !important;
+    padding: 4px 5px !important;
+    border-radius: 999px !important;
+    background: var(--card-solid, #0B173D) !important;
+    border: 1px solid var(--border-strong, rgba(255, 255, 255, 0.14)) !important;
+    flex-shrink: 0 !important;
+    z-index: 460 !important;
+    will-change: transform, opacity;
+    transform: translate3d(var(--adi-push-lx, 0px), 0, 0) scale(var(--adi-push-sc, 1)) !important;
+    opacity: var(--adi-push-op, 1) !important;
+    transition: transform 0.16s ease-out, opacity 0.16s ease-out !important;
+  }
+  html body #sirajGlobalHeader.adi-mob-header-pushed > :is(#ghTitleIsland, #ghLeftIslands) {
+    pointer-events: none !important;
+  }
+
   html body #ghTitleIsland .gh-title-stack { gap: 6px !important; }
   html body #ghTitleIsland .gh-emblem,
   html body #ghTitleIsland .gh-emblem img { width: 28px !important; height: 28px !important; }
@@ -1182,18 +1221,6 @@ html[data-theme^="light"] #aiFsHistoryList .history-item {
   html body #ghTitleIsland .gh-sub,
   html body #ghTitleIsland .gh-collapse-btn,
   html body #ghTitleIsland .gh-ai-inline-controls { display: none !important; }
-  html body #ghLeftIslands.gh-left-islands {
-    display: flex !important;
-    align-items: center !important;
-    gap: 5px !important;
-    height: 42px !important;
-    padding: 4px 5px !important;
-    border-radius: 999px !important;
-    background: var(--card-solid, #0B173D) !important;
-    border: 1px solid var(--border-strong, rgba(255, 255, 255, 0.14)) !important;
-    flex-shrink: 0 !important;
-    z-index: 460 !important;
-  }
   html body #ghLeftIslands #ghUtilsIsland.gh-utils-island { display: flex !important; background: transparent !important; border: none !important; box-shadow: none !important; padding: 0 !important; min-height: 0 !important; }
   html body #ghLeftIslands #lockHeaderBtn { display: none !important; }
   html body #ghLeftIslands #notifBtn { width: 32px !important; height: 32px !important; border-radius: 50% !important; padding: 0 !important; background: var(--subtle-strong) !important; border: none !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; }
@@ -1202,71 +1229,89 @@ html[data-theme^="light"] #aiFsHistoryList .history-item {
   html body #ghLeftIslands #ghProfileIsland .main-top-avatar { width: 34px !important; height: 34px !important; border-radius: 50% !important; }
   html body .profile-menu-panel .pm-item.pm-mobile-only#pmLockBtn { display: flex !important; }
   html body .profile-menu-panel .pm-item.pm-mobile-only#pmNotifBtn { display: none !important; }
-  html body .siraj-global-header:has(#aiDynamicIsland.expanded) > :is(#ghTitleIsland, #ghLeftIslands),
-  html body .siraj-global-header:has(#aiDynamicIsland.adi-answering) > :is(#ghTitleIsland, #ghLeftIslands) {
-    opacity: 0 !important;
-    visibility: hidden !important;
-    transform: scale(0.86) !important;
-    pointer-events: none !important;
-  }
-  html body #aiDynamicIsland.ai-dynamic-island {
-    display: flex !important;
-    position: fixed !important;
+
+  /* Mobile SpringValue Dynamic Island proportions */
+  .island-ambient-glow { top: 10px !important; height: 44px !important; z-index: 431 !important; }
+  html body #sirajGlobalHeader #aiDynamicIsland.ai-dynamic-island,
+  html body #sirajGlobalHeader #aiDynamicIsland.ai-dynamic-island.expanded,
+  html body #sirajGlobalHeader #aiDynamicIsland.ai-dynamic-island.adi-closing,
+  html body #sirajGlobalHeader #aiDynamicIsland.ai-dynamic-island.adi-answering {
     top: 9px !important;
-    left: 50% !important;
-    right: auto !important;
-    transform: translateX(-50%) !important;
-    width: 166px !important;
-    height: 46px !important;
-    padding: 6px 13px !important;
-    border-radius: 999px !important;
-    z-index: 432 !important;
+    z-index: 436 !important;
   }
+  html body #appContainer:not([data-ai-stage="island"]) #aiDynamicIsland.ai-dynamic-island,
+  html body #appContainer:not([data-ai-stage="island"]) .island-ambient-glow { display: none !important; }
+  html body #aiDynamicIsland .view-idle { padding: 0 10px 0 7px !important; gap: 6px !important; }
   html body #aiDynamicIsland .orb-dot,
-  html body #aiDynamicIsland .adi-orb {
-    width: 18px !important;
-    height: 18px !important;
-    border-radius: 999px !important;
-    background: var(--accent-soft) !important;
-    color: var(--accent) !important;
-    box-shadow: none !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    flex-shrink: 0 !important;
-    animation: none !important;
-    transform: none !important;
-  }
+  html body #aiDynamicIsland .adi-orb { width: 18px !important; height: 18px !important; }
   html body #aiDynamicIsland .orb-dot svg,
-  html body #aiDynamicIsland .adi-orb svg {
-    width: 11px !important;
-    height: 11px !important;
-    fill: currentColor !important;
-    stroke: none !important;
+  html body #aiDynamicIsland .adi-orb svg { width: 11px !important; height: 11px !important; }
+  html body #aiDynamicIsland .adi-pill-label { font-size: 11.5px !important; }
+  html body #aiDynamicIsland .ai-badge-circle { width: 26px !important; height: 26px !important; font-size: 10px !important; }
+  html body #aiDynamicIsland .view-input { padding: 5px 6px !important; gap: 4px !important; }
+  html body #aiDynamicIsland .pill-icon-btn,
+  html body #aiDynamicIsland .adi-expand-panel-btn,
+  html body #aiDynamicIsland .adi-mic-btn,
+  html body #aiDynamicIsland .adi-plus-btn { width: 32px !important; min-width: 32px !important; height: 32px !important; }
+  html body #aiDynamicIsland .adi-input-col.inner-input-capsule { height: 40px !important; min-height: 40px !important; padding: 0 12px 0 4px !important; }
+  html body #aiDynamicIsland .view-answer { padding: 16px 16px 14px !important; gap: 10px !important; }
+  html body #aiDynamicIsland .adi-answer-body { font-size: 13px !important; line-height: 1.78 !important; max-height: calc(100vh - 220px) !important; }
+  html body #aiDynamicIsland .adi-answer-footer { font-size: 10.5px !important; padding-top: 8px !important; }
+  html body #aiDynamicIsland .adi-notif-text { font-size: 12px !important; }
+
+  /* Mobile Plus Tray drops neatly below left edge with smooth open & close animation */
+  html body #aiDynamicIsland .adi-plus-tray {
+    top: calc(100% + 14px) !important;
+    bottom: auto !important;
+    left: 0 !important;
+    right: auto !important;
+    transform-origin: top left !important;
+    transform: translateY(-10px) scale(0.92) !important;
   }
-  html body #aiDynamicIsland .orb-dot::before,
-  html body #aiDynamicIsland .orb-dot::after,
-  html body #aiDynamicIsland .adi-orb::before,
-  html body #aiDynamicIsland .adi-orb::after {
-    content: none !important;
-    display: none !important;
-    animation: none !important;
+  html body #aiDynamicIsland .adi-plus-wrap.open .adi-plus-tray {
+    transform: translateY(0) scale(1) !important;
   }
-  html body #aiDynamicIsland.ai-dynamic-island .island-view { position: static !important; opacity: 1 !important; filter: none !important; transform: none !important; }
-  html body #aiDynamicIsland.ai-dynamic-island:not(.expanded):not(.adi-answering) > :not(.adi-pill-view) { display: none !important; }
-  html body #aiDynamicIsland.ai-dynamic-island.expanded > :not(.adi-expanded-view) { display: none !important; }
-  html body #aiDynamicIsland.ai-dynamic-island.adi-answering > :not(.adi-answer-view) { display: none !important; }
-  html body #aiDynamicIsland.ai-dynamic-island.expanded { width: min(358px, calc(100vw - 20px)) !important; min-height: 50px !important; padding: 5px 6px !important; z-index: 436 !important; }
-  html body #aiDynamicIsland.ai-dynamic-island.adi-answering { width: auto !important; min-width: 218px !important; max-width: calc(100vw - 20px) !important; height: auto !important; z-index: 436 !important; }
-  html body #aiDynamicIsland.ai-dynamic-island.adi-answering.adi-prominent { width: min(370px, calc(100vw - 20px)) !important; border-radius: 28px !important; }
-  html body #appContainer:not([data-ai-stage="island"]) #aiDynamicIsland.ai-dynamic-island { display: none !important; }
-  html body .ai-mobile-sheet-scrim { display: block !important; position: fixed !important; inset: 0 !important; background: rgba(6, 12, 34, 0.72) !important; z-index: 540 !important; opacity: 0 !important; pointer-events: none !important; transition: opacity 0.26s ease !important; }
+
+  /* Mobile Grok Half-Sheet & Polished Fullscreen AI matching reference prototype */
+  html body .ai-mobile-sheet-scrim {
+    display: block !important; position: fixed !important; inset: 0 !important;
+    background: rgba(6, 12, 34, 0.72) !important; backdrop-filter: blur(4px) !important; -webkit-backdrop-filter: blur(4px) !important;
+    z-index: 540 !important; opacity: 0 !important; pointer-events: none !important; transition: opacity 0.30s ease !important;
+  }
   html body #appContainer[data-ai-stage="docked"] .ai-mobile-sheet-scrim { opacity: 1 !important; pointer-events: auto !important; }
-  html body #appContainer[data-ai-stage="island"] .ai-workspace { position: fixed !important; top: auto !important; left: 10px !important; right: 10px !important; bottom: 10px !important; width: auto !important; height: 60dvh !important; border-radius: 28px !important; opacity: 0 !important; transform: translate3d(0, calc(100% + 28px), 0) !important; pointer-events: none !important; z-index: 550 !important; transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease !important; }
-  html body #appContainer[data-ai-stage="docked"] .ai-workspace { position: fixed !important; top: auto !important; left: 10px !important; right: 10px !important; bottom: 10px !important; width: auto !important; height: 60dvh !important; border-radius: 28px !important; opacity: 1 !important; transform: translate3d(0, 0, 0) !important; pointer-events: auto !important; z-index: 550 !important; transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease !important; }
+  html body #appContainer[data-ai-stage] .ai-workspace {
+    background: var(--answer-bg, var(--sheet-bg, var(--card-solid))) !important;
+    border: 1px solid var(--answer-border, var(--border-strong)) !important;
+    box-shadow: var(--answer-shadow) !important;
+    backdrop-filter: blur(30px) saturate(165%) !important;
+    -webkit-backdrop-filter: blur(30px) saturate(165%) !important;
+  }
+  html body #appContainer[data-ai-stage] .ai-workspace::before {
+    content: ''; position: absolute; top: 0; left: 18%; right: 18%; height: 2px; border-radius: 999px;
+    background: var(--accent-grad, var(--accent)); opacity: 0.7; filter: blur(1px); pointer-events: none; z-index: 25;
+  }
+  html body #appContainer[data-ai-stage="island"] .ai-workspace {
+    position: fixed !important; top: auto !important; left: 10px !important; right: 10px !important; bottom: 10px !important;
+    width: auto !important; height: 60dvh !important; border-radius: 30px !important;
+    opacity: 0 !important; transform: translate3d(0, calc(100% + 28px), 0) scale(0.98) !important;
+    pointer-events: none !important; z-index: 550 !important;
+    transition: transform 0.44s cubic-bezier(0.2, 1.04, 0.34, 1), opacity 0.26s ease !important;
+  }
+  html body #appContainer[data-ai-stage="docked"] .ai-workspace {
+    position: fixed !important; top: auto !important; left: 10px !important; right: 10px !important; bottom: 10px !important;
+    width: auto !important; height: 60dvh !important; border-radius: 30px !important;
+    opacity: 1 !important; transform: translate3d(0, 0, 0) scale(1) !important;
+    pointer-events: auto !important; z-index: 550 !important;
+    transition: transform 0.48s cubic-bezier(0.2, 1.04, 0.34, 1), opacity 0.28s ease !important;
+  }
   .ai-mobile-drag-handle { display: flex !important; position: absolute !important; top: 0 !important; left: 0 !important; right: 0 !important; height: 38px !important; align-items: center !important; justify-content: center !important; z-index: 35 !important; touch-action: none !important; }
   #aiWorkspace .ai-ws-header { top: 26px !important; left: 10px !important; right: 10px !important; touch-action: none !important; }
-  html body #appContainer[data-ai-stage="fullscreen"] .ai-workspace { position: fixed !important; inset: 0 !important; width: auto !important; height: auto !important; border-radius: 0 !important; z-index: 560 !important; }
+  html body #appContainer[data-ai-stage="fullscreen"] .ai-workspace {
+    position: fixed !important; inset: 0 !important; width: auto !important; height: auto !important;
+    border-radius: 0 !important; z-index: 560 !important;
+    opacity: 1 !important; transform: translate3d(0, 0, 0) scale(1) !important;
+    transition: transform 0.46s cubic-bezier(0.2, 1.04, 0.34, 1), border-radius 0.36s ease, opacity 0.26s ease !important;
+  }
   #aiWorkspace .input-wrapper { padding: 8px 10px 10px !important; }
   #aiWorkspace .composer-inner { display: flex !important; flex-direction: row !important; align-items: center !important; gap: 6px !important; padding: 4px 6px !important; border-radius: 999px !important; background: var(--island-outer-pill) !important; border: 1px solid var(--border-strong) !important; }
   #aiWorkspace .composer-top-controls, #aiWorkspace .composer-top-left { display: contents !important; }

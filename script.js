@@ -672,6 +672,9 @@ window.addEventListener('pagehide', recordLockActivity);
    TOAST
    ═══════════════════════════════════════════════════════════════ */
 function toast(msg, type) {
+    if (window.__aiUiSpringEngine && typeof window.showIslandNotif === 'function') {
+        if (window.showIslandNotif(msg, type || 'info')) return;
+    }
     const c = document.getElementById('toastContainer');
     if (!c) return;
     const el = document.createElement('div');
@@ -1428,8 +1431,11 @@ window.adiShowFastTip = function () {
         try { if (navigator.vibrate) navigator.vibrate(14); } catch (_) {}
         try { localStorage.setItem(HINT_KEY, '1'); } catch (_) {}
         setHint(false);
-        if (typeof switchView === 'function' && typeof currentView !== 'undefined' && currentView !== 'chat') switchView('chat');
         setAiStage('island');
+        if (window.__aiUiSpringEngine && typeof window.adiExpandForHold === 'function') {
+            window.adiExpandForHold();
+            return;
+        }
         const di = document.getElementById('aiDynamicIsland');
         if (!di) return;
         clearTimeout(window.__adiCloseT);
@@ -6888,6 +6894,9 @@ function showDevNotification(n) {
 }
 
 function showDevNotifPopup(emoji, title, body) {
+    if (window.__aiUiSpringEngine && typeof window.showIslandNotif === 'function') {
+        window.showIslandNotif((emoji ? emoji + ' ' : '') + title, 'info', 4400);
+    }
     var old = document.getElementById('devNotifPopup');
     if (old) old.remove();
     var el = document.createElement('div');
