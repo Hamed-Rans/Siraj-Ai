@@ -2097,6 +2097,7 @@ window.adiShowAnswer = function () {
 
 function adiSyncAnswerFromBox() {
     if (!ADI.active) return;
+    if (window.__aiUiSpringEngine && !(window.matchMedia && window.matchMedia('(max-width: 760px)').matches)) return;
     const body = document.getElementById('adiAnswerBody');
     if (!body) return;
     const bots = adiBotMessages();

@@ -27,9 +27,10 @@
 <link rel="stylesheet" href="tavan-mobile.css?v=1.5.7">
 <link rel="stylesheet" href="planner-barnameh.css?v=1.3.5">
 <link rel="stylesheet" href="zharfa-room.css?v=2.2.1">
-<link rel="stylesheet" href="ai-ui.css?v=2.3.0">
+<link rel="stylesheet" href="ai-ui.css?v=3.0.2">
 <link rel="stylesheet" href="mobile-nav-transition-overrides.css?v=1.5.5">
 <link rel="stylesheet" href="saman-desktop.css?v=1.1.9">
+<link rel="stylesheet" href="nama-onboarding.css?v=1.0.0">
 </head>
 <body>
    
@@ -248,30 +249,33 @@
             </button>
           </div>
         </div>
-        <div class="ai-dynamic-island" id="aiDynamicIsland" role="region" aria-label="دستیار سریع سراج" onclick="handleDynamicIslandClick(event)">
-          <div class="adi-pill-view" id="adiPillView">
-            <span class="adi-orb" id="adiOrb"></span>
+        <div id="island-ambient-glow" class="island-ambient-glow" aria-hidden="true"></div>
+        <div class="ai-dynamic-island ai-island-shell" id="aiDynamicIsland" data-state="idle" role="region" aria-label="دستیار سریع سراج" onclick="handleDynamicIslandClick(event)">
+          <div class="thinking-aurora" aria-hidden="true"></div>
+          <div class="adi-pill-view island-view view-idle is-active" id="adiPillView">
+            <span class="adi-orb orb-dot" id="adiOrb"></span>
             <span class="adi-pill-label" id="adiPillLabel">از سراج بپرس...</span>
             <span class="adi-pill-caret" id="adiPillCaret" aria-hidden="true"></span>
             <span class="adi-wait-wave" id="adiWaitWave" aria-hidden="true"><span></span><span></span><span></span></span>
-            <span class="adi-pill-badge" id="adiPillBadge">AI</span>
+            <span class="adi-pill-badge ai-badge-circle" id="adiPillBadge">AI</span>
           </div>
-          <div class="adi-expanded-view adi-capsule-shell" id="adiExpandedView" onclick="event.stopPropagation()">
-            <button type="button" class="adi-expand-panel-btn" onclick="openAiDockedFromIsland(event)" title="باز کردن پنل هوش مصنوعی در سمت راست">
-              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+          <div class="adi-expanded-view adi-capsule-shell island-view view-input" id="adiExpandedView" onclick="event.stopPropagation()">
+            <button type="button" class="adi-expand-panel-btn pill-icon-btn" onclick="openAiDockedFromIsland(event)" title="باز کردن پنل هوش مصنوعی در سمت راست">
+              <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3.5"/><line x1="15" y1="4" x2="15" y2="20"/></svg>
             </button>
-            <div class="adi-input-col" id="adiInputCol">
+            <div class="adi-input-col inner-input-capsule" id="adiInputCol">
               <div class="adi-file-chip" id="adiFileChip" style="display:none"></div>
-              <textarea class="adi-input" id="aiIslandInput" rows="1" placeholder="پیام..." onkeydown="handleDynamicIslandKeydown(event)" oninput="adiIslandInputChanged(this)"></textarea>
+              <textarea class="adi-input island-text-input" id="aiIslandInput" rows="1" placeholder="پیام..." onkeydown="handleDynamicIslandKeydown(event)" oninput="adiIslandInputChanged(this)"></textarea>
+              <button type="button" class="adi-morph-btn smart-send-btn" id="adiMorphBtn" onclick="adiMorphAction(event)" title="ارسال پیام">
+                <svg class="adi-ico-send" viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+              </button>
             </div>
-
             <div class="adi-left-tools">
-              <button type="button" class="adi-morph-btn" id="adiMorphBtn" onclick="adiMorphAction(event)" title="تبدیل ویس به متن یا ارسال">
-                <svg class="adi-ico-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/><path d="M8 22h8"/></svg>
-                <svg class="adi-ico-send" viewBox="0 0 24 24" style="transform:scaleX(-1)"><path d="M21 12 4.5 4.2a.8.8 0 0 0-1.1.9L5.4 11H13a1 1 0 0 1 0 2H5.4l-2 5.9a.8.8 0 0 0 1.1.9L21 12Z" fill="currentColor" stroke="none"/></svg>
+              <button type="button" class="adi-mic-btn pill-icon-btn" id="adiMicBtn" onclick="if(typeof toggleDynamicIslandVoice==='function')toggleDynamicIslandVoice(event)" title="ورودی صوتی">
+                <svg class="adi-ico-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>
               </button>
               <div class="adi-plus-wrap" id="adiPlusWrap">
-                <button type="button" class="adi-plus-btn" id="adiPlusBtn" onclick="toggleDynamicIslandPlus(event)" title="مدل، میزان تفکر و پیوست فایل">
+                <button type="button" class="adi-plus-btn pill-icon-btn" id="adiPlusBtn" onclick="toggleDynamicIslandPlus(event)" title="مدل، میزان تفکر و پیوست فایل">
                   <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
                 </button>
                 <div class="adi-plus-tray" id="adiPlusTray" onclick="event.stopPropagation()">
@@ -314,18 +318,34 @@
             </div>
           </div>
 
-          <div class="adi-answer-view" id="adiAnswerView" onclick="handleAdiAnswerCardClick(event)">
+          <div class="island-view view-thinking" id="adiThinkingView" onclick="event.stopPropagation()">
+            <div class="fluid-orbs" aria-hidden="true"><span></span><span></span><span></span></div>
+            <span class="thinking-shimmer" id="adiThinkStageTxt">سراج در حال اندیشیدن...</span>
+            <button type="button" class="adi-think-stop-btn" onclick="adiCloseAnswer(event)" title="توقف تفکر" aria-label="توقف تفکر">
+              <svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2.4" fill="currentColor" stroke="none"/></svg>
+            </button>
+          </div>
+
+          <div class="adi-answer-view island-view view-answer" id="adiAnswerView" onclick="handleAdiAnswerCardClick(event)">
             <div class="adi-answer-head">
-              <span class="adi-orb"></span>
-              <span class="adi-answer-title" id="adiAnswerTitle">در حال تفکر...</span>
+              <span class="adi-orb orb-dot"></span>
+              <span class="adi-answer-title" id="adiAnswerTitle">پاسخ سراج</span>
+              <span class="adi-query-preview" id="answerQueryPreview"></span>
               <span class="adi-answer-model" id="adiAnswerModel">حکیم</span>
               <div class="adi-answer-actions">
-                <button type="button" class="adi-ans-act adi-close-btn" id="adiStopOrCloseBtn" onclick="adiCloseAnswer(event)" title="توقف تفکر مدل" aria-label="توقف تفکر مدل">
-<svg class="adi-ico-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg><svg class="adi-ico-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2.4" fill="currentColor" stroke="none"/></svg>
+                <button type="button" class="adi-ans-act adi-close-btn" id="adiStopOrCloseBtn" onclick="adiCloseAnswer(event)" title="بستن" aria-label="بستن">
+                  <svg class="adi-ico-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
                 </button>
               </div>
             </div>
             <div class="adi-answer-body" id="adiAnswerBody"></div>
+            <div class="adi-answer-footer">
+              <span class="adi-af-left">
+                <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></svg>
+                <span>برای ادامه گفتگو در پنل کناری کلیک کنید</span>
+              </span>
+              <span class="adi-af-pill">باز شدن از راست ←</span>
+            </div>
           </div>
         </div>
         <div class="adi-fast-tip" id="adiFastTip" role="note" aria-hidden="true">ترفند سریع: نگه داشتنِ نِما هم سراج رو باز می‌کنه ✦</div>
@@ -600,9 +620,10 @@
   </div>
 </div>
 
-<script src="script.js?v=6.3.0"></script>
-<script src="ai-ui.js?v=2.3.0"></script>
+<script src="script.js?v=6.4.0"></script>
+<script src="ai-ui.js?v=3.0.2"></script>
 <script src="nama-home.js?v=1.1.0"></script>
+<script src="nama-onboarding.js?v=1.0.0"></script>
 <script src="tavan-orb.js?v=1.2.0"></script>
 <script src="tavan-pezhvak.js?v=1.0.0"></script>
 <script src="tavan-ui.js?v=1.2.2"></script>
