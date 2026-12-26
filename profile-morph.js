@@ -276,7 +276,7 @@
     var menuScale = 0.22 + 0.78 * p;
     els.menuContent.style.opacity = menuOpacity.toFixed(3);
     els.menuContent.style.transform = 'scale(' + menuScale.toFixed(4) + ')';
-    els.menuContent.style.pointerEvents = p > 0.72 ? 'auto' : 'none';
+    els.menuContent.style.pointerEvents = p > 0.45 ? 'auto' : 'none';
 
     var btnOpacity = Math.max(0, Math.min(1, (0.36 - p) / 0.34));
     var btnScale = 0.80 + 0.20 * btnOpacity;
@@ -416,6 +416,25 @@
     }
   }
 
+  function handlePmPlus(e) {
+    if (e && e.stopPropagation) e.stopPropagation();
+    closeProfileMenu();
+    if (typeof window.handleSubscriptionClick === 'function') {
+      window.handleSubscriptionClick();
+    } else if (typeof window.toast === 'function') {
+      window.toast('طرح‌های اشتراک سراج به‌زودی فعال می‌شوند', 'info');
+    }
+  }
+
+  function handlePmSettings(e, tab) {
+    if (e && e.stopPropagation) e.stopPropagation();
+    closeProfileMenu();
+    if (typeof window.openSettings === 'function') {
+      if (tab) window.openSettings(tab);
+      else window.openSettings();
+    }
+  }
+
   function handlePmClearNotifs(e) {
     if (e && e.stopPropagation) e.stopPropagation();
     try { localStorage.setItem(NOTIF_STORAGE_KEY, '[]'); } catch (_) {}
@@ -470,15 +489,16 @@
     });
   }
 
-  function ensureBackdropOnBody() {
+  function ensureBackdropInHeader() {
     var bd = document.getElementById('pmBackdrop');
-    if (bd && bd.parentNode !== document.body) {
-      document.body.appendChild(bd);
+    var header = document.getElementById('sirajGlobalHeader') || document.querySelector('.siraj-global-header');
+    if (bd && header && bd.parentNode !== header) {
+      header.insertBefore(bd, header.firstChild);
     }
   }
 
   function initProfileMorph() {
-    ensureBackdropOnBody();
+    ensureBackdropInHeader();
     profileState.baseSize = getBaseSize();
     bindShellEvents();
     syncUserMeta();
@@ -486,6 +506,13 @@
     renderNotifDrawer();
     applyProfileFrame();
   }
+
+  document.addEventListener('click', function (e) {
+    if (!profileState.open) return;
+    if (!e.target.closest('#profileMorphShell')) {
+      closeProfileMenu();
+    }
+  });
 
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && profileState.open) {
@@ -520,6 +547,8 @@
   window.closeProfileMenu = closeProfileMenu;
   window.pmToggleNotifPeek = toggleNotifPeek;
   window.pmHandleLock = handlePmLock;
+  window.pmHandlePlus = handlePmPlus;
+  window.pmHandleSettings = handlePmSettings;
   window.pmClearNotifs = handlePmClearNotifs;
   window.__renderPmNotifs = renderNotifDrawer;
   window.__syncPmProfile = function () {

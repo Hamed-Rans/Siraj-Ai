@@ -424,6 +424,10 @@ body.profile-open #ghLeftIslands,
 body.profile-open #ghProfileIsland {
   z-index: 660 !important;
 }
+body.profile-open .siraj-global-header,
+body.profile-open #appContainer[data-ai-stage="island"] .siraj-global-header {
+  z-index: 650 !important;
+}
 
 /* Override dahept-unified.css rule (.gh-profile-island > *:not(.profile-menu-panel)) */
 html body #ghLeftIslands #ghProfileIsland > #profileMorphShell.profile-morph-shell,
@@ -803,5 +807,48 @@ html body #pmBackdrop.pm-backdrop.open {
   stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* Plus Row (Mobile — exact same size as Settings row) */
+.pm-list-row.pm-plus-row .pm-list-row-left svg {
+  stroke: var(--pm-plus);
+}
+.pm-list-row.pm-plus-row .pm-plus-badge {
+  font-size: 9px;
+  padding: 2px 7px;
+}
+
+/* Plus Tile (Desktop — exact same bento style as Lock & Notifications) */
+.pm-bento-tile.pm-plus-tile {
+  background: var(--pm-plus-soft);
+  border-color: var(--pm-plus-border);
+}
+.pm-bento-tile.pm-plus-tile:hover {
+  filter: brightness(1.06);
+}
+.pm-bento-tile.pm-plus-tile .pm-bento-label {
+  color: var(--pm-plus);
+}
+
+/* Separate Mobile vs Windows/Desktop Layouts */
+.pm-mobile-only {
+  display: none !important;
+}
+.pm-desktop-only {
+  display: grid !important;
+}
+@media (max-width: 760px) {
+  .pm-desktop-only {
+    display: none !important;
+  }
+  .pm-bento-grid.pm-mobile-only {
+    display: grid !important;
+  }
+  .pm-list-wrap.pm-mobile-only {
+    display: flex !important;
+  }
+  .pm-notif-drawer.pm-mobile-only:not(.is-hidden) {
+    display: flex !important;
+  }
 }
 

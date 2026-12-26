@@ -28,7 +28,7 @@
 <link rel="stylesheet" href="planner-barnameh.css?v=1.3.5">
 <link rel="stylesheet" href="zharfa-room.css?v=2.2.1">
 <link rel="stylesheet" href="ai-ui.css?v=3.0.5">
-<link rel="stylesheet" href="mobile-nav-transition-overrides.css?v=1.5.7">
+<link rel="stylesheet" href="mobile-nav-transition-overrides.css?v=1.5.8">
 <link rel="stylesheet" href="saman-desktop.css?v=1.1.9">
 <link rel="stylesheet" href="nama-onboarding.css?v=1.0.0">
 </head>
@@ -359,7 +359,7 @@
                 <div class="pm-header-avatar-slot" id="pmHeaderAvatarSlot"></div>
               </div>
               <div class="pm-menu-content" id="pmMenuContent" onclick="event.stopPropagation()">
-                <button type="button" class="pm-head-row" onclick="closeProfileMenu();openSettings('profile')">
+                <button type="button" class="pm-head-row" onclick="pmHandleSettings(event, 'profile')">
                   <span class="pm-head-left">
                     <span class="pm-menu-avatar-slot" id="pmMenuAvatarSlot"></span>
                     <span class="pm-user-meta">
@@ -367,9 +367,29 @@
                       <span class="pm-user-sub">حساب کاربری سراج</span>
                     </span>
                   </span>
-                  <span class="pm-plus-badge">پلاس ✦</span>
+                  <svg class="pm-row-chevron" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
                 </button>
-                <div class="pm-bento-grid">
+
+                <!-- Desktop / Windows: 2-column Bento Tiles (Settings + Plus) -->
+                <div class="pm-bento-grid pm-desktop-only">
+                  <button type="button" class="pm-bento-tile" onclick="pmHandleSettings(event)">
+                    <div class="pm-bento-top">
+                      <svg viewBox="0 0 24 24" style="stroke:var(--pm-accent)"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                      <span class="pm-status-pill">سامان</span>
+                    </div>
+                    <span class="pm-bento-label">تنظیمات</span>
+                  </button>
+                  <button type="button" class="pm-bento-tile pm-plus-tile" onclick="pmHandlePlus(event)">
+                    <div class="pm-bento-top">
+                      <svg viewBox="0 0 24 24" style="stroke:var(--pm-plus)"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></svg>
+                      <span class="pm-plus-badge" style="font-size:9px;padding:2px 6px">به‌زودی</span>
+                    </div>
+                    <span class="pm-bento-label">اشتراک پلاس</span>
+                  </button>
+                </div>
+
+                <!-- Mobile / Android: Lock + Notifications Bento Tiles + Settings & Plus Rows -->
+                <div class="pm-bento-grid pm-mobile-only">
                   <button type="button" class="pm-bento-tile" id="pmTileLock" onclick="pmHandleLock(event)">
                     <div class="pm-bento-top">
                       <svg viewBox="0 0 24 24" style="stroke:var(--pm-accent)"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
@@ -385,20 +405,27 @@
                     <span class="pm-bento-label">اعلان‌ها</span>
                   </button>
                 </div>
-                <div class="pm-notif-drawer is-hidden" id="pmNotifDrawer">
+                <div class="pm-notif-drawer pm-mobile-only is-hidden" id="pmNotifDrawer">
                   <div class="pm-drawer-head">
                     <span>اعلان‌های اخیر</span>
                     <button type="button" class="pm-drawer-clear" onclick="pmClearNotifs(event)">پاک کردن</button>
                   </div>
                   <div class="pm-drawer-list" id="pmNotifDrawerList"></div>
                 </div>
-                <div class="pm-list-wrap">
-                  <button type="button" class="pm-list-row" onclick="closeProfileMenu();openSettings()">
+                <div class="pm-list-wrap pm-mobile-only">
+                  <button type="button" class="pm-list-row" onclick="pmHandleSettings(event)">
                     <span class="pm-list-row-left">
                       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                       <span>تنظیمات</span>
                     </span>
                     <svg class="pm-row-chevron" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+                  </button>
+                  <button type="button" class="pm-list-row pm-plus-row" onclick="pmHandlePlus(event)">
+                    <span class="pm-list-row-left">
+                      <svg viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></svg>
+                      <span>اشتراک پلاس</span>
+                    </span>
+                    <span class="pm-plus-badge">به‌زودی</span>
                   </button>
                 </div>
               </div>
@@ -648,7 +675,7 @@
 </div>
 
 <script src="script.js?v=6.4.0"></script>
-<script src="profile-morph.js?v=1.0.1"></script>
+<script src="profile-morph.js?v=1.0.2"></script>
 <script src="ai-ui.js?v=3.0.3"></script>
 <script src="nama-home.js?v=1.1.0"></script>
 <script src="nama-onboarding.js?v=1.0.0"></script>
