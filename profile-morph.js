@@ -470,7 +470,15 @@
     });
   }
 
+  function ensureBackdropOnBody() {
+    var bd = document.getElementById('pmBackdrop');
+    if (bd && bd.parentNode !== document.body) {
+      document.body.appendChild(bd);
+    }
+  }
+
   function initProfileMorph() {
+    ensureBackdropOnBody();
     profileState.baseSize = getBaseSize();
     bindShellEvents();
     syncUserMeta();
