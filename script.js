@@ -2914,7 +2914,8 @@ function createNewChat(silent) {
     window.__negahManualChatLock = false;
     currentChatId = 'chat_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5);
     const h = loadHistory();
-    h[currentChatId] = { id: currentChatId, title: 'گفتگوی تازه', createdAt: Date.now(), updatedAt: Date.now(), messages: [] };
+    const activeNb = (window.__sirajActiveNb && window.__sirajActiveNb !== 'all') ? window.__sirajActiveNb : 'nb-poetry';
+    h[currentChatId] = { id: currentChatId, title: 'گفتگوی تازه', notebookId: activeNb, createdAt: Date.now(), updatedAt: Date.now(), messages: [] };
     saveHistory(h);
     renderHistory();
     if (!silent) {
@@ -2970,8 +2971,14 @@ function renderHistory() {
     const fsList = document.getElementById('aiFsHistoryList');
     if (fsList) {
         const q = (document.getElementById('aiFsSearch')?.value || '').trim().toLowerCase();
-        const filtered = q ? items.filter(c => (c.title || '').toLowerCase().includes(q) || (c.messages || []).some(m => String(m.content || '').toLowerCase().includes(q))) : items;
+        const activeNb = window.__sirajActiveNb || 'all';
+        const filtered = items.filter(c => {
+            const matchNb = activeNb === 'all' || (c.notebookId || 'nb-general') === activeNb;
+            const matchQ = !q || (c.title || '').toLowerCase().includes(q) || (c.messages || []).some(m => String(m.content || '').toLowerCase().includes(q));
+            return matchNb && matchQ;
+        });
         fsList.innerHTML = buildHtml(filtered);
+        if (typeof window.sirajRenderNotebooks === 'function') window.sirajRenderNotebooks();
     }
 }
 

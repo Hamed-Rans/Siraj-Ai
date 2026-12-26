@@ -1016,3 +1016,229 @@
         init();
     }
 })();
+
+/* ── 9) Persistent Notebooks (دفترچه‌ها), Vocabulary Vault (گنجینه واژگان) & Collapsible Rail ── */
+(function () {
+    'use strict';
+    const NB_KEY = 'siraj_notebooks_v1';
+    const VAULT_KEY = 'siraj_vocab_vault_v1';
+
+    const DEFAULT_NOTEBOOKS = [
+        { id: 'all', name: 'همه گفتگوها', system: true },
+        { id: 'nb-poetry', name: 'متون و اشعار', system: true },
+        { id: 'nb-talk', name: 'باشگاه مکالمه', system: true },
+        { id: 'nb-grammar', name: 'قواعد و صرف‌ونحو', system: true },
+        { id: 'nb-zharfa', name: 'جزوه‌های ژرفا', system: true }
+    ];
+
+    const DEFAULT_GEMS = [
+        { id: 'g-1', term: 'العَزائِمُ', note: 'همت‌های بزرگ' },
+        { id: 'g-2', term: 'شلونَك اليَوم؟', note: 'امروز چطوری؟' },
+        { id: 'g-3', term: 'باب إفعال', note: 'متعدی‌ساز فعل لازم' }
+    ];
+
+    window.__sirajActiveNb = 'all';
+
+    function esc(s) {
+        return String(s || '').replace(/[&<>"']/g, function (c) {
+            return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+        });
+    }
+
+    function loadNotebooks() {
+        try {
+            const raw = JSON.parse(localStorage.getItem(NB_KEY) || 'null');
+            if (Array.isArray(raw) && raw.length) return raw;
+        } catch (_) {}
+        return DEFAULT_NOTEBOOKS.slice();
+    }
+    function saveNotebooks(list) {
+        try { localStorage.setItem(NB_KEY, JSON.stringify(list)); } catch (_) {}
+    }
+
+    function loadGems() {
+        try {
+            const raw = JSON.parse(localStorage.getItem(VAULT_KEY) || 'null');
+            if (Array.isArray(raw)) return raw;
+        } catch (_) {}
+        return DEFAULT_GEMS.slice();
+    }
+    function saveGems(list) {
+        try { localStorage.setItem(VAULT_KEY, JSON.stringify(list)); } catch (_) {}
+    }
+
+    function getChatsList() {
+        if (typeof loadHistory !== 'function') return [];
+        const all = loadHistory() || {};
+        return Object.values(all).filter(function (c) { return c && c.messages && c.messages.length > 0; });
+    }
+
+    window.sirajRenderNotebooks = function () {
+        const listEl = document.getElementById('sirajNotebooksList');
+        if (!listEl) return;
+        const nbs = loadNotebooks();
+        const chats = getChatsList();
+        const activeId = window.__sirajActiveNb || 'all';
+        listEl.innerHTML = nbs.map(function (nb) {
+            const count = nb.id === 'all'
+                ? chats.length
+                : chats.filter(function (c) { return (c.notebookId || 'nb-general') === nb.id; }).length;
+            const act = nb.id === activeId ? ' active' : '';
+            const delBtn = nb.system
+                ? ''
+                : '<button type="button" class="siraj-nb-del" onclick="deleteSirajNotebook(\'' + esc(nb.id) + '\', event)" title="حذف دفترچه">×</button>';
+            return (
+                '<div role="button" tabindex="0" class="siraj-nb-row' + act + '" onclick="selectSirajNotebook(\'' + esc(nb.id) + '\')">' +
+                    '<span class="siraj-nb-name">' + esc(nb.name) + '</span>' +
+                    '<span class="siraj-nb-meta">' + delBtn + '<span>' + count + '</span></span>' +
+                '</div>'
+            );
+        }).join('');
+    };
+
+    window.selectSirajNotebook = function (nbId) {
+        window.__sirajActiveNb = nbId || 'all';
+        window.sirajRenderNotebooks();
+        if (typeof renderHistory === 'function') renderHistory();
+    };
+
+    window.toggleSirajNbForm = function (ev) {
+        if (ev) ev.stopPropagation();
+        const form = document.getElementById('sirajNewNbForm');
+        const inp = document.getElementById('sirajNewNbInput');
+        if (!form) return;
+        const opening = !form.classList.contains('open');
+        form.classList.toggle('open', opening);
+        if (opening && inp) setTimeout(function () { inp.focus(); }, 40);
+    };
+
+    window.createSirajNotebook = function (ev) {
+        if (ev) ev.preventDefault();
+        const inp = document.getElementById('sirajNewNbInput');
+        const form = document.getElementById('sirajNewNbForm');
+        if (!inp) return;
+        const name = inp.value.trim();
+        if (!name) return;
+        const nbs = loadNotebooks();
+        const newNb = { id: 'nb-' + Date.now(), name: name, system: false };
+        nbs.push(newNb);
+        saveNotebooks(nbs);
+        inp.value = '';
+        if (form) form.classList.remove('open');
+        window.__sirajActiveNb = newNb.id;
+        window.sirajRenderNotebooks();
+        if (typeof renderHistory === 'function') renderHistory();
+        if (typeof window.showIslandNotif === 'function') {
+            window.showIslandNotif('دفترچه «' + name + '» ساخته شد', 'success', 2800);
+        }
+    };
+
+    window.deleteSirajNotebook = function (nbId, ev) {
+        if (ev) ev.stopPropagation();
+        const nbs = loadNotebooks().filter(function (n) { return n.id !== nbId || n.system; });
+        saveNotebooks(nbs);
+        if (window.__sirajActiveNb === nbId) window.__sirajActiveNb = 'all';
+        window.sirajRenderNotebooks();
+        if (typeof renderHistory === 'function') renderHistory();
+    };
+
+    window.toggleSirajRail = function () {
+        const ws = document.getElementById('aiWorkspace');
+        if (!ws) return;
+        ws.classList.toggle('rail-collapsed');
+    };
+
+    window.sirajRenderVault = function () {
+        const listEl = document.getElementById('sirajVaultList');
+        const countEl = document.getElementById('sirajVaultCount');
+        if (!listEl) return;
+        const gems = loadGems();
+        if (countEl) countEl.textContent = String(gems.length);
+        if (!gems.length) {
+            listEl.innerHTML = '<div class="siraj-gem-empty">هنوز نکته‌ای ذخیره نشده</div>';
+            return;
+        }
+        listEl.innerHTML = gems.map(function (g) {
+            return (
+                '<div role="button" tabindex="0" class="siraj-gem-row" onclick="reviewSirajGem(\'' + esc(g.id) + '\')">' +
+                    '<span class="siraj-gem-term">' + esc(g.term) + '</span>' +
+                    '<button type="button" class="siraj-gem-del" onclick="deleteSirajGem(\'' + esc(g.id) + '\', event)" title="حذف">×</button>' +
+                '</div>'
+            );
+        }).join('');
+    };
+
+    window.toggleSirajVault = function () {
+        const panel = document.getElementById('sirajVaultPanel');
+        if (panel) panel.classList.toggle('open');
+    };
+
+    window.reviewSirajGem = function (gemId) {
+        const g = loadGems().find(function (x) { return x.id === gemId; });
+        if (!g) return;
+        const inp = document.getElementById('input');
+        if (inp) {
+            inp.value = 'نکته‌ی «' + g.term + '» رو با یه مثال تازه مرور کن';
+            inp.dispatchEvent(new Event('input', { bubbles: true }));
+            inp.focus();
+        }
+    };
+
+    window.deleteSirajGem = function (gemId, ev) {
+        if (ev) ev.stopPropagation();
+        saveGems(loadGems().filter(function (g) { return g.id !== gemId; }));
+        window.sirajRenderVault();
+    };
+
+    window.saveSirajGemFromMsg = function (btn, rawText) {
+        const clean = String(rawText || '').replace(/\s+/g, ' ').trim();
+        if (!clean) return;
+        const term = clean.length > 36 ? clean.slice(0, 36) + '...' : clean;
+        const gems = loadGems();
+        gems.unshift({ id: 'g-' + Date.now(), term: term, note: 'ذخیره‌شده از چت' });
+        saveGems(gems.slice(0, 40));
+        window.sirajRenderVault();
+        if (btn) {
+            btn.classList.add('saved');
+            btn.textContent = 'ذخیره شد ★';
+        }
+        if (typeof window.showIslandNotif === 'function') {
+            window.showIslandNotif('در گنجینه واژگان ذخیره شد', 'success', 2800);
+        }
+    };
+
+    /* Inject quiet "ذخیره در گنجینه" micro-button beneath every real bot message in #box */
+    function decorateBotMessages() {
+        const box = document.getElementById('box');
+        if (!box) return;
+        box.querySelectorAll('.msg-wrap.bot:not(.siraj-thinking-wrap)').forEach(function (wrap) {
+            if (wrap.querySelector('.siraj-save-gem-btn')) return;
+            const msg = wrap.querySelector('.msg');
+            if (!msg) return;
+            const txt = (msg.textContent || '').trim();
+            if (txt.length < 8) return;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'siraj-save-gem-btn';
+            btn.textContent = '✦ ذخیره در گنجینه';
+            btn.onclick = function (e) {
+                e.stopPropagation();
+                window.saveSirajGemFromMsg(btn, (msg.textContent || '').trim());
+            };
+            wrap.appendChild(btn);
+        });
+    }
+
+    function bootFeatures() {
+        window.sirajRenderNotebooks();
+        window.sirajRenderVault();
+        decorateBotMessages();
+        const box = document.getElementById('box');
+        if (box && window.MutationObserver) {
+            new MutationObserver(decorateBotMessages).observe(box, { childList: true });
+        }
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootFeatures);
+    else bootFeatures();
+})();

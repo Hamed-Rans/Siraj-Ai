@@ -1499,3 +1499,281 @@ html body #aiDynamicIsland .adi-plus-wrap.open .adi-plus-tray {
   html body #appContainer[data-ai-stage="fullscreen"] .ai-fs-sidebar.mobile-open { visibility: visible !important; transform: translateX(0) !important; opacity: 1 !important; pointer-events: auto !important; transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, visibility 0s !important; }
   html body #appContainer[data-ai-stage="fullscreen"] #aiWorkspace:has(.ai-fs-sidebar.mobile-open) .ai-history-backdrop { opacity: 1 !important; pointer-events: auto !important; }
 }
+
+/* ── 7) Notebooks (دفترچه‌ها), Vocabulary Vault (گنجینه واژگان), Rail Toggle & Save-to-Vault ── */
+.ai-fs-top-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+.ai-fs-top-row .ai-fs-new-btn { flex: 1 1 auto !important; min-width: 0 !important; height: 36px !important; }
+.ai-rail-collapse-btn {
+  width: 34px !important;
+  min-width: 34px !important;
+  height: 34px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+}
+.ai-rail-collapse-btn svg,
+.ai-rail-reopen-btn svg {
+  width: 16px !important;
+  height: 16px !important;
+  fill: none !important;
+  stroke: currentColor !important;
+  stroke-width: 1.9 !important;
+}
+.ai-rail-reopen-btn { display: none !important; }
+@media (min-width: 761px) {
+  #appContainer[data-ai-stage="fullscreen"] #aiWorkspace.rail-collapsed .ai-fs-sidebar {
+    width: 0 !important;
+    min-width: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    border-left-width: 0 !important;
+    opacity: 0 !important;
+    overflow: hidden !important;
+    pointer-events: none !important;
+  }
+  #appContainer[data-ai-stage="fullscreen"] #aiWorkspace.rail-collapsed .ai-rail-reopen-btn {
+    display: inline-flex !important;
+    width: 34px !important;
+    height: 34px !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+}
+@media (max-width: 760px) {
+  .ai-rail-collapse-btn, .ai-rail-reopen-btn { display: none !important; }
+}
+
+/* Notebooks Section */
+.siraj-nb-section {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.siraj-nb-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 6px;
+}
+.siraj-nb-label,
+.siraj-hist-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--soft, var(--text-muted));
+}
+.siraj-hist-label { padding: 2px 6px 0; flex-shrink: 0; }
+.siraj-tiny-act {
+  width: 22px;
+  height: 22px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: var(--soft, var(--text-muted));
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+.siraj-tiny-act:hover { background: var(--subtle-strong, rgba(255, 255, 255, 0.1)); color: var(--text, var(--text-main)); }
+.siraj-tiny-act svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+
+.siraj-nb-form {
+  display: none;
+  align-items: center;
+  gap: 5px;
+  padding: 0 2px 4px;
+}
+.siraj-nb-form.open { display: flex; }
+.siraj-nb-form input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 10px;
+  background: var(--card-solid, rgba(255, 255, 255, 0.08));
+  border: 1px solid var(--accent);
+  color: var(--text, var(--text-main));
+  font-family: inherit;
+  font-size: 11px;
+  outline: none;
+}
+.siraj-nb-form button {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: none;
+  background: var(--accent);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.siraj-nb-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.siraj-nb-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 9px;
+  border-radius: 11px;
+  background: transparent;
+  border: none;
+  color: var(--muted, var(--text-muted));
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: right;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.siraj-nb-row:hover { background: var(--subtle, rgba(255, 255, 255, 0.06)); color: var(--text, var(--text-main)); }
+.siraj-nb-row.active { background: var(--subtle-strong, rgba(255, 255, 255, 0.1)); color: var(--text, var(--text-main)); font-weight: 800; }
+.siraj-nb-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.siraj-nb-meta { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; color: var(--soft, var(--text-muted)); flex-shrink: 0; }
+.siraj-nb-del {
+  display: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  align-items: center;
+  justify-content: center;
+  color: var(--soft, var(--text-muted));
+  font-size: 11px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+.siraj-nb-row:hover .siraj-nb-del { display: inline-flex; }
+.siraj-nb-del:hover { background: var(--danger-soft, rgba(244, 63, 94, 0.15)); color: var(--danger, #fb7185); }
+
+/* Calm history action reveal on hover */
+#aiFsHistoryList .history-item .h-pin,
+#aiFsHistoryList .history-item .h-edit,
+#aiFsHistoryList .history-item .h-del {
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+#aiFsHistoryList .history-item:hover .h-pin,
+#aiFsHistoryList .history-item:hover .h-edit,
+#aiFsHistoryList .history-item:hover .h-del,
+#aiFsHistoryList .history-item.pinned .h-pin { opacity: 1; }
+
+/* Collapsible Vocabulary Vault Drawer */
+.siraj-vault-panel {
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+  margin-top: auto;
+  flex-shrink: 0;
+}
+.siraj-vault-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px;
+  border-radius: 11px;
+  background: transparent;
+  border: none;
+  color: var(--text, var(--text-main));
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.siraj-vault-toggle:hover { background: var(--subtle, rgba(255, 255, 255, 0.06)); }
+.svt-right { display: inline-flex; align-items: center; gap: 6px; }
+.svt-star { color: var(--plus, #fbbf24); }
+.svt-left { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; color: var(--soft, var(--text-muted)); }
+.svt-left svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.2; transition: transform 0.22s ease; }
+.siraj-vault-panel.open #sirajVaultChevron { transform: rotate(180deg); }
+.siraj-vault-drawer {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s cubic-bezier(0.22, 1, 0.36, 1), margin-top 0.24s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.siraj-vault-panel.open .siraj-vault-drawer {
+  max-height: 156px;
+  margin-top: 6px;
+  overflow-y: auto;
+}
+.siraj-gem-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: transparent;
+  border: none;
+  color: var(--text, var(--text-main));
+  font-family: inherit;
+  font-size: 11px;
+  text-align: right;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.siraj-gem-row:hover { background: var(--subtle, rgba(255, 255, 255, 0.06)); }
+.siraj-gem-term { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1 1 auto; min-width: 0; }
+.siraj-gem-del {
+  display: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: var(--soft, var(--text-muted));
+  font-size: 11px;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+}
+.siraj-gem-row:hover .siraj-gem-del { display: inline-flex; }
+.siraj-gem-del:hover { background: var(--danger-soft, rgba(244, 63, 94, 0.15)); color: var(--danger, #fb7185); }
+.siraj-gem-empty { font-size: 10.5px; color: var(--soft, var(--text-muted)); text-align: center; padding: 10px 6px; }
+
+/* Save-to-Vault quiet button under AI responses */
+.siraj-save-gem-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: transparent;
+  border: none;
+  color: var(--muted, var(--text-muted));
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  opacity: 0.6;
+  transition: opacity 0.18s ease, background 0.16s ease, color 0.16s ease;
+}
+#box .msg-wrap.bot:hover .siraj-save-gem-btn { opacity: 1; }
+.siraj-save-gem-btn:hover { background: var(--subtle-strong, rgba(255, 255, 255, 0.08)); color: var(--text, var(--text-main)); }
+.siraj-save-gem-btn.saved { color: var(--good, #34d399); background: var(--good-soft, rgba(52, 211, 153, 0.14)); opacity: 1; }

@@ -27,7 +27,7 @@
 <link rel="stylesheet" href="tavan-mobile.css?v=1.5.7">
 <link rel="stylesheet" href="planner-barnameh.css?v=1.3.5">
 <link rel="stylesheet" href="zharfa-room.css?v=2.2.1">
-<link rel="stylesheet" href="ai-ui.css?v=3.2.1">
+<link rel="stylesheet" href="ai-ui.css?v=3.3.0">
 <link rel="stylesheet" href="mobile-nav-transition-overrides.css?v=1.5.8">
 <link rel="stylesheet" href="saman-desktop.css?v=1.1.9">
 <link rel="stylesheet" href="nama-onboarding.css?v=1.0.0">
@@ -71,16 +71,37 @@
             </button>
           </div>
           <div class="ai-fs-sb-head">
-            <button type="button" class="ai-fs-new-btn" onclick="createNewChat()">
+            <div class="ai-fs-top-row"><button type="button" class="ai-fs-new-btn" onclick="createNewChat()">
               <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
               <span>گفتگوی جدید</span>
-            </button>
+            </button><button type="button" class="ai-ws-btn ai-rail-collapse-btn" onclick="toggleSirajRail()" title="مخفی کردن ستون کناری"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></svg></button></div>
             <div class="ai-fs-search-wrap">
               <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
               <input type="text" class="ai-fs-search" id="aiFsSearch" placeholder="جستجو در گفتگوها..." oninput="renderHistory()">
             </div>
           </div>
+          <div class="siraj-nb-section" id="sirajNbSection">
+            <div class="siraj-nb-head">
+              <span class="siraj-nb-label">دفترچه‌ها</span>
+              <button type="button" class="siraj-tiny-act" onclick="toggleSirajNbForm(event)" title="ساخت دفترچه جدید">
+                <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+              </button>
+            </div>
+            <form id="sirajNewNbForm" class="siraj-nb-form" onsubmit="createSirajNotebook(event)">
+              <input id="sirajNewNbInput" type="text" placeholder="نام دفترچه..." autocomplete="off">
+              <button type="submit">ثبت</button>
+            </form>
+            <div id="sirajNotebooksList" class="siraj-nb-list"></div>
+          </div>
+          <div class="siraj-hist-label">گفتگوها</div>
           <div class="ai-fs-history-list" id="aiFsHistoryList"></div>
+          <div class="siraj-vault-panel" id="sirajVaultPanel">
+            <button type="button" class="siraj-vault-toggle" onclick="toggleSirajVault()">
+              <span class="svt-right"><span class="svt-star">✦</span><span>گنجینه واژگان</span></span>
+              <span class="svt-left"><span id="sirajVaultCount">0</span><svg id="sirajVaultChevron" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg></span>
+            </button>
+            <div id="sirajVaultList" class="siraj-vault-drawer"></div>
+          </div>
         </aside>
         <div class="ai-chat-pane" id="aiChatPane">
           <div class="ai-mobile-drag-handle" id="aiMobileDragHandle" aria-label="بکشید برای تمام‌صفحه یا بستن">
@@ -88,6 +109,7 @@
           </div>
           <div class="ai-ws-header" id="aiWsHeader">
             <div class="ai-ws-title-grp">
+              <button type="button" class="ai-ws-btn ai-rail-reopen-btn" id="aiRailReopenBtn" onclick="toggleSirajRail()" title="نمایش دفترچه‌ها و گفتگوها"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></svg></button>
               <button type="button" class="ai-ws-btn ai-fs-sb-toggle" id="aiFsSidebarToggleBtn" onclick="toggleAiFsSidebarMobile()" title="تاریخچه گفتگوها">
                 <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="15" y1="4" x2="15" y2="20"/></svg>
               </button>
@@ -678,9 +700,9 @@
   </div>
 </div>
 
-<script src="script.js?v=6.4.1"></script>
+<script src="script.js?v=6.4.2"></script>
 <script src="profile-morph.js?v=1.0.2"></script>
-<script src="ai-ui.js?v=3.2.0"></script>
+<script src="ai-ui.js?v=3.3.0"></script>
 <script src="nama-home.js?v=1.1.0"></script>
 <script src="nama-onboarding.js?v=1.0.0"></script>
 <script src="tavan-orb.js?v=1.2.0"></script>
