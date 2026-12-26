@@ -27,7 +27,7 @@
 <link rel="stylesheet" href="tavan-mobile.css?v=1.5.7">
 <link rel="stylesheet" href="planner-barnameh.css?v=1.3.5">
 <link rel="stylesheet" href="zharfa-room.css?v=2.2.1">
-<link rel="stylesheet" href="ai-ui.css?v=3.0.2">
+<link rel="stylesheet" href="ai-ui.css?v=3.0.5">
 <link rel="stylesheet" href="mobile-nav-transition-overrides.css?v=1.5.5">
 <link rel="stylesheet" href="saman-desktop.css?v=1.1.9">
 <link rel="stylesheet" href="nama-onboarding.css?v=1.0.0">
@@ -253,7 +253,7 @@
         <div class="ai-dynamic-island ai-island-shell" id="aiDynamicIsland" data-state="idle" role="region" aria-label="دستیار سریع سراج" onclick="handleDynamicIslandClick(event)">
           <div class="thinking-aurora" aria-hidden="true"></div>
           <div class="adi-pill-view island-view view-idle is-active" id="adiPillView">
-            <span class="adi-orb orb-dot" id="adiOrb"></span>
+            <span class="adi-orb orb-dot" id="adiOrb" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg></span>
             <span class="adi-pill-label" id="adiPillLabel">از سراج بپرس...</span>
             <span class="adi-pill-caret" id="adiPillCaret" aria-hidden="true"></span>
             <span class="adi-wait-wave" id="adiWaitWave" aria-hidden="true"><span></span><span></span><span></span></span>
@@ -328,7 +328,7 @@
 
           <div class="adi-answer-view island-view view-answer" id="adiAnswerView" onclick="handleAdiAnswerCardClick(event)">
             <div class="adi-answer-head">
-              <span class="adi-orb orb-dot"></span>
+              <span class="adi-orb orb-dot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg></span>
               <span class="adi-answer-title" id="adiAnswerTitle">پاسخ سراج</span>
               <span class="adi-query-preview" id="answerQueryPreview"></span>
               <span class="adi-answer-model" id="adiAnswerModel">حکیم</span>
@@ -621,7 +621,7 @@
 </div>
 
 <script src="script.js?v=6.4.0"></script>
-<script src="ai-ui.js?v=3.0.2"></script>
+<script src="ai-ui.js?v=3.0.3"></script>
 <script src="nama-home.js?v=1.1.0"></script>
 <script src="nama-onboarding.js?v=1.0.0"></script>
 <script src="tavan-orb.js?v=1.2.0"></script>

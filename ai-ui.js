@@ -68,10 +68,14 @@
         pendingText: ''
     };
 
+    const IDLE_W = 236;
+    const IDLE_H = 52;
+    const IDLE_R = 26;
+
     const springs = {
-        w: new SpringValue(230, SPRING_PRESETS.jellyCollapse),
-        h: new SpringValue(44, SPRING_PRESETS.jellyCollapse),
-        r: new SpringValue(22, SPRING_PRESETS.jellyCollapse),
+        w: new SpringValue(IDLE_W, SPRING_PRESETS.jellyCollapse),
+        h: new SpringValue(IDLE_H, SPRING_PRESETS.jellyCollapse),
+        r: new SpringValue(IDLE_R, SPRING_PRESETS.jellyCollapse),
         sx: new SpringValue(1, SPRING_PRESETS.squash),
         sy: new SpringValue(1, SPRING_PRESETS.squash)
     };
@@ -250,9 +254,9 @@
         springs.sy.setTarget(1);
         showView('idle');
         animateShellTo(
-            230,
-            44,
-            22,
+            IDLE_W,
+            IDLE_H,
+            IDLE_R,
             SPRING_PRESETS.jellyCollapse,
             wasExpanded ? { x: -0.36, y: -0.42 } : { x: -0.16, y: -0.14 }
         );
@@ -390,7 +394,7 @@
         const els = getEls();
         if (!els.island) return;
         if (!isMobileVp()) {
-            applyShellInline(els.island, 230, 44, 22, 1, 1);
+            applyShellInline(els.island, IDLE_W, IDLE_H, IDLE_R, 1, 1);
             if (els.viewAnswer) els.viewAnswer.style.width = Math.min(440, window.innerWidth - 28) + 'px';
         }
         if (els.input) {

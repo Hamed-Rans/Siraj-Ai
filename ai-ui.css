@@ -224,20 +224,20 @@ html[data-theme^="light"] #aiFsHistoryList .history-item {
   /* Soft calm breathing glow beneath the island during thinking */
   .island-ambient-glow {
     position: fixed;
-    top: 18px;
+    top: 17px;
     left: 0;
     right: 0;
     margin-left: auto;
     margin-right: auto;
     width: 210px;
-    height: 44px;
+    height: 48px;
     border-radius: 999px;
     background: var(--accent);
     filter: blur(24px);
     opacity: 0;
     pointer-events: none;
     z-index: 93;
-    transition: opacity 0.6s ease, right 0.54s cubic-bezier(0.22, 1.06, 0.36, 1);
+    transition: opacity 0.6s ease, right 0.54s cubic-bezier(0.2, 1.04, 0.34, 1);
   }
   .island-ambient-glow.is-breathing {
     opacity: 0.24;
@@ -260,7 +260,7 @@ html[data-theme^="light"] #aiFsHistoryList .history-item {
   html body #sirajGlobalHeader #aiDynamicIsland.ai-dynamic-island.adi-closing,
   html body #sirajGlobalHeader #aiDynamicIsland.ai-dynamic-island.adi-answering {
     position: fixed !important;
-    top: 16px !important;
+    top: 15px !important;
     left: 0 !important;
     right: 0 !important;
     bottom: auto !important;
@@ -271,9 +271,9 @@ html[data-theme^="light"] #aiFsHistoryList .history-item {
     min-height: 0 !important;
     padding: 0 !important;
     display: block !important;
-    width: 230px;
-    height: 44px;
-    border-radius: 22px;
+    width: 236px;
+    height: 52px;
+    border-radius: 26px;
     background: var(--glass, var(--card-solid)) !important;
     backdrop-filter: blur(28px) saturate(165%) !important;
     -webkit-backdrop-filter: blur(28px) saturate(165%) !important;
@@ -288,7 +288,7 @@ html[data-theme^="light"] #aiFsHistoryList .history-item {
     transition: background-color 0.35s ease,
                 border-color 0.35s ease,
                 box-shadow 0.4s ease,
-                right 0.54s cubic-bezier(0.22, 1.06, 0.36, 1) !important;
+                right 0.54s cubic-bezier(0.2, 1.04, 0.34, 1) !important;
   }
   /* Gentle shift left when right panels occupy space so gap with #ghTitleIsland stays crisp */
   html body:not(.negah-view-active):not(.panel-collapsed):not(:has(#sidePanel.minimized)) #appContainer[data-ai-stage="island"] #sirajGlobalHeader #aiDynamicIsland.ai-dynamic-island {
@@ -390,12 +390,12 @@ html[data-theme^="light"] #aiFsHistoryList .history-item {
     transition-delay: 0.08s !important;
   }
 
-  /* View 1: Idle (230×44) */
+  /* View 1: Idle (236×52) with calm static sparkle mark */
   html body #aiDynamicIsland .view-idle {
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
-    padding: 0 14px 0 8px !important;
+    padding: 0 14px 0 9px !important;
     gap: 10px !important;
     white-space: nowrap !important;
     width: 100% !important;
@@ -403,30 +403,36 @@ html[data-theme^="light"] #aiFsHistoryList .history-item {
   }
   html body #aiDynamicIsland .orb-dot,
   html body #aiDynamicIsland .adi-orb {
-    width: 9px !important;
-    height: 9px !important;
+    width: 20px !important;
+    height: 20px !important;
     border-radius: 999px !important;
-    background: var(--accent) !important;
-    box-shadow: 0 0 12px var(--accent) !important;
+    background: var(--accent-soft) !important;
+    color: var(--accent) !important;
+    box-shadow: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
     position: relative !important;
     flex-shrink: 0 !important;
+    animation: none !important;
   }
-  html body #aiDynamicIsland .orb-dot::after {
-    content: '' !important;
+  html body #aiDynamicIsland .orb-dot svg,
+  html body #aiDynamicIsland .adi-orb svg {
+    width: 12px !important;
+    height: 12px !important;
     display: block !important;
-    position: absolute !important;
-    inset: -4px !important;
-    border-radius: 999px !important;
-    border: 1.5px solid var(--accent) !important;
-    opacity: 0.45 !important;
-    animation: orbPulse 2.3s infinite ease-out !important;
+    fill: currentColor !important;
+    stroke: none !important;
+    animation: none !important;
   }
-  @keyframes orbPulse {
-    0% { transform: scale(0.8); opacity: 0.65; }
-    100% { transform: scale(2.2); opacity: 0; }
+  html body #aiDynamicIsland .orb-dot::after,
+  html body #aiDynamicIsland .adi-orb::after {
+    content: none !important;
+    display: none !important;
+    animation: none !important;
   }
   html body #aiDynamicIsland .adi-pill-label {
-    font-size: 12px !important;
+    font-size: 12.5px !important;
     font-weight: 700 !important;
     color: var(--muted, var(--text-muted)) !important;
     overflow: hidden;
@@ -435,8 +441,8 @@ html[data-theme^="light"] #aiFsHistoryList .history-item {
   html body #aiDynamicIsland .adi-pill-caret,
   html body #aiDynamicIsland .adi-wait-wave { display: none !important; }
   html body #aiDynamicIsland .ai-badge-circle {
-    width: 30px !important;
-    height: 30px !important;
+    width: 32px !important;
+    height: 32px !important;
     padding: 0 !important;
     margin: 0 !important;
     border-radius: 999px !important;
@@ -804,7 +810,7 @@ html[data-theme^="light"] #aiFsHistoryList .history-item {
     max-width: none !important;
     overflow: hidden !important;
     z-index: 95 !important;
-    transition: width 0.54s cubic-bezier(0.22, 1.06, 0.36, 1),
+    transition: width 0.54s cubic-bezier(0.2, 1.04, 0.34, 1),
                 padding 0.48s cubic-bezier(0.22, 1, 0.36, 1),
                 border-radius 0.4s ease,
                 opacity 0.28s ease !important;
@@ -856,10 +862,15 @@ html[data-theme^="light"] #aiFsHistoryList .history-item {
     border: 1px solid var(--border) !important;
     z-index: 50 !important;
     opacity: 1 !important;
-    transform: translateX(0) scale(1) !important;
+    transform: scale(1) translateZ(0) !important;
+    filter: blur(0px) !important;
+    transform-origin: center center !important;
+    will-change: opacity, transform, filter;
     pointer-events: auto !important;
-    transition: transform 0.54s cubic-bezier(0.22, 1.06, 0.36, 1),
-                opacity 0.44s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    transition:
+      opacity 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+      filter 0.46s cubic-bezier(0.22, 1, 0.36, 1) !important;
   }
   html:is([data-nav-position="bottom"], :not([data-nav-position])) body #sidePanel .panel-content {
     width: 100%;
@@ -868,11 +879,26 @@ html[data-theme^="light"] #aiFsHistoryList .history-item {
   }
   html:is([data-nav-position="bottom"], :not([data-nav-position])) body.negah-view-active #sidePanel,
   html:is([data-nav-position="bottom"], :not([data-nav-position])) body.panel-collapsed:not(.negah-view-active) #sidePanel,
-  html:is([data-nav-position="bottom"], :not([data-nav-position])) body #sidePanel.minimized,
-  html body #appContainer[data-ai-stage="docked"] #sidePanel {
+  html:is([data-nav-position="bottom"], :not([data-nav-position])) body #sidePanel.minimized {
     opacity: 0 !important;
-    transform: translateX(28px) scale(0.985) !important;
+    transform: scale(0.945) translateZ(0) !important;
+    filter: blur(6px) !important;
     pointer-events: none !important;
+  }
+  html body #appContainer[data-ai-stage="docked"] #sidePanel,
+  html body #appContainer[data-ai-stage="docked"] #sidePanel.side-panel {
+    width: 346px !important;
+    min-width: 346px !important;
+    max-width: 346px !important;
+    padding: revert !important;
+    opacity: 0 !important;
+    transform: scale(0.945) translateZ(0) !important;
+    filter: blur(6px) !important;
+    pointer-events: none !important;
+    transition:
+      opacity 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+      filter 0.46s cubic-bezier(0.22, 1, 0.36, 1) !important;
   }
   html:is([data-nav-position="bottom"], :not([data-nav-position])) body.negah-view-active #sidePanel .panel-content,
   html:is([data-nav-position="bottom"], :not([data-nav-position])) body.panel-collapsed:not(.negah-view-active) #sidePanel .panel-content {
@@ -882,7 +908,7 @@ html[data-theme^="light"] #aiFsHistoryList .history-item {
   /* Main canvas shifts harmoniously at exact same 0.54s spring curve so AI panel NEVER covers cards! */
   html body #mainChat {
     margin-inline-start: 0 !important;
-    transition: margin-inline-start 0.54s cubic-bezier(0.22, 1.06, 0.36, 1), opacity 0.32s ease !important;
+    transition: margin-inline-start 0.54s cubic-bezier(0.2, 1.04, 0.34, 1), opacity 0.32s ease !important;
   }
   html body:not(.negah-view-active):not(.panel-collapsed):not(:has(#sidePanel.minimized)) #appContainer[data-ai-stage="island"] #mainChat {
     margin-inline-start: 360px !important;
@@ -891,7 +917,7 @@ html[data-theme^="light"] #aiFsHistoryList .history-item {
     margin-inline-start: calc(min(426px, 43vw) + 28px) !important;
   }
 
-  /* Right-Side AI Panel: Prototype glass & exact springy slide-in curve inside its own slot */
+  /* Right-Side AI Panel: Exact reference prototype slide-in spring + layered depth glass inside its own slot */
   html body #appContainer #aiWorkspace.ai-workspace,
   html body #appContainer[data-ai-stage] #aiWorkspace.ai-workspace {
     position: fixed !important;
@@ -905,24 +931,45 @@ html[data-theme^="light"] #aiFsHistoryList .history-item {
     height: calc(100vh - 100px) !important;
     max-height: calc(100vh - 100px) !important;
     margin: 0 !important;
-    border-radius: 28px !important;
-    background: var(--sheet-bg, var(--card-solid, var(--panel-bg))) !important;
-    backdrop-filter: blur(30px) !important;
-    -webkit-backdrop-filter: blur(30px) !important;
-    border: 1px solid var(--border-strong, var(--border)) !important;
-    box-shadow: -18px 0 60px rgba(15, 27, 51, 0.18), inset 0 1px 0 var(--specular, rgba(255, 255, 255, 0.14)) !important;
+    border-radius: 30px !important;
+    background: var(--answer-bg, var(--sheet-bg, var(--card-solid))) !important;
+    backdrop-filter: blur(32px) saturate(165%) !important;
+    -webkit-backdrop-filter: blur(32px) saturate(165%) !important;
+    border: 1px solid var(--answer-border, var(--border-strong, var(--border))) !important;
+    box-shadow: var(--answer-shadow, -18px 0 60px rgba(15, 27, 51, 0.18), inset 0 1px 0 var(--specular, rgba(255, 255, 255, 0.14))) !important;
     z-index: 65 !important;
-    transition: transform 0.54s cubic-bezier(0.22, 1.06, 0.36, 1),
-                opacity 0.34s ease !important;
+    transform-origin: center right !important;
+    will-change: transform, opacity;
+    transition:
+      transform 0.54s cubic-bezier(0.2, 1.04, 0.34, 1),
+      opacity 0.30s ease !important;
+  }
+  html body #appContainer #aiWorkspace.ai-workspace::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 16%;
+    right: 16%;
+    height: 2px;
+    border-radius: 999px;
+    background: var(--accent-grad, var(--accent));
+    opacity: 0;
+    filter: blur(1px);
+    transition: opacity 0.45s ease 0.12s;
+    pointer-events: none;
+    z-index: 25;
+  }
+  html body #appContainer[data-ai-stage="docked"] #aiWorkspace.ai-workspace::before {
+    opacity: 0.7;
   }
   html body #appContainer[data-ai-stage="island"] #aiWorkspace.ai-workspace {
-    transform: translateX(calc(100% + 28px));
+    transform: translateX(calc(100% + 28px)) scale(0.985) !important;
     opacity: 0 !important;
     pointer-events: none !important;
     overflow: hidden !important;
   }
   html body #appContainer[data-ai-stage="docked"] #aiWorkspace.ai-workspace:not(.ai-dock-minimal-in) {
-    transform: translateX(0);
+    transform: translateX(0) scale(1) !important;
     opacity: 1 !important;
     pointer-events: auto !important;
   }
@@ -1021,7 +1068,7 @@ html[data-theme^="light"] #aiFsHistoryList .history-item {
     max-height: none !important;
     border-radius: 28px !important;
     z-index: 560 !important;
-    transform: translateX(0);
+    transform: translateX(0) !important;
     opacity: 1 !important;
   }
   #appContainer[data-ai-stage="fullscreen"] #aiWorkspace .composer-inner {
@@ -1169,11 +1216,41 @@ html[data-theme^="light"] #aiFsHistoryList .history-item {
     left: 50% !important;
     right: auto !important;
     transform: translateX(-50%) !important;
-    width: 162px !important;
-    height: 42px !important;
+    width: 166px !important;
+    height: 46px !important;
     padding: 6px 13px !important;
     border-radius: 999px !important;
     z-index: 432 !important;
+  }
+  html body #aiDynamicIsland .orb-dot,
+  html body #aiDynamicIsland .adi-orb {
+    width: 18px !important;
+    height: 18px !important;
+    border-radius: 999px !important;
+    background: var(--accent-soft) !important;
+    color: var(--accent) !important;
+    box-shadow: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+    animation: none !important;
+    transform: none !important;
+  }
+  html body #aiDynamicIsland .orb-dot svg,
+  html body #aiDynamicIsland .adi-orb svg {
+    width: 11px !important;
+    height: 11px !important;
+    fill: currentColor !important;
+    stroke: none !important;
+  }
+  html body #aiDynamicIsland .orb-dot::before,
+  html body #aiDynamicIsland .orb-dot::after,
+  html body #aiDynamicIsland .adi-orb::before,
+  html body #aiDynamicIsland .adi-orb::after {
+    content: none !important;
+    display: none !important;
+    animation: none !important;
   }
   html body #aiDynamicIsland.ai-dynamic-island .island-view { position: static !important; opacity: 1 !important; filter: none !important; transform: none !important; }
   html body #aiDynamicIsland.ai-dynamic-island:not(.expanded):not(.adi-answering) > :not(.adi-pill-view) { display: none !important; }
