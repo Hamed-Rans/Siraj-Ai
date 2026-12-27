@@ -1,5 +1,6 @@
 /* =====================================================================
-   Studio Dahept — Liquid Glass Profile Morph + 8 Minimal SVG Avatars
+   Studio Dahept — Liquid Glass Oval Profile Pill <-> Control Panel
+   + 8 Minimal SVG Avatars (window.DaheptAvatars)
    Extracted & adapted for Siraj-Ai
    ===================================================================== */
 (function () {
@@ -93,14 +94,16 @@
   var AVATAR_STORAGE_KEY = 'dahept_minimal_avatar';
   var NOTIF_STORAGE_KEY = 'siraj_notif_history_v1';
   var NOTIF_SEEN_KEY = 'siraj_notif_seen_ts_v1';
+  var LEVEL_MAP = { beginner: 'مبتدی', intermediate: 'متوسط', advanced: 'پیشرفته' };
 
   var profileState = {
     open: false,
     selectedAvatarId: 'stargazer',
     notifPeekOpen: false,
-    baseSize: 42,
+    baseW: 228,
+    baseH: 52,
     openTargetW: 282,
-    openTargetH: 250,
+    openTargetH: 220,
     rafId: null,
     lastTime: 0
   };
@@ -114,16 +117,17 @@
 
   var profileSprings = {
     p: new SpringValue(0, PROFILE_SPRING.close),
-    h: new SpringValue(250, PROFILE_SPRING.resize),
+    h: new SpringValue(220, PROFILE_SPRING.resize),
     scale: new SpringValue(1, PROFILE_SPRING.hover)
   };
 
-  function getBaseSize() {
-    return window.innerWidth <= 760 ? 48 : 42;
+  function isMobileViewport() {
+    return window.innerWidth <= 760;
   }
 
   function getEls() {
     return {
+      leftIslands: document.getElementById('ghLeftIslands'),
       island: document.getElementById('ghProfileIsland'),
       backdrop: document.getElementById('pmBackdrop'),
       shell: document.getElementById('profileMorphShell'),
@@ -132,12 +136,43 @@
       headerSlot: document.getElementById('pmHeaderAvatarSlot'),
       menuSlot: document.getElementById('pmMenuAvatarSlot'),
       userName: document.getElementById('pmUserName'),
+      ovalName: document.getElementById('pmOvalName'),
+      ovalLevel: document.getElementById('pmOvalLevel'),
+      ovalBellDot: document.getElementById('pmOvalBellDot'),
       notifDrawer: document.getElementById('pmNotifDrawer'),
       notifList: document.getElementById('pmNotifDrawerList'),
       notifCount: document.getElementById('pmNotifCountPill'),
       lockTile: document.getElementById('pmTileLock'),
       lockPill: document.getElementById('pmLockStatusPill')
     };
+  }
+
+  function measureClosedDimensions() {
+    var els = getEls();
+    if (isMobileViewport()) {
+      profileState.baseW = 48;
+      profileState.baseH = 48;
+    } else {
+      profileState.baseH = 52;
+      var measured = 228;
+      if (els.btnFace) {
+        var prevW = els.btnFace.style.width;
+        els.btnFace.style.width = 'auto';
+        var w = Math.ceil(els.btnFace.scrollWidth) + 2;
+        els.btnFace.style.width = prevW;
+        if (w >= 180) measured = Math.min(286, w);
+      }
+      profileState.baseW = measured;
+    }
+
+    if (els.leftIslands) {
+      els.leftIslands.style.width = profileState.baseW + 'px';
+      els.leftIslands.style.height = profileState.baseH + 'px';
+    }
+    if (els.island) {
+      els.island.style.width = profileState.baseW + 'px';
+      els.island.style.height = profileState.baseH + 'px';
+    }
   }
 
   function getCurrentAvatar() {
@@ -172,17 +207,30 @@
 
   function syncUserMeta() {
     var els = getEls();
-    if (els.userName) {
-      var name = 'کاربر';
-      try {
-        var raw = localStorage.getItem('siraj-profile');
-        if (raw) {
-          var p = JSON.parse(raw);
-          if (p && p.name && String(p.name).trim()) name = String(p.name).trim();
+    var name = 'کاربر';
+    var levelTxt = 'زبان‌آموز سراج';
+    try {
+      var raw = localStorage.getItem('siraj-profile');
+      if (raw) {
+        var p = JSON.parse(raw);
+        if (p && p.name && String(p.name).trim()) name = String(p.name).trim();
+        if (p && p.levelLabel && String(p.levelLabel).trim()) {
+          levelTxt = String(p.levelLabel).trim();
+        } else if (p && p.level && LEVEL_MAP[p.level]) {
+          levelTxt = LEVEL_MAP[p.level];
         }
-      } catch (_) {}
-      els.userName.textContent = name;
-    }
+      }
+    } catch (_) {}
+    try {
+      if (window.settings && window.settings.userLevel && LEVEL_MAP[window.settings.userLevel]) {
+        levelTxt = LEVEL_MAP[window.settings.userLevel];
+      }
+    } catch (_) {}
+
+    if (els.userName) els.userName.textContent = name;
+    if (els.ovalName) els.ovalName.textContent = name;
+    if (els.ovalLevel) els.ovalLevel.textContent = levelTxt;
+
     if (els.lockPill && els.lockTile) {
       var hasPass = false;
       try {
@@ -190,6 +238,11 @@
       } catch (_) {}
       els.lockPill.textContent = hasPass ? 'فعال' : 'باز';
       els.lockTile.classList.toggle('is-active-good', hasPass);
+    }
+
+    if (!profileState.open) {
+      measureClosedDimensions();
+      applyProfileFrame();
     }
   }
 
@@ -227,6 +280,9 @@
       els.notifCount.textContent = unseen > 9 ? '۹+' : toFaDigits(unseen);
       els.notifCount.style.opacity = unseen > 0 ? '1' : '0.6';
     }
+    if (els.ovalBellDot) {
+      els.ovalBellDot.classList.toggle('is-visible', unseen > 0);
+    }
 
     if (!els.notifList) return;
     if (!list.length) {
@@ -252,20 +308,23 @@
   }
 
   /* -------------------------------------------------------------------
-     3. Continuous Morph Frame & Physics Loop
+     3. Continuous Morph Frame & Physics Loop (Oval <-> Control Panel)
      ------------------------------------------------------------------- */
   function applyProfileFrame() {
     var els = getEls();
     if (!els.shell || !els.btnFace || !els.menuContent) return;
 
-    var base = profileState.baseSize;
+    var baseW = profileState.baseW;
+    var baseH = profileState.baseH;
+    var baseR = baseH / 2;
+
     var rawP = profileSprings.p.value;
     var p = Math.max(0, Math.min(1, rawP));
     var geoP = Math.max(0, rawP);
 
-    var curW = base + (profileState.openTargetW - base) * geoP;
-    var curH = base + (profileSprings.h.value - base) * geoP;
-    var curR = (base / 2) + (28 - (base / 2)) * p;
+    var curW = baseW + (profileState.openTargetW - baseW) * geoP;
+    var curH = baseH + (profileSprings.h.value - baseH) * geoP;
+    var curR = baseR + (28 - baseR) * p;
 
     els.shell.style.width = curW.toFixed(2) + 'px';
     els.shell.style.height = curH.toFixed(2) + 'px';
@@ -273,13 +332,13 @@
     els.shell.style.transform = 'scale(' + profileSprings.scale.value.toFixed(4) + ')';
 
     var menuOpacity = Math.max(0, Math.min(1, (p - 0.24) / 0.54));
-    var menuScale = 0.22 + 0.78 * p;
+    var menuScale = 0.28 + 0.72 * p;
     els.menuContent.style.opacity = menuOpacity.toFixed(3);
     els.menuContent.style.transform = 'scale(' + menuScale.toFixed(4) + ')';
     els.menuContent.style.pointerEvents = p > 0.45 ? 'auto' : 'none';
 
     var btnOpacity = Math.max(0, Math.min(1, (0.36 - p) / 0.34));
-    var btnScale = 0.80 + 0.20 * btnOpacity;
+    var btnScale = 0.88 + 0.12 * btnOpacity;
     els.btnFace.style.opacity = btnOpacity.toFixed(3);
     els.btnFace.style.transform = 'scale(' + btnScale.toFixed(4) + ')';
     els.btnFace.style.pointerEvents = p < 0.22 ? 'auto' : 'none';
@@ -325,7 +384,7 @@
   function syncProfileHeight(isOpening) {
     var els = getEls();
     if (!els.menuContent) return;
-    var targetW = Math.min(282, window.innerWidth - 28);
+    var targetW = isMobileViewport() ? Math.min(282, window.innerWidth - 28) : Math.max(282, profileState.baseW);
     profileState.openTargetW = targetW;
     els.menuContent.style.width = targetW + 'px';
     var measuredH = Math.min(els.menuContent.offsetHeight + 2, window.innerHeight - 86);
@@ -349,13 +408,12 @@
     var els = getEls();
     if (!els.shell || profileState.open) return;
 
-    // Close legacy notification panel if open
     var legacyNotif = document.getElementById('notifPanel');
     if (legacyNotif && legacyNotif.classList.contains('open')) {
       legacyNotif.classList.remove('open');
     }
 
-    profileState.baseSize = getBaseSize();
+    measureClosedDimensions();
     profileState.open = true;
     document.body.classList.add('profile-open');
     if (els.backdrop) els.backdrop.classList.add('open');
@@ -408,6 +466,14 @@
     requestAnimationFrame(function () { syncProfileHeight(false); });
   }
 
+  function handlePmBell(e) {
+    if (e && e.stopPropagation) e.stopPropagation();
+    closeProfileMenu();
+    if (typeof window.__toggleNotifPanel === 'function') {
+      window.__toggleNotifPanel();
+    }
+  }
+
   function handlePmLock(e) {
     if (e && e.stopPropagation) e.stopPropagation();
     closeProfileMenu();
@@ -455,14 +521,15 @@
 
     els.shell.addEventListener('click', function (e) {
       if (!profileState.open) {
+        if (e.target.closest('#pmOvalBell') || e.target.closest('#pmOvalLock')) return;
         e.stopPropagation();
         openProfileMenu();
       }
     });
 
-    els.shell.addEventListener('pointerdown', function () {
-      if (!profileState.open) {
-        profileSprings.scale.setTarget(0.92);
+    els.shell.addEventListener('pointerdown', function (e) {
+      if (!profileState.open && !e.target.closest('#pmOvalBell') && !e.target.closest('#pmOvalLock')) {
+        profileSprings.scale.setTarget(0.97);
         startProfilePhysics();
       }
     });
@@ -476,7 +543,7 @@
 
     els.shell.addEventListener('mouseenter', function () {
       if (!profileState.open) {
-        profileSprings.scale.setTarget(1.05);
+        profileSprings.scale.setTarget(1.015);
         startProfilePhysics();
       }
     });
@@ -499,12 +566,17 @@
 
   function initProfileMorph() {
     ensureBackdropInHeader();
-    profileState.baseSize = getBaseSize();
     bindShellEvents();
     syncUserMeta();
     renderSelectedAvatar();
     renderNotifDrawer();
+    measureClosedDimensions();
     applyProfileFrame();
+    setTimeout(function () {
+      syncUserMeta();
+      measureClosedDimensions();
+      if (!profileState.open) applyProfileFrame();
+    }, 350);
   }
 
   document.addEventListener('click', function (e) {
@@ -521,13 +593,15 @@
   });
 
   window.addEventListener('resize', function () {
-    profileState.baseSize = getBaseSize();
+    measureClosedDimensions();
     if (profileState.open) {
       syncProfileHeight(false);
     } else {
       applyProfileFrame();
     }
   });
+
+  setInterval(renderNotifDrawer, 15000);
 
   // Expose public APIs
   window.DaheptAvatars = {
@@ -546,6 +620,7 @@
   window.openProfileMenu = openProfileMenu;
   window.closeProfileMenu = closeProfileMenu;
   window.pmToggleNotifPeek = toggleNotifPeek;
+  window.pmHandleBell = handlePmBell;
   window.pmHandleLock = handlePmLock;
   window.pmHandlePlus = handlePmPlus;
   window.pmHandleSettings = handlePmSettings;

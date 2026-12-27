@@ -28,7 +28,7 @@
 <link rel="stylesheet" href="planner-barnameh.css?v=1.3.5">
 <link rel="stylesheet" href="zharfa-room.css?v=2.2.1">
 <link rel="stylesheet" href="ai-ui.css?v=3.3.0">
-<link rel="stylesheet" href="mobile-nav-transition-overrides.css?v=1.5.8">
+<link rel="stylesheet" href="mobile-nav-transition-overrides.css?v=1.5.9">
 <link rel="stylesheet" href="saman-desktop.css?v=1.2.1">
 <link rel="stylesheet" href="nama-onboarding.css?v=1.0.0">
 </head>
@@ -382,7 +382,22 @@
             <div class="pm-backdrop" id="pmBackdrop" onclick="closeProfileMenu()"></div>
             <div class="profile-morph-shell" id="profileMorphShell" role="dialog" aria-label="پنل کنترل پروفایل">
               <div class="pm-btn-face" id="pmBtnFace" title="پروفایل و کنترل سریع">
-                <div class="pm-header-avatar-slot" id="pmHeaderAvatarSlot"></div>
+                <button type="button" class="pm-oval-icon-btn pm-oval-desktop-only" id="pmOvalBell" onclick="pmHandleBell(event)" title="اعلان‌ها" aria-label="اعلان‌ها">
+                  <svg viewBox="0 0 24 24"><path d="M18 8.5a6 6 0 1 0-12 0c0 4.5-2 6-2 6h16s-2-1.5-2-6z"/><path d="M10.5 17a1.5 1.5 0 0 0 3 0"/></svg>
+                  <span class="pm-bell-dot" id="pmOvalBellDot" aria-hidden="true"></span>
+                </button>
+                <button type="button" class="pm-oval-icon-btn pm-oval-desktop-only" id="pmOvalLock" onclick="pmHandleLock(event)" title="قفل کردن سایت" aria-label="قفل کردن سایت">
+                  <svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1.4" fill="currentColor" stroke="none"/></svg>
+                </button>
+                <span class="pm-oval-divider pm-oval-desktop-only" aria-hidden="true"></span>
+                <span class="pm-oval-meta pm-oval-desktop-only">
+                  <span class="pm-oval-name" id="pmOvalName">کاربر</span>
+                  <span class="pm-oval-level" id="pmOvalLevel">زبان‌آموز سراج</span>
+                </span>
+                <span class="pm-avatar-wrap">
+                  <span class="pm-header-avatar-slot" id="pmHeaderAvatarSlot"></span>
+                  <span class="pm-avatar-dot pm-oval-desktop-only" aria-hidden="true"></span>
+                </span>
               </div>
               <div class="pm-menu-content" id="pmMenuContent" onclick="event.stopPropagation()">
                 <button type="button" class="pm-head-row" onclick="pmHandleSettings(event, 'profile')">
@@ -701,7 +716,7 @@
 </div>
 
 <script src="script.js?v=6.4.3"></script>
-<script src="profile-morph.js?v=1.0.2"></script>
+<script src="profile-morph.js?v=1.0.3"></script>
 <script src="ai-ui.js?v=3.3.0"></script>
 <script src="nama-home.js?v=1.1.0"></script>
 <script src="nama-onboarding.js?v=1.0.0"></script>

@@ -384,16 +384,33 @@ html[data-theme="paper"] {
   pointer-events: auto;
 }
 
-/* Keep the profile island anchored cleanly with room for the morphing shell */
+/* Keep the profile island anchored cleanly with room for the morphing oval shell */
+html body #ghLeftIslands.gh-left-islands {
+  position: relative !important;
+  display: block !important;
+  width: 228px;
+  height: 52px;
+  padding: 0 !important;
+  margin: 0 !important;
+  gap: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  overflow: visible !important;
+}
+html body #ghLeftIslands #ghUtilsIsland.gh-utils-island,
+html body #ghLeftIslands .gh-utils-island {
+  display: none !important;
+}
 html body #ghLeftIslands #ghProfileIsland,
 html body #ghLeftIslands #ghProfileIsland.gh-profile-island {
   position: relative !important;
   display: block !important;
-  width: 42px !important;
-  min-width: 42px !important;
-  max-width: 42px !important;
-  height: 42px !important;
-  min-height: 42px !important;
+  width: 100%;
+  height: 52px;
+  min-height: 52px !important;
   padding: 0 !important;
   margin: 0 !important;
   border: none !important;
@@ -438,9 +455,9 @@ html body .profile-morph-shell {
   right: auto !important;
   flex: none !important;
   box-sizing: border-box !important;
-  width: 42px;
-  height: 42px;
-  border-radius: 21px;
+  width: 228px;
+  height: 52px;
+  border-radius: 26px;
   background: var(--pm-glass);
   backdrop-filter: blur(30px) saturate(180%);
   -webkit-backdrop-filter: blur(30px) saturate(180%);
@@ -469,27 +486,130 @@ html body #pmBackdrop.pm-backdrop.open {
   cursor: default;
 }
 
-/* Closed circular button face (synced to spring p in JS) */
+/* Closed pill face (desktop = full oval with bell, lock, divider, name/level & avatar) */
 .pm-btn-face {
   position: absolute;
   top: 0;
   left: 0;
-  width: 40px;
-  height: 40px;
+  height: 50px;
+  padding: 0 7px 0 8px;
   display: flex;
+  flex-direction: row;
   align-items: center;
-  justify-content: center;
-  transform-origin: center center;
+  gap: 7px;
+  direction: rtl;
+  box-sizing: border-box;
+  white-space: nowrap;
+  transform-origin: left center;
   will-change: opacity, transform;
 }
-.pm-header-avatar-slot {
+.pm-oval-icon-btn {
+  position: relative;
   width: 34px;
   height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--pm-border);
+  background: var(--pm-subtle);
+  color: var(--pm-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  padding: 0;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.15s ease;
+}
+.pm-oval-icon-btn:hover {
+  background: var(--pm-subtle-strong);
+  color: var(--pm-text);
+}
+.pm-oval-icon-btn:active {
+  transform: scale(0.92);
+}
+.pm-oval-icon-btn svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pm-bell-dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ef4444;
+  border: 1.5px solid var(--pm-glass);
+  display: none;
+}
+.pm-bell-dot.is-visible {
+  display: block;
+}
+.pm-oval-divider {
+  width: 1px;
+  height: 22px;
+  background: var(--pm-border-strong);
+  flex-shrink: 0;
+  margin: 0 2px;
+}
+.pm-oval-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 1px;
+  padding: 0 4px 0 2px;
+  min-width: 56px;
+  max-width: 98px;
+  line-height: 1.25;
+}
+.pm-oval-name {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--pm-text);
+  max-width: 96px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pm-oval-level {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--pm-accent);
+  max-width: 96px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pm-avatar-wrap {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+}
+.pm-header-avatar-slot {
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
+  border: 1.5px solid var(--pm-border-strong);
+  box-shadow: 0 0 12px -2px var(--pm-accent-soft);
+}
+.pm-avatar-dot {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #fbbf24;
+  border: 1.5px solid var(--pm-glass);
+  pointer-events: none;
 }
 .pm-header-avatar-slot svg,
 .pm-header-avatar-slot img,
@@ -502,6 +622,15 @@ html body #pmBackdrop.pm-backdrop.open {
 }
 
 @media (max-width: 760px) {
+  .pm-oval-desktop-only {
+    display: none !important;
+  }
+  html body #ghLeftIslands.gh-left-islands {
+    width: 48px !important;
+    min-width: 48px !important;
+    height: 48px !important;
+    min-height: 48px !important;
+  }
   html body #ghLeftIslands #ghProfileIsland,
   html body #ghLeftIslands #ghProfileIsland.gh-profile-island {
     width: 48px !important;
@@ -519,7 +648,11 @@ html body #pmBackdrop.pm-backdrop.open {
   .pm-btn-face {
     width: 46px;
     height: 46px;
+    padding: 0;
+    justify-content: center;
+    transform-origin: center center;
   }
+  .pm-avatar-wrap,
   .pm-header-avatar-slot {
     width: 38px;
     height: 38px;
