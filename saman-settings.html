@@ -1,0 +1,2502 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>سامان — تنظیمات سراج</title>
+
+  <!-- فونت‌های وزیرمتن (رابط فارسی)، امیری (متن ادبی عربی) و نوتو سنس عربی -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       ۱. توکن‌های طراحی — ۴ تم اصیل، حالت OLED هوشمند، ۵ رنگ تأکید و سطوح برجستگی
+       ========================================================================= */
+    :root {
+      --font-ui: 'Vazirmatn', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+      --font-ar: 'Amiri', 'Noto Sans Arabic', Georgia, serif;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+
+      /* مقادیر پیش‌فرض کنترل‌شده توسط تنظیمات کاربر */
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --accent-ring: rgba(59, 130, 246, 0.32);
+      --accent-ink: #ffffff;
+
+      --glass-alpha: 0.76;
+      --glass-blur: 22px;
+      --card-radius: 22px;
+      --msg-radius: 18px;
+      --base-font-size: 14.5px;
+      --ar-line-height: 1.9;
+      --stage-max-w: 820px;
+      --row-pad-y: 12px;
+      --row-min-h: 52px;
+
+      /* تم پیش‌فرض: نیلگون شب (Dark Lapis) */
+      --bg: #0d1322;
+      --sidebar-bg: #11192c;
+      --surface: #162038;
+      --surface-top: #1a2642;
+      --surface-2: #1d2a47;
+      --surface-press: rgba(255, 255, 255, 0.045);
+      --text: #eef2f8;
+      --muted: #8e9db8;
+      --subtle: #5f708f;
+      --sep: rgba(148, 184, 230, 0.10);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hi: rgba(255, 255, 255, 0.14);
+      --switch-off: rgba(148, 184, 230, 0.22);
+      --bubble-in: #1c2944;
+      --bubble-in-text: #eef2f8;
+      --wp-color: %2394b8e6;
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.12);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.14);
+      --emerald: #10b981;
+
+      /* شیشه‌ی مایع هدر و جزیره‌های شناور */
+      --glass-rgb: 20, 29, 50;
+      --glass-bg: rgba(var(--glass-rgb), var(--glass-alpha));
+      --glass-border: 1px solid rgba(255, 255, 255, 0.11);
+      --glass-shadow:
+        0 10px 28px -12px rgba(0, 0, 0, 0.52),
+        0 2px 6px rgba(0, 0, 0, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+
+      /* حس برجستگی کارت‌ها (پیش‌فرض: ظریف) */
+      --card-fill: linear-gradient(180deg, var(--surface-top) 0%, var(--surface) 100%);
+      --card-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.20),
+        0 8px 22px -12px rgba(0, 0, 0, 0.44),
+        inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    }
+
+    /* تم ۲: آرامش شب (Dark Warm Slate) */
+    .saman-root[data-theme="calm"] {
+      --bg: #12161b;
+      --sidebar-bg: #161b22;
+      --surface: #1c232b;
+      --surface-top: #212932;
+      --surface-2: #242d37;
+      --text: #edf1f5;
+      --muted: #8c98a6;
+      --subtle: #5e6a78;
+      --sep: rgba(255, 255, 255, 0.075);
+      --bubble-in: #222b35;
+      --glass-rgb: 26, 32, 40;
+      --wp-color: %23a0aab6;
+    }
+
+    /* تم ۳: کاغذ استخونی (Light Warm Bone Paper) */
+    .saman-root[data-theme="parchment"] {
+      --bg: #efede7;
+      --sidebar-bg: #e8e5de;
+      --surface: #fbfaf7;
+      --surface-top: #ffffff;
+      --surface-2: #f2f0ea;
+      --surface-press: rgba(28, 33, 43, 0.04);
+      --text: #1c212b;
+      --muted: #666d7a;
+      --subtle: #9298a4;
+      --sep: rgba(28, 33, 43, 0.08);
+      --border: rgba(28, 33, 43, 0.075);
+      --border-hi: rgba(28, 33, 43, 0.13);
+      --switch-off: rgba(28, 33, 43, 0.15);
+      --bubble-in: #ffffff;
+      --bubble-in-text: #1c212b;
+      --glass-rgb: 251, 250, 247;
+      --glass-border: 1px solid rgba(28, 33, 43, 0.08);
+      --glass-shadow:
+        0 8px 24px -12px rgba(28, 33, 43, 0.14),
+        0 2px 6px rgba(28, 33, 43, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      --card-shadow:
+        0 1px 2px rgba(28, 33, 43, 0.04),
+        0 8px 20px -12px rgba(28, 33, 43, 0.09),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      --wp-color: %231c212b;
+    }
+
+    /* تم ۴: باغ بامداد (Light Soft Eucalyptus Ivory) */
+    .saman-root[data-theme="dawn"] {
+      --bg: #eaf0ec;
+      --sidebar-bg: #e2e9e4;
+      --surface: #f8fbf9;
+      --surface-top: #ffffff;
+      --surface-2: #eef3f0;
+      --surface-press: rgba(23, 37, 32, 0.04);
+      --text: #172520;
+      --muted: #5e7068;
+      --subtle: #8b9a93;
+      --sep: rgba(23, 37, 32, 0.08);
+      --border: rgba(23, 37, 32, 0.075);
+      --border-hi: rgba(23, 37, 32, 0.13);
+      --switch-off: rgba(23, 37, 32, 0.15);
+      --bubble-in: #ffffff;
+      --bubble-in-text: #172520;
+      --glass-rgb: 248, 251, 249;
+      --glass-border: 1px solid rgba(23, 37, 32, 0.08);
+      --glass-shadow:
+        0 8px 24px -12px rgba(23, 37, 32, 0.14),
+        0 2px 6px rgba(23, 37, 32, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      --card-shadow:
+        0 1px 2px rgba(23, 37, 32, 0.04),
+        0 8px 20px -12px rgba(23, 37, 32, 0.09),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      --wp-color: %23172520;
+    }
+
+    /* حالت نیمه‌شب (OLED) — فقط روی تم‌های تیره اعمال می‌شود */
+    .saman-root[data-oled="true"][data-theme="lapis"],
+    .saman-root[data-oled="true"][data-theme="calm"] {
+      --bg: #000000;
+      --sidebar-bg: #08090c;
+      --surface: #111317;
+      --surface-top: #15181e;
+      --surface-2: #1a1d23;
+      --bubble-in: #191c22;
+      --glass-rgb: 14, 16, 20;
+      --sep: rgba(255, 255, 255, 0.09);
+    }
+
+    /* سطوح برجستگی کارت‌ها: تخت | ظریف | برجسته */
+    .saman-root[data-elevation="flat"] {
+      --card-fill: var(--surface);
+      --card-shadow: none;
+    }
+    .saman-root[data-elevation="elevated"] {
+      --card-shadow:
+        0 2px 5px rgba(0, 0, 0, 0.28),
+        0 16px 36px -14px rgba(0, 0, 0, 0.62),
+        inset 0 1px 0 rgba(255, 255, 255, 0.13);
+    }
+    .saman-root[data-theme="parchment"][data-elevation="elevated"],
+    .saman-root[data-theme="dawn"][data-elevation="elevated"] {
+      --card-shadow:
+        0 2px 6px rgba(28, 33, 43, 0.07),
+        0 14px 32px -12px rgba(28, 33, 43, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+    }
+
+    /* چیدمان فشرده‌ی ردیف‌ها */
+    .saman-root[data-compact="true"] {
+      --row-pad-y: 8px;
+      --row-min-h: 44px;
+    }
+
+    /* حالت کم‌مصرف (کاهش تاری GPU) */
+    .saman-root[data-low-power="true"] {
+      --glass-blur: 0px;
+    }
+
+    /* کاهش انیمیشن‌ها */
+    .saman-root[data-reduce-motion="true"] *,
+    .saman-root[data-reduce-motion="true"] *::before,
+    .saman-root[data-reduce-motion="true"] *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+
+    /* =========================================================================
+       ۲. ریست پایه و نوار پیش‌نمایش بیرونی (۳۸px — بدون تغییر تم)
+       ========================================================================= */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-ui);
+      background: #0a0d12;
+      color: #eef2f8;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      outline: none;
+    }
+    button { cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, [role="slider"]:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .num { font-variant-numeric: tabular-nums; }
+    .ar  { font-family: var(--font-ar); direction: rtl; }
+
+    /* نوار بسیار ظریف بیرونی (فقط برای تغییر نما و تمام‌صفحه) */
+    .preview-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 38px;
+      padding: 0 14px;
+      z-index: 400;
+      background: rgba(11, 14, 20, 0.94);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      direction: rtl;
+      transition: transform 220ms var(--ease-out), opacity 180ms ease;
+    }
+    body.bar-hidden .preview-bar {
+      transform: translateY(-100%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .pv-brand {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.56);
+    }
+    .pv-seg {
+      display: inline-flex;
+      padding: 2.5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      gap: 2px;
+    }
+    .pv-btn {
+      height: 24px;
+      padding: 0 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.62);
+      transition: background-color 150ms ease, color 150ms ease;
+      white-space: nowrap;
+    }
+    .pv-btn:hover { color: #ffffff; }
+    .pv-btn.active {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .pv-fs-btn {
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.66);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .pv-fs-btn:hover { color: #ffffff; background: rgba(255, 255, 255, 0.08); }
+
+    .restore-bar-pill {
+      position: fixed;
+      top: 10px;
+      left: 12px;
+      z-index: 410;
+      height: 28px;
+      padding: 0 11px;
+      border-radius: 999px;
+      background: rgba(15, 20, 30, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 600;
+      display: none;
+      align-items: center;
+      gap: 5px;
+    }
+    body.bar-hidden .restore-bar-pill { display: inline-flex; }
+
+    /* بوم بیرونی که اپلیکیشن را در حالت دسکتاپ یا موبایل قرار می‌دهد */
+    .viewport-host {
+      width: 100%;
+      height: 100dvh;
+      padding-top: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: padding-top 220ms var(--ease-out);
+      background: radial-gradient(circle at 50% 20%, #151b26 0%, #0a0d12 75%);
+    }
+    body.bar-hidden .viewport-host { padding-top: 0; }
+
+    .saman-root {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      direction: rtl;
+      overflow: hidden;
+      font-family: var(--font-ui);
+      font-size: var(--base-font-size);
+      transition: background-color 220ms ease, color 200ms ease;
+    }
+
+    /* قاب گوشی برای پیش‌نمایش موبایل ۳۹۰ و ۳۶۰ */
+    .saman-root[data-viewport="390"],
+    .saman-root[data-viewport="360"] {
+      width: 390px;
+      height: min(812px, calc(100dvh - 60px));
+      border-radius: 46px;
+      border: 7px solid #1d2330;
+      box-shadow: 0 32px 84px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+    .saman-root[data-viewport="360"] {
+      width: 360px;
+      border-radius: 40px;
+    }
+
+    @media (max-width: 760px) {
+      .preview-bar, .restore-bar-pill { display: none !important; }
+      .viewport-host { padding-top: 0 !important; }
+      .saman-root {
+        width: 100vw !important;
+        height: 100dvh !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+      }
+    }
+
+    /* =========================================================================
+       ۳. شل دسکتاپ — استودیوی ۲ ناحیه‌ای جزیره‌ای (100vh)
+       ========================================================================= */
+    .desktop-shell {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: row;
+      overflow: hidden;
+    }
+    .saman-root[data-viewport="390"] .desktop-shell,
+    .saman-root[data-viewport="360"] .desktop-shell { display: none; }
+
+    /* نوار کناری راست (288px — جزیره‌ای یا چسبیده) */
+    .dt-sidebar {
+      width: 288px;
+      flex-shrink: 0;
+      margin: 14px;
+      height: calc(100% - 28px);
+      border-radius: 26px;
+      background: var(--sidebar-bg);
+      border: 1px solid var(--border);
+      box-shadow: var(--card-shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: margin 240ms var(--ease-out), height 240ms var(--ease-out), border-radius 240ms var(--ease-out), background-color 220ms ease;
+    }
+    .saman-root[data-sidebar-style="attached"] .dt-sidebar {
+      margin: 0;
+      height: 100%;
+      border-radius: 0;
+      border: none;
+      border-left: 1px solid var(--border);
+      box-shadow: none;
+    }
+
+    .sb-top {
+      padding: 14px 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    /* جستجوی کپسولی بیضی شناور */
+    .oval-search {
+      position: relative;
+      height: 38px;
+      padding: 0 11px 0 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+    .oval-search:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .oval-search svg { width: 15px; height: 15px; color: var(--muted); flex-shrink: 0; }
+    .oval-search input {
+      flex: 1;
+      min-width: 0;
+      font-size: 12.5px;
+      color: var(--text);
+    }
+    .oval-search input::placeholder { color: var(--subtle); }
+    .kbd-tag {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--subtle);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 6px;
+      direction: ltr;
+      flex-shrink: 0;
+    }
+    .search-clear-btn {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--subtle);
+      color: var(--bg);
+      font-size: 12px;
+      display: none;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .search-clear-btn.show { display: grid; }
+
+    /* کارت پروفایل کاربر (بالای منو) */
+    .profile-tile {
+      width: 100%;
+      padding: 10px 11px;
+      border-radius: 18px;
+      background: var(--card-fill);
+      border: 1px solid var(--border);
+      box-shadow: var(--card-shadow);
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-align: right;
+      transition: border-color 160ms ease, background-color 150ms ease, transform 150ms var(--ease-out);
+    }
+    .profile-tile:hover { border-color: var(--border-hi); }
+    .profile-tile:active { transform: scale(0.985); }
+    .profile-tile.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .avatar {
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      color: #ffffff;
+      background: var(--accent);
+      box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--accent-ring);
+      flex-shrink: 0;
+    }
+    .av-42 { width: 42px; height: 42px; font-size: 17px; }
+    .av-52 { width: 52px; height: 52px; font-size: 21px; }
+    .av-60 { width: 60px; height: 60px; font-size: 25px; }
+
+    .sb-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--sep) transparent;
+    }
+    .sb-group-lbl {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--subtle);
+      padding: 0 10px 4px;
+    }
+    .sb-card {
+      border-radius: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .nav-row {
+      position: relative;
+      width: 100%;
+      min-height: 46px;
+      padding: 8px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 9px;
+      text-align: right;
+      transition: background-color 140ms ease;
+    }
+    .nav-row + .nav-row::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 52px;
+      height: 0.5px;
+      background: var(--sep);
+    }
+    .nav-row:hover { background: var(--surface-press); }
+    .nav-row.active {
+      background: var(--accent-soft);
+    }
+    .nav-row.active .nav-title {
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .nav-lead { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; }
+    .nav-title { font-size: 13.5px; font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nav-hint { font-size: 11px; color: var(--muted); white-space: nowrap; flex-shrink: 0; }
+
+    /* فوتر پایین نوار کناری */
+    .sb-footer {
+      padding: 11px 16px;
+      border-top: 0.5px solid var(--sep);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--subtle);
+      flex-shrink: 0;
+    }
+
+    /* صحنه‌ی اصلی سمت چپ دسکتاپ */
+    .dt-stage {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 14px 24px 104px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--sep) transparent;
+    }
+    .dt-stage-inner {
+      width: 100%;
+      max-width: var(--stage-max-w);
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      transition: max-width 240ms var(--ease-out);
+    }
+
+    /* هدر چسبان بیضی شناور (Liquid-Glass) در دسکتاپ */
+    .dt-header-sticky {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      padding-bottom: 4px;
+    }
+    .dt-header-oval {
+      height: 58px;
+      padding: 0 12px 0 14px;
+      border-radius: 999px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+      border: var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .dth-right { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .dth-texts { display: flex; flex-direction: column; min-width: 0; }
+    .dth-title { font-size: 16px; font-weight: 700; line-height: 1.3; color: var(--text); white-space: nowrap; }
+    .dth-sub { font-size: 11.5px; color: var(--muted); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dth-left { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    .status-pill {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .status-dot { width: 6.5px; height: 6.5px; border-radius: 50%; background: var(--emerald); }
+    .status-pill.dirty { color: var(--amber); background: var(--amber-soft); border-color: rgba(217, 119, 6, 0.28); }
+    .status-pill.dirty .status-dot { background: var(--amber); animation: dotPulse 1.8s infinite; }
+    @keyframes dotPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    /* دکمه دایره‌ای بازگشت و میانبر (شیشه‌ی مایع) */
+    .circle-glass-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--glass-bg);
+      backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+      border: var(--glass-border);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: transform 150ms var(--ease-out), background-color 150ms ease, color 150ms ease;
+    }
+    .circle-glass-btn:hover { color: var(--accent); border-color: var(--border-hi); }
+    .circle-glass-btn:active { transform: scale(0.94); }
+
+    /* =========================================================================
+       ۴. آیکون‌های Squircle (۲۹×۲۹) و کارت‌های گروهی (0.5px inset hairline)
+       ========================================================================= */
+    .sq {
+      width: 29px;
+      height: 29px;
+      border-radius: 8.5px;
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+    .sq svg { width: 16px; height: 16px; display: block; }
+    .sq-lapis    { background: #3b6fd4; }
+    .sq-teal     { background: #1e8f85; }
+    .sq-indigo   { background: #5856c9; }
+    .sq-slate    { background: #536884; }
+    .sq-emerald  { background: #268c65; }
+    .sq-amber    { background: #c47a1f; }
+    .sq-rose     { background: #c24c62; }
+    .sq-graphite { background: #555f6d; }
+
+    .sec-block { display: flex; flex-direction: column; gap: 7px; }
+    .sec-label { font-size: 12px; font-weight: 600; color: var(--muted); padding: 0 8px; }
+    .sec-hint  { font-size: 11.5px; color: var(--subtle); padding: 0 8px; line-height: 1.55; }
+
+    .card {
+      border-radius: var(--card-radius);
+      background: var(--card-fill);
+      border: 1px solid var(--border);
+      box-shadow: var(--card-shadow);
+      overflow: hidden;
+      transition: border-radius 200ms var(--ease-out), box-shadow 200ms ease, background 200ms ease;
+    }
+
+    .row {
+      position: relative;
+      width: 100%;
+      min-height: var(--row-min-h);
+      padding: var(--row-pad-y) 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      text-align: right;
+      transition: background-color 140ms ease;
+    }
+    .row.col {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+    .row.tap:hover { background: var(--surface-press); }
+    .row.disabled { opacity: 0.45; pointer-events: none; }
+    .row + .row::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 16px;
+      height: 0.5px;
+      background: var(--sep);
+    }
+    .row.has-ic + .row.has-ic::before { right: 54px; }
+
+    .row.pulse-hit { animation: pulseCard 1.4s var(--ease-out); }
+    @keyframes pulseCard {
+      0%, 22% { background: var(--accent-soft); }
+      100%    { background: transparent; }
+    }
+
+    .row-texts { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .row-title { font-size: 13.5px; font-weight: 500; color: var(--text); line-height: 1.4; }
+    .row-sub   { font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .saman-root[data-show-hints="false"] .row-sub.hint-opt { display: none; }
+
+    /* گرید دو‌ستونه‌ی متعادل دسکتاپ */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    /* =========================================================================
+       ۵. کنترل‌های دقیق: Segmented لغزنده RTL، سوییچ iOS، اسلایدر سفارشی RTL
+       ========================================================================= */
+    .seg-wrap { display: flex; justify-content: center; }
+    .seg {
+      position: relative;
+      display: inline-grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      user-select: none;
+    }
+    .seg.full { display: grid; width: 100%; border-radius: 13px; }
+    .seg-thumb {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      right: 3px;
+      border-radius: 999px;
+      background: var(--surface-top);
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+      transition: transform 240ms var(--ease-out), width 240ms var(--ease-out);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .seg.full .seg-thumb { border-radius: 10px; }
+    .seg-btn {
+      position: relative;
+      z-index: 2;
+      height: 31px;
+      padding: 0 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--muted);
+      white-space: nowrap;
+      transition: color 150ms ease;
+    }
+    .seg.full .seg-btn { padding: 0 8px; }
+    .seg-btn.active { color: var(--text); font-weight: 600; }
+
+    /* نوار زیرتب شناور بیضی بالای سیما و چیدمان */
+    .subtabs-oval-wrap {
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 2px 0;
+    }
+    .subtabs-oval-wrap::-webkit-scrollbar { display: none; }
+    .subtabs-oval {
+      background: var(--glass-bg);
+      backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+      border: var(--glass-border);
+      box-shadow: var(--glass-shadow);
+    }
+
+    /* سوییچ iOS */
+    .ios-switch {
+      position: relative;
+      width: 48px;
+      height: 29px;
+      border-radius: 999px;
+      background: var(--switch-off);
+      flex-shrink: 0;
+      transition: background-color 200ms var(--ease-ios);
+    }
+    .ios-switch::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.24);
+      transition: transform 220ms var(--ease-ios), width 130ms ease;
+    }
+    .ios-switch:active::after { width: 30px; }
+    .ios-switch.on { background: var(--accent); }
+    .ios-switch.on::after { transform: translateX(-19px); }
+    .ios-switch.on:active::after { transform: translateX(-14px); }
+
+    /* اسلایدر سفارشی کاملاً دقیق در RTL */
+    .sl-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .sl-val {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+    .rtl-slider {
+      position: relative;
+      width: 100%;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      touch-action: none;
+      --pct: 50;
+    }
+    .sl-track {
+      position: relative;
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--switch-off);
+    }
+    .sl-fill {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+      width: calc(var(--pct) * 1%);
+      border-radius: 999px;
+      background: var(--accent);
+    }
+    .sl-thumb {
+      position: absolute;
+      top: 50%;
+      right: calc(var(--pct) * 1%);
+      width: 21px;
+      height: 21px;
+      transform: translate(50%, -50%);
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28), 0 0 0 0.5px rgba(0, 0, 0, 0.08);
+      pointer-events: none;
+      transition: transform 130ms var(--ease-out);
+    }
+    .rtl-slider.dragging .sl-thumb { transform: translate(50%, -50%) scale(1.14); }
+    .rtl-slider.disabled { opacity: 0.4; pointer-events: none; }
+
+    /* =========================================================================
+       ۶. استودیوی پیش‌نمایش زنده (گفتگو | مطالعه) + تم‌ها و بافت‌ها
+       ========================================================================= */
+    .pv-card-head {
+      padding: 10px 14px;
+      border-bottom: 0.5px solid var(--sep);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .pv-canvas {
+      position: relative;
+      padding: 18px 18px;
+      background: var(--bg);
+      overflow: hidden;
+      min-height: 158px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      transition: min-height 200ms var(--ease-out);
+    }
+    .pv-canvas.compact { min-height: 112px; padding: 12px 16px; }
+    .pv-canvas.hidden { display: none; }
+    .pv-wp {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-repeat: repeat;
+    }
+    .pv-msgs { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 10px; }
+    .msg-row { display: flex; }
+    .msg-row.out { justify-content: flex-start; }
+    .msg-row.in  { justify-content: flex-end; }
+    .bubble {
+      position: relative;
+      max-width: 78%;
+      padding: 9px 13px 7px;
+      border-radius: var(--msg-radius);
+      font-size: var(--base-font-size);
+      line-height: 1.65;
+      background: var(--bubble-in);
+      color: var(--bubble-in-text);
+      border: 1px solid var(--border);
+      box-shadow: var(--card-shadow);
+      transition: border-radius 180ms var(--ease-out), font-size 150ms ease;
+    }
+    .bubble.out {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: transparent;
+    }
+    .b-tail { position: absolute; bottom: 0; width: 9px; height: 13px; pointer-events: none; }
+    .bubble.out .b-tail { right: -5px; color: var(--accent); transform: scaleX(-1); }
+    .bubble.in  .b-tail { left: -5px;  color: var(--bubble-in); }
+    .b-time { font-size: 10px; opacity: 0.72; float: left; margin-right: 10px; margin-top: 5px; }
+
+    .study-card {
+      position: relative;
+      z-index: 2;
+      padding: 16px 18px;
+      border-radius: calc(var(--card-radius) - 4px);
+      background: var(--card-fill);
+      border: 1px solid var(--border);
+      box-shadow: var(--card-shadow);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .study-ar {
+      font-family: var(--font-ar);
+      font-size: calc(var(--base-font-size) + 10px);
+      line-height: var(--ar-line-height);
+      color: var(--text);
+      font-weight: 700;
+    }
+    .study-fa {
+      font-size: calc(var(--base-font-size) - 1px);
+      color: var(--muted);
+    }
+
+    /* ۴ کارت تم مینیاتوری افقی در دسکتاپ */
+    .themes-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 11px;
+      padding: 13px;
+    }
+    .theme-tile {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 8px;
+      border-radius: 15px;
+      background: var(--surface-2);
+      border: 1.5px solid transparent;
+      text-align: right;
+      transition: border-color 160ms ease, transform 150ms var(--ease-out);
+    }
+    .theme-tile:hover { border-color: var(--border-hi); }
+    .theme-tile.active { border-color: var(--accent); background: var(--accent-soft); }
+    .t-mock {
+      height: 58px;
+      border-radius: 9px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: 22% 1fr;
+      gap: 5px;
+      border: 0.5px solid rgba(128, 140, 160, 0.22);
+    }
+    .t-mock-sb { border-radius: 4px; opacity: 0.86; }
+    .t-mock-main { display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 0 2px; }
+    .t-bar { height: 7px; border-radius: 4px; }
+    .t-meta { display: flex; align-items: center; justify-content: space-between; padding: 0 2px; }
+    .t-name { font-size: 12px; font-weight: 600; color: var(--text); }
+    .t-check {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-hi);
+      display: grid;
+      place-items: center;
+      color: #fff;
+    }
+    .theme-tile.active .t-check { background: var(--accent); border-color: var(--accent); }
+
+    /* ۵ رنگ تأکید */
+    .swatches {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .swatch {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px 5px 6px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      transition: border-color 150ms ease, color 150ms ease;
+    }
+    .swatch.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--text);
+      font-weight: 600;
+    }
+    .sw-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: #fff;
+    }
+
+    /* ۴ تایل بافت پس‌زمینه */
+    .wp-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      padding: 13px;
+    }
+    .wp-tile {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 7px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1.5px solid transparent;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .wp-tile.active { border-color: var(--accent); background: var(--accent-soft); color: var(--text); font-weight: 600; }
+    .wp-thumb {
+      height: 48px;
+      border-radius: 9px;
+      background-color: var(--bg);
+      border: 0.5px solid var(--border);
+      background-repeat: repeat;
+    }
+
+    /* فرم‌های پروفایل */
+    .inp {
+      width: 100%;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text);
+      transition: border-color 150ms ease;
+    }
+    .inp:focus { border-color: var(--accent); }
+
+    /* اکولایزر صوتی ظریف هنگام پخش نمونه */
+    .audio-bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+    .audio-bars span {
+      width: 2.5px;
+      height: 4px;
+      border-radius: 2px;
+      background: currentColor;
+      animation: barBounce 0.7s ease-in-out infinite alternate;
+    }
+    .audio-bars span:nth-child(2) { animation-delay: 0.18s; }
+    .audio-bars span:nth-child(3) { animation-delay: 0.36s; }
+    @keyframes barBounce { from { height: 3px; } to { height: 12px; } }
+
+    /* دکمه‌های استاندارد */
+    .btn {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      transition: background-color 150ms ease, border-color 150ms ease, transform 140ms var(--ease-out);
+      white-space: nowrap;
+    }
+    .btn:hover { border-color: var(--border-hi); }
+    .btn:active { transform: scale(0.96); }
+    .btn.primary { background: var(--accent); border-color: transparent; color: #fff; }
+    .btn.danger { background: var(--danger-soft); border-color: rgba(239, 68, 68, 0.25); color: var(--danger); }
+
+    /* نوار ذخیره‌سازی شناور پایین */
+    .save-island {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(96px);
+      z-index: 60;
+      padding: 7px 8px 7px 14px;
+      border-radius: 999px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+      border: var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 280ms var(--ease-out), opacity 180ms ease;
+      white-space: nowrap;
+    }
+    .save-island.show { transform: translateX(-50%) translateY(0); opacity: 1; pointer-events: auto; }
+    .save-msg { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 500; color: var(--text); }
+    .save-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); }
+
+    /* نوار حافظه */
+    .storage-bar {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+    .storage-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 280ms var(--ease-out); }
+
+    /* آکاردئون تغییرات نسخه */
+    .acc-body { display: none; padding: 0 16px 14px; font-size: 12.5px; color: var(--muted); line-height: 1.8; }
+    .acc-body.open { display: block; }
+
+    /* =========================================================================
+       ۷. شل موبایل (۳۹۰px و ۳۶۰px — حفظ کامل طراحی تأییدشده)
+       ========================================================================= */
+    .mobile-shell {
+      display: none;
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+    }
+    .saman-root[data-viewport="390"] .mobile-shell,
+    .saman-root[data-viewport="360"] .mobile-shell { display: block; }
+
+    .mob-status {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 34px;
+      padding: 0 22px;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      direction: ltr;
+      font-size: 12px;
+      font-weight: 600;
+      pointer-events: none;
+    }
+    .mob-page {
+      position: absolute;
+      inset: 0;
+      background: var(--bg);
+      transition: transform 320ms var(--ease-ios), opacity 260ms ease;
+    }
+    .mob-root { z-index: 1; transform: translateX(0); }
+    .mob-sub  { z-index: 4; transform: translateX(-100%); opacity: 0; pointer-events: none; box-shadow: 12px 0 36px rgba(0,0,0,0.34); }
+    .mobile-shell[data-depth="1"] .mob-root { transform: translateX(20%); opacity: 0.55; pointer-events: none; }
+    .mobile-shell[data-depth="1"] .mob-sub  { transform: translateX(0); opacity: 1; pointer-events: auto; }
+    .mob-sub.swiping { transition: none !important; }
+
+    .mob-header {
+      position: absolute;
+      top: 36px; left: 0; right: 0;
+      padding: 0 14px;
+      z-index: 35;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+    }
+    .mob-oval {
+      pointer-events: auto;
+      height: 42px;
+      flex: 1;
+      max-width: 210px;
+      padding: 0 16px;
+      border-radius: 999px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+      border: var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mob-header .circle-glass-btn { pointer-events: auto; width: 42px; height: 42px; }
+    .mob-search-pill {
+      pointer-events: auto;
+      display: none;
+      width: 100%;
+      height: 44px;
+      padding: 0 12px 0 6px;
+      border-radius: 999px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+      border: var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      align-items: center;
+      gap: 7px;
+    }
+    .mob-header.searching .mob-oval,
+    .mob-header.searching .circle-glass-btn { display: none; }
+    .mob-header.searching .mob-search-pill { display: flex; }
+
+    .mob-scroll {
+      position: absolute;
+      inset: 0;
+      overflow-y: auto;
+      padding: 92px 14px 104px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      scrollbar-width: none;
+    }
+    .mob-scroll::-webkit-scrollbar { display: none; }
+
+    /* در موبایل گریدها به ۲×۲ و تک‌ستون تبدیل می‌شوند */
+    .saman-root[data-viewport="390"] .themes-4,
+    .saman-root[data-viewport="360"] .themes-4,
+    .saman-root[data-viewport="390"] .wp-grid,
+    .saman-root[data-viewport="360"] .wp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .saman-root[data-viewport="390"] .grid-2,
+    .saman-root[data-viewport="360"] .grid-2 { grid-template-columns: 1fr; }
+    .saman-root[data-viewport="390"] .save-island,
+    .saman-root[data-viewport="360"] .save-island {
+      left: 12px;
+      right: 12px;
+      transform: translateY(100px);
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px 6px 10px;
+    }
+    .saman-root[data-viewport="390"] .save-island.show,
+    .saman-root[data-viewport="360"] .save-island.show { transform: translateY(0); }
+
+    /* =========================================================================
+       ۸. مودال، اکشن‌شیت iOS و توست
+       ========================================================================= */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 200;
+      background: rgba(0, 0, 0, 0.48);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      border-radius: 22px;
+      background: var(--surface);
+      border: 1px solid var(--border-hi);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.50);
+      overflow: hidden;
+      animation: modalPop 200ms var(--ease-out);
+    }
+    @keyframes modalPop { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+    .modal-head {
+      padding: 14px 16px;
+      border-bottom: 0.5px solid var(--sep);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .modal-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; font-size: 13px; color: var(--muted); line-height: 1.7; }
+    .modal-foot { padding: 10px 16px 14px; display: flex; justify-content: flex-end; gap: 8px; }
+
+    .toast {
+      position: absolute;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      z-index: 260;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--text);
+      color: var(--bg);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.30);
+      transition: opacity 180ms ease, transform 220ms var(--ease-out);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 960px) {
+      .themes-4, .wp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <!-- نوار پیش‌نمایش بیرونی بسیار باریک (۳۸px — بدون تغییر تم) -->
+  <div class="preview-bar" role="toolbar" aria-label="پیش‌نمایش سامان">
+    <span class="pv-brand">پیش‌نمایش سامان</span>
+    <div class="pv-seg">
+      <button type="button" class="pv-btn active" data-vp="desktop">دسکتاپ</button>
+      <button type="button" class="pv-btn num" data-vp="390">موبایل ۳۹۰</button>
+      <button type="button" class="pv-btn num" data-vp="360">موبایل ۳۶۰</button>
+    </div>
+    <button type="button" class="pv-fs-btn" id="btnToggleBar">تمام‌صفحه</button>
+  </div>
+
+  <button type="button" class="restore-bar-pill" id="btnRestoreBar">نمایش نوار</button>
+
+  <div class="viewport-host">
+    <div class="saman-root" id="samanRoot" data-viewport="desktop" data-theme="lapis" data-oled="false" data-elevation="subtle" data-sidebar-style="island" data-compact="false" data-low-power="false" data-reduce-motion="false" data-show-hints="true">
+
+      <!-- =================================================================
+           شل دسکتاپ: ۲ ناحیه‌ی جزیره‌ای شناور (100vh)
+           ================================================================= -->
+      <div class="desktop-shell">
+        <aside class="dt-sidebar" aria-label="فهرست تنظیمات سامان">
+          <div class="sb-top">
+            <div class="oval-search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+              <input type="text" id="dtSearchInp" placeholder="جستجو در سامان..." aria-label="جستجو در سامان" />
+              <button type="button" class="search-clear-btn" id="dtSearchClear">×</button>
+              <span class="kbd-tag">Ctrl+K</span>
+            </div>
+
+            <button type="button" class="profile-tile" id="dtProfileTile" data-nav="profile">
+              <div class="avatar av-42" id="dtAvatar">ح</div>
+              <div class="row-texts" style="flex:1;">
+                <span class="row-title" style="font-weight:700;" id="dtProfName">حامد</span>
+                <span class="row-sub num" style="font-size:11px;" id="dtProfSub">زبان و ادبیات عربی · ترم ۵</span>
+              </div>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--subtle);"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+          </div>
+
+          <div class="sb-scroll" id="dtSidebarScroll"></div>
+
+          <div class="sb-footer">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent);"><path d="M12 2L14.8 8.5L21 11L14.8 13.5L12 20L9.2 13.5L3 11L9.2 8.5Z"/></svg>
+            <span class="num">سراج ۲.۴ · استودیو داهپت</span>
+          </div>
+        </aside>
+
+        <main class="dt-stage" id="dtStage">
+          <div class="dt-stage-inner">
+            <div class="dt-header-sticky">
+              <header class="dt-header-oval">
+                <div class="dth-right" id="dtHeaderRight"></div>
+                <div class="dth-left">
+                  <div class="status-pill" id="dtStatusPill">
+                    <span class="status-dot"></span>
+                    <span id="dtStatusText">همه تغییرات ذخیره است</span>
+                  </div>
+                  <button type="button" class="circle-glass-btn" id="dtTogglePreviewBtn" title="نمایش یا جمع‌کردن پیش‌نمایش زنده" style="display:none;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                  <button type="button" class="circle-glass-btn" id="dtShortcutBtn" title="میانبرهای کیبورد">
+                    <span style="font-size:14px;font-weight:700;">؟</span>
+                  </button>
+                </div>
+              </header>
+            </div>
+
+            <div id="dtContent" style="display:flex;flex-direction:column;gap:16px;"></div>
+          </div>
+        </main>
+      </div>
+
+      <!-- =================================================================
+           شل موبایل: دوصفحه‌ای Push/Pop RTL (۳۹۰px و ۳۶۰px)
+           ================================================================= -->
+      <div class="mobile-shell" id="mobShell" data-depth="0">
+        <div class="mob-status" aria-hidden="true">
+          <span class="num">۹:۴۱</span>
+          <span style="display:inline-flex;gap:5px;align-items:center;">
+            <svg width="15" height="10" viewBox="0 0 16 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.3" y="5" width="3" height="6" rx="1"/><rect x="8.6" y="2.5" width="3" height="8.5" rx="1"/><rect x="13" y="0" width="3" height="11" rx="1"/></svg>
+            <svg width="22" height="10" viewBox="0 0 26 12" fill="none"><rect x="0.8" y="1" width="21" height="10" rx="2.6" stroke="currentColor" stroke-width="1.4" opacity="0.5"/><rect x="2.6" y="2.8" width="15" height="6.4" rx="1.4" fill="currentColor"/></svg>
+          </span>
+        </div>
+
+        <!-- صفحه‌ی ۱ موبایل: فهرست ریشه با پروفایل در بالا -->
+        <section class="mob-page mob-root" aria-label="سامان موبایل">
+          <header class="mob-header" id="mobRootHeader">
+            <div style="width:42px;flex-shrink:0;"></div>
+            <div class="mob-oval">سامان</div>
+            <button type="button" class="circle-glass-btn" id="mobOpenSearch" aria-label="جستجو">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+            </button>
+            <div class="mob-search-pill">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="color:var(--muted);"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+              <input type="text" id="mobSearchInp" placeholder="جستجو در سامان..." style="flex:1;font-size:13.5px;min-width:0;" />
+              <button type="button" id="mobCloseSearch" style="font-size:12px;font-weight:600;color:var(--accent);padding:4px 8px;">بستن</button>
+            </div>
+          </header>
+          <div class="mob-scroll" id="mobRootScroll"></div>
+        </section>
+
+        <!-- صفحه‌ی ۲ موبایل: زیرصفحه‌ی جزئیات با دکمه بازگشت گرد شیشه‌ای -->
+        <section class="mob-page mob-sub" id="mobSubPage" aria-label="جزئیات تنظیمات">
+          <header class="mob-header">
+            <button type="button" class="circle-glass-btn" id="mobBackBtn" aria-label="بازگشت">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg>
+            </button>
+            <div class="mob-oval" id="mobSubTitle">سیما و چیدمان</div>
+            <div style="width:42px;flex-shrink:0;"></div>
+          </header>
+          <div class="mob-scroll" id="mobSubScroll"></div>
+        </section>
+      </div>
+
+      <!-- جزیره‌ی شناور ذخیره‌سازی پایین (مشترک دسکتاپ و موبایل) -->
+      <div class="save-island" id="saveIsland" role="status" aria-live="polite">
+        <span class="save-msg"><span class="save-dot"></span><span id="saveCountTxt" class="num">۱ تغییر ذخیره نشده</span></span>
+        <div style="display:inline-flex;gap:7px;">
+          <button type="button" class="btn" id="btnCancelChanges" style="height:32px;border-radius:999px;padding:0 12px;">انصراف</button>
+          <button type="button" class="btn primary" id="btnSaveChanges" style="height:32px;border-radius:999px;padding:0 14px;">ذخیره تغییرات</button>
+        </div>
+      </div>
+
+      <!-- مودال عمومی و اکشن‌شیت تأیید -->
+      <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true"></div>
+
+      <!-- توست ظریف -->
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'siraj_saman_studio_v1';
+      const $ = (id) => document.getElementById(id);
+      const toFa = (v) => String(v).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
+
+      /* =====================================================================
+         ۱. آیکون‌های خطی مونوکروم (1.65px stroke — بدون ایموجی)
+         ===================================================================== */
+      const IC = {
+        palette:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 0 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-.9-.5-1.3-.3-.3-.5-.8-.5-1.2 0-1.1.9-2 2-2h2.3A4.7 4.7 0 0 0 22 10.8C22 5.9 17.5 2 12 2z"/><circle cx="7.5" cy="11.5" r=".9" fill="currentColor" stroke="none"/><circle cx="10.5" cy="7.5" r=".9" fill="currentColor" stroke="none"/><circle cx="15" cy="8" r=".9" fill="currentColor" stroke="none"/></svg>',
+        spark:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2 5.2L19.2 10 14 12l-2 5.2L10 12 4.8 10 10 8.2 12 3z"/></svg>',
+        wave:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 10v4M8 6v12M12 3v18M16 6v12M20 10v4"/></svg>',
+        user:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>',
+        lock:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+        info:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="7.5" r=".9" fill="currentColor" stroke="none"/></svg>',
+        chev:     '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--subtle);"><polyline points="15 18 9 12 15 6"/></svg>',
+        back:     '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg>',
+        check:    '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+        tail:     '<svg class="b-tail" viewBox="0 0 10 14" fill="currentColor"><path d="M10 0v14C6 14 2 11 0 9.5 4.5 9 8.2 5.2 10 0z"/></svg>',
+        play:     '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>',
+        emblem:   '<svg width="34" height="34" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 4L22.5 13.5L32 18L22.5 22.5L18 32L13.5 22.5L4 18L13.5 13.5Z"/><circle cx="18" cy="18" r="3.2"/></svg>'
+      };
+
+      const THEMES = [
+        { id: 'lapis',     name: 'نیلگون شب',    dark: true,  bg: '#0d1322', sb: '#11192c', sf: '#1c2944', ac: '#3b82f6' },
+        { id: 'calm',      name: 'آرامش شب',     dark: true,  bg: '#12161b', sb: '#161b22', sf: '#222b35', ac: '#14b8a6' },
+        { id: 'parchment', name: 'کاغذ استخونی', dark: false, bg: '#efede7', sb: '#e8e5de', sf: '#ffffff', ac: '#3b82f6' },
+        { id: 'dawn',      name: 'باغ بامداد',   dark: false, bg: '#eaf0ec', sb: '#e2e9e4', sf: '#ffffff', ac: '#10b981' }
+      ];
+
+      const ACCENTS = [
+        { id: 'lapis',   name: 'لاجوردی',     hex: '#3b82f6' },
+        { id: 'teal',    name: 'فیروزه‌ای',    hex: '#14b8a6' },
+        { id: 'indigo',  name: 'نیلی بنفش',   hex: '#6366f1' },
+        { id: 'amber',   name: 'عنبری',       hex: '#d97706' },
+        { id: 'emerald', name: 'یشمی',        hex: '#10b981' }
+      ];
+
+      const SECTIONS = {
+        appearance: { title: 'سیما و چیدمان', sub: 'تم، بافت پس‌زمینه، برجستگی و خوانایی', sq: 'sq-lapis', ic: 'palette', group: 1 },
+        siraj:      { title: 'تنظیم سراج',    sub: 'سبک پاسخ‌دهی، لحن گفتگو و حافظه',       sq: 'sq-teal',  ic: 'spark',   group: 1 },
+        tavan:      { title: 'توان و هم‌سخن', sub: 'گوینده، سرعت پخش و تنظیمات میکروفون',   sq: 'sq-amber', ic: 'wave',    group: 1 },
+        profile:    { title: 'شناسه من',      sub: 'مشخصات حساب، پیشرفت و هدف روزانه',       sq: 'sq-slate', ic: 'user',    group: 2 },
+        privacy:    { title: 'حریم خصوصی',    sub: 'امنیت محلی، پشتیبان‌گیری و حافظه',       sq: 'sq-rose',  ic: 'lock',    group: 2 },
+        about:      { title: 'درباره ما',     sub: 'نسخه، میانبرها و ارسال بازخورد',          sq: 'sq-graphite', ic: 'info', group: 3 }
+      };
+
+      const APP_TABS = [
+        { id: 'theme',   label: 'تم و رنگ' },
+        { id: 'bg',      label: 'پس‌زمینه' },
+        { id: 'bars',    label: 'نوارها و المان‌ها' },
+        { id: 'layout',  label: 'طرح و ابعاد' },
+        { id: 'type',    label: 'فونت و خوانایی' }
+      ];
+
+      const SEARCH_INDEX = [
+        { title: 'تم و رنگ محیط',           sec: 'appearance', tab: 'theme',  id: 'c-themes',    kw: 'نیلگون آرامش کاغذ باغ تم' },
+        { title: 'حالت نیمه‌شب (OLED)',     sec: 'appearance', tab: 'theme',  id: 'c-oled',      kw: 'سیاه اولد تیره' },
+        { title: 'رنگ تأکید',               sec: 'appearance', tab: 'theme',  id: 'c-accent',    kw: 'لاجوردی فیروزه نیلی عنبری یشمی' },
+        { title: 'بافت پس‌زمینه گفتگو',     sec: 'appearance', tab: 'bg',     id: 'c-wp',        kw: 'ساده نقطه هندسی امواج' },
+        { title: 'نرمی و تاری شیشه',        sec: 'appearance', tab: 'bg',     id: 'c-blur',      kw: 'بلور شیشه‌ای کم‌مصرف' },
+        { title: 'عمق برجستگی کارت‌ها',     sec: 'appearance', tab: 'bars',   id: 'c-elev',      kw: 'تخت ظریف برجسته سایه' },
+        { title: 'سبک نوار کناری',          sec: 'appearance', tab: 'bars',   id: 'c-sbstyle',   kw: 'جزیره‌ای چسبیده فشرده' },
+        { title: 'گردی گوشه‌ی پیام و کارت', sec: 'appearance', tab: 'layout', id: 'c-radii',     kw: 'ابعاد عرض بوم' },
+        { title: 'فونت و اندازه‌ی متن',     sec: 'appearance', tab: 'type',   id: 'c-font',      kw: 'وزیرمتن نسخ امیری اعراب' },
+        { title: 'سبک پاسخ‌دهی سراج',       sec: 'siraj',      tab: null,     id: 'c-sstyle',    kw: 'متوازن گام خلاصه لحن صمیمی' },
+        { title: 'گوینده و پخش نمونه',      sec: 'tavan',      tab: null,     id: 'c-voice',     kw: 'طارق لیلا سالم سرعت میکروفون' },
+        { title: 'مشخصات و هدف روزانه',     sec: 'profile',    tab: null,     id: 'c-prof',      kw: 'حامد دانشگاه ترم خروج' },
+        { title: 'حریم خصوصی و بکاپ JSON',  sec: 'privacy',    tab: null,     id: 'c-priv',      kw: 'رمزنگاری حافظه موقت بازگردانی' },
+        { title: 'میانبرها و درباره سراج',  sec: 'about',      tab: null,     id: 'c-about',     kw: 'داهپت نسخه گزارش مشکل' }
+      ];
+
+      const DEFAULTS = {
+        theme: 'lapis',
+        oled: false,
+        accent: '#3b82f6',
+        wallpaper: 'plain',
+        wpOpacity: 24,
+        glassBlur: 22,
+        lowPower: false,
+        elevation: 'subtle',
+        glassAlpha: 76,
+        sidebarStyle: 'island',
+        compactRows: false,
+        reduceMotion: false,
+        msgRadius: 18,
+        cardRadius: 22,
+        stageWidth: 'standard',
+        showHints: true,
+        fontFamily: 'vazirmatn',
+        baseFontSize: 14.5,
+        arLineHeight: 1.9,
+        showDiacritics: true,
+
+        replyStyle: 'balanced',
+        chatTone: 'academic',
+        userLevel: 'uni',
+        etymology: true,
+        literalTrans: true,
+        memory: true,
+        endExercise: false,
+        sendKey: 'enter',
+
+        voice: 'tareq',
+        speed: 1.0,
+        blindLoop: '2',
+        skipSec: '5',
+        noiseCancel: true,
+        autoPauseSilence: true,
+        flashcardAudio: true,
+
+        displayName: 'حامد',
+        major: 'زبان و ادبیات عربی · دانشگاه قم',
+        semester: '۵',
+        email: 'hamed@siraj.ir',
+        dailyGoal: 45,
+
+        localOnly: true,
+        encryptNotes: true,
+        anonCrash: false,
+        cacheMB: 12.4
+      };
+
+      function loadSaved() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? { ...structuredClone(DEFAULTS), ...JSON.parse(raw) } : structuredClone(DEFAULTS);
+        } catch (_) {
+          return structuredClone(DEFAULTS);
+        }
+      }
+
+      let saved = loadSaved();
+      let draft = structuredClone(saved);
+      let viewport = 'desktop';
+      let activeSec = 'appearance';
+      let activeTab = 'theme';
+      let pvMode = 'chat';
+      let pvCollapsed = false;
+      let searchQ = '';
+      let cameFromSearch = false;
+      let playingVoice = false;
+      let changelogOpen = false;
+
+      const isLight = (t) => t === 'parchment' || t === 'dawn';
+
+      function dirtyCount() {
+        let c = 0;
+        for (const k of Object.keys(DEFAULTS)) {
+          if (JSON.stringify(draft[k]) !== JSON.stringify(saved[k])) c++;
+        }
+        return c;
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      function getWpCss(kind, light) {
+        const c = light ? '%231c212b' : '%2394b8e6';
+        if (kind === 'dots')  return `url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='3' cy='3' r='1.1' fill='${c}'/%3E%3C/svg%3E")`;
+        if (kind === 'geo')   return `url("data:image/svg+xml,%3Csvg width='36' height='36' viewBox='0 0 36 36' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M18 3L22 14L33 18L22 22L18 33L14 22L3 18L14 14Z' fill='none' stroke='${c}' stroke-width='0.8'/%3E%3C/svg%3E")`;
+        if (kind === 'waves') return `url("data:image/svg+xml,%3Csvg width='44' height='22' viewBox='0 0 44 22' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 11Q11 4 22 11T44 11' fill='none' stroke='${c}' stroke-width='0.85'/%3E%3C/svg%3E")`;
+        return 'none';
+      }
+
+      /* =====================================================================
+         ۲. اعمال زنده‌ی متغیرهای CSS و وضعیت dirty
+         ===================================================================== */
+      function applyTokens() {
+        const root = $('samanRoot');
+        root.dataset.viewport = viewport;
+        root.dataset.theme = draft.theme;
+        root.dataset.oled = String(!isLight(draft.theme) && draft.oled);
+        root.dataset.elevation = draft.elevation;
+        root.dataset.sidebarStyle = draft.sidebarStyle;
+        root.dataset.compact = String(draft.compactRows);
+        root.dataset.lowPower = String(draft.lowPower);
+        root.dataset.reduceMotion = String(draft.reduceMotion);
+        root.dataset.showHints = String(draft.showHints);
+
+        root.style.setProperty('--accent', draft.accent);
+        root.style.setProperty('--accent-soft', draft.accent + '22');
+        root.style.setProperty('--accent-ring', draft.accent + '55');
+        root.style.setProperty('--glass-alpha', (draft.glassAlpha / 100).toFixed(2));
+        root.style.setProperty('--glass-blur', `${draft.lowPower ? 0 : draft.glassBlur}px`);
+        root.style.setProperty('--card-radius', `${draft.cardRadius}px`);
+        root.style.setProperty('--msg-radius', `${draft.msgRadius}px`);
+        root.style.setProperty('--base-font-size', `${draft.baseFontSize}px`);
+        root.style.setProperty('--ar-line-height', String(draft.arLineHeight));
+
+        const wMap = { narrow: '680px', standard: '820px', wide: '980px' };
+        root.style.setProperty('--stage-max-w', wMap[draft.stageWidth] || '820px');
+
+        const fMap = {
+          vazirmatn: "'Vazirmatn', system-ui, sans-serif",
+          noto:      "'Noto Sans Arabic', 'Vazirmatn', sans-serif",
+          amiri:     "'Amiri', 'Vazirmatn', serif"
+        };
+        root.style.setProperty('--font-ui', fMap[draft.fontFamily] || fMap.vazirmatn);
+
+        // همگام‌سازی پروفایل در نوار کناری
+        const name = (draft.displayName || 'حامد').trim() || 'حامد';
+        $('dtAvatar').textContent = name.charAt(0);
+        $('dtProfName').textContent = name;
+        $('dtProfSub').textContent = `${draft.major.split('·')[0].trim()} · ترم ${toFa(draft.semester)}`;
+        $('dtProfileTile').classList.toggle('active', activeSec === 'profile');
+
+        // نشانگر تغییرات ذخیره‌نشده
+        const dc = dirtyCount();
+        $('saveIsland').classList.toggle('show', dc > 0);
+        $('saveCountTxt').textContent = `${toFa(dc)} تغییر ذخیره نشده`;
+        $('dtStatusPill').classList.toggle('dirty', dc > 0);
+        $('dtStatusText').textContent = dc > 0 ? `${toFa(dc)} تغییر ذخیره نشده` : 'همه تغییرات ذخیره است';
+      }
+
+      /* =====================================================================
+         ۳. سازنده‌های reusable (Segmented، Slider RTL، Toggle)
+         ===================================================================== */
+      function buildSeg(key, opts, val, full = false, extraCls = '') {
+        return `
+          <div class="seg${full ? ' full' : ''} ${extraCls}" data-seg="${key}">
+            <div class="seg-thumb"></div>
+            ${opts.map((o) => `<button type="button" class="seg-btn${val === o.id ? ' active' : ''}" data-set="${key}" data-val="${o.id}">${o.label}</button>`).join('')}
+          </div>
+        `;
+      }
+
+      function buildSlider(key, min, max, step, val, label, unit, disabled = false) {
+        const pct = Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100));
+        return `
+          <div class="row col${disabled ? ' disabled' : ''}">
+            <div class="sl-head">
+              <span class="row-title">${label}</span>
+              <span class="sl-val num" data-sl-val="${key}">${toFa(val)}${unit}</span>
+            </div>
+            <div class="rtl-slider${disabled ? ' disabled' : ''}" role="slider" tabindex="0"
+                 data-sl="${key}" data-min="${min}" data-max="${max}" data-step="${step}" data-unit="${unit}"
+                 aria-label="${label}" aria-valuemin="${min}" aria-valuemax="${max}" aria-valuenow="${val}"
+                 style="--pct:${pct};">
+              <div class="sl-track"><div class="sl-fill"></div></div>
+              <span class="sl-thumb"></span>
+            </div>
+          </div>
+        `;
+      }
+
+      function buildToggle(key, title, sub, val, disabled = false, hintOpt = true) {
+        return `
+          <div class="row${disabled ? ' disabled' : ''}">
+            <div class="row-texts">
+              <span class="row-title">${title}</span>
+              ${sub ? `<span class="row-sub${hintOpt ? ' hint-opt' : ''}">${sub}</span>` : ''}
+            </div>
+            <button type="button" class="ios-switch${val ? ' on' : ''}" data-tog="${key}" aria-label="${title}" ${disabled ? 'disabled' : ''}></button>
+          </div>
+        `;
+      }
+
+      function navHints() {
+        const tName = (THEMES.find((t) => t.id === draft.theme) || THEMES[0]).name;
+        const rName = { balanced: 'متوازن', step: 'گام‌به‌گام', brief: 'خلاصه' }[draft.replyStyle];
+        const vName = { tareq: 'استاد طارق', leila: 'لیلا', salem: 'سالم' }[draft.voice];
+        return {
+          appearance: tName,
+          siraj: rName,
+          tavan: vName,
+          privacy: `${toFa(draft.cacheMB)} MB`,
+          about: toFa('2.4')
+        };
+      }
+
+      /* =====================================================================
+         ۴. رندر نوار کناری دسکتاپ + ریشه‌ی موبایل (با پشتیبانی از جستجوی زنده)
+         ===================================================================== */
+      function renderSidebarAndMobRoot() {
+        const q = searchQ.trim();
+        const hints = navHints();
+        const renderGroup = (ids) => ids.map((id) => {
+          const s = SECTIONS[id];
+          return `
+            <button type="button" class="nav-row${activeSec === id && viewport === 'desktop' ? ' active' : ''}" data-nav="${id}">
+              <span class="nav-lead">
+                <span class="sq ${s.sq}">${IC[s.ic]}</span>
+                <span class="nav-title">${s.title}</span>
+              </span>
+              <span style="display:inline-flex;align-items:center;gap:6px;">
+                ${hints[id] ? `<span class="nav-hint num">${hints[id]}</span>` : ''}
+                ${IC.chev}
+              </span>
+            </button>
+          `;
+        }).join('');
+
+        let html = '';
+        if (q) {
+          const hits = SEARCH_INDEX.filter((h) => h.title.includes(q) || h.kw.includes(q));
+          html = hits.length
+            ? `<div><div class="sb-group-lbl num">نتایج جستجو (${toFa(hits.length)})</div><div class="sb-card">${hits.map((h) => `
+                <button type="button" class="nav-row" data-jump-sec="${h.sec}" data-jump-tab="${h.tab || ''}" data-jump-id="${h.id}">
+                  <span class="nav-lead">
+                    <span class="sq ${SECTIONS[h.sec].sq}">${IC[SECTIONS[h.sec].ic]}</span>
+                    <span class="row-texts">
+                      <span class="nav-title">${h.title}</span>
+                      <span class="row-sub" style="font-size:10.5px;">${SECTIONS[h.sec].title}</span>
+                    </span>
+                  </span>
+                  ${IC.chev}
+                </button>`).join('')}</div></div>`
+            : `<div class="card"><div class="row" style="justify-content:center;color:var(--muted);font-size:12.5px;">موردی برای «${q}» پیدا نشد</div></div>`;
+        } else {
+          html = `
+            <div><div class="sb-group-lbl">تنظیمات اصلی</div><div class="sb-card">${renderGroup(['appearance', 'siraj', 'tavan'])}</div></div>
+            <div><div class="sb-group-lbl">حساب و امنیت</div><div class="sb-card">${renderGroup(['profile', 'privacy'])}</div></div>
+            <div><div class="sb-group-lbl">اطلاعات</div><div class="sb-card">${renderGroup(['about'])}</div></div>
+          `;
+        }
+
+        $('dtSidebarScroll').innerHTML = html;
+
+        // ریشه‌ی موبایل (با کارت پروفایل کاربر دقیقاً در اولین جایگاه)
+        const name = (draft.displayName || 'حامد').trim() || 'حامد';
+        $('mobRootScroll').innerHTML = q ? html : `
+          <button type="button" class="profile-tile" data-nav="profile">
+            <div class="avatar av-52">${name.charAt(0)}</div>
+            <div class="row-texts" style="flex:1;">
+              <span class="row-title" style="font-size:16.5px;font-weight:700;">${name}</span>
+              <span class="row-sub num">${draft.major.split('·')[0].trim()} · ترم ${toFa(draft.semester)}</span>
+            </div>
+            ${IC.chev}
+          </button>
+          ${html}
+          <div style="text-align:center;font-size:11px;color:var(--subtle);padding:4px 0;">سراج ۲.۴ · استودیو داهپت</div>
+        `;
+      }
+
+      /* =====================================================================
+         ۵. رندر محتوای تمام ۶ بخش + پیش‌نمایش زنده‌ی درون‌صفحه‌ای
+         ===================================================================== */
+      function buildPreviewCard(compact = false) {
+        const light = isLight(draft.theme);
+        const wpUrl = getWpCss(draft.wallpaper, light);
+        const arText = draft.showDiacritics
+          ? 'إِنَّ مَعَ الْعُسْرِ يُسْرًا'
+          : 'إن مع العسر يسرا';
+        return `
+          <div class="card">
+            <div class="pv-card-head">
+              <span style="font-size:12.5px;font-weight:600;color:var(--muted);">پیش‌نمایش زنده</span>
+              ${buildSeg('pvMode', [{ id: 'chat', label: 'گفتگو' }, { id: 'study', label: 'مطالعه' }], pvMode)}
+            </div>
+            <div class="pv-canvas${compact ? ' compact' : ''}${pvCollapsed ? ' hidden' : ''}">
+              <div class="pv-wp" style="background-image:${wpUrl};opacity:${(draft.wpOpacity / 100).toFixed(2)};"></div>
+              ${pvMode === 'chat' ? `
+                <div class="pv-msgs">
+                  <div class="msg-row out">
+                    <div class="bubble out">
+                      معنی «أَشْغَالٌ» در این جمله چیه؟
+                      <span class="b-time num">۹:۴۰</span>
+                      ${IC.tail}
+                    </div>
+                  </div>
+                  <div class="msg-row in">
+                    <div class="bubble in">
+                      جمعِ «شُغل» به معنای کارها و مشغله‌های روزمره است، نه زباله!
+                      <span class="b-time num">۹:۴۱</span>
+                      ${IC.tail}
+                    </div>
+                  </div>
+                </div>
+              ` : `
+                <div class="study-card">
+                  <div class="study-ar">${arText}</div>
+                  <div class="study-fa">همانا با هر دشواری، آسانی هست.</div>
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      }
+
+      function buildSectionHtml() {
+        if (activeSec === 'appearance') {
+          const light = isLight(draft.theme);
+          const tabsHtml = `<div class="subtabs-oval-wrap">${buildSeg('appTab', APP_TABS, activeTab, false, 'subtabs-oval')}</div>`;
+          const pv = buildPreviewCard(activeTab !== 'theme');
+          let body = '';
+
+          if (activeTab === 'theme') {
+            body = `
+              <div class="sec-block" id="c-themes">
+                <span class="sec-label">تم‌های محیط</span>
+                <div class="card">
+                  <div class="themes-4">
+                    ${THEMES.map((t) => `
+                      <button type="button" class="theme-tile${draft.theme === t.id ? ' active' : ''}" data-set="theme" data-val="${t.id}">
+                        <div class="t-mock" style="background:${t.bg};">
+                          <div class="t-mock-sb" style="background:${t.sb};"></div>
+                          <div class="t-mock-main">
+                            <div class="t-bar" style="width:65%;background:${t.ac};align-self:flex-start;"></div>
+                            <div class="t-bar" style="width:82%;background:${t.sf};align-self:flex-end;"></div>
+                          </div>
+                        </div>
+                        <div class="t-meta">
+                          <span class="t-name">${t.name}</span>
+                          <span class="t-check">${draft.theme === t.id ? IC.check : ''}</span>
+                        </div>
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+
+              <div class="sec-block" id="c-oled">
+                <div class="card">
+                  ${buildToggle('oled', 'حالت نیمه‌شب (OLED)', light ? 'در تم‌های روشن برای حفظ کنتراست غیرفعال است' : 'پس‌زمینه‌ی سیاه خالص برای نمایشگرهای AMOLED', !light && draft.oled, light, false)}
+                </div>
+              </div>
+
+              <div class="sec-block" id="c-accent">
+                <span class="sec-label">رنگ تأکید</span>
+                <div class="card">
+                  <div class="row">
+                    <div class="swatches">
+                      ${ACCENTS.map((a) => `
+                        <button type="button" class="swatch${draft.accent === a.hex ? ' active' : ''}" data-set="accent" data-val="${a.hex}">
+                          <span class="sw-dot" style="background:${a.hex};">${draft.accent === a.hex ? IC.check : ''}</span>
+                          <span>${a.name}</span>
+                        </button>
+                      `).join('')}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `;
+          } else if (activeTab === 'bg') {
+            body = `
+              <div class="sec-block" id="c-wp">
+                <span class="sec-label">بافت پس‌زمینه</span>
+                <div class="card">
+                  <div class="wp-grid">
+                    ${[
+                      { id: 'plain', label: 'ساده' },
+                      { id: 'dots',  label: 'نقطه‌های ظریف' },
+                      { id: 'geo',   label: 'شبکه‌ی هندسی' },
+                      { id: 'waves', label: 'امواج آرام' }
+                    ].map((w) => `
+                      <button type="button" class="wp-tile${draft.wallpaper === w.id ? ' active' : ''}" data-set="wallpaper" data-val="${w.id}">
+                        <div class="wp-thumb" style="background-image:${getWpCss(w.id, light)};"></div>
+                        <span>${w.label}</span>
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+              <div class="card" id="c-blur">
+                ${buildSlider('wpOpacity', 0, 100, 2, draft.wpOpacity, 'شدت بافت پس‌زمینه', '٪', draft.wallpaper === 'plain')}
+                ${buildSlider('glassBlur', 6, 32, 1, draft.glassBlur, 'نرمی و تاری شیشه', 'px', draft.lowPower)}
+                ${buildToggle('lowPower', 'حالت کم‌مصرف', 'کاهش پردازش تاری گرافیکی (GPU) در سیستم‌های ضعیف‌تر', draft.lowPower)}
+              </div>
+            `;
+          } else if (activeTab === 'bars') {
+            body = `
+              <div class="card" id="c-elev">
+                <div class="row col">
+                  <span class="row-title">عمق برجستگی کارت‌ها</span>
+                  ${buildSeg('elevation', [{ id: 'flat', label: 'تخت' }, { id: 'subtle', label: 'ظریف' }, { id: 'elevated', label: 'برجسته' }], draft.elevation, true)}
+                </div>
+                ${buildSlider('glassAlpha', 55, 96, 1, draft.glassAlpha, 'شفافیت جزیره‌های شناور', '٪')}
+              </div>
+              <div class="card" id="c-sbstyle">
+                ${viewport === 'desktop' ? `
+                <div class="row col">
+                  <span class="row-title">سبک نوار کناری</span>
+                  ${buildSeg('sidebarStyle', [{ id: 'island', label: 'جزیره‌ای (شناور)' }, { id: 'attached', label: 'کلاسیک (چسبیده)' }], draft.sidebarStyle, true)}
+                </div>` : ''}
+                ${buildToggle('compactRows', 'چیدمان فشرده‌ی ردیف‌ها', 'کاهش ارتفاع عمودی برای نمایش موارد بیشتر در یک نگاه', draft.compactRows)}
+                ${buildToggle('reduceMotion', 'کاهش انیمیشن‌ها', 'حذف گذارهای حرکتی در سراسر سامانه', draft.reduceMotion)}
+              </div>
+            `;
+          } else if (activeTab === 'layout') {
+            body = `
+              <div class="grid-2" id="c-radii">
+                <div class="card">${buildSlider('msgRadius', 6, 24, 1, draft.msgRadius, 'گردی گوشه‌ی پیام‌ها', 'px')}</div>
+                <div class="card">${buildSlider('cardRadius', 14, 30, 1, draft.cardRadius, 'گردی گوشه‌ی کارت‌ها', 'px')}</div>
+              </div>
+              <div class="card">
+                ${viewport === 'desktop' ? `
+                <div class="row col">
+                  <span class="row-title">عرض بوم محتوا</span>
+                  ${buildSeg('stageWidth', [{ id: 'narrow', label: 'باریک (۶۸۰)' }, { id: 'standard', label: 'استاندارد (۸۲۰)' }, { id: 'wide', label: 'پهن (۹۸۰)' }], draft.stageWidth, true)}
+                </div>` : ''}
+                ${buildToggle('showHints', 'نمایش زیرنویس‌های راهنما', 'توضیحات کمکی زیر عناوین تنظیمات نمایش داده شوند', draft.showHints)}
+              </div>
+            `;
+          } else {
+            body = `
+              <div class="card" id="c-font">
+                <div class="row col">
+                  <span class="row-title">خانواده فونت</span>
+                  ${buildSeg('fontFamily', [{ id: 'vazirmatn', label: 'وزیرمتن' }, { id: 'noto', label: 'نسخ عربی (Noto)' }, { id: 'amiri', label: 'امیری (ادبی)' }], draft.fontFamily, true)}
+                </div>
+                ${buildSlider('baseFontSize', 13, 20, 0.5, draft.baseFontSize, 'اندازه‌ی پایه‌ی متن', 'px')}
+                ${buildSlider('arLineHeight', 1.5, 2.3, 0.1, draft.arLineHeight, 'فاصله‌ی خطوط متن عربی', '')}
+                ${buildToggle('showDiacritics', 'نمایش اعراب به‌صورت پیش‌فرض', 'اعمال زنده روی پیش‌نمایش مطالعه و درس‌ها', draft.showDiacritics)}
+              </div>
+            `;
+          }
+
+          return `${tabsHtml}${pv}${body}`;
+        }
+
+        if (activeSec === 'siraj') {
+          return `
+            <div class="card" id="c-sstyle">
+              <div class="row col"><span class="row-title">سبک پاسخ‌دهی</span>${buildSeg('replyStyle', [{ id: 'balanced', label: 'متوازن' }, { id: 'step', label: 'گام‌به‌گام' }, { id: 'brief', label: 'خلاصه' }], draft.replyStyle, true)}</div>
+              <div class="row col"><span class="row-title">لحن گفتگو</span>${buildSeg('chatTone', [{ id: 'friendly', label: 'صمیمی' }, { id: 'academic', label: 'دانشگاهی' }, { id: 'formal', label: 'رسمی' }], draft.chatTone, true)}</div>
+              <div class="row col"><span class="row-title">سطح دانش کاربر</span>${buildSeg('userLevel', [{ id: 'beginner', label: 'مقدماتی' }, { id: 'uni', label: 'دانشجویی' }, { id: 'research', label: 'پژوهشی' }], draft.userLevel, true)}</div>
+            </div>
+            <div class="card">
+              ${buildToggle('etymology', 'تحلیل ریشه‌شناسی و صرف‌ونحو', 'نمایش ریشه‌ی ثلاثی و وزن کلمات کلیدی', draft.etymology)}
+              ${buildToggle('literalTrans', 'نمایش ترجمه‌ی تحت‌اللفظی', 'افزودن ترجمه‌ی دقیق کنار معنای روان', draft.literalTrans)}
+              ${buildToggle('memory', 'ذخیره‌ی حافظه‌ی میان‌جلسه‌ای', 'به خاطر سپردن نکات و نقاط ضعف پرتکرار', draft.memory)}
+              ${buildToggle('endExercise', 'پیشنهاد تمرین در پایان پاسخ', 'ارائه‌ی یک پرسش کوتاه برای تثبیت یادگیری', draft.endExercise)}
+            </div>
+            <div class="card">
+              <div class="row col"><span class="row-title">کلید ارسال پیام</span>${buildSeg('sendKey', [{ id: 'enter', label: 'Enter' }, { id: 'ctrl', label: 'Ctrl + Enter' }], draft.sendKey, true)}</div>
+            </div>
+          `;
+        }
+
+        if (activeSec === 'tavan') {
+          return `
+            <div class="card" id="c-voice">
+              <div class="row col">
+                <div class="sl-head">
+                  <span class="row-title">گوینده‌ی پیش‌فرض</span>
+                  <button type="button" class="btn primary" id="btnPlaySample" style="height:30px;padding:0 12px;border-radius:999px;font-size:11.5px;">
+                    ${playingVoice ? '<span class="audio-bars"><span></span><span></span><span></span></span><span>در حال پخش</span>' : `${IC.play}<span>پخش نمونه</span>`}
+                  </button>
+                </div>
+                ${buildSeg('voice', [{ id: 'tareq', label: 'استاد طارق — فصیح' }, { id: 'leila', label: 'لیلا — شفاف' }, { id: 'salem', label: 'سالم — طبیعی' }], draft.voice, true)}
+              </div>
+              ${buildSlider('speed', 0.7, 1.5, 0.1, draft.speed, 'سرعت پخش پیش‌فرض', '×')}
+            </div>
+            <div class="grid-2">
+              <div class="card"><div class="row col"><span class="row-title">تکرار خودکار نقطه‌ی کور</span>${buildSeg('blindLoop', [{ id: '1', label: '۱' }, { id: '2', label: '۲' }, { id: '3', label: '۳' }, { id: 'loop', label: 'پیوسته' }], draft.blindLoop, true)}</div></div>
+              <div class="card"><div class="row col"><span class="row-title">پرش عقب و جلو</span>${buildSeg('skipSec', [{ id: '3', label: '۳ث' }, { id: '5', label: '۵ث' }, { id: '10', label: '۱۰ث' }], draft.skipSec, true)}</div></div>
+            </div>
+            <div class="card">
+              ${buildToggle('noiseCancel', 'حذف نویز میکروفون', 'کاهش صدای پس‌زمینه هنگام تمرین پژواک', draft.noiseCancel)}
+              ${buildToggle('autoPauseSilence', 'مکث خودکار هنگام سکوت', 'توقف هوشمند ضبط پس از پایان جمله', draft.autoPauseSilence)}
+              ${buildToggle('flashcardAudio', 'پخش هم‌زمان تلفظ در فلش‌کارت', 'پخش خودکار صدا هنگام ورق زدن کارت', draft.flashcardAudio)}
+            </div>
+          `;
+        }
+
+        if (activeSec === 'profile') {
+          const name = (draft.displayName || 'حامد').trim() || 'حامد';
+          return `
+            <div class="card" id="c-prof">
+              <div class="row" style="gap:16px;padding:18px 16px;">
+                <div class="avatar av-60">${name.charAt(0)}</div>
+                <div style="display:flex;flex-direction:column;gap:2px;">
+                  <strong style="font-size:17px;">${name}</strong>
+                  <span style="font-size:12px;color:var(--muted);" class="num">${draft.major} · ترم ${toFa(draft.semester)}</span>
+                </div>
+              </div>
+              <div class="grid-2" style="padding:14px 16px;border-top:0.5px solid var(--sep);">
+                <label style="display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted);">نام نمایشی<input class="inp" data-inp="displayName" value="${draft.displayName}" /></label>
+                <label style="display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted);">رشته و دانشگاه<input class="inp" data-inp="major" value="${draft.major}" /></label>
+                <label style="display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted);">ترم تحصیلی<input class="inp num" data-inp="semester" value="${draft.semester}" /></label>
+                <label style="display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted);">رایانامه<input class="inp" dir="ltr" style="text-align:left;" data-inp="email" value="${draft.email}" /></label>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="row" style="display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:8px;padding:14px 10px;">
+                <div><strong class="num" style="font-size:16px;color:var(--text);">۱۴ روز</strong><div style="font-size:11px;color:var(--muted);">مطالعه پیوسته</div></div>
+                <div style="border-right:0.5px solid var(--sep);border-left:0.5px solid var(--sep);"><strong class="num" style="font-size:16px;color:var(--text);">۱۲۸</strong><div style="font-size:11px;color:var(--muted);">واژه ذخیره‌شده</div></div>
+                <div><strong class="num" style="font-size:16px;color:var(--text);">۸٫۵ ساعت</strong><div style="font-size:11px;color:var(--muted);">تمرین شنیدار</div></div>
+              </div>
+            </div>
+
+            <div class="card">
+              ${buildSlider('dailyGoal', 15, 120, 5, draft.dailyGoal, 'هدف مطالعه‌ی روزانه', ' دقیقه')}
+            </div>
+
+            <div class="card">
+              <button type="button" class="row tap" id="btnLogout"><span class="row-title" style="color:var(--danger);font-weight:600;">خروج از حساب کاربری</span>${IC.chev}</button>
+            </div>
+          `;
+        }
+
+        if (activeSec === 'privacy') {
+          const pct = Math.min(100, (draft.cacheMB / 250) * 100);
+          return `
+            <div class="card" id="c-priv">
+              ${buildToggle('localOnly', 'نگهداری تاریخچه فقط روی این دستگاه', 'جلوگیری از همگام‌سازی خودکار تاریخچه با سرور', draft.localOnly)}
+              ${buildToggle('encryptNotes', 'رمزنگاری محلی یادداشت‌ها', 'محافظت از یادداشت‌های شخصی در حافظه‌ی مرورگر', draft.encryptNotes)}
+              ${buildToggle('anonCrash', 'اشتراک‌گذاری گزارش خطا (ناشناس)', 'کمک به بهبود پایداری سراج بدون ارسال داده‌ی شخصی', draft.anonCrash)}
+            </div>
+
+            <div class="card">
+              <div class="row col">
+                <div class="sl-head">
+                  <span class="row-title">فضای ذخیره‌سازی محلی</span>
+                  <span class="row-sub num">${toFa(draft.cacheMB)} از ۲۵۰ مگابایت</span>
+                </div>
+                <div class="storage-bar"><div class="storage-fill" style="width:${pct.toFixed(1)}%;"></div></div>
+              </div>
+              <button type="button" class="row tap" id="btnExportJson"><span class="row-title" style="color:var(--accent);">دریافت نسخه‌ی پشتیبان (JSON)</span>${IC.chev}</button>
+              <button type="button" class="row tap" id="btnClearCache"><span class="row-title">پاک‌سازی حافظه‌ی موقت</span><span class="row-sub num">${toFa(draft.cacheMB)} MB</span></button>
+            </div>
+
+            <div class="card">
+              <button type="button" class="row tap" id="btnFactoryReset"><span class="row-title" style="color:var(--danger);font-weight:600;">بازگردانی تمام تنظیمات به پیش‌فرض</span></button>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="card" id="c-about">
+            <div class="row col" style="align-items:center;text-align:center;padding:28px 18px;gap:8px;">
+              <div style="color:var(--accent);">${IC.emblem}</div>
+              <strong style="font-size:22px;font-weight:800;">سراج</strong>
+              <span class="num" style="font-size:12.5px;color:var(--muted);">نسخه ۲.۴.۰ — استودیو داهپت</span>
+            </div>
+          </div>
+          <div class="card">
+            <button type="button" class="row tap" id="btnOpenShortcuts"><span class="row-title">میانبرهای کیبورد</span><span class="kbd-tag">Ctrl+K / S</span></button>
+            <button type="button" class="row tap" id="btnToggleChangelog"><span class="row-title">تغییرات نسخه‌ی ۲.۴</span>${IC.chev}</button>
+            <div class="acc-body${changelogOpen ? ' open' : ''}">
+              • هدر بیضی شناور با شیشه‌ی مایع در دسکتاپ و موبایل<br/>
+              • بازطراحی اسلایدرهای راست‌به‌چپ با دقت ریاضی کامل<br/>
+              • پشتیبانی هوشمند از حالت OLED در تم‌های تیره
+            </div>
+            <button type="button" class="row tap" id="btnFeedback"><span class="row-title">ارسال نظر یا گزارش مشکل</span>${IC.chev}</button>
+            <button type="button" class="row tap" id="btnTerms"><span class="row-title">شرایط استفاده و حریم خصوصی</span>${IC.chev}</button>
+          </div>
+        `;
+      }
+
+      function renderActiveStage() {
+        const s = SECTIONS[activeSec];
+        $('dtHeaderRight').innerHTML = `
+          ${cameFromSearch ? `<button type="button" class="circle-glass-btn" id="dtBackBtn" title="بازگشت">${IC.back}</button>` : `<span class="sq ${s.sq}">${IC[s.ic]}</span>`}
+          <div class="dth-texts">
+            <span class="dth-title">${s.title}</span>
+            <span class="dth-sub">${s.sub}</span>
+          </div>
+        `;
+        $('dtTogglePreviewBtn').style.display = activeSec === 'appearance' ? 'grid' : 'none';
+        $('mobSubTitle').textContent = s.title;
+
+        const html = buildSectionHtml();
+        if (viewport === 'desktop') $('dtContent').innerHTML = html;
+        else $('mobSubScroll').innerHTML = html;
+
+        bindSliders();
+        requestAnimationFrame(positionThumbs);
+      }
+
+      /* موقعیت‌یابی دقیق و بدون خطای Thumb در RTL */
+      function positionThumbs() {
+        document.querySelectorAll('.seg').forEach((seg) => {
+          const thumb = seg.querySelector('.seg-thumb');
+          const act = seg.querySelector('.seg-btn.active');
+          if (!thumb || !act) return;
+          const sr = seg.getBoundingClientRect();
+          const ar = act.getBoundingClientRect();
+          if (!sr.width || !ar.width) return;
+          const offR = sr.right - ar.right - 3;
+          thumb.style.width = `${ar.width}px`;
+          thumb.style.transform = `translateX(${-offR}px)`;
+        });
+      }
+
+      /* اسلایدر سفارشی RTL با پشتیبانی لمس، ماوس و کیبورد */
+      function bindSliders() {
+        document.querySelectorAll('.rtl-slider').forEach((sl) => {
+          const key = sl.dataset.sl;
+          const min = Number(sl.dataset.min);
+          const max = Number(sl.dataset.max);
+          const step = Number(sl.dataset.step);
+          const unit = sl.dataset.unit || '';
+
+          const setVal = (raw) => {
+            const val = Math.max(min, Math.min(max, +(Math.round(raw / step) * step).toFixed(1)));
+            const pct = ((val - min) / (max - min)) * 100;
+            sl.style.setProperty('--pct', pct);
+            sl.setAttribute('aria-valuenow', val);
+            draft[key] = val;
+            const out = sl.closest('.row')?.querySelector(`[data-sl-val="${key}"]`);
+            if (out) out.textContent = `${toFa(val)}${unit}`;
+            applyTokens();
+            if (key === 'wpOpacity') {
+              document.querySelectorAll('.pv-wp').forEach((w) => { w.style.opacity = (val / 100).toFixed(2); });
+            }
+          };
+
+          const fromPointer = (x) => {
+            const r = sl.getBoundingClientRect();
+            const ratio = Math.max(0, Math.min(1, (r.right - x) / r.width));
+            setVal(min + ratio * (max - min));
+          };
+
+          sl.onpointerdown = (e) => {
+            sl.classList.add('dragging');
+            try { sl.setPointerCapture(e.pointerId); } catch (_) {}
+            fromPointer(e.clientX);
+          };
+          sl.onpointermove = (e) => { if (sl.classList.contains('dragging')) fromPointer(e.clientX); };
+          const end = () => sl.classList.remove('dragging');
+          sl.onpointerup = end;
+          sl.onpointercancel = end;
+
+          sl.onkeydown = (e) => {
+            if (e.key === 'ArrowLeft')  { e.preventDefault(); setVal(draft[key] + step); }
+            if (e.key === 'ArrowRight') { e.preventDefault(); setVal(draft[key] - step); }
+          };
+        });
+      }
+
+      /* پخش نمونه‌ی صوتی با Web Audio API + SpeechSynthesis */
+      let audioCtx = null;
+      function playVoiceSample() {
+        playingVoice = true;
+        renderActiveStage();
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) {
+            if (!audioCtx) audioCtx = new Ctx();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const t0 = audioCtx.currentTime;
+            [523.25, 659.25, 783.99].forEach((f, i) => {
+              const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+              o.type = 'sine';
+              o.frequency.setValueAtTime(f, t0 + i * 0.12);
+              g.gain.setValueAtTime(0.0001, t0 + i * 0.12);
+              g.gain.exponentialRampToValueAtTime(0.03, t0 + i * 0.12 + 0.03);
+              g.gain.exponentialRampToValueAtTime(0.0001, t0 + i * 0.12 + 0.45);
+              o.connect(g); g.connect(audioCtx.destination);
+              o.start(t0 + i * 0.12); o.stop(t0 + i * 0.12 + 0.48);
+            });
+          }
+          if ('speechSynthesis' in window) {
+            const u = new SpeechSynthesisUtterance('أهلاً بك في سراج');
+            u.lang = 'ar-SA';
+            u.rate = draft.speed;
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.speak(u);
+          }
+        } catch (_) {}
+        setTimeout(() => { playingVoice = false; renderActiveStage(); }, 1800);
+      }
+
+      function openModal(title, bodyHtml, footHtml) {
+        const bd = $('modalBackdrop');
+        bd.classList.add('open');
+        bd.innerHTML = `
+          <div class="modal-card">
+            <div class="modal-head"><span>${title}</span><button type="button" id="mClose" style="color:var(--muted);font-size:18px;">×</button></div>
+            <div class="modal-body">${bodyHtml}</div>
+            <div class="modal-foot">${footHtml}</div>
+          </div>
+        `;
+        $('mClose').onclick = closeModal;
+      }
+      function closeModal() {
+        $('modalBackdrop').classList.remove('open');
+        $('modalBackdrop').innerHTML = '';
+      }
+
+      function saveAll() {
+        saved = structuredClone(draft);
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch (_) {}
+        applyTokens();
+        renderSidebarAndMobRoot();
+        showToast('تنظیمات با موفقیت ذخیره شد');
+      }
+
+      function revertAll() {
+        draft = structuredClone(saved);
+        applyTokens();
+        renderSidebarAndMobRoot();
+        renderActiveStage();
+        showToast('تغییرات لغو شد');
+      }
+
+      function jumpTo(sec, tab, cardId) {
+        activeSec = sec;
+        if (tab) activeTab = tab;
+        cameFromSearch = true;
+        searchQ = '';
+        $('dtSearchInp').value = '';
+        $('dtSearchClear').classList.remove('show');
+        $('mobRootHeader').classList.remove('searching');
+        $('mobSearchInp').value = '';
+
+        renderSidebarAndMobRoot();
+        renderActiveStage();
+        if (viewport !== 'desktop') $('mobShell').dataset.depth = '1';
+
+        if (cardId) {
+          setTimeout(() => {
+            const el = document.getElementById(cardId);
+            if (el) {
+              el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              el.classList.remove('pulse-hit');
+              void el.offsetWidth;
+              el.classList.add('pulse-hit');
+            }
+          }, 120);
+        }
+      }
+
+      /* سوایپ واقعی از لبه‌ی راست برای بازگشت در موبایل */
+      function initMobSwipe() {
+        const page = $('mobSubPage');
+        let sx = null, dx = 0;
+        page.addEventListener('pointerdown', (e) => {
+          if ($('mobShell').dataset.depth !== '1') return;
+          const r = page.getBoundingClientRect();
+          if (r.right - e.clientX > 36) return;
+          sx = e.clientX; dx = 0; page.classList.add('swiping');
+        });
+        page.addEventListener('pointermove', (e) => {
+          if (sx === null) return;
+          dx = Math.min(0, e.clientX - sx);
+          page.style.transform = `translateX(${dx}px)`;
+        });
+        const end = () => {
+          if (sx === null) return;
+          page.classList.remove('swiping'); page.style.transform = '';
+          if (dx < -85) $('mobShell').dataset.depth = '0';
+          sx = null; dx = 0;
+        };
+        page.addEventListener('pointerup', end);
+        page.addEventListener('pointercancel', end);
+      }
+
+      /* =====================================================================
+         ۶. راه‌اندازی رویدادها و میانبرهای کیبورد
+         ===================================================================== */
+      window.onload = () => {
+        applyTokens();
+        renderSidebarAndMobRoot();
+        renderActiveStage();
+        initMobSwipe();
+
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(() => requestAnimationFrame(positionThumbs));
+        }
+        window.addEventListener('resize', () => requestAnimationFrame(positionThumbs));
+
+        // نوار پیش‌نمایش بیرونی
+        document.querySelectorAll('[data-vp]').forEach((b) => {
+          b.addEventListener('click', () => {
+            viewport = b.dataset.vp;
+            document.querySelectorAll('[data-vp]').forEach((x) => x.classList.toggle('active', x === b));
+            applyTokens();
+            renderSidebarAndMobRoot();
+            renderActiveStage();
+          });
+        });
+        $('btnToggleBar').addEventListener('click', () => { document.body.classList.add('bar-hidden'); setTimeout(positionThumbs, 240); });
+        $('btnRestoreBar').addEventListener('click', () => { document.body.classList.remove('bar-hidden'); setTimeout(positionThumbs, 240); });
+
+        // جستجوی زنده
+        $('dtSearchInp').addEventListener('input', (e) => {
+          searchQ = e.target.value;
+          $('dtSearchClear').classList.toggle('show', Boolean(searchQ));
+          renderSidebarAndMobRoot();
+        });
+        $('dtSearchClear').addEventListener('click', () => {
+          searchQ = ''; $('dtSearchInp').value = ''; $('dtSearchClear').classList.remove('show');
+          renderSidebarAndMobRoot(); $('dtSearchInp').focus();
+        });
+        $('mobOpenSearch').addEventListener('click', () => { $('mobRootHeader').classList.add('searching'); setTimeout(() => $('mobSearchInp').focus(), 60); });
+        $('mobCloseSearch').addEventListener('click', () => { $('mobRootHeader').classList.remove('searching'); searchQ = ''; $('mobSearchInp').value = ''; renderSidebarAndMobRoot(); });
+        $('mobSearchInp').addEventListener('input', (e) => { searchQ = e.target.value; renderSidebarAndMobRoot(); });
+        $('mobBackBtn').addEventListener('click', () => { $('mobShell').dataset.depth = '0'; renderSidebarAndMobRoot(); });
+
+        // ذخیره و انصراف
+        $('btnSaveChanges').addEventListener('click', saveAll);
+        $('btnCancelChanges').addEventListener('click', revertAll);
+        $('dtTogglePreviewBtn').addEventListener('click', () => { pvCollapsed = !pvCollapsed; renderActiveStage(); });
+        $('dtShortcutBtn').addEventListener('click', () => openModal(
+          'میانبرهای کیبورد',
+          '<div style="display:flex;justify-content:space-between;"><span>جستجوی سریع</span><span class="kbd-tag">Ctrl + K</span></div><div style="display:flex;justify-content:space-between;"><span>ذخیره تغییرات</span><span class="kbd-tag">Ctrl + S</span></div><div style="display:flex;justify-content:space-between;"><span>بستن پنجره / بازگشت</span><span class="kbd-tag">Esc</span></div><div style="display:flex;justify-content:space-between;"><span>تنظیم اسلایدر</span><span class="kbd-tag">← / →</span></div>',
+          '<button type="button" class="btn primary" id="mOk">بستن</button>'
+        ));
+
+        $('modalBackdrop').addEventListener('click', (e) => {
+          if (e.target === $('modalBackdrop') || e.target.id === 'mOk') closeModal();
+        });
+
+        // رویدادهای پویا
+        document.addEventListener('click', (e) => {
+          const t = e.target;
+
+          const nav = t.closest('[data-nav]');
+          if (nav) {
+            activeSec = nav.dataset.nav;
+            cameFromSearch = false;
+            renderSidebarAndMobRoot();
+            renderActiveStage();
+            if (viewport !== 'desktop') $('mobShell').dataset.depth = '1';
+            return;
+          }
+
+          const jump = t.closest('[data-jump-sec]');
+          if (jump) { jumpTo(jump.dataset.jumpSec, jump.dataset.jumpTab || null, jump.dataset.jumpId); return; }
+
+          if (t.closest('#dtBackBtn')) { cameFromSearch = false; renderActiveStage(); return; }
+
+          const setBtn = t.closest('[data-set]');
+          if (setBtn) {
+            const k = setBtn.dataset.set;
+            const v = k === 'speed' ? Number(setBtn.dataset.val) : setBtn.dataset.val;
+            if (k === 'appTab') { activeTab = v; renderActiveStage(); return; }
+            if (k === 'pvMode') { pvMode = v; renderActiveStage(); return; }
+            draft[k] = v;
+            if (k === 'theme' && isLight(v)) draft.oled = false;
+            applyTokens(); renderSidebarAndMobRoot(); renderActiveStage();
+            return;
+          }
+
+          const tog = t.closest('[data-tog]');
+          if (tog) {
+            draft[tog.dataset.tog] = !draft[tog.dataset.tog];
+            applyTokens(); renderActiveStage();
+            return;
+          }
+
+          if (t.closest('#btnPlaySample')) { playVoiceSample(); return; }
+
+          if (t.closest('#btnExportJson')) {
+            const blob = new Blob([JSON.stringify(draft, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'siraj-saman-backup.json';
+            a.click();
+            showToast('فایل پشتیبان دانلود شد');
+            return;
+          }
+
+          if (t.closest('#btnClearCache')) {
+            openModal('پاک‌سازی حافظه‌ی موقت', 'آیا فایل‌های کش موقت پاک‌سازی شوند؟ یادداشت‌ها و تنظیمات شما محفوظ می‌مانند.', '<button type="button" class="btn" id="mOk">انصراف</button><button type="button" class="btn primary" id="mConfirm">پاک‌سازی</button>');
+            $('mConfirm').onclick = () => { draft.cacheMB = 0.4; saved.cacheMB = 0.4; closeModal(); renderSidebarAndMobRoot(); renderActiveStage(); showToast('حافظه‌ی موقت پاک‌سازی شد'); };
+            return;
+          }
+
+          if (t.closest('#btnFactoryReset')) {
+            openModal('بازگردانی به پیش‌فرض', 'تمام تنظیمات سامان به حالت اولیه بازگردانده می‌شوند. ادامه می‌دهید؟', '<button type="button" class="btn" id="mOk">انصراف</button><button type="button" class="btn danger" id="mConfirm">بازگردانی</button>');
+            $('mConfirm').onclick = () => {
+              draft = structuredClone(DEFAULTS); saved = structuredClone(DEFAULTS);
+              try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+              closeModal(); applyTokens(); renderSidebarAndMobRoot(); renderActiveStage(); showToast('تنظیمات به پیش‌فرض بازگشت');
+            };
+            return;
+          }
+
+          if (t.closest('#btnLogout')) {
+            openModal('خروج از حساب کاربری', 'آیا مطمئن هستید که می‌خواهید از حساب «حامد» خارج شوید؟', '<button type="button" class="btn" id="mOk">انصراف</button><button type="button" class="btn danger" id="mConfirm">خروج</button>');
+            $('mConfirm').onclick = () => { closeModal(); showToast('از حساب کاربری خارج شدید'); };
+            return;
+          }
+
+          if (t.closest('#btnOpenShortcuts')) { $('dtShortcutBtn').click(); return; }
+          if (t.closest('#btnToggleChangelog')) { changelogOpen = !changelogOpen; renderActiveStage(); return; }
+          if (t.closest('#btnFeedback')) {
+            openModal('ارسال نظر یا گزارش مشکل', '<textarea class="inp" id="fbTxt" style="height:88px;padding:10px;resize:none;" placeholder="پیشنهاد یا مشکل خود را بنویسید..."></textarea>', '<button type="button" class="btn" id="mOk">انصراف</button><button type="button" class="btn primary" id="mSend">ارسال</button>');
+            $('mSend').onclick = () => { closeModal(); showToast('بازخورد شما ثبت شد، سپاسگزاریم'); };
+            return;
+          }
+          if (t.closest('#btnTerms')) {
+            openModal('شرایط استفاده و حریم خصوصی', 'تمامی یادداشت‌ها و تنظیمات شخصی شما به‌صورت محلی روی مرورگر ذخیره می‌شوند و استودیو داهپت به حریم خصوصی کاربران متعهد است.', '<button type="button" class="btn primary" id="mOk">بستن</button>');
+          }
+        });
+
+        document.addEventListener('input', (e) => {
+          const inp = e.target.closest('[data-inp]');
+          if (!inp) return;
+          draft[inp.dataset.inp] = inp.value;
+          applyTokens();
+          renderSidebarAndMobRoot();
+        });
+
+        // میانبرهای کیبورد سراسری
+        document.addEventListener('keydown', (e) => {
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            if (viewport === 'desktop') $('dtSearchInp').focus();
+            else $('mobOpenSearch').click();
+          } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+            e.preventDefault();
+            if (dirtyCount() > 0) saveAll();
+          } else if (e.key === 'Escape') {
+            if ($('modalBackdrop').classList.contains('open')) closeModal();
+            else if (searchQ) { searchQ = ''; $('dtSearchInp').value = ''; $('mobSearchInp').value = ''; $('dtSearchClear').classList.remove('show'); renderSidebarAndMobRoot(); }
+            else if (viewport !== 'desktop' && $('mobShell').dataset.depth === '1') $('mobShell').dataset.depth = '0';
+          }
+        });
+      };
+    })();
+  </script>
+</body>
+</html>
+ریدی از این کد استفاده کن 

@@ -673,6 +673,10 @@
         bindTalkButtonEvents();
         bindOrbInteractions();
         updateControlsUI();
+        const listenPane = $('hsSkillPane-listening');
+        if (listenPane && typeof window.__mountPezhvakPane === 'function') {
+            window.__mountPezhvakPane(listenPane);
+        }
         if (typeof window.__tmOnLiveRender === 'function') window.__tmOnLiveRender();
     }
 
@@ -706,7 +710,7 @@
     window.openLiveVoiceCall = function () {
         if (typeof window.switchView === 'function') window.switchView('live');
     };
-    window.__mountLiveRightPanel = function (mountEl) {
+    function renderTavanSkillPanel(mountEl) {
         if (!mountEl) return;
         mountEl.innerHTML =
             '<div class="hs-panel-skill-tabs" role="tablist" aria-label="پنج رکن مهارت یادگیری زبان در توان">' +
@@ -717,9 +721,20 @@
                     '</button>'
                 ).join('') +
             '</div>';
+    }
+    window.__renderTavanSkillPanel = renderTavanSkillPanel;
+    window.__mountLiveRightPanel = function (mountEl) {
+        if (!mountEl) return;
+        const isDesktop = !window.matchMedia || window.matchMedia('(min-width: 901px)').matches;
+        if (isDesktop && state.activeSkill === 'listening' && typeof window.__mountPezhvakRightPanel === 'function') {
+            window.__mountPezhvakRightPanel(mountEl, { animate: false });
+            return;
+        }
+        renderTavanSkillPanel(mountEl);
     };
     window.__switchLiveSkill = function (skillId) {
         if (!SKILL_OPTIONS.some(s => s.id === skillId)) return;
+        const prevSkill = state.activeSkill;
         state.activeSkill = skillId;
         document.querySelectorAll('.hs-panel-skill-btn').forEach(btn => {
             btn.classList.toggle('active', btn.dataset.skill === skillId);
@@ -727,6 +742,24 @@
         document.querySelectorAll('.hs-skill-pane').forEach(p => {
             p.classList.toggle('active', p.dataset.skill === skillId);
         });
+        const isDesktop = !window.matchMedia || window.matchMedia('(min-width: 901px)').matches;
+        if (skillId === 'listening' && isDesktop) {
+            const listenPane = $('hsSkillPane-listening');
+            if (listenPane && typeof window.__mountPezhvakPane === 'function') {
+                window.__mountPezhvakPane(listenPane);
+            }
+            const pc = $('panelContent');
+            if (pc && typeof window.__mountPezhvakRightPanel === 'function') {
+                window.__mountPezhvakRightPanel(pc, { animate: prevSkill !== 'listening' });
+            }
+        } else if (prevSkill === 'listening' || (typeof window.__isPezhvakRightPanelOpen === 'function' && window.__isPezhvakRightPanelOpen())) {
+            if (typeof window.__pezhvakOnDeactivate === 'function') {
+                window.__pezhvakOnDeactivate();
+            }
+            if (isDesktop && typeof window.__isPezhvakRightPanelOpen === 'function' && window.__isPezhvakRightPanelOpen() && typeof window.__exitPezhvakRightPanel === 'function') {
+                window.__exitPezhvakRightPanel();
+            }
+        }
     };
     window.__toggleLiveDD = function (ddId, ev) {
         if (ev) ev.stopPropagation();

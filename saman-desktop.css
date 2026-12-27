@@ -1,0 +1,3501 @@
+/* ==========================================================================
+   SAMAN DESKTOP — desktop-only visual layer for the settings modal
+   Applies only at >= 961px. Mobile layout is not touched.
+   ========================================================================== */
+
+/* New desktop-only elements stay hidden on mobile */
+.saman-search,
+.saman-profile-tile,
+.saman-ph-name,
+.saman-level-pill,
+.saman-form-hint,
+.saman-bento-helper,
+.saman-sb-footer,
+.saman-dt-header,
+.saman-save-island,
+.saman-nav-group,
+.saman-nav-hint,
+.saman-nav-chev,
+.saman-app-tabs { display: none !important; }
+.saman-nav-card { display: contents; }
+
+@media (min-width: 961px) {
+
+  /* ── Tokens: 4 Official Themes (lapis-dark, lapis-light, paper, carbon) ── */
+  /* Theme 1 — لاجوردی تیره (lapis-dark, default) */
+  html body #settingsModal.settings-fullpage-overlay,
+  html[data-theme="lapis-dark"] body #settingsModal.settings-fullpage-overlay {
+    --s-bg: #070e1e;
+    --s-sidebar: #0b1429;
+    --s-surface: #111e3a;
+    --s-surface-top: #162444;
+    --s-surface-2: #18294d;
+    --s-card-fill: linear-gradient(158deg, rgba(22, 36, 68, 0.90) 0%, rgba(13, 22, 45, 0.88) 100%);
+    --s-text: #f3f1eb;
+    --s-muted: #98a9c8;
+    --s-border: rgba(173, 205, 255, 0.11);
+    --s-sep: rgba(173, 205, 255, 0.11);
+    --s-accent: #38bdf8;
+    --s-accent-soft: rgba(56, 189, 248, 0.15);
+    --s-glass: rgba(10, 18, 38, 0.82);
+    --s-shadow: 0 16px 38px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    --s-card-shadow: 0 10px 26px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    --s-sidebar-w: 320px;
+    --s-sidebar-total: 348px;
+    background: var(--s-bg) !important;
+    padding: 0 !important;
+  }
+  /* Theme 2 — کربن استودیو (carbon — indigo-blue-violet) */
+  html[data-theme="carbon"] body #settingsModal.settings-fullpage-overlay,
+  html[data-theme="dark-siraj"] body #settingsModal.settings-fullpage-overlay {
+    --s-bg: #0c0e14;
+    --s-sidebar: #11131b;
+    --s-surface: #161821;
+    --s-surface-top: #1c1f2b;
+    --s-surface-2: #222636;
+    --s-card-fill: linear-gradient(158deg, rgba(28, 31, 43, 0.92) 0%, rgba(19, 21, 30, 0.92) 100%);
+    --s-text: #f3f5f8;
+    --s-muted: #98a2b8;
+    --s-border: rgba(165, 180, 252, 0.10);
+    --s-sep: rgba(165, 180, 252, 0.10);
+    --s-accent: #818cf8;
+    --s-accent-soft: rgba(129, 140, 248, 0.16);
+    --s-glass: rgba(19, 21, 29, 0.86);
+    --s-shadow: 0 16px 36px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    --s-card-shadow: 0 10px 24px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  }
+  /* Theme 3 — لاجوردی روشن / استخونی (lapis-light) */
+  html[data-theme="lapis-light"] body #settingsModal.settings-fullpage-overlay,
+  html[data-theme^="light"] body #settingsModal.settings-fullpage-overlay {
+    --s-bg: #f2f5fb;
+    --s-sidebar: #e9eef7;
+    --s-surface: #ffffff;
+    --s-surface-top: #ffffff;
+    --s-surface-2: #f8fafd;
+    --s-card-fill: linear-gradient(160deg, #ffffff 0%, #f8fafd 100%);
+    --s-text: #0f1b33;
+    --s-muted: #4b5d7b;
+    --s-sep: rgba(15, 27, 51, 0.085);
+    --s-border: rgba(15, 27, 51, 0.085);
+    --s-accent: #1d4ed8;
+    --s-accent-soft: rgba(29, 78, 216, 0.10);
+    --s-glass: rgba(255, 255, 255, 0.86);
+    --s-shadow: 0 12px 28px rgba(15, 27, 51, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+    --s-card-shadow: 0 8px 20px rgba(15, 27, 51, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  }
+  /* Theme 4 — کاغذ کتابخانه (paper) */
+  html[data-theme="paper"] body #settingsModal.settings-fullpage-overlay,
+  html[data-theme="light-siraj"] body #settingsModal.settings-fullpage-overlay {
+    --s-bg: #f5eee1;
+    --s-sidebar: #ece3d2;
+    --s-surface: #fcf7ec;
+    --s-surface-top: #fffdf8;
+    --s-surface-2: #f6efe1;
+    --s-card-fill: linear-gradient(160deg, #fffdf8 0%, #f6efe1 100%);
+    --s-text: #251c14;
+    --s-muted: #604f40;
+    --s-sep: rgba(48, 36, 24, 0.11);
+    --s-border: rgba(48, 36, 24, 0.11);
+    --s-accent: #0e7490;
+    --s-accent-soft: rgba(14, 116, 144, 0.11);
+    --s-glass: rgba(254, 249, 239, 0.88);
+    --s-shadow: 0 12px 26px rgba(48, 36, 24, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.86);
+    --s-card-shadow: 0 6px 18px rgba(48, 36, 24, 0.075), inset 0 1px 0 rgba(255, 255, 255, 0.84);
+  }
+  /* OLED midnight variant — only on dark themes */
+  html[data-theme^="midnight"] body #settingsModal.settings-fullpage-overlay {
+    --s-bg: #000000;
+    --s-sidebar: #08090c;
+    --s-surface: #111317;
+    --s-surface-top: #15181e;
+    --s-surface-2: #1a1d23;
+    --s-sep: rgba(255, 255, 255, 0.09);
+    --s-glass: rgba(14, 16, 20, 0.76);
+  }
+
+  /* ── Full page shell ──────────────────────────────────────────────────── */
+  html body #settingsModal.settings-fullpage-overlay .settings-fullpage {
+    position: relative !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    border-radius: 0 !important;
+    border: none !important;
+    background: var(--s-bg) !important;
+    overflow: hidden !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .sfp-floating-close { display: none !important; }
+
+  html body #settingsModal.settings-fullpage-overlay .settings-body {
+    display: flex !important;
+    flex-direction: row !important;
+    gap: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    align-items: stretch !important;
+    overflow: hidden !important;
+  }
+
+  /* ── Sidebar island ───────────────────────────────────────────────────── */
+  html body #settingsModal.settings-fullpage-overlay .settings-tabs-col {
+    width: var(--s-sidebar-w) !important;
+    min-width: var(--s-sidebar-w) !important;
+    max-width: var(--s-sidebar-w) !important;
+    height: calc(100% - 28px) !important;
+    max-height: none !important;
+    margin: 14px !important;
+    align-self: center !important;
+    border-radius: 26px !important;
+    background: var(--s-sidebar) !important;
+    border: 1px solid var(--s-border) !important;
+    box-shadow: var(--s-card-shadow) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0 !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+  }
+  /* Oval «سامان» header with settings icon at the top of the sidebar */
+  html body #settingsModal.settings-fullpage-overlay .sfp-sidebar-head {
+    display: flex !important;
+    justify-content: stretch !important;
+    padding: 14px 14px 0 !important;
+    flex-shrink: 0 !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .sfp-title-pill {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 10px !important;
+    width: 100% !important;
+    height: 54px !important;
+    padding: 0 16px !important;
+    border-radius: 999px !important;
+    background: var(--s-glass) !important;
+    backdrop-filter: blur(22px) saturate(160%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+    border: 1px solid var(--s-border) !important;
+    box-shadow: var(--s-shadow) !important;
+    direction: rtl !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .sfp-title-pill svg {
+    width: 21px !important;
+    height: 21px !important;
+    fill: none !important;
+    stroke: var(--s-accent) !important;
+    stroke-width: 1.8 !important;
+    stroke-linecap: round !important;
+    stroke-linejoin: round !important;
+    flex-shrink: 0 !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .sfp-title-copy {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    line-height: 1.25 !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .sfp-title-main {
+    font-size: 15.5px !important;
+    font-weight: 800 !important;
+    color: var(--s-text) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .sfp-title-sub {
+    font-size: 10.5px !important;
+    font-weight: 600 !important;
+    color: var(--s-muted) !important;
+    margin-top: 2px !important;
+  }
+
+  .saman-search {
+    display: flex !important;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+    margin: 10px 14px 0;
+    padding: 0 11px 0 8px;
+    border-radius: 999px;
+    background: var(--s-surface);
+    border: 1px solid var(--s-border);
+    flex-shrink: 0;
+    transition: border-color .16s ease, box-shadow .16s ease;
+  }
+  .saman-search:focus-within {
+    border-color: var(--s-accent);
+    box-shadow: 0 0 0 3px var(--s-accent-soft);
+  }
+  .saman-search svg { width: 15px; height: 15px; color: var(--s-muted); flex-shrink: 0; }
+  .saman-search input {
+    flex: 1; min-width: 0; font-size: 12.5px; color: var(--s-text);
+    background: transparent; border: none; outline: none; font-family: var(--font-text);
+  }
+  .saman-search input::placeholder { color: var(--s-muted); opacity: .7; }
+  .saman-search-clear {
+    width: 18px; height: 18px; border-radius: 50%; background: var(--s-muted);
+    color: var(--s-bg); font-size: 12px; display: none; place-items: center;
+    flex-shrink: 0; border: none; cursor: pointer;
+  }
+  .saman-search-clear.show { display: grid; }
+  .saman-kbd {
+    font-size: 10px; font-weight: 600; color: var(--s-muted);
+    background: var(--s-surface-2); border: 1px solid var(--s-border);
+    padding: 1px 6px; border-radius: 6px; direction: ltr; flex-shrink: 0;
+  }
+
+  .saman-profile-tile {
+    display: flex !important;
+    align-items: center;
+    gap: 11px;
+    margin: 10px 14px 0;
+    padding: 10px 11px;
+    border-radius: 18px;
+    background: var(--s-surface);
+    border: 1px solid var(--s-border);
+    box-shadow: var(--s-card-shadow);
+    text-align: right;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: border-color .16s ease;
+  }
+  .saman-profile-tile:hover { border-color: var(--s-accent); }
+  .saman-avatar {
+    width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center;
+    font-weight: 700; font-size: 17px; color: #fff; background: var(--s-accent);
+    box-shadow: 0 0 0 2px var(--s-surface), 0 0 0 3.5px var(--s-accent-soft);
+    flex-shrink: 0; overflow: hidden;
+  }
+  .saman-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .saman-prof-texts { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+  .saman-prof-name { font-size: 13.5px; font-weight: 700; color: var(--s-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .saman-prof-sub { font-size: 11px; color: var(--s-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .saman-profile-tile > svg { width: 14px; height: 14px; color: var(--s-muted); flex-shrink: 0; }
+
+  html body #settingsModal.settings-fullpage-overlay .settings-tabs {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    height: auto !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0 !important;
+    padding: 10px 14px 14px !important;
+    margin: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    scrollbar-width: thin;
+    scrollbar-color: var(--s-sep) transparent;
+  }
+  .saman-nav-group {
+    display: block !important;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--s-muted);
+    padding: 12px 10px 6px;
+  }
+  .saman-nav-group + .saman-nav-card + .saman-nav-group { padding-top: 14px; }
+  .saman-nav-card {
+    display: flex !important;
+    flex-direction: column !important;
+    border-radius: 18px;
+    background: var(--s-card-fill);
+    border: 1px solid var(--s-border);
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  html body #settingsModal.settings-fullpage-overlay #settingsTabs .settings-tab-btn {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 11px !important;
+    width: 100% !important;
+    min-height: 48px !important;
+    height: auto !important;
+    padding: 9px 12px !important;
+    border-radius: 0 !important;
+    border: 1px solid transparent !important;
+    background: transparent !important;
+    color: var(--s-text) !important;
+    font-size: 13.5px !important;
+    font-weight: 500 !important;
+    text-align: right !important;
+    transform: none !important;
+    box-shadow: none !important;
+    filter: none !important;
+    transition: background-color .14s ease, color .14s ease !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsTabs .saman-nav-card > .settings-tab-btn + .settings-tab-btn::before,
+  html body #settingsModal.settings-fullpage-overlay #settingsTabs .saman-nav-card > .settings-submenu + .settings-tab-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 52px;
+    height: .5px;
+    background: var(--s-sep);
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsTabs .settings-tab-btn:hover {
+    background: color-mix(in srgb, var(--s-text) 5%, transparent) !important;
+    border-color: transparent !important;
+    transform: none !important;
+    box-shadow: none !important;
+    filter: none !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsTabs .settings-tab-btn.active {
+    background: var(--s-accent-soft) !important;
+    border-color: transparent !important;
+    color: var(--s-accent) !important;
+    font-weight: 600 !important;
+    transform: none !important;
+    box-shadow: none !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsTabs .settings-tab-btn > svg:first-child {
+    width: 29px !important;
+    height: 29px !important;
+    padding: 6px !important;
+    border-radius: 8.5px !important;
+    color: #fff !important;
+    stroke: #fff !important;
+    fill: none !important;
+    background: #536884 !important;
+    flex-shrink: 0 !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsTabs .settings-tab-btn[data-cat="appearance"] > svg:first-child { background: #3b6fd4 !important; }
+  html body #settingsModal.settings-fullpage-overlay #settingsTabs .settings-tab-btn[data-cat="behavior"] > svg:first-child { background: #1e8f85 !important; }
+  html body #settingsModal.settings-fullpage-overlay #settingsTabs .settings-tab-btn[data-cat="hamsokhan"] > svg:first-child { background: #c47a1f !important; }
+  html body #settingsModal.settings-fullpage-overlay #settingsTabs .settings-tab-btn[data-cat="models"] > svg:first-child { background: #5856c9 !important; }
+  html body #settingsModal.settings-fullpage-overlay #settingsTabs .settings-tab-btn[data-cat="profile"] > svg:first-child { background: #536884 !important; }
+  html body #settingsModal.settings-fullpage-overlay #settingsTabs .settings-tab-btn[data-cat="privacy"] > svg:first-child { background: #c24c62 !important; }
+  html body #settingsModal.settings-fullpage-overlay #settingsTabs .settings-tab-btn[data-cat="about"] > svg:first-child { background: #555f6d !important; }
+
+  html body #settingsModal.settings-fullpage-overlay #settingsTabs .settings-tab-btn .saman-nav-hint {
+    display: inline-block !important;
+    margin-right: auto !important;
+    font-size: 11px !important;
+    font-weight: 500 !important;
+    color: var(--s-muted) !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsTabs .settings-tab-btn .saman-nav-chev {
+    display: block !important;
+    width: 14px !important;
+    height: 14px !important;
+    margin-right: auto !important;
+    color: var(--s-muted) !important;
+    stroke: currentColor !important;
+    fill: none !important;
+    opacity: .7 !important;
+    flex-shrink: 0 !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsTabs .settings-tab-btn .saman-nav-hint + .settings-tab-arrow,
+  html body #settingsModal.settings-fullpage-overlay #settingsTabs .settings-tab-btn .saman-nav-hint + .saman-nav-chev { margin-right: 0 !important; }
+  html body #settingsModal.settings-fullpage-overlay #settingsTabs .settings-tab-btn .settings-tab-arrow {
+    width: 14px !important;
+    height: 14px !important;
+    margin-right: auto !important;
+    color: var(--s-muted) !important;
+    stroke: currentColor !important;
+    fill: none !important;
+    opacity: .7 !important;
+    flex-shrink: 0 !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsTabs .settings-tab-btn.active .settings-tab-arrow { transform: rotate(180deg) !important; }
+  html body #settingsModal.settings-fullpage-overlay #settingsTabs .settings-tab-btn[data-cat="appearance"] .settings-tab-arrow { display: none !important; }
+  html body #settingsModal.settings-fullpage-overlay #settingsTabs .settings-tab-btn[data-cat="appearance"] .saman-nav-hint { margin-right: auto !important; }
+
+  html body #settingsModal.settings-fullpage-overlay #settingsAppearanceSub { display: none !important; }
+  html body #settingsModal.settings-fullpage-overlay #settingsAppearanceSub.open { display: none !important; }
+  html body #settingsModal.settings-fullpage-overlay #settingsAppearanceSub .settings-submenu-inner {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+    padding: 2px 6px 6px !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsAppearanceSub .settings-submenu-btn {
+    width: 100% !important;
+    min-height: 36px !important;
+    height: auto !important;
+    padding: 7px 12px !important;
+    border-radius: 11px !important;
+    border: 1px solid transparent !important;
+    background: transparent !important;
+    color: var(--s-muted) !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    text-align: right !important;
+    justify-content: flex-start !important;
+    transform: none !important;
+    box-shadow: none !important;
+    filter: none !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsAppearanceSub .settings-submenu-btn::before { display: none !important; }
+  html body #settingsModal.settings-fullpage-overlay #settingsAppearanceSub .settings-submenu-btn:hover {
+    background: color-mix(in srgb, var(--s-text) 5%, transparent) !important;
+    color: var(--s-text) !important;
+    transform: none !important;
+    box-shadow: none !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsAppearanceSub .settings-submenu-btn.active {
+    background: var(--s-accent-soft) !important;
+    color: var(--s-accent) !important;
+    font-weight: 600 !important;
+  }
+
+  .saman-sb-footer {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 12px;
+    border-top: .5px solid var(--s-sep);
+    font-size: 11px;
+    color: var(--s-muted);
+    flex-shrink: 0;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-sb-footer .site-credit {
+    position: static !important;
+    inset: auto !important;
+    left: auto !important;
+    bottom: auto !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border-radius: 0 !important;
+    opacity: .85 !important;
+    z-index: auto !important;
+    pointer-events: auto !important;
+    font-size: 11px !important;
+    color: var(--s-muted) !important;
+    white-space: nowrap !important;
+    direction: ltr !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-sb-footer .site-credit img {
+    width: 16px !important;
+    height: 16px !important;
+    object-fit: contain !important;
+    filter: none !important;
+    opacity: .9 !important;
+    border-radius: 4px !important;
+    flex-shrink: 0 !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-sb-footer .site-credit .site-version {
+    font-size: 9.5px !important;
+    padding: 0 2px !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: var(--s-muted) !important;
+    opacity: .72 !important;
+  }
+
+  /* ── Main stage ───────────────────────────────────────────────────────── */
+  html body #settingsModal.settings-fullpage-overlay .settings-left {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    height: 100% !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 14px 24px 96px !important;
+    display: block !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+    scrollbar-width: thin;
+    scrollbar-color: var(--s-sep) transparent;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-content-wrap {
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    max-width: 760px !important;
+    align-self: center !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-content {
+    position: relative !important;
+    inset: auto !important;
+    display: none !important;
+    overflow: visible !important;
+    height: auto !important;
+    padding: 0 !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+    opacity: 1 !important;
+    transform: none !important;
+    pointer-events: auto !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-content.active { display: flex !important; }
+
+  /* Sticky oval glass header */
+  .saman-dt-header {
+    display: block !important;
+    position: sticky;
+    top: 6px;
+    z-index: 30;
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto 14px;
+    padding-bottom: 4px;
+  }
+  .saman-dt-oval {
+    height: 58px;
+    padding: 0 12px 0 14px;
+    border-radius: 999px;
+    background: var(--s-glass);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    border: 1px solid var(--s-border);
+    box-shadow: var(--s-shadow);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .saman-dth-right { display: flex; align-items: center; gap: 11px; min-width: 0; }
+  .saman-dth-texts { display: flex; flex-direction: column; min-width: 0; }
+  .saman-dth-title { font-size: 16px; font-weight: 700; line-height: 1.3; color: var(--s-text); white-space: nowrap; }
+  .saman-dth-sub { font-size: 11.5px; color: var(--s-muted); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .saman-dth-left { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+  .saman-sq {
+    width: 29px; height: 29px; border-radius: 8.5px; display: grid; place-items: center;
+    color: #fff; flex-shrink: 0; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22);
+  }
+  .saman-sq svg { width: 16px; height: 16px; display: block; stroke: #fff; fill: none; stroke-width: 1.8; }
+  .saman-sq.sq-lapis { background: #3b6fd4; }
+  .saman-sq.sq-teal { background: #1e8f85; }
+  .saman-sq.sq-amber { background: #c47a1f; }
+  .saman-sq.sq-indigo { background: #5856c9; }
+  .saman-sq.sq-slate { background: #536884; }
+  .saman-sq.sq-rose { background: #c24c62; }
+  .saman-sq.sq-graphite { background: #555f6d; }
+
+  .saman-status-pill {
+    height: 30px; padding: 0 11px; border-radius: 999px;
+    background: var(--s-surface-2); border: 1px solid var(--s-border);
+    font-size: 11.5px; font-weight: 500; color: var(--s-muted);
+    display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  }
+  .saman-status-dot { width: 6.5px; height: 6.5px; border-radius: 50%; background: #10b981; }
+  .saman-status-pill.dirty { color: #d97706; background: rgba(217, 119, 6, .14); border-color: rgba(217, 119, 6, .28); }
+  .saman-status-pill.dirty .saman-status-dot { background: #d97706; animation: samanDotPulse 1.8s infinite; }
+  @keyframes samanDotPulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: .45; transform: scale(.85); }
+  }
+  .saman-circle-btn {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: var(--s-glass); border: 1px solid var(--s-border);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .16), inset 0 1px 0 rgba(255, 255, 255, .14);
+    color: var(--s-text); display: grid; place-items: center; flex-shrink: 0; cursor: pointer;
+    transition: color .15s ease, transform .15s ease;
+  }
+  .saman-circle-btn:hover { color: var(--s-accent); }
+  .saman-circle-btn:active { transform: scale(.94); }
+  .saman-circle-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
+  /* ── Inline live-preview card inside «سیما و چیدمان» ───────────────────── */
+  html body #settingsModal.settings-fullpage-overlay .settings-content[data-cat="appearance"] .settings-preview {
+    display: flex !important;
+    flex-direction: column !important;
+    position: static !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: auto !important;
+    flex: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 1px solid var(--s-border) !important;
+    border-radius: 22px !important;
+    background: var(--s-card-fill) !important;
+    box-shadow: var(--s-card-shadow) !important;
+    overflow: hidden !important;
+    gap: 0 !important;
+    isolation: auto !important;
+    z-index: auto !important;
+  }
+  /* Oval sub-tab bar above the preview (mockup: subtabs-oval) */
+  html body #settingsModal.settings-fullpage-overlay .settings-content[data-cat="appearance"] .saman-app-tabs {
+    display: inline-flex !important;
+    align-self: center !important;
+    align-items: center !important;
+    gap: 2px !important;
+    padding: 3px !important;
+    border-radius: 999px !important;
+    background: var(--s-glass) !important;
+    backdrop-filter: blur(22px) saturate(160%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+    border: 1px solid var(--s-border) !important;
+    box-shadow: var(--s-shadow) !important;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex: none;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-content[data-cat="appearance"] .saman-app-tabs::-webkit-scrollbar { display: none; }
+  html body #settingsModal.settings-fullpage-overlay .saman-app-tab {
+    height: 32px !important;
+    padding: 0 14px !important;
+    border: none !important;
+    border-radius: 999px !important;
+    background: transparent !important;
+    color: var(--s-muted) !important;
+    font-family: var(--font-text) !important;
+    font-size: 12.5px !important;
+    font-weight: 500 !important;
+    white-space: nowrap !important;
+    cursor: pointer !important;
+    transition: background-color .15s ease, color .15s ease !important;
+    transform: none !important;
+    box-shadow: none !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-app-tab:hover { color: var(--s-text) !important; }
+  html body #settingsModal.settings-fullpage-overlay .saman-app-tab.active {
+    background: var(--s-surface-top) !important;
+    color: var(--s-text) !important;
+    font-weight: 600 !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .16) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .pv-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    border-bottom: .5px solid var(--s-sep);
+  }
+  html body #settingsModal.settings-fullpage-overlay .pv-card-title { font-size: 12.5px; font-weight: 600; color: var(--s-muted); }
+  html body #settingsModal.settings-fullpage-overlay .pv-mode-seg {
+    display: inline-grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--s-surface-2);
+    border: 1px solid var(--s-border);
+  }
+  html body #settingsModal.settings-fullpage-overlay .pv-mode-btn {
+    height: 27px;
+    padding: 0 13px;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--s-muted);
+    font-family: var(--font-text);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  html body #settingsModal.settings-fullpage-overlay .pv-mode-btn.active {
+    background: var(--s-surface-top);
+    color: var(--s-text);
+    font-weight: 600;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .16);
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-preview .preview-zone {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    gap: 10px !important;
+    height: auto !important;
+    min-height: 158px !important;
+    padding: 18px !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: var(--s-bg) !important;
+    overflow: hidden !important;
+    flex: none !important;
+    z-index: 1 !important;
+    transition: min-height .2s ease, padding .2s ease !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-preview.pv-compact .preview-zone {
+    min-height: 112px !important;
+    padding: 12px 16px !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-preview .pv-bg-img,
+  html body #settingsModal.settings-fullpage-overlay .settings-preview .pattern-layer { border-radius: 0 !important; }
+  html body #settingsModal.settings-fullpage-overlay .settings-preview .pv-msgs {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-preview .pv-msg {
+    width: fit-content !important;
+    max-width: 78% !important;
+    padding: 9px 13px 7px !important;
+    font-size: 13.5px !important;
+    line-height: 1.65 !important;
+    border-radius: 18px;
+    box-shadow: var(--s-card-shadow) !important;
+    z-index: 2 !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-preview .pv-msg.user {
+    align-self: flex-start !important;
+    background: var(--s-accent) !important;
+    color: #fff !important;
+    border: 1px solid transparent !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-preview .pv-msg.bot {
+    align-self: flex-end !important;
+    background: var(--s-surface-2) !important;
+    color: var(--s-text) !important;
+    border: 1px solid var(--s-border) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-preview .study-card {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 16px 18px;
+    border: 1px solid var(--s-border);
+    border-radius: calc(var(--s-card-radius, 22px) - 4px);
+    background: var(--s-surface);
+    box-shadow: var(--s-card-shadow);
+    text-align: center;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-preview .study-card[hidden] { display: none !important; }
+  html body #settingsModal.settings-fullpage-overlay .settings-preview .study-ar {
+    font-family: 'Amiri', 'Noto Naskh Arabic', serif;
+    font-size: 26px;
+    line-height: 1.9;
+    font-weight: 700;
+    color: var(--s-text);
+    direction: rtl;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-preview .study-fa { font-size: 13px; color: var(--s-muted); }
+  html body #settingsModal.settings-fullpage-overlay .settings-preview .sfp-sidebar-actions { display: none !important; }
+
+  /* Hide the app install pill while the desktop settings layer is open */
+  html body:has(#settingsModal.settings-fullpage-overlay.open) .pwa-install-btn { display: none !important; }
+
+  /* ── Floating save island ─────────────────────────────────────────────── */
+  .saman-save-island {
+    display: flex !important;
+    position: absolute;
+    bottom: 20px;
+    left: calc((100% - var(--s-sidebar-total)) / 2);
+    transform: translateX(-50%) translateY(96px);
+    z-index: 60;
+    padding: 7px 8px 7px 14px;
+    border-radius: 999px;
+    background: var(--s-glass);
+    backdrop-filter: blur(22px) saturate(170%);
+    -webkit-backdrop-filter: blur(22px) saturate(170%);
+    border: 1px solid var(--s-border);
+    box-shadow: var(--s-shadow);
+    align-items: center;
+    gap: 14px;
+    opacity: 0;
+    pointer-events: none;
+    transition: transform .28s cubic-bezier(.22, 1, .36, 1), opacity .18s ease;
+    white-space: nowrap;
+  }
+  .saman-save-island.show { transform: translateX(-50%) translateY(0); opacity: 1; pointer-events: auto; }
+  .saman-save-msg { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 500; color: var(--s-text); }
+  .saman-save-dot { width: 7px; height: 7px; border-radius: 50%; background: #d97706; }
+  .saman-save-actions { display: inline-flex; gap: 7px; }
+  .saman-btn {
+    height: 32px; padding: 0 14px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 600; border: 1px solid var(--s-border);
+    background: var(--s-surface-2); color: var(--s-text); cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    font-family: var(--font-text);
+  }
+  .saman-btn.primary { background: var(--s-accent); border-color: transparent; color: #fff; }
+
+  /* ── Content cards ────────────────────────────────────────────────────── */
+  html body #settingsModal.settings-fullpage-overlay .settings-content .setting-group {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    margin: 0 !important;
+    padding: 13px 15px !important;
+    border-radius: 22px !important;
+    background: var(--s-card-fill) !important;
+    border: 1px solid var(--s-border) !important;
+    box-shadow: var(--s-card-shadow) !important;
+    overflow: hidden !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-content .setting-group > label {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 2px !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    color: var(--s-muted) !important;
+    text-align: right !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-content .group-subtitle {
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+    color: var(--s-muted) !important;
+    padding: 4px 2px 0 !important;
+    border-bottom: none !important;
+    border: none !important;
+    text-decoration: none !important;
+  }
+
+  /* Segmented controls (row-btns) */
+  html body #settingsModal.settings-fullpage-overlay .settings-content .row-btns {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch !important;
+    flex-wrap: wrap !important;
+    gap: 3px !important;
+    padding: 3px !important;
+    border-radius: 14px !important;
+    background: var(--s-surface-2) !important;
+    border: 1px solid var(--s-border) !important;
+    grid-template-columns: none !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-content .row-btn {
+    flex: 1 1 0 !important;
+    width: auto !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    min-height: 34px !important;
+    height: auto !important;
+    max-height: none !important;
+    padding: 6px 12px !important;
+    gap: 6px !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 11px !important;
+    border: 1px solid transparent !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--s-muted) !important;
+    font-size: 12.5px !important;
+    font-weight: 500 !important;
+    transform: none !important;
+    filter: none !important;
+    transition: background-color .15s ease, color .15s ease !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-content .row-btn:hover {
+    background: color-mix(in srgb, var(--s-text) 5%, transparent) !important;
+    color: var(--s-text) !important;
+    border-color: transparent !important;
+    transform: none !important;
+    box-shadow: none !important;
+    filter: none !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-content .row-btn.active {
+    background: var(--s-surface-top) !important;
+    color: var(--s-text) !important;
+    font-weight: 600 !important;
+    border-color: var(--s-border) !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .16) !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-content .row-btn .rb-icon {
+    width: 16px !important; height: 16px !important;
+    min-width: 16px !important; max-width: 16px !important; flex-shrink: 0 !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-content .row-btn .rb-label {
+    font-size: 12.5px !important;
+    font-weight: inherit !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    max-width: 100% !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-content .row-btn > span:first-child:not(.rb-label):not(.rb-icon) {
+    font-size: 16px !important;
+    line-height: 1 !important;
+  }
+
+  /* Behavior tab inline grid groups become segmented too */
+  html body #settingsModal.settings-fullpage-overlay .settings-content[data-cat="behavior"] .setting-group > div[style*="display:grid"] {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    gap: 3px !important;
+    padding: 3px !important;
+    border-radius: 14px !important;
+    background: var(--s-surface-2) !important;
+    border: 1px solid var(--s-border) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-content[data-cat="behavior"] .setting-group > div[style*="display:grid"] > button {
+    flex: 1 1 0 !important;
+    width: auto !important;
+    flex-direction: row !important;
+    min-height: 34px !important;
+    height: auto !important;
+    border-radius: 11px !important;
+    border: 1px solid transparent !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--s-muted) !important;
+    font-size: 12.5px !important;
+    font-weight: 500 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-content[data-cat="behavior"] .setting-group > div[style*="display:grid"] > button.active {
+    background: var(--s-surface-top) !important;
+    color: var(--s-text) !important;
+    font-weight: 600 !important;
+    border-color: var(--s-border) !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .16) !important;
+  }
+
+  /* Sliders */
+  html body #settingsModal.settings-fullpage-overlay .settings-content .slider-row {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    margin: 0 !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-content .slider-row input[type="range"] {
+    flex: 1 !important;
+    -webkit-appearance: none !important;
+    appearance: none !important;
+    height: 4px !important;
+    border-radius: 999px !important;
+    direction: rtl !important;
+    background: linear-gradient(to left, var(--s-accent) 0%, var(--s-accent) var(--slider-pct, 50%), var(--s-surface-2) var(--slider-pct, 50%), var(--s-surface-2) 100%) !important;
+    outline: none !important;
+    cursor: pointer !important;
+    border: none !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-content .slider-row input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none !important;
+    appearance: none !important;
+    width: 18px !important;
+    height: 18px !important;
+    border-radius: 50% !important;
+    background: #fff !important;
+    border: none !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .28), 0 0 0 .5px rgba(0, 0, 0, .08) !important;
+    cursor: pointer !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-content .slider-row input[type="range"]::-moz-range-thumb {
+    width: 18px; height: 18px; border-radius: 50%; background: #fff; border: none;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .28);
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-content .slider-val {
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+    color: var(--s-accent) !important;
+    background: var(--s-accent-soft) !important;
+    padding: 2px 9px !important;
+    border-radius: 999px !important;
+    min-width: 44px;
+    text-align: center;
+  }
+
+  /* Theme preset cards */
+  html body #settingsModal.settings-fullpage-overlay .themes4-grid {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 11px !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .theme-preset-card {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    padding: 8px !important;
+    border-radius: 15px !important;
+    background: var(--s-surface-2) !important;
+    border: 1.5px solid transparent !important;
+    box-shadow: none !important;
+    text-align: right !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .theme-preset-card:hover {
+    border-color: var(--s-border) !important;
+    transform: none !important;
+    box-shadow: none !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .theme-preset-card.active {
+    border-color: var(--s-accent) !important;
+    background: var(--s-accent-soft) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .theme-preset-card .tpc-swatches {
+    position: relative !important;
+    display: block !important;
+    width: 100% !important;
+    align-self: stretch !important;
+    height: 58px !important;
+    padding: 0 !important;
+    border-radius: 9px !important;
+    overflow: hidden !important;
+    border: .5px solid rgba(128, 140, 160, .28) !important;
+    background: var(--s-surface-2) !important;
+    flex-shrink: 0 !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .theme-preset-card .tpc-swatches span {
+    position: absolute !important;
+    display: block !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .theme-preset-card .tpc-swatches span:nth-child(1) {
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    border-radius: 0 !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .theme-preset-card .tpc-swatches span:nth-child(2) {
+    top: 19px !important;
+    right: 14px !important;
+    left: auto !important;
+    bottom: auto !important;
+    width: 42% !important;
+    height: 7px !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    border-radius: 4px !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .theme-preset-card .tpc-swatches span:nth-child(3) {
+    top: 32px !important;
+    left: 14px !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: 56% !important;
+    height: 7px !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    border-radius: 4px !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .theme-preset-card .tpc-meta b { font-size: 12px !important; font-weight: 600 !important; color: var(--s-text) !important; }
+  html body #settingsModal.settings-fullpage-overlay .theme-preset-card .tpc-meta span { font-size: 10.5px !important; color: var(--s-muted) !important; }
+
+  /* Pattern tiles */
+  html body #settingsModal.settings-fullpage-overlay .pattern-grid {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .pattern-opt {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    padding: 7px !important;
+    border-radius: 14px !important;
+    background: var(--s-surface-2) !important;
+    border: 1.5px solid transparent !important;
+    box-shadow: none !important;
+    transform: none !important;
+    filter: none !important;
+    text-align: center !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .pattern-opt:hover {
+    border-color: var(--s-border) !important;
+    transform: none !important;
+    box-shadow: none !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .pattern-opt.active {
+    border-color: var(--s-accent) !important;
+    background: var(--s-accent-soft) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .pattern-opt .pattern-thumb {
+    height: 48px !important;
+    border-radius: 9px !important;
+    background-color: var(--s-bg) !important;
+    border: .5px solid var(--s-border) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .pattern-opt .pattern-name {
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    color: var(--s-muted) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .pattern-opt.active .pattern-name { color: var(--s-text) !important; font-weight: 600 !important; }
+  html body #settingsModal.settings-fullpage-overlay .pattern-preset-colors { display: flex !important; flex-wrap: wrap !important; gap: 10px !important; }
+  html body #settingsModal.settings-fullpage-overlay .pattern-preset {
+    width: 26px !important; height: 26px !important; border-radius: 50% !important;
+    border: 2px solid transparent !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .pattern-preset.active {
+    border-color: var(--s-accent) !important;
+    box-shadow: 0 0 0 2px var(--s-accent-soft) !important;
+  }
+
+  /* Level / default view segmented */
+  html body #settingsModal.settings-fullpage-overlay .level-options,
+  html body #settingsModal.settings-fullpage-overlay .default-view-options {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 3px !important;
+    padding: 3px !important;
+    border-radius: 14px !important;
+    background: var(--s-surface-2) !important;
+    border: 1px solid var(--s-border) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .level-opt,
+  html body #settingsModal.settings-fullpage-overlay .default-view-opt {
+    flex: 1 1 auto !important;
+    min-height: 34px !important;
+    padding: 6px 12px !important;
+    border-radius: 11px !important;
+    border: 1px solid transparent !important;
+    background: transparent !important;
+    color: var(--s-muted) !important;
+    font-size: 12.5px !important;
+    font-weight: 500 !important;
+    box-shadow: none !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .level-opt.active,
+  html body #settingsModal.settings-fullpage-overlay .default-view-opt.active {
+    background: var(--s-surface-top) !important;
+    color: var(--s-text) !important;
+    font-weight: 600 !important;
+    border-color: var(--s-border) !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .16) !important;
+  }
+
+  /* Inputs */
+  html body #settingsModal.settings-fullpage-overlay .settings-content input[type="text"],
+  html body #settingsModal.settings-fullpage-overlay .settings-content input[type="password"],
+  html body #settingsModal.settings-fullpage-overlay .settings-content input[type="email"],
+  html body #settingsModal.settings-fullpage-overlay .settings-content textarea,
+  html body #settingsModal.settings-fullpage-overlay .settings-content .password-input {
+    width: 100% !important;
+    min-height: 36px !important;
+    padding: 8px 11px !important;
+    border-radius: 10px !important;
+    background: var(--s-surface-2) !important;
+    border: 1px solid var(--s-border) !important;
+    color: var(--s-text) !important;
+    font-family: var(--font-text) !important;
+    font-size: 13px !important;
+    box-shadow: none !important;
+    outline: none !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-content input[type="text"]:focus,
+  html body #settingsModal.settings-fullpage-overlay .settings-content input[type="password"]:focus,
+  html body #settingsModal.settings-fullpage-overlay .settings-content input[type="email"]:focus,
+  html body #settingsModal.settings-fullpage-overlay .settings-content textarea:focus,
+  html body #settingsModal.settings-fullpage-overlay .settings-content .password-input:focus {
+    border-color: var(--s-accent) !important;
+  }
+
+  /* Buttons */
+  html body #settingsModal.settings-fullpage-overlay .settings-content .btn-primary,
+  html body #settingsModal.settings-fullpage-overlay .settings-content .btn-secondary {
+    height: 38px !important;
+    padding: 0 14px !important;
+    border-radius: 11px !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+    border: 1px solid var(--s-border) !important;
+    background: var(--s-surface-2) !important;
+    color: var(--s-text) !important;
+    box-shadow: none !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-content .btn-primary {
+    background: var(--s-accent) !important;
+    border-color: transparent !important;
+    color: #fff !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-content .btn-primary:hover,
+  html body #settingsModal.settings-fullpage-overlay .settings-content .btn-secondary:hover {
+    transform: none !important;
+    filter: none !important;
+    box-shadow: none !important;
+    opacity: .92 !important;
+  }
+
+  /* Session rows & contact rows */
+  html body #settingsModal.settings-fullpage-overlay .session-row,
+  html body #settingsModal.settings-fullpage-overlay .contact-row {
+    border-radius: 14px !important;
+    background: var(--s-surface-2) !important;
+    border: 1px solid var(--s-border) !important;
+    box-shadow: none !important;
+    margin-bottom: 6px !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .contact-row:hover {
+    transform: none !important;
+    background: var(--s-accent-soft) !important;
+  }
+
+  /* About blocks as cards */
+  html body #settingsModal.settings-fullpage-overlay .settings-content[data-cat="about"] .about-story-flat,
+  html body #settingsModal.settings-fullpage-overlay .settings-content[data-cat="about"] .about-contacts,
+  html body #settingsModal.settings-fullpage-overlay .settings-content[data-cat="about"] .about-founders-horizontal {
+    background: var(--s-surface) !important;
+    border: 1px solid var(--s-border) !important;
+    border-radius: 22px !important;
+    padding: 16px !important;
+    box-shadow: var(--s-card-shadow) !important;
+  }
+
+  /* ── «شناسه من»: desktop layout copied from the «سامان» mockup ─────────── */
+  html body #settingsModal.settings-fullpage-overlay .settings-content[data-cat="profile"].active {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 16px !important;
+    align-items: stretch !important;
+    direction: rtl !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-content[data-cat="profile"] .profile-section {
+    grid-column: 1 / -1 !important;
+    position: relative !important;
+    display: grid !important;
+    grid-template-columns: 230px minmax(0, 1fr) !important;
+    grid-template-rows: auto auto auto auto !important;
+    column-gap: 28px !important;
+    row-gap: 10px !important;
+    align-items: center !important;
+    margin: 0 !important;
+    padding: 26px !important;
+    border-radius: 22px !important;
+    overflow: hidden !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-content[data-cat="profile"] .profile-section > label:first-child {
+    display: none !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .profile-section > .saman-avatar-wrap {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    justify-self: center !important;
+    align-self: center !important;
+    margin: 0 !important;
+    position: relative !important;
+    width: fit-content !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .profile-section .about-avatar {
+    width: 92px !important;
+    height: 92px !important;
+    margin: 0 !important;
+    border: 2px solid var(--s-border) !important;
+    box-shadow: 0 0 0 4px var(--s-surface-2), 0 12px 26px -12px rgba(0, 0, 0, .5) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .profile-section .saman-avatar-wrap .profile-upload-badge {
+    width: 32px !important;
+    height: 32px !important;
+    bottom: -2px !important;
+    right: -2px !important;
+    border: 2px solid var(--s-surface) !important;
+    background: var(--s-surface-2) !important;
+    color: var(--s-text) !important;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, .32) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .profile-section .saman-avatar-wrap .profile-upload-badge svg {
+    width: 14px !important;
+    height: 14px !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .profile-section .saman-ph-name {
+    display: block !important;
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    justify-self: center !important;
+    max-width: 100% !important;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    color: var(--s-text) !important;
+    line-height: 1.4 !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .profile-section .saman-level-pill {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    grid-column: 1 !important;
+    grid-row: 3 !important;
+    justify-self: center !important;
+    padding: 2px 10px !important;
+    border-radius: 999px !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    color: var(--s-accent) !important;
+    background: var(--s-accent-soft) !important;
+    border: 1px solid color-mix(in srgb, var(--s-accent) 40%, transparent) !important;
+    white-space: nowrap !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .profile-section .profile-access-note svg {
+    width: 14px !important;
+    height: 14px !important;
+    color: var(--s-accent) !important;
+    fill: none !important;
+    stroke: currentColor !important;
+    flex-shrink: 0 !important;
+    margin-top: 3px !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .profile-section .profile-access-note {
+    grid-column: 1 !important;
+    grid-row: 4 !important;
+    align-self: start !important;
+    display: flex !important;
+    align-items: flex-start !important;
+    gap: 7px !important;
+    margin: 2px 0 0 !important;
+    padding: 9px 10px !important;
+    border-radius: 12px !important;
+    background: var(--s-surface-2) !important;
+    border: 1px solid var(--s-border) !important;
+    color: var(--s-muted) !important;
+    font-size: 11.5px !important;
+    font-weight: 400 !important;
+    line-height: 1.6 !important;
+    text-align: right !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .profile-section > #profileName {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    align-self: center !important;
+    margin: 0 !important;
+    min-height: 44px !important;
+    padding: 0 13px !important;
+    border-radius: 12px !important;
+    font-size: 13.5px !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .profile-section > #profileBio {
+    grid-column: 2 !important;
+    grid-row: 2 / span 2 !important;
+    align-self: stretch !important;
+    margin: 0 !important;
+    min-height: 88px !important;
+    max-height: 140px !important;
+    padding: 11px 13px !important;
+    border-radius: 12px !important;
+    font-size: 13.5px !important;
+    line-height: 1.65 !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .profile-section .saman-form-hint {
+    display: block !important;
+    grid-column: 2 !important;
+    grid-row: 4 !important;
+    justify-self: start !important;
+    align-self: center !important;
+    margin: 0 !important;
+    font-size: 11.5px !important;
+    font-weight: 400 !important;
+    color: var(--s-muted) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .profile-section > #profileSaveBtn svg {
+    width: 15px !important;
+    height: 15px !important;
+    flex-shrink: 0 !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .profile-section > #profileSaveBtn {
+    grid-column: 2 !important;
+    grid-row: 4 !important;
+    justify-self: end !important;
+    align-self: center !important;
+    width: auto !important;
+    min-width: 124px !important;
+    height: 42px !important;
+    margin: 0 !important;
+    padding: 0 26px !important;
+    border-radius: 12px !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    background: var(--s-accent) !important;
+    border: 1px solid transparent !important;
+    color: #fff !important;
+  }
+  /* Bottom row: two equal bento cards (level + default tab) */
+  html body #settingsModal.settings-fullpage-overlay .settings-content[data-cat="profile"] .level-selector,
+  html body #settingsModal.settings-fullpage-overlay .settings-content[data-cat="profile"] .default-view-selector {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 20px !important;
+    border-radius: 22px !important;
+    background: var(--s-card-fill) !important;
+    border: 1px solid var(--s-border) !important;
+    box-shadow: var(--s-card-shadow) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-content[data-cat="profile"] .level-selector-title,
+  html body #settingsModal.settings-fullpage-overlay .settings-content[data-cat="profile"] .default-view-title {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    color: var(--s-text) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-content[data-cat="profile"] .level-selector-title svg,
+  html body #settingsModal.settings-fullpage-overlay .settings-content[data-cat="profile"] .default-view-title svg {
+    width: 16px !important;
+    height: 16px !important;
+    flex-shrink: 0 !important;
+    fill: none !important;
+    stroke: currentColor !important;
+    stroke-width: 1.9 !important;
+    stroke-linecap: round !important;
+    stroke-linejoin: round !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-content[data-cat="profile"] .level-selector-title svg,
+  html body #settingsModal.settings-fullpage-overlay .settings-content[data-cat="profile"] .default-view-title svg { color: var(--s-accent) !important; }
+  html body #settingsModal.settings-fullpage-overlay .settings-content[data-cat="profile"] .default-view-options {
+    flex-wrap: nowrap !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-content[data-cat="profile"] .default-view-opt {
+    flex: 1 1 0 !important;
+    padding: 6px 2px !important;
+    font-size: 12px !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-content[data-cat="profile"] .level-determine-btn {
+    margin: auto 0 0 0 !important;
+    height: 38px !important;
+    padding: 0 12px !important;
+    border-radius: 11px !important;
+    border: 1px dashed color-mix(in srgb, var(--s-accent) 55%, transparent) !important;
+    background: var(--s-accent-soft) !important;
+    color: var(--s-accent) !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transform: none !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-content[data-cat="profile"] .level-determine-btn:hover {
+    border-color: var(--s-accent) !important;
+    background: var(--s-accent-soft) !important;
+    transform: none !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-content[data-cat="profile"] .saman-bento-helper {
+    display: block !important;
+    margin: auto 0 0 0 !important;
+    font-size: 11.5px !important;
+    font-weight: 400 !important;
+    color: var(--s-muted) !important;
+    line-height: 1.5 !important;
+  }
+
+  /* ── «سیما و چیدمان»: mockup split layout (settings right, live preview left) ── */
+  html body #settingsModal.settings-fullpage-overlay.settings-with-preview .settings-content-wrap {
+    max-width: 1000px !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-content[data-cat="appearance"].active {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px !important;
+    direction: rtl !important;
+  }
+  /* Sub-tab pill (تم و رنگ / پس‌زمینه / نوارها / طرح / فونت) sits cleanly ABOVE cards (never overlapping) */
+  html body #settingsModal.settings-fullpage-overlay .settings-content[data-cat="appearance"] .saman-app-tabs-wrap {
+    position: relative !important;
+    top: auto !important;
+    z-index: 10 !important;
+    display: flex !important;
+    justify-content: center !important;
+    flex: none !important;
+    margin: 0 0 14px 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-content[data-cat="appearance"] .saman-app-body {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 390px) !important;
+    column-gap: 20px !important;
+    row-gap: 14px !important;
+    align-items: start !important;
+    direction: rtl !important;
+    width: 100% !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-content[data-cat="appearance"] .saman-app-body > .setting-group,
+  html body #settingsModal.settings-fullpage-overlay .settings-content[data-cat="appearance"] .saman-app-body > .saman-card,
+  html body #settingsModal.settings-fullpage-overlay .settings-content[data-cat="appearance"] .saman-app-body > .saman-tip {
+    grid-column: 1 !important;
+    min-width: 0 !important;
+    animation: none !important;
+  }
+
+  /* ── «نوارها و المان‌ها»: mockup grouped cards + sliding pill segments ── */
+  html body #settingsModal.settings-fullpage-overlay .saman-card {
+    border-radius: 22px !important;
+    background: var(--s-card-fill) !important;
+    border: 1px solid var(--s-border) !important;
+    box-shadow: var(--s-card-shadow) !important;
+    overflow: hidden !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-card-head {
+    padding: 12px 16px 10px !important;
+    border-bottom: .5px solid var(--s-sep) !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    color: var(--s-muted) !important;
+    text-align: right !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-row {
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    padding: 13px 16px !important;
+    transition: background-color .14s ease !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-row:hover {
+    background: color-mix(in srgb, var(--s-text) 4%, transparent) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-row + .saman-row::before {
+    content: '' !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 54px !important;
+    height: .5px !important;
+    background: var(--s-sep) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-row-lead {
+    display: flex !important;
+    align-items: center !important;
+    gap: 11px !important;
+    min-width: 0 !important;
+    flex: 1 !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-row-ic {
+    width: 28px !important;
+    height: 28px !important;
+    border-radius: 8px !important;
+    background: var(--s-surface-2) !important;
+    border: 1px solid var(--s-border) !important;
+    color: var(--s-muted) !important;
+    display: grid !important;
+    place-items: center !important;
+    flex-shrink: 0 !important;
+    transition: color .14s ease, border-color .14s ease !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-row:hover .saman-row-ic {
+    color: var(--s-accent) !important;
+    border-color: color-mix(in srgb, var(--s-accent) 40%, transparent) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-row-ic svg {
+    width: 15px !important;
+    height: 15px !important;
+    display: block !important;
+    fill: none !important;
+    stroke: currentColor !important;
+    stroke-width: 1.7 !important;
+    stroke-linecap: round !important;
+    stroke-linejoin: round !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-row-texts {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 1px !important;
+    min-width: 0 !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-row-title {
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    color: var(--s-text) !important;
+    line-height: 1.35 !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-row-sub {
+    font-size: 11px !important;
+    color: var(--s-muted) !important;
+    line-height: 1.4 !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-seg {
+    position: relative !important;
+    display: inline-grid !important;
+    grid-auto-flow: column !important;
+    grid-auto-columns: 1fr !important;
+    padding: 3px !important;
+    border-radius: 999px !important;
+    background: var(--s-surface-2) !important;
+    border: 1px solid var(--s-border) !important;
+    flex-shrink: 0 !important;
+    min-width: 0 !important;
+    width: auto !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-seg-thumb {
+    position: absolute !important;
+    top: 3px !important;
+    bottom: 3px !important;
+    right: 3px !important;
+    border-radius: 999px !important;
+    background: var(--s-surface-top) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28) !important;
+    transition: transform 280ms cubic-bezier(.22, 1, .36, 1), width 280ms cubic-bezier(.22, 1, .36, 1) !important;
+    pointer-events: none !important;
+    z-index: 1 !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-seg .saman-seg-btn {
+    position: relative !important;
+    z-index: 2 !important;
+    flex: none !important;
+    width: auto !important;
+    height: 28px !important;
+    min-height: 28px !important;
+    max-height: none !important;
+    padding: 0 12px !important;
+    border-radius: 999px !important;
+    border: 1px solid transparent !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--s-muted) !important;
+    font-size: 11.5px !important;
+    font-weight: 500 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    white-space: nowrap !important;
+    transform: none !important;
+    filter: none !important;
+    transition: color .16s ease !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-seg .saman-seg-btn:hover {
+    background: transparent !important;
+    color: var(--s-text) !important;
+    border-color: transparent !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-seg .saman-seg-btn.active {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    color: var(--s-text) !important;
+    font-weight: 600 !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-tip {
+    display: flex !important;
+    align-items: center !important;
+    gap: 7px !important;
+    padding: 0 6px !important;
+    font-size: 11.5px !important;
+    color: var(--s-muted) !important;
+    line-height: 1.5 !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-tip svg {
+    width: 14px !important;
+    height: 14px !important;
+    flex-shrink: 0 !important;
+    color: var(--s-accent) !important;
+    fill: none !important;
+    stroke: currentColor !important;
+    stroke-width: 1.7 !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-content[data-cat="appearance"] .saman-app-body > .settings-preview {
+    grid-column: 2 !important;
+    grid-row: 1 / span 30 !important;
+    position: sticky !important;
+    top: 132px !important;
+    align-self: start !important;
+    margin: 0 !important;
+    animation: samanPvSlideIn .55s cubic-bezier(.22, 1, .36, 1) both !important;
+  }
+  @keyframes samanPvSlideIn {
+    from { opacity: 0; transform: translateX(-56px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes samanSetIn {
+    from { opacity: 0; transform: translateX(26px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  @media (min-width: 961px) and (max-width: 1180px) {
+    html body #settingsModal.settings-fullpage-overlay .settings-content[data-cat="appearance"] .saman-app-body {
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
+    html body #settingsModal.settings-fullpage-overlay .settings-content[data-cat="appearance"] .saman-app-body > .settings-preview {
+      grid-column: 1 !important;
+      grid-row: auto !important;
+      position: static !important;
+      top: auto !important;
+    }
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-preview .preview-title {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 13px 16px !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    color: var(--s-text) !important;
+    border-bottom: 0.5px solid var(--s-sep) !important;
+    flex-shrink: 0 !important;
+    position: relative !important;
+    z-index: 2 !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-preview .preview-title svg {
+    width: 16px !important;
+    height: 16px !important;
+    color: var(--s-accent) !important;
+    flex-shrink: 0 !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-content[data-cat="appearance"] .settings-preview .preview-zone {
+    flex: 1 1 auto !important;
+    min-height: 290px !important;
+    padding: 18px !important;
+    gap: 12px !important;
+    overflow: hidden !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-content[data-cat="appearance"] .settings-content-wrap {
+    padding-left: 0 !important;
+  }
+
+  /* ── Keep «created by Studio Dahpat» pinned at bottom of right sidebar ─── */
+  html body #settingsModal.settings-fullpage-overlay .settings-tabs-col {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-tabs-col .settings-tabs {
+    flex: 1 1 auto !important;
+    overflow-y: auto !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-tabs-col .saman-sb-footer {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin-top: auto !important;
+    padding: 12px 14px !important;
+    border-top: 0.5px solid var(--s-sep) !important;
+    flex-shrink: 0 !important;
+    width: 100% !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-sb-footer .site-credit {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+    font-size: 11px !important;
+    color: var(--s-muted) !important;
+    opacity: 0.9 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-sb-footer .site-credit img {
+    width: 16px !important;
+    height: 16px !important;
+  }
+
+  /* ── Image 1: OLED pure black & Accent Color Swatches ──────────────────── */
+  html[data-oled="true"] body #settingsModal.settings-fullpage-overlay {
+    --s-bg: #000000 !important;
+    --s-sidebar: #050608 !important;
+    --s-surface: #0e1116 !important;
+    --s-surface-top: #141820 !important;
+    --s-surface-2: #181c24 !important;
+    --s-card-fill: linear-gradient(180deg, #12161e 0%, #0d1016 100%) !important;
+    --s-sep: rgba(255, 255, 255, 0.08) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay[data-elevation="flat"] {
+    --s-card-shadow: none !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay[data-elevation="elevated"] {
+    --s-card-shadow: 0 2px 6px rgba(0, 0, 0, 0.30), 0 18px 38px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+  }
+
+  .saman-swatches {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .saman-swatch {
+    position: relative;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--sw);
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms ease;
+  }
+  .saman-swatch:hover { transform: scale(1.08); }
+  .saman-swatch.active {
+    box-shadow: 0 0 0 3px var(--s-surface), 0 0 0 5px var(--sw);
+  }
+  .saman-swatch svg {
+    width: 14px;
+    height: 14px;
+    display: block;
+  }
+
+  /* ── Image 2: Surface preset pill inside «جنس و بافت سطوح» header ─────── */
+  .saman-card-head-row {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    padding: 10px 16px !important;
+  }
+  .saman-preset-seg {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.28);
+    border: 1px solid var(--s-border);
+  }
+  html[data-theme="lapis-light"] .saman-preset-seg,
+  html[data-theme="paper"] .saman-preset-seg {
+    background: rgba(15, 27, 51, 0.06);
+  }
+  .saman-preset-btn {
+    height: 26px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    color: var(--s-muted);
+    font-family: var(--font-text);
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+  }
+  .saman-preset-btn:hover { color: var(--s-text); }
+  .saman-preset-btn.active {
+    background: var(--s-accent, #2f8cff);
+    color: #ffffff;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(47, 140, 255, 0.35);
+  }
+
+  /* Crisp sliding pill segments — ONLY .saman-seg-thumb draws the active pill */
+  html body #settingsModal.settings-fullpage-overlay .saman-seg {
+    position: relative !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0 !important;
+    padding: 3px !important;
+    border-radius: 999px !important;
+    background: rgba(0, 0, 0, 0.26) !important;
+    border: 1px solid var(--s-border) !important;
+    flex-shrink: 0 !important;
+  }
+  html[data-theme="lapis-light"] body #settingsModal.settings-fullpage-overlay .saman-seg,
+  html[data-theme="paper"] body #settingsModal.settings-fullpage-overlay .saman-seg {
+    background: rgba(15, 27, 51, 0.06) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-seg .saman-seg-thumb {
+    position: absolute !important;
+    top: 3px !important;
+    bottom: 3px !important;
+    right: 3px !important;
+    border-radius: 999px !important;
+    background: var(--s-surface-top) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.26) !important;
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), width 280ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+    pointer-events: none !important;
+    z-index: 1 !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-seg .saman-seg-btn.active {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    color: var(--s-text) !important;
+    font-weight: 600 !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-seg-wrap {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+    border-radius: 16px !important;
+    padding: 5px !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-seg-wrap .saman-seg-thumb {
+    display: none !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-seg-wrap .saman-seg-btn.active {
+    background: var(--s-surface-top) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24) !important;
+  }
+
+  /* ── Oval glass header above ALL settings sections (NO status pill) ─────── */
+  html body #settingsModal.settings-fullpage-overlay #samanStatusPill,
+  html body #settingsModal.settings-fullpage-overlay .saman-status-pill {
+    display: none !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-dt-header {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 14px !important;
+    position: sticky !important;
+    top: 14px !important;
+    z-index: 30 !important;
+    height: 64px !important;
+    padding: 0 12px 0 14px !important;
+    margin: 14px 18px 14px 18px !important;
+    border-radius: 999px !important;
+    background: var(--s-glass) !important;
+    backdrop-filter: blur(22px) saturate(160%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+    border: 1px solid var(--s-border) !important;
+    box-shadow: var(--s-shadow) !important;
+    flex-shrink: 0 !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-dth-right {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    min-width: 0 !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-dth-texts {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 1px !important;
+    min-width: 0 !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-dth-title {
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    color: var(--s-text) !important;
+    line-height: 1.25 !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-dth-sub {
+    font-size: 12px !important;
+    color: var(--s-muted) !important;
+    line-height: 1.3 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-sq {
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: 12px !important;
+    display: grid !important;
+    place-items: center !important;
+    color: #ffffff !important;
+    flex-shrink: 0 !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-sq svg {
+    width: 19px !important;
+    height: 19px !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-sq.sq-lapis { background: #3b82f6 !important; }
+  html body #settingsModal.settings-fullpage-overlay .saman-sq.sq-teal { background: #14b8a6 !important; }
+  html body #settingsModal.settings-fullpage-overlay .saman-sq.sq-amber { background: #d97706 !important; }
+  html body #settingsModal.settings-fullpage-overlay .saman-sq.sq-slate { background: #64748b !important; }
+  html body #settingsModal.settings-fullpage-overlay .saman-sq.sq-rose { background: #e11d48 !important; }
+  html body #settingsModal.settings-fullpage-overlay .saman-sq.sq-graphite { background: #4b5563 !important; }
+  html body #settingsModal.settings-fullpage-overlay .saman-dth-close {
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: 50% !important;
+    display: grid !important;
+    place-items: center !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid var(--s-border) !important;
+    color: var(--s-muted) !important;
+    cursor: pointer !important;
+    flex-shrink: 0 !important;
+    transition: background-color 150ms ease, color 150ms ease, transform 150ms ease !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-dth-close:hover {
+    color: var(--s-text) !important;
+    background: rgba(255, 255, 255, 0.11) !important;
+  }
+
+  /* ── Keep content & header cleanly centered on EVERY tab ─────────────────── */
+  html body #settingsModal.settings-fullpage-overlay .settings-left {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    max-width: 900px !important;
+    margin: 0 auto !important;
+    padding: 0 24px 90px 24px !important;
+    padding-left: 24px !important;
+    overflow-y: auto !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay.saman-pv-open .settings-left {
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 24px 90px calc(clamp(310px, 27vw, 380px) + 40px) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay.saman-pv-open .settings-content[data-cat="appearance"] .settings-content-wrap {
+    padding-left: 0 !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-row-stack {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-row-stack .saman-row-lead {
+    width: 100% !important;
+    justify-content: flex-start !important;
+    text-align: right !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-seg.saman-seg-full {
+    display: flex !important;
+    width: 100% !important;
+    justify-content: space-between !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-seg.saman-seg-full .saman-seg-btn {
+    flex: 1 1 0 !important;
+    text-align: center !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-dt-header {
+    width: 100% !important;
+    margin: 16px 0 18px 0 !important;
+    top: 16px !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-content[data-cat="appearance"] .saman-app-body {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px !important;
+    width: 100% !important;
+  }
+  /* ── Smooth slide IN / OUT live preview on the LEFT (appearance only) ──── */
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel {
+    display: flex !important;
+    flex-direction: column !important;
+    position: fixed !important;
+    top: 16px !important;
+    left: 16px !important;
+    bottom: 16px !important;
+    width: clamp(310px, 27vw, 380px) !important;
+    max-width: 380px !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border-radius: 28px !important;
+    border: 1px solid var(--s-border) !important;
+    background: var(--bg-base, var(--s-bg)) !important;
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+    overflow: hidden !important;
+    z-index: 40 !important;
+    opacity: 0 !important;
+    transform: translateX(-115%) !important;
+    pointer-events: none !important;
+    transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay.saman-pv-open #settingsPreviewPanel {
+    opacity: 1 !important;
+    transform: translateX(0) !important;
+    pointer-events: auto !important;
+  }
+  /* Redesigned realistic mini-app preview zone */
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .preview-zone {
+    flex: 1 1 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    padding: 16px !important;
+    margin: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background-color: var(--bg-base, var(--s-bg)) !important;
+    background-image: var(--bg-ambient, none) !important;
+    overflow: hidden !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-header {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 9px 14px !important;
+    border-radius: 999px !important;
+    background: var(--glass, var(--s-glass)) !important;
+    border: 1px solid var(--border, var(--s-border)) !important;
+    box-shadow: var(--shadow-island, var(--s-shadow)) !important;
+    backdrop-filter: blur(18px) !important;
+    -webkit-backdrop-filter: blur(18px) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-msg {
+    max-width: 84% !important;
+    padding: 10px 14px !important;
+    border-radius: var(--bubble-radius, 18px) !important;
+    font-size: var(--font-size-base, 14px) !important;
+    line-height: 1.65 !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-msg.user {
+    align-self: flex-start !important;
+    background: var(--accent, var(--s-accent)) !important;
+    color: #ffffff !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-msg.bot {
+    align-self: flex-end !important;
+    background: var(--bubble-bot-bg, var(--s-surface-2)) !important;
+    color: var(--text, var(--s-text)) !important;
+    border: 1px solid var(--border, var(--s-border)) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-input-bar {
+    padding: 11px 16px !important;
+    border-radius: 999px !important;
+    background: var(--card-bg, var(--s-surface)) !important;
+    border: 1px solid var(--border, var(--s-border)) !important;
+    color: var(--muted, var(--s-muted)) !important;
+    font-size: 12.5px !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-nav-preview {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-around !important;
+    padding: 7px 10px !important;
+    border-radius: 999px !important;
+    background: var(--glass, var(--s-glass)) !important;
+    border: 1px solid var(--border, var(--s-border)) !important;
+    box-shadow: var(--shadow-island, var(--s-shadow)) !important;
+    backdrop-filter: blur(18px) !important;
+    -webkit-backdrop-filter: blur(18px) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .sfp-sidebar-actions {
+    display: none !important;
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════════
+     FINAL POLISH OVERRIDE:
+     1. Full-width scroll container so scrollbar sits at far LEFT edge & matches theme
+     2. Pixel-perfect equal width between oval header and all cards below
+     3. Equal 100% card widths inside «سیما و چیدمان»
+     4. Real, non-overlapping mini-app live preview panel on the LEFT
+     ══════════════════════════════════════════════════════════════════════════ */
+  html body #settingsModal.settings-fullpage-overlay .settings-left {
+    flex: 1 1 auto !important;
+    width: auto !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 24px 96px 24px !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    box-sizing: border-box !important;
+    scrollbar-width: thin !important;
+    scrollbar-color: var(--s-sep) transparent !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-left::-webkit-scrollbar {
+    width: 7px !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-left::-webkit-scrollbar-track {
+    background: transparent !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-left::-webkit-scrollbar-thumb {
+    background: rgba(148, 184, 230, 0.24) !important;
+    border-radius: 999px !important;
+    border: 2px solid transparent !important;
+    background-clip: padding-box !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-left::-webkit-scrollbar-thumb:hover {
+    background: rgba(148, 184, 230, 0.42) !important;
+    background-clip: padding-box !important;
+  }
+  html[data-theme="lapis-light"] body #settingsModal.settings-fullpage-overlay .settings-left::-webkit-scrollbar-thumb,
+  html[data-theme="paper"] body #settingsModal.settings-fullpage-overlay .settings-left::-webkit-scrollbar-thumb {
+    background: rgba(28, 33, 43, 0.20) !important;
+    background-clip: padding-box !important;
+  }
+
+  /* When preview is open on appearance, give left safe space without breaking alignment */
+  html body #settingsModal.settings-fullpage-overlay.saman-pv-open .settings-left {
+    padding: 0 24px 96px calc(clamp(310px, 26vw, 376px) + 32px) !important;
+    align-items: center !important;
+  }
+
+  /* Header & content wrap share EXACT same column width */
+  html body #settingsModal.settings-fullpage-overlay .saman-dt-header,
+  html body #settingsModal.settings-fullpage-overlay #settingsContentWrap {
+    width: 100% !important;
+    max-width: 820px !important;
+    margin-inline: auto !important;
+    padding-inline: 0 !important;
+    box-sizing: border-box !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-dt-header {
+    margin-top: 16px !important;
+    margin-bottom: 16px !important;
+  }
+
+  /* Force EVERY card inside «سیما و چیدمان» to full 100% width */
+  html body #settingsModal.settings-fullpage-overlay .settings-content,
+  html body #settingsModal.settings-fullpage-overlay .settings-content[data-cat="appearance"] .saman-app-body,
+  html body #settingsModal.settings-fullpage-overlay .settings-content[data-cat="appearance"] .saman-app-body > .setting-group,
+  html body #settingsModal.settings-fullpage-overlay .settings-content[data-cat="appearance"] .saman-app-body > .saman-card,
+  html body #settingsModal.settings-fullpage-overlay .settings-content[data-cat="appearance"] .saman-app-body > .saman-oled-accent-card,
+  html body #settingsModal.settings-fullpage-overlay .settings-content[data-cat="appearance"] .saman-app-body > .saman-tip {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    align-self: stretch !important;
+    box-sizing: border-box !important;
+    margin-inline: 0 !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-content[data-cat="appearance"] .saman-app-tabs-wrap {
+    width: 100% !important;
+    display: flex !important;
+    justify-content: center !important;
+    margin: 0 0 14px 0 !important;
+  }
+
+  /* ── Real mini-app Live Preview Panel (zero overlap, full height) ──────── */
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel {
+    top: 16px !important;
+    left: 16px !important;
+    bottom: 16px !important;
+    width: clamp(310px, 26vw, 376px) !important;
+    max-width: 376px !important;
+    border-radius: 28px !important;
+    background: var(--card-solid, var(--s-surface)) !important;
+    border: 1px solid var(--border-strong, var(--s-border)) !important;
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .preview-title {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 13px 16px !important;
+    border-bottom: 0.5px solid var(--s-sep) !important;
+    background: var(--glass, var(--s-glass)) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-title-lead {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--s-text);
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 22px;
+    padding: 0 9px;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.32);
+    color: #34d399;
+    font-size: 10.5px;
+    font-weight: 600;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #34d399;
+    box-shadow: 0 0 8px #34d399;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .preview-zone {
+    position: relative !important;
+    flex: 1 1 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    gap: 14px !important;
+    padding: 14px !important;
+    background-color: var(--bg-base, var(--s-bg)) !important;
+    background-image: var(--bg-ambient, none) !important;
+    overflow: hidden !important;
+    min-height: 0 !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-header {
+    position: relative !important;
+    z-index: 3 !important;
+    flex-shrink: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 9px !important;
+    padding: 9px 12px !important;
+    border-radius: 999px !important;
+    background: var(--glass, var(--s-glass)) !important;
+    border: 1px solid var(--border, var(--s-border)) !important;
+    box-shadow: var(--shadow-island, var(--s-shadow)) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-header-copy {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-header-sub {
+    font-size: 9.5px;
+    color: var(--muted, var(--s-muted));
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-header-pill {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--accent, var(--s-accent));
+    background: var(--accent-soft, var(--s-accent-soft));
+    padding: 3px 9px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-chat-stream {
+    position: relative !important;
+    z-index: 3 !important;
+    flex: 1 1 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    gap: 14px !important;
+    overflow-y: auto !important;
+    padding: 4px 2px !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-msg-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-row-user { align-items: flex-start; }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-row-bot  { align-items: flex-end; }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-msg {
+    position: relative !important;
+    max-width: 90% !important;
+    padding: 10px 13px !important;
+    border-radius: var(--bubble-radius, 18px) !important;
+    font-size: clamp(11.5px, calc(var(--font-size-base, 14px) * 0.85), 15px) !important;
+    line-height: 1.65 !important;
+    margin: 0 !important;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-msg-bot-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    margin-bottom: 4px;
+    color: var(--accent, var(--s-accent));
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-bot-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent, var(--s-accent));
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-msg-quote {
+    margin-top: 6px;
+    padding: 6px 9px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.05);
+    border-right: 2px solid var(--accent, var(--s-accent));
+    font-size: 0.92em;
+    color: var(--muted, var(--s-muted));
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-msg-time {
+    font-size: 9.5px;
+    color: var(--soft, var(--s-muted));
+    padding: 0 6px;
+  }
+  /* Neutralize ALL legacy position:absolute on input bar and nav dock */
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-bottom-stack {
+    position: relative !important;
+    z-index: 4 !important;
+    flex-shrink: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 9px !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-input-bar-zone {
+    position: relative !important;
+    inset: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    right: auto !important;
+    width: 100% !important;
+    pointer-events: auto !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-input-bar {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 7px 14px 7px 7px !important;
+    border-radius: 999px !important;
+    background: var(--card-bg, var(--s-surface)) !important;
+    border: 1px solid var(--border, var(--s-border)) !important;
+    color: var(--muted, var(--s-muted)) !important;
+    font-size: 11.5px !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-send-dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--accent, var(--s-accent));
+    color: #fff;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-send-dot svg {
+    width: 14px;
+    height: 14px;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-nav-preview {
+    position: relative !important;
+    inset: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    right: auto !important;
+    transform: none !important;
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-around !important;
+    padding: 7px 8px !important;
+    border-radius: 999px !important;
+    background: var(--glass, var(--s-glass)) !important;
+    border: 1px solid var(--border, var(--s-border)) !important;
+    box-shadow: var(--shadow-island, var(--s-shadow)) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-nav-preview-item {
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 50% !important;
+    background: transparent !important;
+    color: var(--muted, var(--s-muted)) !important;
+    display: grid !important;
+    place-items: center !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-nav-preview-item svg {
+    width: 17px !important;
+    height: 17px !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-nav-preview-item.active {
+    background: var(--accent-soft, var(--s-accent-soft)) !important;
+    color: var(--accent, var(--s-accent)) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-nav-preview-item.fab {
+    width: 36px !important;
+    height: 36px !important;
+    background: var(--accent-grad, var(--s-accent)) !important;
+    color: #fff !important;
+    box-shadow: 0 6px 16px rgba(56, 189, 248, 0.35) !important;
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════════
+     v1.0.9 FINAL: Bottom-Center 3-Screen Real Live Preview, Sliding Accent
+     Preset Thumb, Clean Header Clipping, Upgraded Privacy/About & Micro-Anim
+     ══════════════════════════════════════════════════════════════════════════ */
+
+  /* 1. Never let anything poke outside oval header or card headers */
+  html body #settingsModal.settings-fullpage-overlay .saman-dt-header {
+    overflow: hidden !important;
+    padding: 0 14px !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-card {
+    overflow: hidden !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-card-head-row {
+    padding: 10px 18px !important;
+    overflow: hidden !important;
+  }
+
+  /* 2. Blue sliding thumb for «همه ساده | ترکیبی | همه شیشه‌ای» */
+  html body #settingsModal.settings-fullpage-overlay .saman-preset-seg .saman-seg-thumb.saman-accent-thumb {
+    background: var(--s-accent, #2f8cff) !important;
+    border-color: transparent !important;
+    box-shadow: 0 4px 14px rgba(47, 140, 255, 0.38) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-preset-seg .saman-seg-btn.active {
+    color: #ffffff !important;
+  }
+
+  /* 3. Micro entrance animation ONLY when switching between settings tabs */
+  @keyframes samanTabCardIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-content.saman-tab-enter > * {
+    animation: samanTabCardIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-content.saman-tab-enter > *:nth-child(2) { animation-delay: 35ms !important; }
+  html body #settingsModal.settings-fullpage-overlay .settings-content.saman-tab-enter > *:nth-child(3) { animation-delay: 70ms !important; }
+  html body #settingsModal.settings-fullpage-overlay .settings-content.saman-tab-enter > *:nth-child(4) { animation-delay: 105ms !important; }
+
+  /* 4. Upgraded Privacy & Utility UI classes */
+  .saman-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    height: 22px; padding: 0 10px; border-radius: 999px;
+    font-size: 11px; font-weight: 600;
+    background: rgba(255, 255, 255, 0.06); border: 1px solid var(--s-border); color: var(--s-muted);
+  }
+  .saman-badge.emerald {
+    background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.30); color: #34d399;
+  }
+  .saman-pass-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .saman-btn {
+    height: 34px; padding: 0 14px; border-radius: 10px;
+    font-size: 12px; font-weight: 600;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--s-surface-top); border: 1px solid var(--s-border); color: var(--s-text);
+    cursor: pointer; transition: border-color 140ms ease, background-color 140ms ease;
+  }
+  .saman-btn:hover { border-color: var(--s-accent); }
+  .saman-btn-danger {
+    height: 34px; padding: 0 14px; border-radius: 10px;
+    font-size: 12px; font-weight: 600;
+    background: rgba(244, 63, 94, 0.12); border: 1px solid rgba(244, 63, 94, 0.30); color: #fb7185;
+    cursor: pointer;
+  }
+  .saman-btn-danger:hover { background: rgba(244, 63, 94, 0.22); }
+  .saman-danger-card {
+    border-radius: 22px; overflow: hidden;
+    background: rgba(244, 63, 94, 0.07);
+    border: 1px solid rgba(244, 63, 94, 0.25);
+  }
+
+  /* 5. LEFT Column, VERTICALLY CENTERED 3-Screen Real Live Preview Showcase */
+  html body #settingsModal.settings-fullpage-overlay.saman-pv-open .settings-left {
+    padding: 0 24px 96px calc(clamp(320px, 27vw, 390px) + 34px) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel {
+    position: fixed !important;
+    top: 50% !important;
+    bottom: auto !important;
+    left: 20px !important;
+    width: clamp(320px, 27vw, 390px) !important;
+    max-width: 390px !important;
+    height: min(520px, calc(100dvh - 80px)) !important;
+    transform: translate(-115%, -50%) !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    border-radius: 26px !important;
+    z-index: 48 !important;
+    transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay.saman-pv-open #settingsPreviewPanel {
+    transform: translate(0, -50%) !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .preview-title {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    padding: 12px 14px !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-screen-seg {
+    width: 100% !important;
+    display: flex !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-screen-seg .saman-seg-btn {
+    flex: 1 1 0 !important;
+    height: 26px !important;
+    min-height: 26px !important;
+    font-size: 11px !important;
+    padding: 0 6px !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-home-bento {
+    grid-template-columns: 1fr !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-screen-tavan {
+    flex-direction: column !important;
+    text-align: center !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-tavan-pills {
+    justify-content: center !important;
+  }
+
+  /* 6. Privacy password fields + eye toggle */
+  .saman-field { display: flex; flex-direction: column; gap: 6px; }
+  .saman-field-lbl { font-size: 12px; font-weight: 600; color: var(--s-muted); }
+  .saman-pw-wrap { position: relative; }
+  .saman-pw-wrap .password-input { width: 100%; padding-left: 38px !important; letter-spacing: 0.14em; }
+  .saman-pw-eye {
+    position: absolute; left: 8px; top: 50%; transform: translateY(-50%);
+    width: 26px; height: 26px; border-radius: 8px;
+    border: none; background: transparent; color: var(--s-muted);
+    display: grid; place-items: center; cursor: pointer;
+  }
+  .saman-pw-eye:hover { color: var(--s-text); background: rgba(255,255,255,0.06); }
+  .saman-pw-eye svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* 7. About section: hero, symmetric founders cards (roles BELOW), 2x2 contact grid */
+  .saman-about-hero { padding: 20px 22px !important; }
+  .saman-app-emblem {
+    width: 52px; height: 52px; border-radius: 15px;
+    background: var(--s-accent-soft); border: 1px solid rgba(56,189,248,0.28);
+    color: var(--s-accent); display: grid; place-items: center; flex-shrink: 0;
+  }
+  .saman-badge.accent {
+    background: var(--s-accent-soft); border-color: rgba(56,189,248,0.32); color: var(--s-accent);
+  }
+  .saman-sec-head {
+    font-size: 12px; font-weight: 600; color: var(--s-muted);
+    padding: 4px 8px 0; margin-bottom: -6px;
+  }
+  .saman-founders-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;
+  }
+  .saman-founder-card {
+    padding: 18px 20px !important;
+    display: flex !important; flex-direction: column !important; gap: 14px !important;
+    align-items: stretch !important;
+  }
+  .saman-founder-head {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .saman-monogram {
+    width: 44px; height: 44px; border-radius: 13px;
+    font-size: 14px; font-weight: 700; display: grid; place-items: center;
+    flex-shrink: 0; color: #fff;
+  }
+  .saman-monogram.mono-blue { background: #365985; }
+  .saman-monogram.mono-ochre { background: #9c6a2c; }
+  .saman-role-tags {
+    display: flex; flex-wrap: wrap; gap: 7px;
+  }
+  .saman-role-tag {
+    padding: 5px 10px; border-radius: 9px;
+    background: rgba(255, 255, 255, 0.045); border: 0.5px solid var(--s-border);
+    font-size: 11.5px; color: var(--s-muted); line-height: 1.4;
+  }
+  .saman-contact-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
+  }
+  .saman-contact-tile {
+    padding: 13px 14px; border-radius: 18px;
+    background: var(--s-card-fill); border: 1px solid var(--s-border);
+    box-shadow: var(--s-card-shadow);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    cursor: pointer; transition: border-color 140ms ease, background-color 140ms ease;
+  }
+  .saman-contact-tile:hover { border-color: var(--s-accent); }
+  .saman-contact-tile.copied .saman-copy-ic { color: #34d399; }
+  .saman-ct-lead { display: flex; align-items: center; gap: 11px; min-width: 0; }
+  .saman-ct-title { font-size: 12.5px; font-weight: 600; color: var(--s-text); }
+  .saman-ct-val { font-size: 11.5px; color: var(--s-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .saman-copy-ic { color: var(--s-muted); flex-shrink: 0; display: grid; place-items: center; }
+  .saman-sq.sq-sky { background: #2c8bc2 !important; }
+
+  /* 3-screen switching & interior styles for the left vertically-centered preview */
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-screen {
+    display: none; flex: 1 1 auto; min-height: 0;
+    flex-direction: column; justify-content: space-between; gap: 10px;
+    position: relative; z-index: 3;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel[data-pv-screen="chat"] .pv-screen-chat,
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel[data-pv-screen="home"] .pv-screen-home,
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel[data-pv-screen="tavan"] .pv-screen-tavan {
+    display: flex;
+  }
+  .pv-home-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .pv-home-hi { font-size: 13.5px; font-weight: 700; color: var(--text, var(--s-text)); }
+  .pv-home-sub { font-size: 11px; color: var(--muted, var(--s-muted)); }
+  .pv-home-bento { display: flex; flex-direction: column; gap: 9px; }
+  .pv-bento-card {
+    padding: 11px 13px; border-radius: 16px;
+    background: var(--card-bg, var(--s-surface)); border: 1px solid var(--border, var(--s-border));
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .pv-bento-accent { border-color: var(--accent, var(--s-accent)); }
+  .pv-b-lbl { font-size: 10px; color: var(--muted, var(--s-muted)); }
+  .pv-b-val { font-size: 13px; font-weight: 700; color: var(--text, var(--s-text)); }
+  .pv-b-sub { font-size: 10px; color: var(--accent, var(--s-accent)); }
+  .pv-b-bar { height: 5px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 4px; }
+  .pv-b-bar i { display: block; height: 100%; background: var(--accent, var(--s-accent)); border-radius: 999px; }
+  .pv-screen-tavan { align-items: center !important; justify-content: center !important; gap: 18px !important; text-align: center !important; }
+  .pv-tavan-orb { position: relative; width: 88px; height: 88px; display: grid; place-items: center; flex-shrink: 0; }
+  .pv-orb-ring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--accent, var(--s-accent)); opacity: 0.35; }
+  .pv-orb-core { width: 64px; height: 64px; border-radius: 50%; background: var(--accent-grad, var(--s-accent)); display: grid; place-items: center; box-shadow: 0 8px 24px rgba(56,189,248,0.35); }
+  .pv-orb-core svg { width: 28px; height: 28px; }
+  .pv-tavan-info { display: flex; flex-direction: column; gap: 7px; align-items: center; }
+  .pv-tavan-pills { display: flex; gap: 6px; justify-content: center; }
+
+  /* Hide top preview switcher; clicking REAL 3-button bottom nav dock drives screen switching */
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-screen-seg {
+    display: none !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .preview-title {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-nav-preview-item {
+    cursor: pointer !important;
+    width: auto !important;
+    min-width: 68px !important;
+    height: 36px !important;
+    padding: 0 12px !important;
+    border-radius: 999px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    transition: background-color 160ms ease, color 160ms ease !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-nav-preview-item:hover {
+    color: var(--text, var(--s-text)) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-nav-preview-item.active {
+    background: var(--accent-soft, var(--s-accent-soft)) !important;
+    color: var(--accent, var(--s-accent)) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-nav-preview-item.pv-nav-center {
+    background: var(--accent-grad, var(--s-accent)) !important;
+    color: #ffffff !important;
+    box-shadow: 0 6px 16px color-mix(in srgb, var(--accent, #38bdf8) 40%, transparent) !important;
+  }
+  /* Remove dashed/dotted underlines in Font tab globally */
+  html body #settingsModal.settings-fullpage-overlay .settings-content[data-cat="appearance"] .group-subtitle,
+  html body #settingsModal.settings-fullpage-overlay .settings-content[data-cat="appearance"] .group-subtitle::after,
+  html body #settingsModal.settings-fullpage-overlay .settings-content[data-cat="appearance"] .group-subtitle::before {
+    border: none !important;
+    border-bottom: none !important;
+    background: none !important;
+    display: block !important;
+    content: none !important;
+  }
+  /* Global theme/accent sync on bottom nav dock & planner primary buttons */
+  html body .bottom-nav-btn.active {
+    color: var(--accent) !important;
+  }
+  html body .bottom-nav-btn .tg-nav-pill {
+    background: var(--accent-soft) !important;
+  }
+  html body .pb-btn-primary,
+  html body .planner-add-btn,
+  html body .planner-fab {
+    background: var(--accent) !important;
+    border-color: transparent !important;
+    color: #ffffff !important;
+  }
+
+  /* ── Redesigned minimal «پس‌زمینه» & «طرح» cards ───────────────────────── */
+  .saman-bg-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    padding: 14px 16px;
+  }
+  .saman-pat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    padding: 14px 16px;
+  }
+  .saman-bg-tile,
+  .saman-pat-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px;
+    border-radius: 16px;
+    background: var(--s-surface-2);
+    border: 1.5px solid transparent;
+    cursor: pointer;
+    text-align: center;
+    transition: border-color 160ms ease, background-color 160ms ease, transform 140ms ease;
+  }
+  html[data-theme="lapis-light"] .saman-bg-tile,
+  html[data-theme="paper"] .saman-bg-tile,
+  html[data-theme="lapis-light"] .saman-pat-tile,
+  html[data-theme="paper"] .saman-pat-tile {
+    background: rgba(15, 27, 51, 0.04);
+  }
+  .saman-bg-tile:hover,
+  .saman-pat-tile:hover {
+    border-color: var(--s-border);
+  }
+  .saman-bg-tile.active,
+  .saman-pat-tile.active {
+    border-color: var(--s-accent);
+    background: var(--s-accent-soft);
+  }
+  .saman-bg-thumb,
+  .saman-pat-thumb {
+    position: relative;
+    height: 58px;
+    width: 100%;
+    border-radius: 11px;
+    border: 0.5px solid var(--s-border);
+    overflow: hidden;
+    background-color: var(--s-bg);
+  }
+  /* Minimal upload button row matching Saman rows */
+  .saman-upload-zone {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 15px;
+    border: 1px solid var(--s-border);
+    background: var(--s-surface-2);
+    cursor: pointer;
+    transition: border-color 160ms ease, background-color 160ms ease;
+  }
+  /* Ensure real app #patternLayer is fixed & visible */
+  html body #patternLayer.pattern-layer {
+    position: fixed !important;
+    inset: 0 !important;
+    pointer-events: none !important;
+    z-index: 0 !important;
+  }
+  .saman-upload-zone:hover {
+    border-color: var(--s-accent);
+    background: var(--s-accent-soft);
+  }
+  .saman-upload-ic {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: var(--s-accent-soft);
+    color: var(--s-accent);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .saman-upload-ic svg { width: 19px; height: 19px; }
+  .saman-upload-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .saman-upload-copy strong { font-size: 13px; color: var(--s-text); }
+  .saman-upload-copy small { font-size: 11px; color: var(--s-muted); }
+  /* Pattern color dots & compact pickers */
+  .saman-pat-presets {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .saman-pat-dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: transform 140ms ease, box-shadow 140ms ease;
+  }
+  .saman-pat-dot:hover { transform: scale(1.1); }
+  .saman-pat-dot.active {
+    box-shadow: 0 0 0 2px var(--s-surface), 0 0 0 4px var(--s-accent);
+  }
+  .saman-dual-pick {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .saman-color-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 10px 4px 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid var(--s-border);
+    font-size: 11.5px;
+    color: var(--s-text);
+    cursor: pointer;
+  }
+  .saman-color-chip input[type="color"] {
+    width: 20px;
+    height: 20px;
+    border: none;
+    border-radius: 50%;
+    padding: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .saman-sl-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .saman-sl-badge {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--s-accent);
+    background: var(--s-accent-soft);
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+  }
+  .saman-slider-block {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* ── v1.1.5 FIXES: Bg checkmark badge, upload align, sliders, preview chrome ── */
+  html body #settingsModal.settings-fullpage-overlay .saman-tile-check {
+    position: absolute !important;
+    top: 7px !important;
+    left: 7px !important;
+    width: 20px !important;
+    height: 20px !important;
+    border-radius: 50% !important;
+    background: var(--s-accent, #818cf8) !important;
+    display: grid !important;
+    place-items: center !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
+    z-index: 2 !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-tile-check svg {
+    width: 11px !important;
+    height: 11px !important;
+    display: block !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-bg-name {
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+    color: var(--s-text) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-upload-zone {
+    justify-content: flex-start !important;
+    text-align: right !important;
+    width: 100% !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-upload-copy {
+    align-items: flex-start !important;
+    text-align: right !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-slider-block input[type="range"] {
+    width: 100% !important;
+    accent-color: var(--s-accent, #818cf8) !important;
+    cursor: pointer !important;
+  }
+
+  /* Clean live preview title bar (no clipping) */
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .preview-title {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 12px 16px !important;
+    gap: 8px !important;
+    overflow: hidden !important;
+    border-bottom: 0.5px solid var(--s-sep) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-title-lead {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 7px !important;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    color: var(--s-text) !important;
+    white-space: nowrap !important;
+    width: 100% !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-title-lead svg {
+    width: 15px !important;
+    height: 15px !important;
+    color: var(--s-accent) !important;
+    flex-shrink: 0 !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-live-badge {
+    margin-right: auto !important;
+    flex-shrink: 0 !important;
+  }
+  /* Clean preview header & remove old orange pencil pseudo-element on .pv-input-bar */
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-header {
+    padding: 8px 12px !important;
+    text-align: right !important;
+    justify-content: flex-start !important;
+    gap: 10px !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-header-copy {
+    align-items: flex-start !important;
+    text-align: right !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-input-bar {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 6px 14px 6px 6px !important;
+    gap: 8px !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-input-bar::before,
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel .pv-input-bar::after {
+    content: none !important;
+    display: none !important;
+  }
+}
+
+/* Hide mobile back button on desktop */
+.saman-mob-back { display: none !important; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   MOBILE RESPONSIVE (<= 960px): Exact 2-Page RTL Push/Pop «سامان» Experience
+   Page 0 (Root): Oval «سامان» header + profile tile + grouped cards + footer
+   Page 1 (Detail): Slide-in from left with circular Back button & full cards
+   ══════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 960px) {
+  html body #settingsModal.settings-fullpage-overlay {
+    padding: 0 !important;
+    background: var(--bg-base, #070e1e) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-fullpage {
+    position: relative !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    border-radius: 0 !important;
+    border: none !important;
+    background: var(--bg-base, #070e1e) !important;
+    overflow: hidden !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-body {
+    position: relative !important;
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+  /* Hide desktop preview panel and old floating close on mobile */
+  html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel,
+  html body #settingsModal.settings-fullpage-overlay .sfp-floating-close {
+    display: none !important;
+  }
+
+  /* ── Page 0: Root Menu (.settings-tabs-col) ───────────────────────────── */
+  html body #settingsModal.settings-fullpage-overlay .settings-tabs-col {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 14px 14px 20px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px !important;
+    background: var(--bg-base, #070e1e) !important;
+    border: none !important;
+    border-radius: 0 !important;
+    overflow-y: auto !important;
+    z-index: 2 !important;
+    transition: transform 320ms cubic-bezier(0.32, 0.72, 0, 1), opacity 240ms ease !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay[data-mob-depth="1"] .settings-tabs-col {
+    transform: translateX(22%) !important;
+    opacity: 0.45 !important;
+    pointer-events: none !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .sfp-sidebar-head {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    flex-shrink: 0 !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .sfp-title-pill {
+    width: 100% !important;
+    max-width: 220px !important;
+    height: 44px !important;
+    padding: 0 18px !important;
+    border-radius: 999px !important;
+    background: var(--glass, rgba(18, 28, 48, 0.85)) !important;
+    backdrop-filter: blur(20px) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
+    border: 1px solid var(--border, rgba(255, 255, 255, 0.1)) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .sfp-title-sub {
+    display: none !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .sfp-title-main {
+    font-size: 15.5px !important;
+    font-weight: 700 !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-tabs {
+    flex: 1 1 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    overflow-y: auto !important;
+  }
+  /* Grouped cards on mobile root matching screenshot */
+  html body #settingsModal.settings-fullpage-overlay .saman-nav-group {
+    display: block !important;
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+    color: var(--muted, #8e9db8) !important;
+    padding: 4px 10px 0 !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-nav-card {
+    display: flex !important;
+    flex-direction: column !important;
+    border-radius: 20px !important;
+    background: var(--card-solid, #111e3a) !important;
+    border: 1px solid var(--border, rgba(255, 255, 255, 0.08)) !important;
+    overflow: hidden !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-tab-btn {
+    width: 100% !important;
+    min-height: 52px !important;
+    padding: 10px 14px !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    color: var(--text, #eef2f8) !important;
+    text-align: right !important;
+    position: relative !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-tab-btn + .settings-tab-btn::before {
+    content: '' !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 52px !important;
+    height: 0.5px !important;
+    background: var(--border, rgba(255, 255, 255, 0.08)) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-tab-btn .saman-nav-hint {
+    display: inline-block !important;
+    margin-right: auto !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    color: var(--muted, #8e9db8) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-tab-btn .saman-nav-chev {
+    display: block !important;
+    width: 14px !important;
+    height: 14px !important;
+    color: var(--muted, #8e9db8) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-submenu {
+    display: none !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-sb-footer {
+    display: flex !important;
+    justify-content: center !important;
+    padding: 12px 0 6px !important;
+    flex-shrink: 0 !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-sb-footer .site-credit {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    font-size: 11px !important;
+    color: var(--muted, #8e9db8) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-sb-footer .site-credit img {
+    width: 15px !important;
+    height: 15px !important;
+  }
+
+  /* ── Page 1: Detail View (.settings-left) slides in from LEFT ─────────── */
+  html body #settingsModal.settings-fullpage-overlay .settings-left {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    padding: 12px 14px 90px !important;
+    background: var(--bg-base, #070e1e) !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    z-index: 5 !important;
+    transform: translateX(-100%) !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transition: transform 320ms cubic-bezier(0.32, 0.72, 0, 1), opacity 220ms ease !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay[data-mob-depth="1"] .settings-left {
+    transform: translateX(0) !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-dt-header {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    height: 52px !important;
+    padding: 0 8px !important;
+    margin: 0 0 14px 0 !important;
+    border-radius: 999px !important;
+    background: var(--glass, rgba(18, 28, 48, 0.85)) !important;
+    backdrop-filter: blur(20px) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
+    border: 1px solid var(--border, rgba(255, 255, 255, 0.1)) !important;
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 20 !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-mob-back {
+    display: grid !important;
+    place-items: center !important;
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 50% !important;
+    background: rgba(255, 255, 255, 0.06) !important;
+    border: 1px solid var(--border, rgba(255, 255, 255, 0.1)) !important;
+    color: var(--text, #eef2f8) !important;
+    flex-shrink: 0 !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-mob-back svg {
+    width: 18px !important;
+    height: 18px !important;
+    fill: none !important;
+    stroke: currentColor !important;
+    stroke-width: 2 !important;
+    stroke-linecap: round !important;
+    stroke-linejoin: round !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-dth-sub { display: none !important; }
+  html body #settingsModal.settings-fullpage-overlay .saman-dth-title { font-size: 14.5px !important; font-weight: 700 !important; }
+  html body #settingsModal.settings-fullpage-overlay .saman-dth-right { display: flex !important; align-items: center !important; gap: 8px !important; }
+  html body #settingsModal.settings-fullpage-overlay .saman-sq { width: 30px !important; height: 30px !important; border-radius: 9px !important; display: grid !important; place-items: center !important; color: #fff !important; }
+  html body #settingsModal.settings-fullpage-overlay .saman-sq svg { width: 15px !important; height: 15px !important; }
+
+  /* Mobile card & grid responsiveness */
+  html body #settingsModal.settings-fullpage-overlay .themes4-grid,
+  html body #settingsModal.settings-fullpage-overlay .saman-bg-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-founders-grid,
+  html body #settingsModal.settings-fullpage-overlay .saman-contact-grid,
+  html body #settingsModal.settings-fullpage-overlay .saman-pass-grid {
+    grid-template-columns: 1fr !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-row {
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-app-tabs {
+    display: flex !important;
+    overflow-x: auto !important;
+    gap: 4px !important;
+    padding: 4px !important;
+    margin-bottom: 12px !important;
+    scrollbar-width: none !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-app-tabs::-webkit-scrollbar { display: none !important; }
+  html body #settingsModal.settings-fullpage-overlay .saman-app-tab {
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v1.1.7: Remove live preview completely, unify «سیما و چیدمان» width,
+   and animate appearance sub-tabs as a smooth accordion inside right sidebar
+   ══════════════════════════════════════════════════════════════════════════ */
+html body #settingsModal.settings-fullpage-overlay #settingsPreviewPanel {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+@media (min-width: 961px) {
+  /* Remove preview padding reservation so «سیما و چیدمان» matches every other tab */
+  html body #settingsModal.settings-fullpage-overlay.saman-pv-open .settings-left,
+  html body #settingsModal.settings-fullpage-overlay .settings-left {
+    padding: 0 24px 96px 24px !important;
+    align-items: center !important;
+  }
+
+  /* Hide inline pill sub-tab bar inside main content stage */
+  html body #settingsModal.settings-fullpage-overlay .settings-content[data-cat="appearance"] .saman-app-tabs-wrap {
+    display: none !important;
+  }
+
+  /* Smooth accordion animation for sub-tabs under «سیما و چیدمان» in right sidebar */
+  html body #settingsModal.settings-fullpage-overlay #settingsAppearanceSub.settings-submenu {
+    display: grid !important;
+    grid-template-rows: 0fr !important;
+    opacity: 0 !important;
+    overflow: hidden !important;
+    transition: grid-template-rows 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsAppearanceSub.settings-submenu.open {
+    grid-template-rows: 1fr !important;
+    opacity: 1 !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsAppearanceSub .settings-submenu-inner {
+    min-height: 0 !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2px !important;
+    padding: 0 10px !important;
+    transform: translateY(-6px) !important;
+    transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), padding 300ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsAppearanceSub.settings-submenu.open .settings-submenu-inner {
+    padding: 4px 10px 8px !important;
+    transform: translateY(0) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-tab-btn[data-cat="appearance"] .settings-tab-arrow {
+    display: block !important;
+    width: 15px !important;
+    height: 15px !important;
+    margin-right: auto !important;
+    color: var(--s-muted) !important;
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-tab-btn[data-cat="appearance"].sub-open .settings-tab-arrow {
+    transform: rotate(180deg) !important;
+  }
+
+  /* ── v1.1.8: Hide right-sidebar scrollbar so width never shifts ────────── */
+  html body #settingsModal.settings-fullpage-overlay .settings-tabs-col .settings-tabs {
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .settings-tabs-col .settings-tabs::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+
+  /* ── Equal height on «سیما و چیدمان» button + flat row sub-tabs with mini icons ─ */
+  html body #settingsModal.settings-fullpage-overlay .settings-tabs-col .settings-tab-btn,
+  html body #settingsModal.settings-fullpage-overlay .settings-tabs-col .settings-tab-btn[data-cat="appearance"] {
+    min-height: 46px !important;
+    height: 46px !important;
+    padding: 8px 11px !important;
+    box-sizing: border-box !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsAppearanceSub.settings-submenu.open .settings-submenu-inner,
+  html body #settingsModal.settings-fullpage-overlay #settingsAppearanceSub .settings-submenu-inner {
+    position: relative !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    gap: 0 !important;
+    width: 100% !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsAppearanceSub .settings-submenu-btn {
+    position: relative !important;
+    width: 100% !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    padding: 0 18px 0 14px !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    color: var(--s-muted) !important;
+    font-size: 12.5px !important;
+    font-weight: 500 !important;
+    text-align: right !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 10px !important;
+    cursor: pointer !important;
+    box-sizing: border-box !important;
+    transition: background-color 150ms ease, color 150ms ease !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsAppearanceSub .settings-submenu-btn + .settings-submenu-btn::after {
+    content: '' !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 46px !important;
+    height: 0.5px !important;
+    background: var(--s-sep) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsAppearanceSub .settings-submenu-btn::before {
+    content: none !important;
+    display: none !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsAppearanceSub .settings-submenu-btn .saman-sub-ic {
+    width: 18px !important;
+    height: 18px !important;
+    display: grid !important;
+    place-items: center !important;
+    color: inherit !important;
+    opacity: 0.8 !important;
+    flex-shrink: 0 !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsAppearanceSub .settings-submenu-btn .saman-sub-ic svg {
+    width: 15px !important;
+    height: 15px !important;
+    fill: none !important;
+    stroke: currentColor !important;
+    stroke-width: 1.75 !important;
+    stroke-linecap: round !important;
+    stroke-linejoin: round !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsAppearanceSub .settings-submenu-btn:hover {
+    background: rgba(255, 255, 255, 0.04) !important;
+    color: var(--s-text) !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsAppearanceSub .settings-submenu-btn.active {
+    background: var(--s-accent-soft) !important;
+    color: var(--s-accent) !important;
+    font-weight: 600 !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay #settingsAppearanceSub .settings-submenu-btn.active .saman-sub-ic {
+    opacity: 1 !important;
+  }
+
+  /* ── Sub-tab content entrance animation (.saman-app-body.saman-tab-enter) ─ */
+  @keyframes samanSubCardIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.99); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-app-body.saman-tab-enter > * {
+    animation: samanSubCardIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  }
+  html body #settingsModal.settings-fullpage-overlay .saman-app-body.saman-tab-enter > *:nth-child(2) { animation-delay: 45ms !important; }
+  html body #settingsModal.settings-fullpage-overlay .saman-app-body.saman-tab-enter > *:nth-child(3) { animation-delay: 90ms !important; }
+  html body #settingsModal.settings-fullpage-overlay .saman-app-body.saman-tab-enter > *:nth-child(4) { animation-delay: 135ms !important; }
+}

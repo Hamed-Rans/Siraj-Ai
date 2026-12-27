@@ -283,6 +283,19 @@
 
         const xp = { speaking: 0, listening: 0, reading: 0, writing: 0, vocabulary: 0 };
 
+        // 0. Baseline radar from first-time onboarding (siraj_user_profile_v3)
+        try {
+            const obRaw = JSON.parse(localStorage.getItem('siraj_user_profile_v3') || 'null');
+            if (obRaw && obRaw.completed && obRaw.radar && typeof obRaw.radar === 'object') {
+                const r = obRaw.radar;
+                if (typeof r.listen === 'number') xp.listening += Math.max(0, Math.min(100, r.listen));
+                if (typeof r.read === 'number') xp.reading += Math.max(0, Math.min(100, r.read));
+                if (typeof r.grammar === 'number') xp.writing += Math.max(0, Math.min(100, r.grammar));
+                if (typeof r.vocab === 'number') xp.vocabulary += Math.max(0, Math.min(100, r.vocab));
+                if (typeof r.write === 'number') xp.speaking += Math.max(0, Math.min(100, r.write));
+            }
+        } catch (_) {}
+
         // 1. Real XP from explicit skill events (e.g. live-voice turns / completed modal exercises)
         Object.keys(xp).forEach((k) => {
             if (typeof meta.skillXp[k] === 'number' && meta.skillXp[k] > 0) {
@@ -2579,6 +2592,7 @@
     }
 
     window.addEventListener('storage', scheduleNamaRefresh);
+    window.addEventListener('siraj:onboarding-updated', scheduleNamaRefresh);
 
     function bootNama() {
         installCrossAppHooks();
