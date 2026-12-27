@@ -755,6 +755,29 @@ function applyBodyBackground(t) {
 /* ═══════════════════════════════════════════════════════════════
    APPLY SETTINGS
    ═══════════════════════════════════════════════════════════════ */
+const THEME_LOGO_MAP = {
+    'lapis-dark': 'assets/siraj-logo-lapis-dark.png',
+    'carbon': 'assets/siraj-logo-carbon.png',
+    'lapis-light': 'assets/siraj-logo-lapis-light.png',
+    'paper': 'assets/siraj-logo-paper.png'
+};
+function getThemeLogoSrc(themeKey) {
+    return THEME_LOGO_MAP[themeKey] || THEME_LOGO_MAP['lapis-dark'];
+}
+function syncThemeLogos(themeKey, scopeEl) {
+    const src = getThemeLogoSrc(themeKey || document.documentElement.getAttribute('data-theme'));
+    if (scopeEl) {
+        scopeEl.querySelectorAll('.pv-header-logo img').forEach(function (img) {
+            if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+        });
+        return;
+    }
+    const sel = '.splash-logo img, #lockBrandImg, .ai-ws-brand-emblem img, .gh-siraj-logo, .brand-logo-wrap img';
+    document.querySelectorAll(sel).forEach(function (img) {
+        if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+    });
+}
+
 function applySettingsToUI(s) {
     const t = s || settings;
     try {
@@ -776,6 +799,11 @@ function applySettingsToUI(s) {
     };
     const themeKey = themeMap[safeMode + '-' + safeColor] || 'lapis-dark';
     document.documentElement.setAttribute('data-theme', themeKey);
+    syncThemeLogos(themeKey);
+    var pvZone = document.getElementById('previewZone');
+    if (pvZone && !document.getElementById('settingsModal')?.classList.contains('open')) {
+        syncThemeLogos(themeKey, pvZone);
+    }
     document.documentElement.setAttribute('data-bubble-shape', 'modern');
     document.documentElement.style.setProperty('--bubble-radius', safeRadius + 'px');
     document.documentElement.setAttribute('data-anim', t.animation || 'normal');
@@ -5311,6 +5339,7 @@ function selectPresetTheme(mode, color) {
     if (modal) { modal.style.removeProperty('--s-accent'); modal.style.removeProperty('--s-accent-soft'); }
     root.setAttribute('data-theme', themeKey);
     root.setAttribute('data-oled', mode === 'midnight' ? 'true' : 'false');
+    syncThemeLogos(themeKey);
     renderSettingsControls();
     updatePreview();
     updateSamanChrome();
@@ -5598,6 +5627,7 @@ function updatePreview() {
     };
     const themeKey = themeMap[safeMode + '-' + safeColor] || 'lapis-dark';
     pz.setAttribute('data-theme', themeKey);
+    syncThemeLogos(themeKey, pz);
     const bgVal = getBgValue(settingsDraft);
     if (bgImg) {
         var blurPx = parseInt(settingsDraft.bgBlur, 10) || 0;
